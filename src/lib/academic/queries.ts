@@ -88,9 +88,15 @@ export async function getPlanView(planId: string, userId: string) {
   };
 }
 
-/** The courses a student can open: every course in their plan. Admins/professors: all. */
+/**
+ * Who can open a course's pages:
+ * - students: courses in their own study plan;
+ * - professors: courses they manage through an approved claim;
+ * - admins: every course.
+ */
 export async function canAccessCourse(user: { id: string; role: string }, courseId: string) {
-  if (user.role !== "student") return true;
+  if (user.role === "admin") return true;
+  if (user.role === "professor") return professorManagesCourse(user.id, courseId);
   const profile = await getStudentProfile(user.id);
   if (!profile?.planId) return false;
   const row = await db.query.planCourses.findFirst({

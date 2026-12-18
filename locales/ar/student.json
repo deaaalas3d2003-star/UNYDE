@@ -1,14 +1,29 @@
 {
-  "category": { "university": "متطلبات الجامعة", "faculty": "متطلبات الكلية", "major": "متطلبات التخصص" },
-  "state": { "completed": "منجزة", "in_progress": "قيد الدراسة", "available": "متاحة", "locked": "مقفلة" },
+  "category": {
+    "university": "متطلبات الجامعة",
+    "faculty": "متطلبات الكلية",
+    "major": "متطلبات التخصص"
+  },
+  "state": {
+    "completed": "منجزة",
+    "in_progress": "قيد الدراسة",
+    "available": "متاحة",
+    "locked": "مقفلة"
+  },
   "stateHelp": {
     "completed": "أنهيت هذه المادة.",
     "in_progress": "تدرس هذه المادة حالياً.",
     "available": "استوفيت المتطلبات السابقة لهذه المادة.",
     "locked": "أنهِ المتطلبات السابقة لفتح هذه المادة."
   },
-  "source": { "self_reported": "أدخلها الطالب", "verified": "موثّقة" },
-  "requirement": { "compulsory": "إجباري", "elective": "اختياري" },
+  "source": {
+    "self_reported": "أدخلها الطالب",
+    "verified": "موثّقة"
+  },
+  "requirement": {
+    "compulsory": "إجباري",
+    "elective": "اختياري"
+  },
   "credits": "{count, plural, =0 {لا ساعات} one {ساعة معتمدة واحدة} two {ساعتان معتمدتان} few {# ساعات معتمدة} many {# ساعة معتمدة} other {# ساعة معتمدة}}",
   "creditsShort": "{count} س.م",
   "home": {
@@ -91,7 +106,16 @@
     "subtitle": "الملخصات والملاحظات التي رفعتها. تُراجع الملفات المشتركة قبل أن يراها الآخرون.",
     "empty": "لم ترفع أي ملف بعد.",
     "private": "خاص",
-    "shared": "مشترك"
+    "shared": "مشترك",
+    "deleteTitle": "حذف هذا الملف؟",
+    "deleteBody": "سيُحذف الملف ونصه المستخرج نهائياً.",
+    "deleted": "تم حذف الملف.",
+    "course": "المادة",
+    "status": "الحالة",
+    "reviewNote": "ملاحظة المراجع: {note}",
+    "pendingHint": "بانتظار المراجعة. لا يراه أحد غيرك حتى تتم الموافقة عليه."
   },
-  "notificationsPage": { "title": "الإشعارات" }
+  "notificationsPage": {
+    "title": "الإشعارات"
+  }
 }

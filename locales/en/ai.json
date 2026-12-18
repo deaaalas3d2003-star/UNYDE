@@ -1,1 +1,51 @@
-{}
+{
+  "title": "AI assistant",
+  "intro": "Ask about this course. Answers come only from approved course files, with sources you can open.",
+  "placeholder": "Ask a question about this course…",
+  "send": "Send",
+  "stop": "Stop",
+  "newChat": "New chat",
+  "history": "Previous chats",
+  "noHistory": "No previous chats yet.",
+  "you": "You",
+  "assistant": "UNYDE AI",
+  "thinking": "Searching the course files…",
+  "sources": "Sources",
+  "openSource": "Open {title}, {location}",
+  "location": { "page": "p. {n}", "slide": "slide {n}", "section": "§{n}" },
+  "remaining": "{count, plural, =0 {No questions left today} one {# question left today} other {# questions left today}}",
+  "quotaReached": "You've reached today's limit of {limit} questions. It resets tomorrow.",
+  "rateLimited": "You're sending questions too quickly. Wait a moment and try again.",
+  "error": "The assistant couldn't answer right now. Please try again.",
+  "tooLong": "Your question is too long (max {max} characters).",
+  "notFound": {
+    "title": "I couldn't find this in the approved files for this course.",
+    "body": "Try rephrasing your question, check the course materials, or switch on general explanation (clearly labeled, not from the course files)."
+  },
+  "modes": {
+    "label": "Answer mode",
+    "grounded": "Course files only",
+    "groundedHint": "Answers only from approved files, with citations.",
+    "general": "General explanation",
+    "generalHint": "General knowledge, not from your course files. Verify with your course."
+  },
+  "language": { "label": "Answer language", "auto": "Same as question", "ar": "Arabic", "en": "English" },
+  "generalBadge": "General explanation — not from course files",
+  "generalNotice": "This answer is general knowledge and is not based on your course files. It may differ from what your professor teaches.",
+  "demo": {
+    "badge": "Demo mode — no AI generation",
+    "notice": "Live AI isn't configured on this server, so no answer was generated. These are the most relevant passages UNYDE found in the approved course files — read them directly.",
+    "generalUnavailable": "General explanations need live AI, which isn't configured on this server.",
+    "banner": "Demo mode: UNYDE searches the approved course files for real, but does not generate answers until an administrator configures an AI provider key."
+  },
+  "refused": "The assistant declined to answer this request.",
+  "suggestions": {
+    "title": "Try asking",
+    "summary": "Summarize the main ideas of chapter 1",
+    "define": "What are the key definitions in this course?",
+    "explain": "Explain the most important concept with an example"
+  },
+  "disclaimer": "AI can make mistakes. Check the cited sources.",
+  "copy": "Copy answer",
+  "copied": "Copied"
+}

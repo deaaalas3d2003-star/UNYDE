@@ -1,14 +1,29 @@
 {
-  "category": { "university": "University requirements", "faculty": "Faculty requirements", "major": "Major requirements" },
-  "state": { "completed": "Completed", "in_progress": "In progress", "available": "Available", "locked": "Locked" },
+  "category": {
+    "university": "University requirements",
+    "faculty": "Faculty requirements",
+    "major": "Major requirements"
+  },
+  "state": {
+    "completed": "Completed",
+    "in_progress": "In progress",
+    "available": "Available",
+    "locked": "Locked"
+  },
   "stateHelp": {
     "completed": "You've completed this course.",
     "in_progress": "You're taking this course now.",
     "available": "You meet the prerequisites for this course.",
     "locked": "Complete the prerequisites to unlock this course."
   },
-  "source": { "self_reported": "Self-reported", "verified": "Verified" },
-  "requirement": { "compulsory": "Compulsory", "elective": "Elective" },
+  "source": {
+    "self_reported": "Self-reported",
+    "verified": "Verified"
+  },
+  "requirement": {
+    "compulsory": "Compulsory",
+    "elective": "Elective"
+  },
   "credits": "{count, plural, one {# credit hour} other {# credit hours}}",
   "creditsShort": "{count} cr",
   "home": {
@@ -91,7 +106,16 @@
     "subtitle": "Notes and summaries you uploaded. Shared files are reviewed before others can see them.",
     "empty": "You haven't uploaded anything yet.",
     "private": "Private",
-    "shared": "Shared"
+    "shared": "Shared",
+    "deleteTitle": "Delete this file?",
+    "deleteBody": "The file and its extracted text will be permanently deleted.",
+    "deleted": "File deleted.",
+    "course": "Course",
+    "status": "Status",
+    "reviewNote": "Reviewer note: {note}",
+    "pendingHint": "Waiting for review. Only you can see it until it's approved."
   },
-  "notificationsPage": { "title": "Notifications" }
+  "notificationsPage": {
+    "title": "Notifications"
+  }
 }
