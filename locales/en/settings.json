@@ -1,1 +1,41 @@
-{}
+{
+  "title": "Settings",
+  "appearance": { "title": "Language & appearance", "language": "Interface language", "theme": "Theme" },
+  "ai": { "title": "AI assistant", "language": "Default answer language", "languageHint": "You can also change it for each question in the chat." },
+  "notifications": {
+    "title": "Notifications",
+    "description": "In-app notifications are always on. Choose where else you want to hear from UNYDE.",
+    "email": "Email notifications",
+    "emailHint": "Approvals, reviews and important account updates.",
+    "emailNotConfigured": "This server isn't configured to send email yet — emails are logged, not delivered.",
+    "push": "Push notifications on this device",
+    "pushHint": "Get alerts even when UNYDE isn't open.",
+    "pushEnable": "Enable on this device",
+    "pushDisable": "Disable on this device",
+    "pushEnabled": "Push notifications are enabled on this device.",
+    "pushUnsupported": "This browser doesn't support push notifications.",
+    "pushDenied": "Notifications are blocked in your browser settings.",
+    "pushNotConfigured": "Push notifications aren't configured on this server.",
+    "saved": "Preferences saved."
+  },
+  "security": {
+    "title": "Password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "submit": "Change password",
+    "changed": "Password changed. Other sessions were signed out."
+  },
+  "privacy": {
+    "title": "Privacy & data",
+    "body": "Your private notes and chat history are visible only to you. Professors see aggregated, anonymous statistics only — never your name, questions or answers.",
+    "policy": "Read the privacy policy",
+    "deleteTitle": "Delete my account",
+    "deleteBody": "Request deletion of your account and personal data. An administrator completes the request within 30 days.",
+    "deleteButton": "Request account deletion",
+    "deleteConfirm": "Request deletion of your account? You can cancel the request until it's completed.",
+    "deleteRequested": "Deletion requested on {date}. An administrator will complete it within 30 days.",
+    "cancelDeletion": "Cancel deletion request"
+  },
+  "session": { "title": "Session", "signOut": "Sign out of this device" }
+}

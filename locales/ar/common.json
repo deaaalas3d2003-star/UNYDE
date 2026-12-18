@@ -56,7 +56,9 @@
     "markAllRead": "تحديد الكل كمقروء",
     "confirm": "تأكيد",
     "add": "إضافة",
-    "restore": "استعادة"
+    "restore": "استعادة",
+    "chooseFile": "اختر ملفاً",
+    "noFile": "لم يتم اختيار ملف"
   },
   "states": {
     "loading": "جارٍ التحميل…",
@@ -82,7 +84,11 @@
     "active": "نشط",
     "suspended": "موقوف"
   },
-  "roles": { "student": "طالب", "professor": "أستاذ", "admin": "مشرف" },
+  "roles": {
+    "student": "طالب",
+    "professor": "أستاذ",
+    "admin": "مشرف"
+  },
   "demo": {
     "badge": "تجريبي – غير رسمي",
     "planNotice": "هذه الخطة الدراسية بيانات تجريبية أُنشئت لاختبار UNYDE، وليست خطة رسمية للجامعة الهاشمية. تأكد دائماً من المتطلبات لدى كليتك.",
@@ -108,21 +114,63 @@
       "infected": "لم يجتز الملف فحص البرمجيات الضارة."
     }
   },
-  "language": { "ar": "العربية", "en": "English", "label": "اللغة" },
-  "theme": { "label": "المظهر", "light": "فاتح", "dark": "داكن", "system": "حسب الجهاز" },
+  "language": {
+    "ar": "العربية",
+    "en": "English",
+    "label": "اللغة"
+  },
+  "theme": {
+    "label": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "حسب الجهاز"
+  },
   "notifications": {
     "empty": "لا توجد إشعارات جديدة.",
-    "claim_approved": { "title": "تمت الموافقة على طلب المادة", "body": "يمكنك الآن إدارة مادة {course}." },
-    "claim_rejected": { "title": "لم تتم الموافقة على طلب المادة", "body": "لم تتم الموافقة على طلبك لمادة {course}. {note}" },
-    "professor_verified": { "title": "تم توثيق حساب الأستاذ", "body": "تم توثيق حسابك كأستاذ." },
-    "professor_rejected": { "title": "لم يتم التوثيق", "body": "لم نتمكن من توثيق حسابك كأستاذ. {note}" },
-    "material_approved": { "title": "تم اعتماد الملف", "body": "أصبح «{title}» متاحاً للطلاب." },
-    "material_rejected": { "title": "لم يتم اعتماد الملف", "body": "لم يتم اعتماد «{title}». {note}" },
-    "material_removed": { "title": "تمت إزالة الملف", "body": "تمت إزالة «{title}». {note}" },
-    "transcript_verified": { "title": "تم توثيق سجلك الأكاديمي", "body": "تم توثيق المواد التي أنهيتها." },
-    "transcript_rejected": { "title": "لم يتم توثيق كشف العلامات", "body": "لم نتمكن من توثيق كشف علاماتك. {note}" },
-    "report_resolved": { "title": "تمت مراجعة البلاغ", "body": "شكراً لك — تمت مراجعة بلاغك." },
-    "new_material": { "title": "ملف جديد", "body": "ملف جديد في {course}: «{title}»." },
+    "claim_approved": {
+      "title": "تمت الموافقة على طلب المادة",
+      "body": "يمكنك الآن إدارة مادة {course}."
+    },
+    "claim_rejected": {
+      "title": "لم تتم الموافقة على طلب المادة",
+      "body": "لم تتم الموافقة على طلبك لمادة {course}. {note}"
+    },
+    "professor_verified": {
+      "title": "تم توثيق حساب الأستاذ",
+      "body": "تم توثيق حسابك كأستاذ."
+    },
+    "professor_rejected": {
+      "title": "لم يتم التوثيق",
+      "body": "لم نتمكن من توثيق حسابك كأستاذ. {note}"
+    },
+    "material_approved": {
+      "title": "تم اعتماد الملف",
+      "body": "أصبح «{title}» متاحاً للطلاب."
+    },
+    "material_rejected": {
+      "title": "لم يتم اعتماد الملف",
+      "body": "لم يتم اعتماد «{title}». {note}"
+    },
+    "material_removed": {
+      "title": "تمت إزالة الملف",
+      "body": "تمت إزالة «{title}». {note}"
+    },
+    "transcript_verified": {
+      "title": "تم توثيق سجلك الأكاديمي",
+      "body": "تم توثيق المواد التي أنهيتها."
+    },
+    "transcript_rejected": {
+      "title": "لم يتم توثيق كشف العلامات",
+      "body": "لم نتمكن من توثيق كشف علاماتك. {note}"
+    },
+    "report_resolved": {
+      "title": "تمت مراجعة البلاغ",
+      "body": "شكراً لك — تمت مراجعة بلاغك."
+    },
+    "new_material": {
+      "title": "ملف جديد",
+      "body": "ملف جديد في {course}: «{title}»."
+    },
     "enablePush": "تفعيل الإشعارات على هذا الجهاز",
     "pushEnabled": "الإشعارات مفعّلة على هذا الجهاز",
     "pushUnsupported": "المتصفح لا يدعم الإشعارات. على الآيفون أضف UNYDE إلى الشاشة الرئيسية أولاً.",

@@ -56,7 +56,9 @@
     "markAllRead": "Mark all as read",
     "confirm": "Confirm",
     "add": "Add",
-    "restore": "Restore"
+    "restore": "Restore",
+    "chooseFile": "Choose file",
+    "noFile": "No file selected"
   },
   "states": {
     "loading": "Loading…",
@@ -82,7 +84,11 @@
     "active": "Active",
     "suspended": "Suspended"
   },
-  "roles": { "student": "Student", "professor": "Professor", "admin": "Administrator" },
+  "roles": {
+    "student": "Student",
+    "professor": "Professor",
+    "admin": "Administrator"
+  },
   "demo": {
     "badge": "Demo – not official",
     "planNotice": "This study plan is demo data created for testing UNYDE. It is not an official Hashemite University plan. Always confirm requirements with your faculty.",
@@ -108,21 +114,63 @@
       "infected": "The file failed the malware scan."
     }
   },
-  "language": { "ar": "العربية", "en": "English", "label": "Language" },
-  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "language": {
+    "ar": "العربية",
+    "en": "English",
+    "label": "Language"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "notifications": {
     "empty": "You're all caught up.",
-    "claim_approved": { "title": "Course claim approved", "body": "You can now manage {course}." },
-    "claim_rejected": { "title": "Course claim not approved", "body": "Your claim for {course} was not approved. {note}" },
-    "professor_verified": { "title": "Professor account verified", "body": "Your professor account has been verified." },
-    "professor_rejected": { "title": "Verification not approved", "body": "We couldn't verify your professor account. {note}" },
-    "material_approved": { "title": "Material approved", "body": "“{title}” is now available to students." },
-    "material_rejected": { "title": "Material not approved", "body": "“{title}” was not approved. {note}" },
-    "material_removed": { "title": "Material removed", "body": "“{title}” was removed. {note}" },
-    "transcript_verified": { "title": "Academic record verified", "body": "Your completed courses have been verified." },
-    "transcript_rejected": { "title": "Transcript not verified", "body": "We couldn't verify your transcript. {note}" },
-    "report_resolved": { "title": "Report reviewed", "body": "Thank you — your report has been reviewed." },
-    "new_material": { "title": "New material", "body": "New material in {course}: “{title}”." },
+    "claim_approved": {
+      "title": "Course claim approved",
+      "body": "You can now manage {course}."
+    },
+    "claim_rejected": {
+      "title": "Course claim not approved",
+      "body": "Your claim for {course} was not approved. {note}"
+    },
+    "professor_verified": {
+      "title": "Professor account verified",
+      "body": "Your professor account has been verified."
+    },
+    "professor_rejected": {
+      "title": "Verification not approved",
+      "body": "We couldn't verify your professor account. {note}"
+    },
+    "material_approved": {
+      "title": "Material approved",
+      "body": "“{title}” is now available to students."
+    },
+    "material_rejected": {
+      "title": "Material not approved",
+      "body": "“{title}” was not approved. {note}"
+    },
+    "material_removed": {
+      "title": "Material removed",
+      "body": "“{title}” was removed. {note}"
+    },
+    "transcript_verified": {
+      "title": "Academic record verified",
+      "body": "Your completed courses have been verified."
+    },
+    "transcript_rejected": {
+      "title": "Transcript not verified",
+      "body": "We couldn't verify your transcript. {note}"
+    },
+    "report_resolved": {
+      "title": "Report reviewed",
+      "body": "Thank you — your report has been reviewed."
+    },
+    "new_material": {
+      "title": "New material",
+      "body": "New material in {course}: “{title}”."
+    },
     "enablePush": "Enable push notifications",
     "pushEnabled": "Push notifications are on for this device",
     "pushUnsupported": "Push notifications aren't supported in this browser. On iPhone, add UNYDE to your Home Screen first.",

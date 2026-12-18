@@ -99,7 +99,14 @@
       "pending": "Your transcript is waiting for review.",
       "verified": "Your academic record is verified.",
       "rejected": "Your last transcript wasn't verified: {note}"
-    }
+    },
+    "alreadyPending": "You already have a transcript waiting for review.",
+    "unverifiedHint": "Your completed courses are self-reported until an administrator verifies your transcript.",
+    "completedCourses": "{count, plural, one {# completed course} other {# completed courses}}",
+    "account": "Account",
+    "name": "Name",
+    "role": "Account type",
+    "memberSince": "Member since"
   },
   "uploads": {
     "title": "My uploads",

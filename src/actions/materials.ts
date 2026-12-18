@@ -8,7 +8,7 @@ import { env } from "@/lib/env";
 import { canAccessCourse } from "@/lib/academic/queries";
 import { createMaterial, deleteMaterialFile } from "@/lib/materials/service";
 import { FileRejected } from "@/lib/files/validate";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
 import type { ActionState } from "./types";
 
@@ -114,5 +114,36 @@ export async function reportContentAction(_prev: ActionState, formData: FormData
   if (!parsed.success) return { error: "invalid" };
   if (!(await rateLimit(`report:${user.id}`, 20, 3600))) return { error: "rateLimited" };
   await db.insert(schema.contentReports).values({ reporterId: user.id, ...parsed.data });
+  return { ok: true };
+}
+
+const copyrightSchema = z.object({
+  claimantName: z.string().trim().min(2, "required").max(120),
+  claimantEmail: z.email("email").max(200),
+  materialUrl: optText(500),
+  workDescription: z.string().trim().min(3, "required").max(1000),
+  details: z.string().trim().min(10, "required").max(4000),
+  goodFaith: z.literal("on", { error: "goodFaith" }),
+});
+
+/** Public copyright / takedown request (no account needed). */
+export async function submitCopyrightAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = copyrightSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] = ["required", "email", "goodFaith"].includes(i.message) ? i.message : "required";
+    return { fieldErrors };
+  }
+  if (!(await rateLimit(`copyright:${await clientIp()}`, 5, 3600))) return { error: "rateLimited" };
+  const id = parsed.data.materialUrl?.match(/materials\/([0-9a-f-]{36})/i)?.[1] ?? null;
+  const material = id ? await db.query.materials.findFirst({ where: eq(schema.materials.id, id), columns: { id: true } }) : null;
+  await db.insert(schema.copyrightRequests).values({
+    claimantName: parsed.data.claimantName,
+    claimantEmail: parsed.data.claimantEmail,
+    materialId: material?.id ?? null,
+    workDescription: parsed.data.workDescription,
+    details: parsed.data.materialUrl ? `${parsed.data.details}\n\nURL: ${parsed.data.materialUrl}` : parsed.data.details,
+    goodFaith: true,
+  });
   return { ok: true };
 }

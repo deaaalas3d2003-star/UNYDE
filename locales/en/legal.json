@@ -1,1 +1,46 @@
-{}
+{
+  "draftNotice": "Draft policy for the UNYDE pilot. It must be reviewed by qualified legal counsel before public launch.",
+  "updated": "Last updated: {date}",
+  "privacy": {
+    "title": "Privacy policy",
+    "sections": [
+      { "h": "What we collect", "p": ["Account data: your name, university ID (students), email address and password (stored only as a secure hash).", "Academic data you provide: university, faculty, specialization, academic year, and the courses you mark as completed or in progress.", "Content you create: files you upload, your AI chat history, practice answers and reports you send.", "Technical data: session cookies needed to keep you signed in, and rate-limit counters to protect the service."] },
+      { "h": "How we use it", "p": ["To run UNYDE: show your degree plan, unlock courses, answer your questions from approved course files and track your practice.", "To moderate content: administrators review uploaded files, transcripts, reports and copyright requests.", "To send notifications you've enabled (in-app, email, push)."] },
+      { "h": "What professors can see", "p": ["Professors only see aggregated, anonymous statistics for courses they manage (for example: common question topics, accuracy per chapter), and only when at least 5 different students contributed. They never see your name, ID, questions, answers or chat history."] },
+      { "h": "Transcripts", "p": ["Transcripts you upload to verify your record are visible to administrators only and are deleted as soon as they are reviewed. We keep only the review result."] },
+      { "h": "AI processing", "p": ["When live AI is enabled, your question and relevant excerpts from approved course files are sent to our AI provider (Anthropic) to generate an answer. Your name and ID are not included. In demo mode, nothing is sent to any AI provider."] },
+      { "h": "Retention and deletion", "p": ["You can delete your private uploads at any time and request deletion of your account from Settings. Deletion requests are completed by an administrator within 30 days.", "Security logs (audit logs) are kept to protect the platform and may outlive the account in pseudonymous form."] },
+      { "h": "Security", "p": ["Files are stored privately and served only through short-lived, user-bound links after a permission check. Passwords are hashed. Roles are always checked on the server."] },
+      { "h": "Contact", "p": ["For privacy questions or requests, contact the UNYDE team through the administrator of your institution."] }
+    ]
+  },
+  "terms": {
+    "title": "Terms of use",
+    "sections": [
+      { "h": "About UNYDE", "p": ["UNYDE is an independent study platform. It is not an official service of any university unless stated otherwise. Demo data is clearly labeled and is not official university information."] },
+      { "h": "Your account", "p": ["Register with your own university ID and email. Using someone else's identity is prohibited and leads to suspension. Keep your password secret."] },
+      { "h": "Uploading content", "p": ["Upload only content you created or have permission to share. Do not upload copyrighted textbooks, exam papers you are not allowed to share, personal data of others, or harmful files.", "Shared uploads are reviewed before anyone else can see them. Administrators may reject or remove content at any time."] },
+      { "h": "AI answers", "p": ["AI answers are study help, not official academic advice. Course-file answers cite their sources — check them. General explanations are labeled and may differ from what your course teaches.", "Daily usage limits apply."] },
+      { "h": "Academic integrity", "p": ["Do not use UNYDE to cheat in assessments. Follow your university's academic integrity rules."] },
+      { "h": "Suspension", "p": ["We may suspend accounts that break these terms, misuse the service or put other users at risk."] },
+      { "h": "Changes", "p": ["We may update these terms. Significant changes will be announced in the app."] }
+    ]
+  },
+  "copyright": {
+    "title": "Copyright & takedown requests",
+    "intro": "If you believe content on UNYDE infringes your copyright, send a request. We review every request and remove infringing content.",
+    "name": "Your full name",
+    "email": "Your email",
+    "material": "Link to the content on UNYDE (optional)",
+    "materialHint": "Paste the address of the file page if you have it.",
+    "work": "The copyrighted work",
+    "workHint": "Title, author, publisher, or a link to the original.",
+    "details": "Details",
+    "detailsHint": "Explain which part infringes and how you hold the rights.",
+    "goodFaith": "I believe in good faith that this use is not authorized by the rights holder, and the information in this request is accurate.",
+    "submit": "Send request",
+    "sent": "Your request was received. We'll review it and contact you by email.",
+    "errors": { "required": "This field is required.", "email": "Enter a valid email.", "goodFaith": "Please confirm this statement.", "rateLimited": "Too many requests. Try again later.", "generic": "Something went wrong. Please try again." }
+  },
+  "offline": { "title": "You're offline", "body": "UNYDE needs a connection for your courses and the AI assistant. Reconnect and try again.", "retry": "Try again" }
+}

@@ -8,11 +8,12 @@ import { getCurrentUser, homePathFor } from "@/lib/session";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("landing.nav");
+  const tc = await getTranslations("common.nav");
   const user = await getCurrentUser();
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
-        Skip
+        {tc("skipToContent")}
       </a>
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">

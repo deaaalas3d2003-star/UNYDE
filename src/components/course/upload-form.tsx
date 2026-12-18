@@ -7,6 +7,7 @@ import { uploadMaterialAction } from "@/actions/materials";
 import { initialState } from "@/actions/types";
 import { SubmitButton } from "@/components/form-bits";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { FileInput } from "@/components/ui/file-input";
 import { Alert } from "@/components/ui/misc";
 
 const KINDS = ["lecture", "slides", "notes", "past_exam", "practice", "other"] as const;
@@ -38,15 +39,15 @@ export function UploadForm({ courseId, role, maxMb }: { courseId: string; role: 
       {state.error ? <Alert tone="danger" title={tc(`errors.${state.error === "forbidden" ? "forbidden" : state.error === "rateLimited" ? "rateLimited" : "generic"}`)} /> : null}
 
       <Field label={t("upload.file")} htmlFor="file" hint={t("upload.fileHint", { max: maxMb })} error={fileError}>
-        <Input
+        <FileInput
           id="file"
           name="file"
-          type="file"
+          chooseLabel={tc("actions.chooseFile")}
+          emptyLabel={tc("actions.noFile")}
           required
           accept=".pdf,.pptx,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
           aria-invalid={!!fe.file}
           aria-describedby="file-error"
-          className="file:me-3 file:rounded file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-sm file:text-primary"
         />
       </Field>
 
