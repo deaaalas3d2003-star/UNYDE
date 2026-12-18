@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, sql } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CheckCircle2, AlertTriangle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/session";
 import { findPrerequisiteCycle } from "@/lib/academic/engine";

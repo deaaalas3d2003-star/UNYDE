@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
@@ -19,15 +19,17 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { Field, Input, Select } from "@/components/ui/input";
 import { Alert } from "@/components/ui/misc";
 
+const noopSubscribe = () => () => {};
+
 export function AppearanceSettings() {
   const t = useTranslations("settings.appearance");
   const tl = useTranslations("common.language");
   const tt = useTranslations("common.theme");
   const locale = useLocale();
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  // false during SSR and hydration, true afterwards (the theme is only known in the browser).
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [pending, start] = useTransition();
-  useEffect(() => setMounted(true), []);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label={t("language")} htmlFor="set-locale">
@@ -109,21 +111,37 @@ function urlBase64ToUint8Array(base64: string) {
 /** Subscribes THIS browser to web push (requires the service worker and VAPID keys). */
 export function PushDevice({ vapidKey }: { vapidKey: string }) {
   const t = useTranslations("settings.notifications");
-  const [state, setState] = useState<"loading" | "unsupported" | "denied" | "on" | "off" | "noconfig">("loading");
+  // What this browser supports is known synchronously on the client; "loading" during SSR.
+  const support = useSyncExternalStore(
+    noopSubscribe,
+    () => {
+      if (!vapidKey) return "noconfig";
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return "unsupported";
+      if (Notification.permission === "denied") return "denied";
+      return "ok";
+    },
+    () => "loading",
+  );
+  // Subscription status for this device (read asynchronously from the service worker).
+  const [subState, setState] = useState<"loading" | "denied" | "on" | "off">("loading");
   const [pending, start] = useTransition();
   const subRef = useRef<PushSubscription | null>(null);
 
   useEffect(() => {
-    if (!vapidKey) return setState("noconfig");
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return setState("unsupported");
-    if (Notification.permission === "denied") return setState("denied");
+    if (support !== "ok") return;
+    let active = true;
     navigator.serviceWorker.getRegistration().then(async (reg) => {
       const sub = await reg?.pushManager.getSubscription();
+      if (!active) return;
       subRef.current = sub ?? null;
       setState(sub ? "on" : "off");
     });
-  }, [vapidKey]);
+    return () => {
+      active = false;
+    };
+  }, [support]);
 
+  const state = support === "ok" ? subState : support;
   if (state === "loading") return null;
   if (state === "noconfig") return <p className="text-xs text-muted">{t("pushNotConfigured")}</p>;
   if (state === "unsupported") return <p className="text-xs text-muted">{t("pushUnsupported")}</p>;

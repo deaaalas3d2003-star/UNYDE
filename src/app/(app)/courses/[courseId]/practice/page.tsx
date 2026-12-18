@@ -37,7 +37,7 @@ export default async function PracticePage({ params }: { params: Promise<{ cours
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
       <div className="min-w-0 space-y-3">
         <p className="text-sm text-muted">{t("subtitle")}</p>
-        <PracticeRunner courseId={course.id} questions={questions.map(({ mine: _mine, ...q }) => q)} />
+        <PracticeRunner courseId={course.id} questions={questions.map((q) => ({ ...q, mine: undefined }))} />
       </div>
       <aside className="space-y-4">
         <section className="space-y-3" aria-labelledby="stats-h">

@@ -1,10 +1,10 @@
 "use client";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Flag } from "lucide-react";
 import { toast } from "sonner";
 import { reportContentAction } from "@/actions/materials";
-import { initialState } from "@/actions/types";
+import { initialState, type ActionState } from "@/actions/types";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field, Select, Textarea } from "@/components/ui/input";
@@ -31,13 +31,14 @@ export function ReportButton({
   const t = useTranslations("course.report");
   const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState(reportContentAction, initialState);
-  useEffect(() => {
-    if (state.ok) {
+  const [state, action] = useActionState(async (prev: ActionState, formData: FormData) => {
+    const result = await reportContentAction(prev, formData);
+    if (result.ok) {
       toast.success(t("sent"));
       setOpen(false);
     }
-  }, [state, t]);
+    return result;
+  }, initialState);
   const text = label ?? tc("actions.report");
   return (
     <Dialog open={open} onOpenChange={setOpen}>

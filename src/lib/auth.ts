@@ -7,6 +7,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { db, schema } from "@/db";
 import { env } from "@/lib/env";
 import { bilingualEmail, sendEmail } from "@/lib/email";
+import { rateLimitDisabledForTests } from "@/lib/rate-limit";
 
 export const studentIdRegex = new RegExp(env.STUDENT_ID_PATTERN);
 
@@ -69,7 +70,7 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
   },
   rateLimit: {
-    enabled: process.env.UNYDE_DISABLE_AUTH_RATE_LIMIT !== "1",
+    enabled: !rateLimitDisabledForTests(),
     storage: "database",
     window: 60,
     max: 100,

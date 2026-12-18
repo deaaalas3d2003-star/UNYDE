@@ -1,8 +1,8 @@
 # UNYDE — Product Decision Record (PDR)
 
-**Version:** 0.1 (draft, awaiting founder approval)
+**Version:** 1.0 (approved)
 **Date:** 2026-12-18
-**Status:** 🟡 Awaiting approval. Main implementation starts only after the founder approves.
+**Status:** ✅ Approved by the founder on 2026-12-18 ("نعم موافق، ضعهم تحت كلية الأعمال وابدأ البناء"). Both specializations are placed under the Faculty of Business (Q-A resolved). Build results are in [BUILD_REPORT.md](BUILD_REPORT.md).
 
 > **Brand:** The official name is **UNYDE**. It is always written in English, in every interface language, and is never translated or renamed.
 > **Tagline (EN):** "Your University. Your Courses. Your AI."
@@ -29,7 +29,7 @@
 | # | Topic | Decision |
 |---|---|---|
 | 1 | University | **Hashemite University** (الجامعة الهاشمية) |
-| 2 | Faculty | **Faculty of Business** (كلية الأعمال). See open question Q-A. |
+| 2 | Faculty | **Faculty of Business** (كلية الأعمال). Q-A resolved: the founder confirmed both specializations go under it. |
 | 3 | Specializations | **Hotel Management** (إدارة الفنادق) and **Business Administration** (إدارة الأعمال) |
 | 4 | Access | **Open public registration** |
 | 5 | Multi-university schema | Yes. The schema supports many universities; V1 shows one. |
@@ -150,7 +150,7 @@ The founder has no Supabase project and asked for a fully local build. This chan
 
 ## 8. Open questions (need the founder)
 
-- **Q-A — Faculty placement.** At the Hashemite University, Hotel Management may sit in a different faculty than Business Administration (possibly a tourism faculty). I will not guess. Since V1 data is demo data, both will sit under "Faculty of Business" **unless the founder corrects this.** The schema allows specializations in different faculties.
+- **Q-A — Faculty placement.** At the Hashemite University, Hotel Management may sit in a different faculty than Business Administration (possibly a tourism faculty). I will not guess. Since V1 data is demo data, both will sit under "Faculty of Business" **unless the founder corrects this.** The schema allows specializations in different faculties. **Resolved:** the founder approved placing both under the Faculty of Business.
 - **Q-B — Answer 21 ("متطلبات").** Did you mean *include* the university and faculty general requirements in V1? Current interpretation: yes, with a small demo set.
 - **Q-C — Real course files (answer 42).** Please upload them, and confirm you have the right to share them. Until then, RAG is tested on original demo lectures that Claude writes and labels as demo.
 - **Q-D — Anthropic API key.** Do you already have one? It is not needed to start; the app runs in labeled demo mode until it is added to `.env.local`. Never paste it in chat.

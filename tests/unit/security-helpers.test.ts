@@ -51,3 +51,19 @@ describe("AI cost estimate", () => {
     expect(estimateCostMicros("unknown-model", { inputTokens: 0, outputTokens: 1000, cacheReadTokens: 0 })).toBe(20_000);
   });
 });
+
+describe("test-only rate-limit switch", () => {
+  it("is ignored unless the database is a test database", async () => {
+    const { rateLimitDisabledForTests } = await import("@/lib/rate-limit");
+    const saved = { flag: process.env.UNYDE_DISABLE_AUTH_RATE_LIMIT, db: process.env.DATABASE_URL };
+    process.env.UNYDE_DISABLE_AUTH_RATE_LIMIT = "1";
+    process.env.DATABASE_URL = "postgres://u:p@db.example.com:5432/unyde";
+    expect(rateLimitDisabledForTests()).toBe(false);
+    process.env.DATABASE_URL = "postgres://u:p@localhost:5432/unyde_test";
+    expect(rateLimitDisabledForTests()).toBe(true);
+    process.env.UNYDE_DISABLE_AUTH_RATE_LIMIT = "";
+    expect(rateLimitDisabledForTests()).toBe(false);
+    process.env.UNYDE_DISABLE_AUTH_RATE_LIMIT = saved.flag;
+    process.env.DATABASE_URL = saved.db;
+  });
+});

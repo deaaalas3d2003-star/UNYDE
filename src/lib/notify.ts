@@ -1,5 +1,6 @@
 import "server-only";
-import webpush from "web-push";
+// web-push is an ES module with named exports only (no default export).
+import * as webpush from "web-push";
 import { createTranslator } from "next-intl";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -55,12 +56,23 @@ export async function notify(input: {
   const body = t(`${input.type}.body`, params);
   const url = input.link ? new URL(input.link, env.APP_URL).toString() : env.APP_URL;
 
+  // Out-of-app channels are best-effort: the in-app notification is already
+  // saved, and a mail or push failure must never undo the action that caused it.
   if (prefs?.notifyEmail ?? true) {
-    await sendEmail({ to: recipient.email, subject: `UNYDE — ${title}`, text: `${body}\n\n${url}` });
+    try {
+      await sendEmail({ to: recipient.email, subject: `UNYDE — ${title}`, text: `${body}\n\n${url}` });
+    } catch (err) {
+      console.error("[notify] email failed", err);
+    }
   }
 
   if (features.push && (prefs?.notifyPush ?? true)) {
-    ensureVapid();
+    try {
+      ensureVapid();
+    } catch (err) {
+      console.error("[notify] push not configured correctly", err);
+      return;
+    }
     const subs = await db.query.pushSubscriptions.findMany({
       where: eq(schema.pushSubscriptions.userId, input.userId),
     });
