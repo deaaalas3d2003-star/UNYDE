@@ -1,1 +1,62 @@
-{}
+{
+  "title": "Practice",
+  "subtitle": "Answer first, then see the explanation and the source in your course files.",
+  "empty": "No practice questions for this course yet.",
+  "emptyHint": "Questions appear here when professors or administrators add them.",
+  "question": "Question {n} of {total}",
+  "chapter": "Chapter {n}",
+  "allChapters": "All chapters",
+  "difficulty": { "easy": "Easy", "medium": "Medium", "hard": "Hard" },
+  "type": { "mcq": "Multiple choice", "true_false": "True / false", "short": "Short answer" },
+  "true": "True",
+  "false": "False",
+  "yourAnswer": "Your answer",
+  "shortPlaceholder": "Type your answer…",
+  "check": "Check answer",
+  "correct": "Correct!",
+  "incorrect": "Not quite.",
+  "modelAnswer": "Model answer",
+  "correctAnswerIs": "Correct answer: {answer}",
+  "explanation": "Explanation",
+  "source": "Source",
+  "selfAssess": "Compare with the model answer. Did you get it right?",
+  "gotIt": "I got it right",
+  "missedIt": "I missed it",
+  "next": "Next question",
+  "previous": "Previous",
+  "restart": "Start again",
+  "finished": "You've finished this set.",
+  "source_label": {
+    "past_exam": "Past exam",
+    "professor": "From your professor",
+    "ai_generated": "AI-generated from course files",
+    "demo": "Demo question"
+  },
+  "stats": {
+    "title": "Your results",
+    "attempts": "Answers",
+    "accuracy": "Accuracy",
+    "questions": "Questions tried",
+    "recent": "Recent answers",
+    "none": "You haven't answered any questions yet.",
+    "weak": "Needs review",
+    "weakHint": "Chapters where your accuracy is lowest."
+  },
+  "generate": {
+    "title": "Generate new questions",
+    "description": "UNYDE AI writes 5 questions from the approved course files. They're private to you and labeled as AI-generated.",
+    "button": "Generate 5 questions",
+    "generating": "Generating…",
+    "done": "{count, plural, one {# new question added} other {# new questions added}}",
+    "unavailable": "Question generation needs live AI, which isn't configured on this server (demo mode).",
+    "errors": {
+      "no_material": "There aren't enough approved files for this course or chapter yet.",
+      "quota": "You've reached today's AI limit.",
+      "rateLimited": "You've generated many sets recently. Try again later.",
+      "failed": "Couldn't generate questions right now. Try again.",
+      "no_ai": "Live AI isn't configured on this server.",
+      "invalid": "Something went wrong.",
+      "forbidden": "You don't have access to this course."
+    }
+  }
+}
