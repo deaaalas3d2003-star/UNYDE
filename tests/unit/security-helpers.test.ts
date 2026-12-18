@@ -1,0 +1,53 @@
+import { describe, expect, it, vi } from "vitest";
+import { actorHash, signFileUrl, verifyFileSignature } from "@/lib/storage";
+import { estimateCostMicros } from "@/lib/ai/provider";
+
+function parse(url: string) {
+  const u = new URL(url, "http://x");
+  return { exp: u.searchParams.get("exp"), sig: u.searchParams.get("sig") };
+}
+
+describe("signed file URLs", () => {
+  it("verify for the same kind, file and user", () => {
+    const { exp, sig } = parse(signFileUrl("material", "m1", "u1"));
+    expect(verifyFileSignature("material", "m1", "u1", exp, sig)).toBe(true);
+  });
+
+  it("are bound to the user, the file and the kind", () => {
+    const { exp, sig } = parse(signFileUrl("material", "m1", "u1"));
+    expect(verifyFileSignature("material", "m1", "u2", exp, sig)).toBe(false);
+    expect(verifyFileSignature("material", "m2", "u1", exp, sig)).toBe(false);
+    expect(verifyFileSignature("transcript", "m1", "u1", exp, sig)).toBe(false);
+  });
+
+  it("reject tampered expiry, missing parameters and expired links", () => {
+    const { exp, sig } = parse(signFileUrl("material", "m1", "u1"));
+    expect(verifyFileSignature("material", "m1", "u1", String(Number(exp) + 1000), sig)).toBe(false);
+    expect(verifyFileSignature("material", "m1", "u1", null, sig)).toBe(false);
+    expect(verifyFileSignature("material", "m1", "u1", exp, null)).toBe(false);
+    expect(verifyFileSignature("material", "m1", "u1", exp, `${sig}x`)).toBe(false);
+
+    vi.useFakeTimers();
+    const signed = parse(signFileUrl("material", "m1", "u1", 60));
+    vi.advanceTimersByTime(61_000);
+    expect(verifyFileSignature("material", "m1", "u1", signed.exp, signed.sig)).toBe(false);
+    vi.useRealTimers();
+  });
+});
+
+describe("pseudonymous analytics", () => {
+  it("is stable per user, distinct between users and does not contain the id", () => {
+    expect(actorHash("user-1")).toBe(actorHash("user-1"));
+    expect(actorHash("user-1")).not.toBe(actorHash("user-2"));
+    expect(actorHash("user-1")).not.toContain("user-1");
+    expect(actorHash("user-1")).toMatch(/^[0-9a-f]{32}$/);
+  });
+});
+
+describe("AI cost estimate", () => {
+  it("uses per-million-token prices", () => {
+    // 1M input on the default model = $4 = 4,000,000 micro-dollars
+    expect(estimateCostMicros("claude-opus-5-5", { inputTokens: 1_000_000, outputTokens: 0, cacheReadTokens: 0 })).toBe(4_000_000);
+    expect(estimateCostMicros("unknown-model", { inputTokens: 0, outputTokens: 1000, cacheReadTokens: 0 })).toBe(20_000);
+  });
+});
