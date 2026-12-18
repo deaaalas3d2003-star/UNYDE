@@ -1,0 +1,34 @@
+{
+  "title": "Set up your academic profile",
+  "step": "Step {current} of {total}",
+  "steps": { "language": "Language", "program": "Program", "year": "Academic year", "courses": "Completed courses", "review": "Review" },
+  "language": { "title": "Choose your interface language", "body": "You can change it anytime from Settings. The UNYDE name stays the same in both languages." },
+  "program": {
+    "title": "Your university and program",
+    "university": "University",
+    "faculty": "Faculty",
+    "specialization": "Specialization",
+    "choose": "Choose…"
+  },
+  "year": { "title": "Which academic year are you in?", "label": "Academic year", "option": "Year {n}", "optional": "Optional — helps us suggest courses." },
+  "courses": {
+    "title": "Which courses have you completed?",
+    "body": "Select the courses you've passed. This is self-reported — you can verify it later by uploading your transcript.",
+    "none": "I'm just starting — none yet",
+    "selected": "{count, plural, =0 {No courses selected} one {# course selected} other {# courses selected}}",
+    "inconsistent": "Some selected courses require prerequisites you haven't selected: {courses}"
+  },
+  "review": {
+    "title": "Review your profile",
+    "completed": "Completed courses",
+    "finish": "Finish setup",
+    "verifyNote": "Your completed courses will show as “self-reported” until an administrator verifies your transcript. You can upload it from your profile."
+  },
+  "professor": {
+    "title": "Welcome, professor",
+    "body": "Your account is waiting for administrator verification. Meanwhile, you can request ownership of the courses you teach.",
+    "status": "Verification status",
+    "continue": "Go to my dashboard"
+  },
+  "errors": { "invalidProgram": "Please choose a valid university, faculty and specialization.", "generic": "Something went wrong. Please try again." }
+}

@@ -1,0 +1,36 @@
+{
+  "nav": { "signIn": "Sign in", "getStarted": "Get started", "openApp": "Open UNYDE" },
+  "hero": {
+    "eyebrow": "AI-powered university learning",
+    "title": "Your degree, your courses and an AI tutor — in one place.",
+    "subtitle": "UNYDE maps your study plan, unlocks courses as you progress, and answers questions from your approved course materials — with the exact page or slide as the source.",
+    "cta": "Create a free account",
+    "secondary": "I already have an account"
+  },
+  "pilot": "Pilot: The Hashemite University · Faculty of Business · Business Administration & Hotel Management",
+  "features": {
+    "title": "Everything you need to study with confidence",
+    "plan": { "title": "Interactive degree plan", "body": "See completed, available and locked courses, prerequisites and credit-hour progress at a glance." },
+    "ai": { "title": "Course-specific AI assistant", "body": "Ask in Arabic or English. Answers come only from approved files for that course, with citations." },
+    "practice": { "title": "Practice that teaches", "body": "Answer first, then see the correct answer and an explanation grounded in your materials." },
+    "materials": { "title": "Approved materials library", "body": "Lecture slides and notes organized by chapter, reviewed before anyone sees them." },
+    "professors": { "title": "Built with professors", "body": "Verified professors share materials and see anonymous, aggregated learning trends." },
+    "bilingual": { "title": "Arabic and English", "body": "A complete experience in both languages — you choose, and you can switch anytime." }
+  },
+  "honest": {
+    "title": "An assistant that won't make things up",
+    "body": "If your approved course files don't contain the answer, UNYDE says so instead of guessing. Every grounded answer shows its source document and page or slide.",
+    "example": {
+      "question": "What are the four functions of management?",
+      "answer": "Planning, organizing, leading and controlling (POLC) [1].",
+      "source": "Chapter 1 — Introduction to Management · page 2"
+    }
+  },
+  "trust": {
+    "title": "Private by design",
+    "privacy": "Professors never see your conversations — only anonymous trends from groups of at least 5 students.",
+    "moderation": "Every shared file is reviewed before it reaches students or the AI.",
+    "rights": "We respect copyright. Rights holders can request removal at any time."
+  },
+  "cta": { "title": "Start organizing your degree today", "button": "Create your account" }
+}
