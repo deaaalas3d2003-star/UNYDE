@@ -1,1 +1,52 @@
-{}
+{
+  "dashboard": {
+    "title": "Professor dashboard",
+    "subtitle": "Manage your courses, materials and see anonymous learning insights.",
+    "myCourses": "My courses",
+    "noCourses": "You don't manage any courses yet.",
+    "noCoursesHint": "Claim the courses you teach. An administrator reviews each claim.",
+    "claimCourse": "Claim a course",
+    "openCourse": "Course page",
+    "insights": "Insights",
+    "materials": "Materials",
+    "pendingMaterials": "{count, plural, =0 {No files pending review} one {# file pending review} other {# files pending review}}"
+  },
+  "verification": {
+    "pending": "Your professor account is waiting for administrator verification. You can claim courses after you're verified.",
+    "rejected": "Your professor account wasn't verified. {note}",
+    "verified": "Verified professor"
+  },
+  "claims": {
+    "title": "Course claims",
+    "subtitle": "Claim the courses you teach. You can manage a course only after an administrator approves your claim.",
+    "new": "New claim",
+    "course": "Course",
+    "coursePlaceholder": "Choose a course…",
+    "evidence": "Evidence",
+    "evidenceHint": "For example: your teaching assignment for this semester, section numbers, or a department contact who can confirm.",
+    "submit": "Submit claim",
+    "submitted": "Claim submitted for review.",
+    "mine": "My claims",
+    "none": "You haven't claimed any courses yet.",
+    "duplicate": "You already claimed this course.",
+    "notVerified": "Your account must be verified before you can claim courses.",
+    "reviewNote": "Note: {note}"
+  },
+  "analytics": {
+    "title": "Learning insights",
+    "privacy": "Aggregated and anonymous: UNYDE never shows professors which student asked or answered what. A figure appears only when at least {min} different students contributed.",
+    "notEnough": "Not enough data yet",
+    "notEnoughBody": "Insights appear once at least {min} different students have used this course's AI assistant or practice questions.",
+    "students": "Active students",
+    "questions": "AI questions",
+    "unanswered": "Unanswered rate",
+    "unansweredHint": "Questions the AI couldn't answer from approved files — consider adding material.",
+    "topTopics": "Most asked topics",
+    "topicsHint": "Based on the course section the AI used to answer.",
+    "practice": "Practice accuracy by chapter",
+    "practiceAnswers": "{count, plural, one {# answer} other {# answers}}",
+    "general": "General",
+    "otherSuppressed": "Smaller groups are hidden to protect student privacy.",
+    "noRows": "No topic has reached the privacy threshold yet."
+  }
+}

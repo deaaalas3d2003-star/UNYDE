@@ -167,7 +167,7 @@ async function main() {
     );
 
     professorId = await createUser({
-      email: "prof.demo@hu.edu.jo",
+      email: "prof.demo@unyde.local",
       password: "Demo-Prof-2026",
       name: "Dr. Demo Professor",
       role: "professor",
@@ -192,7 +192,7 @@ async function main() {
       reviewedBy: adminId,
       reviewedAt: new Date(),
     });
-    console.log("✓ demo accounts: student 2026001 / Demo-Student-2026, professor prof.demo@hu.edu.jo / Demo-Prof-2026");
+    console.log("✓ demo accounts: student 2026001 / Demo-Student-2026, professor prof.demo@unyde.local / Demo-Prof-2026");
   }
 
   // ── Demo materials (approved + indexed for RAG) ───────────────────────
