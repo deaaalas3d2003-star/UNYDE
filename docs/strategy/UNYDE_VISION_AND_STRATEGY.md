@@ -161,3 +161,27 @@ The design layer adds:
 - home cards you can reorder or hide, optional sounds and vibration, high contrast and wider spacing.
 
 A university-branded theme is left out until a university approves it in writing.
+
+## 11. Prototype v5: palette, depth and everyday helpers
+
+The prototype now uses only eight colours: `#02060A`, `#0B1521`, `#13263B`, `#24428F`, `#3A5C8C`, `#63A7D4`, `#E3F1F8` and `#FFFFFF`.
+
+A 3D layer covers four areas:
+
+- page transitions;
+- icon tiles;
+- card tilt;
+- the sign-in and opening screens.
+
+v5 also adds every earlier suggestion that needs no outside approval:
+
+- today's plan and "continue where you left off";
+- smarter search, undo, quiet hours and voice input;
+- offline saving and keyboard shortcuts;
+- private badges, a semester recap and a weekly goal;
+- similar-question suggestions;
+- mentors, and course tips that may not mention professors;
+- a skills and career map;
+- a trust centre.
+
+Still waiting for approval or partners: a link to the university's systems, verified achievements, an employer internship board, a native app widget and any paid plan.

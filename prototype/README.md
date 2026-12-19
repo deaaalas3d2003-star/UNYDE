@@ -1,4 +1,4 @@
-# UNYDE prototype (v4)
+# UNYDE prototype (v5)
 
 A clickable, front-end-only version of UNYDE, so you can see and try the product before the backend is connected. It is separate from the production app in `src/` and changes nothing there.
 
@@ -9,9 +9,10 @@ A clickable, front-end-only version of UNYDE, so you can see and try the product
 | `data.js` | **Demo academic data only**: university, faculty, two specializations, 31 courses with prerequisites, chapters, sample practice questions and notifications. |
 | `data-social.js` | **Fictional social content only**: demo people (students and professors), posts, communities, conversations, a demo timetable and anonymous topic counts. No real person, account or conversation. "Demo University B" stands in for any other university. |
 | `data-campus.js` | **Fictional campus content only**: study rooms, free times for partner matching, marketplace listings, events, a project board, faculty activity totals and one poll. Dates are relative to today. |
-| `i18n.js` … `i18n4.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
+| `i18n.js` … `i18n5.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
 | `app.js` | Screens, routing and all interactions. |
-| `styles.css` | The "Dusk" palette (lavender mist background, electric indigo `#5A3FF0`, coral glow `#FF8A5B`, magenta `#D14FD8`). It also holds the earlier blue palette as the "Ocean" accent, plus teal and rose; light, dark and OLED-black themes; motion; print styles for the CV. |
+| `styles.css`, `depth.css` | The palette of eight colours: `#02060A` `#0B1521` `#13263B` `#24428F` `#3A5C8C` `#63A7D4` `#E3F1F8` `#FFFFFF`. No other colour is used. `depth.css` holds the 3D layer and the v5 feature styles. Light and dark themes, print styles for the CV. |
+| `data-v5.js` | **Fictional** mentors (two older students, two graduates) and course tips. |
 | `manifest.json`, `sw.js`, `icon.svg` | Install-to-home-screen support and an offline copy of the demo's own files. |
 
 Routes:
@@ -23,6 +24,60 @@ Routes:
 - **Campus:** `#events`, `#market`.
 - **You:** `#profile`, `#u-<id>`, `#cv`, `#privacy`, `#prefs`.
 - **Roles:** `#prof` (professor view) and `#uni` (university dashboard), chosen in Settings.
+
+## New in v5: one blue palette, 3D motion and everyday helpers
+
+**Look.** Only the eight palette colours are used, in light and dark mode. Status is always shown with an icon as well as colour. The 3D layer:
+
+- pages turn in depth when you move between them;
+- windows tilt up into place, and notifications flip in;
+- icons are glossy tiles that turn in space on hover;
+- the current menu icon flips;
+- cards tilt under the mouse;
+- course rings and badges turn like coins;
+- the week chart has 3D bars, and confetti tumbles;
+- sign-in and the opening screen show a turning 3D blossom;
+- the home greeting is a dark sky with a glowing horizon that moves with the pointer.
+
+Everything stays still with "reduce motion".
+
+**Easier to use**
+
+1. "Continue where you left off" on home.
+2. Smarter search: it tolerates spelling mistakes and spaces inside course codes ("hm 302"), and understands Arabic typed in English letters ("taswee2").
+3. "Undo" after deleting a post, hiding a post, removing a listing, deleting a task or rating a card.
+4. Quiet hours and a daily summary of notifications.
+5. Voice input, off by default. The settings explain that the browser may send the audio to its own service.
+6. An easier-to-read font.
+7. Keyboard shortcuts (press `?`).
+8. Saving a course to read offline.
+9. Windows on phones slide up with a handle, and the bottom bar is frosted glass.
+
+**Looks and feel**
+
+1. Cover art for each course.
+2. Private badges, with no leaderboard.
+3. Background sounds in study rooms (rain, deep noise, waves), made in the browser.
+4. A choice of app icon style. It changes the icon in the app and the tab; the icon of an installed app can't change.
+5. Big moments get a large calligraphic message.
+
+**A stronger experience**
+
+1. Today's plan: three tasks, chosen once a day.
+2. A weekly goal (3, 5 or 7 active days).
+3. A prompt when a quiz is within five days.
+4. A semester recap story that can be saved as an image. It is self-reported.
+5. Similar questions are suggested while you write a question.
+6. "This helped me" on answers to your own question, with no public count.
+7. Mentors: older students and graduates. Both sides opt in, and a mentor sees only your name, major and year.
+8. Tips from students who finished a course. They are about the course only: tips that mention a professor are refused, and the rest wait for review.
+
+**More value**
+
+1. A skills and career map built from course names, marked as a suggestion and not official guidance. It also adds a "skills from completed courses" section to the CV.
+2. A trust centre that says what is kept, what is never done, and who sees what.
+
+**Not included, because they need approval or real partners:** a link to the university's learning system or registration, verified achievements, an internship board with real employers, a home-screen widget in a native app, and a paid plan.
 
 ## New in v4: Dusk colours and design layer
 
@@ -125,6 +180,9 @@ A university colour theme is not included: it would need the university's writte
   - exam dates, which are demo dates;
   - the graduation estimate, which uses the sample plan rather than real course offerings;
   - the achievement image, which is made in your browser and only downloaded; nothing is posted or verified;
-  - the "Your week" chart, which counts only actions in this demo on this device.
+  - the "Your week" chart, which counts only actions in this demo on this device;
+  - mentors, graduates and course tips, which are fictional; mentor requests are never sent;
+  - the semester recap and badges, which count only what you did in this demo on this device;
+  - the skills and careers map, which is a suggestion from course names.
 - **Not in this demo:** verified achievements (these need a real agreement with the university) and push notifications from a server.
 - State is kept in this browser only (`localStorage`, key `unyde-demo-v2`, kept so earlier demo data carries over).

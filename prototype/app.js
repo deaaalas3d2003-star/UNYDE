@@ -1,5 +1,5 @@
 /*
- * UNYDE interactive prototype v4. Plain script, no build step.
+ * UNYDE interactive prototype v5. Plain script, no build step.
  * Reads demo data from window.UNYDE_DATA and text from window.UNYDE_I18N.
  * All state stays in this browser (localStorage); nothing is sent anywhere.
  */
@@ -11,7 +11,7 @@ const app = document.getElementById("app");
 /* ── state ─────────────────────────────────────────────────────────────── */
 function fresh(lang) {
   return {
-    entered: false, remember: true, lang: lang || "ar", theme: "light", role: "student",
+    entered: false, remember: true, lang: lang || "ar", theme: "dark", role: "student",
     name: "Demo Student", sid: "2026001", headline: "", bio: "", spec: "hm", year: 3,
     done: { hm: [...D.specs.hm.completed], ba: [...D.specs.ba.completed] },
     recent: [], chats: {}, read: [], aiLang: "auto",
@@ -24,12 +24,16 @@ function fresh(lang) {
     rooms: [], roomMsgs: {}, partner: { on: false, course: "", slots: [] }, listings: [], sold: {}, removedL: [],
     going: {}, remind: {}, localNotifs: [], projects: [], projTasks: {}, faq: [], votes: {}, reported: [],
     // v4 design
-    v: 4, accent: "dusk", season: "none", digits: "latn", contrast: false, spacing: false, sound: false, haptics: true, act: {}, cover: 0, react: {},
-    home: { order: ["stories", "tools", "progress", "week", "day", "comms"], hide: [] }
+    v: 5, accent: "blue", season: "none", digits: "latn", contrast: false, spacing: false, sound: false, haptics: true, act: {}, cover: 0, react: {},
+    home: { order: ["continue", "today", "stories", "tools", "progress", "week", "day", "comms"], hide: [] },
+    // v5
+    last: null, voice: false, digest: false, quiet: { on: false, from: "22:00", to: "07:00" }, offline: [], readable: false, icon: "grad",
+    cnt: {}, todayPlan: null, goal: 5, goalMet: {}, examDismiss: {}, helped: {}, tips: [], mentor: { want: false, give: false }, mreq: {}, badges: {}
   };
 }
+function mergeHome(h, def) { if (!h?.order) return def; const order = [...def.order.filter((k) => !h.order.includes(k) && ["continue", "today"].includes(k)), ...h.order.filter((k) => def.order.includes(k))]; for (const k of def.order) if (!order.includes(k)) order.push(k); return { order, hide: (h.hide || []).filter((k) => def.order.includes(k)) }; }
 let S = fresh();
-const load = (s) => { const f = fresh(); return { ...f, ...s, privacy: { ...f.privacy, ...(s.privacy || {}) }, notif: { ...f.notif, ...(s.notif || {}) }, partner: { ...f.partner, ...(s.partner || {}) }, home: s.home?.order?.length === 6 ? s.home : f.home, ...(s.v >= 4 ? {} : { v: 4, accent: "dusk" }) }; };
+const load = (s) => { const f = fresh(); return { ...f, ...s, privacy: { ...f.privacy, ...(s.privacy || {}) }, notif: { ...f.notif, ...(s.notif || {}) }, partner: { ...f.partner, ...(s.partner || {}) }, home: mergeHome(s.home, f.home), quiet: { ...f.quiet, ...(s.quiet || {}) }, mentor: { ...f.mentor, ...(s.mentor || {}) }, cnt: { ...(s.cnt || {}) }, ...(s.v >= 5 ? {} : { v: 5, accent: "blue", theme: "dark" }) }; };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done) S = load(s); } catch {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 
@@ -105,7 +109,7 @@ function ring(pct, size = 132, stroke = 12, color = "var(--cyan)", track = "rgb(
 }
 
 let LOGOID = 0;
-const LOGO_ = () => { const id = "lg" + ++LOGOID; return `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cyan)"/><stop offset="1" stop-color="var(--primary)"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="#fff"/><rect x=".5" y=".5" width="39" height="39" rx="11.5" fill="none" stroke="#E8E3F6"/><path d="M12.5 11v9.5a7.5 7.5 0 0 0 15 0V11" fill="none" stroke="url(#${id})" stroke-width="4.2" stroke-linecap="round"/><path d="M30 5.5l1.1 2.4 2.4 1.1-2.4 1.1L30 12.5l-1.1-2.4-2.4-1.1 2.4-1.1z" fill="#2F5BF5"/></svg>`; };
+const LOGO_ = () => { const id = "lg" + ++LOGOID; return `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${S.icon === "light" ? "#24428F" : "#E3F1F8"}"/><stop offset="1" stop-color="${S.icon === "light" ? "#63A7D4" : "#63A7D4"}"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="${S.icon === "light" ? "#FFFFFF" : "#0B1521"}"/><rect x=".5" y=".5" width="39" height="39" rx="11.5" fill="none" stroke="${S.icon === "light" ? "#E3F1F8" : "#3A5C8C"}"/><path d="M12.5 11v9.5a7.5 7.5 0 0 0 15 0V11" fill="none" stroke="${S.icon === "mono" ? "#FFFFFF" : `url(#${id})`}" stroke-width="4.2" stroke-linecap="round"/><path d="M30 5.5l1.1 2.4 2.4 1.1-2.4 1.1L30 12.5l-1.1-2.4-2.4-1.1 2.4-1.1z" fill="#63A7D4"/></svg>`; };
 const logo = (href = "#home") => `<a class="logo" href="${href}" aria-label="UNYDE">${LOGO_()}<span>UNYDE</span></a>`;
 
 /* ── people & time ─────────────────────────────────────────────────────── */
@@ -117,7 +121,7 @@ function person(id) {
   return { id, ...D.people[id] };
 }
 const pname = (id) => L(person(id).name);
-const av = (id, cls = "") => { const p = person(id), n = hashN(id + "av"); return `<span class="av ${cls}" style="--h:${(p.hue + (n % 70)) % 360};--x:${20 + (n % 60)}%;--y:${15 + ((n >> 3) % 60)}%;--r:${n % 360}deg" aria-hidden="true">${esc(initials(pname(id)))}</span>`; };
+const av = (id, cls = "") => { const p = person(id), n = hashN(id + "av"); return `<span class="av ${cls}" style="--h:${(p.hue + (n % 70)) % 360};--x:${20 + (n % 60)}%;--y:${15 + ((n >> 3) % 60)}%;--r:${n % 360}deg;${avCols(id)}" aria-hidden="true">${esc(initials(pname(id)))}</span>`; };
 function roleBadge(id) {
   const p = person(id);
   let b = p.role === "prof" ? `<span class="badge b-prof">${ic("graduation-cap")}${t("role.prof")}</span>` : "";
@@ -158,8 +162,8 @@ const postById = (id) => allPosts().find((p) => p.id === id) || [...S.posts, ...
 const visible = (p) => p.by === ME || p.by === MEPROF || isMember(p.comm);
 
 const artMap = {
-  poster: ["#5A3FF0", "#FF8A5B", "concierge-bell", { en: "Hospitality Day", ar: "يوم الضيافة" }],
-  study: ["#0F8A62", "#5A3FF0", "library", { en: "Statistics revision", ar: "مراجعة الإحصاء" }]
+  poster: ["#24428F", "#63A7D4", "concierge-bell", { en: "Hospitality Day", ar: "يوم الضيافة" }],
+  study: ["#3A5C8C", "#24428F", "library", { en: "Statistics revision", ar: "مراجعة الإحصاء" }]
 };
 function art(key) {
   const [a, b, icon, cap] = artMap[key] || artMap.poster;
@@ -176,9 +180,9 @@ function commentHTML(p, cm, acc) {
   const canAccept = p.type === "question" && p.by === myId() && !isAcc;
   return `<div class="cm ${isAcc ? "acc" : ""} ${isProf ? "prof" : ""}">${av(cm.by, "sm")}<div class="cm-b">
     <div class="cm-h"><a href="#u-${cm.by}">${esc(pname(cm.by))}</a>${roleBadge(cm.by)}<small>${ago(hoursAgo(cm))}</small></div>
-    ${isAcc ? `<span class="tag ok">${ic("check-circle-2")}${t("post.accepted")}</span>` : isProf && p.type === "question" ? `<span class="tag prof">${ic("graduation-cap")}${t("post.profAnswer")}</span>` : ""}
+    ${isAcc ? `<span class="tag ok">${ic("check-circle-2")}${t("post.accepted")}</span>` : isProf && p.type === "question" ? `<span class="tag prof">${ic("graduation-cap")}${t("post.profAnswer")}</span>` : ""}${helpedTag(cm)}
     <p>${esc(cm.text ?? L(cm))}</p>
-    ${canAccept ? `<button class="link" data-act="accept" data-arg="${p.id}|${cm.id}">${ic("check")}${t("post.accept")}</button>` : ""}</div></div>`;
+    ${canAccept ? `<button class="link" data-act="accept" data-arg="${p.id}|${cm.id}">${ic("check")}${t("post.accept")}</button>` : ""}${helpedBtn(p, cm)}</div></div>`;
 }
 
 function postHTML(p) {
@@ -255,9 +259,9 @@ function parse() {
   if (h === "prof" && S.role === "prof") return { v: "prof" };
   if (h === "uni" && S.role === "uni") return { v: "uni" };
   if ((m = h.match(/^r-([a-z0-9]+)$/)) && roomsAll().some((r) => r.id === m[1])) return { v: "room", id: m[1] };
-  if (S.role === "uni" && !["community", "search", "privacy", "prefs", "comm"].includes(h)) return { v: "uni" };
-  if (["home", "plan", "courses", "search", "profile", "prefs", "community", "messages", "privacy", "more", "events", "market", "cv"].includes(h)) return { v: h };
-  if (S.role === "student" && ["path", "cards", "rooms", "partners", "projects"].includes(h)) return { v: h };
+  if (S.role === "uni" && !["community", "search", "privacy", "prefs", "comm", "trust"].includes(h)) return { v: "uni" };
+  if (["home", "plan", "courses", "search", "profile", "prefs", "community", "messages", "privacy", "more", "events", "market", "cv", "trust"].includes(h)) return { v: h };
+  if (S.role === "student" && ["path", "cards", "rooms", "partners", "projects", "recap", "badges", "skills", "mentors", "offline"].includes(h)) return { v: h };
   return { v: homeRoute() };
 }
 const homeRoute = () => (S.role === "prof" ? "prof" : S.role === "uni" ? "uni" : "home");
@@ -272,7 +276,7 @@ const isDark = () => S.theme === "dark" || S.theme === "oled" || (S.theme === "s
 function signin() {
   const e = AUTH.err;
   return `<div class="auth">
-    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    ${orb()}
     <header class="auth-top">${themeBtn("soft")}<button class="btn soft sm" data-act="lang" aria-label="${esc(t("switchLangLabel"))}">${ic("languages")}<span>${t("switchLang")}</span></button></header>
     <main class="auth-card" id="main">
       <div class="auth-logo">${LOGO_()}</div>
@@ -300,11 +304,11 @@ function signin() {
 function navGroups() {
   const social = S.focus ? [] : [["community", "users-round"], ["messages", "message-circle"]];
   const campus = S.focus ? [] : [["events", "calendar-days"], ["market", "shopping-bag"]];
-  const me = [["privacy", "shield-check"], ["prefs", "settings"]];
+  const me = [["privacy", "shield-check"], ["trust", "badge-check"], ["prefs", "settings"]];
   const g = (k, items) => ({ k, items });
   if (S.role === "uni") return [g("main", [["uni", "landmark"], ["community", "users-round"], ["search", "search"]]), g("me", me)];
   if (S.role === "prof") return [g("main", [["prof", "presentation"], ...social, ["search", "search"]]), g("campus", campus), g("me", [["profile", "user-round"], ...me])].filter((x) => x.items.length);
-  return [g("main", [["home", "house"], ...social]), g("study", [["courses", "book-open"], ["plan", "git-fork"], ["path", "route"], ["cards", "layers"], ["rooms", "timer"], ["partners", "users-round"], ["projects", "kanban-square"]]), g("campus", campus), g("me", [["profile", "user-round"], ["cv", "file-user"], ...me])].filter((x) => x.items.length);
+  return [g("main", [["home", "house"], ...social]), g("study", [["courses", "book-open"], ["plan", "git-fork"], ["path", "route"], ["cards", "layers"], ["rooms", "timer"], ["partners", "users-round"], ["projects", "kanban-square"]]), g("growth", [["skills", "compass"], ["badges", "award"], ["mentors", "hand-helping"]]), g("campus", campus), g("me", [["profile", "user-round"], ["cv", "file-user"], ...me])].filter((x) => x.items.length);
 }
 const navItems = () => navGroups().flatMap((x) => x.items);
 const navKey = (k) => (k === "prefs" ? "settings" : k);
@@ -312,7 +316,8 @@ const unreadMsgs = () => convos().filter((c) => c.kind !== "request" && !S.convR
 function shell(r) {
   const cur = r.v === "course" ? "courses" : r.v === "comm" ? "community" : r.v === "user" ? "community" : r.v === "room" ? "rooms" : r.v;
   const unread = S.focus ? 0 : allNotifs().filter((n) => !S.read.includes(n.id)).length, um = S.focus ? 0 : unreadMsgs();
-  const link = ([k, i]) => `<a class="nav" href="#${k}" ${cur === k ? 'aria-current="page"' : ""}>${ic(i)}<span>${t("nav." + navKey(k))}</span>${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}${k === "cards" && cardQueue("all").queue.length ? `<b class="cnt soft">${cardQueue("all").queue.length}</b>` : ""}</a>`;
+  const pop = (k) => (cur === k && LASTV !== location.hash ? " navpop" : "");
+  const link = ([k, i]) => `<a class="nav${pop(k)}" href="#${k}" ${cur === k ? 'aria-current="page"' : ""}>${ic(i)}<span>${t("nav." + navKey(k))}</span>${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}${k === "cards" && cardQueue("all").queue.length ? `<b class="cnt soft">${cardQueue("all").queue.length}</b>` : ""}</a>`;
   const side = navGroups().map((g) => `<p class="navg">${t("navg." + g.k)}</p>${g.items.map(link).join("")}`).join("");
   const moreOn = !["courses", "messages", "home", "prof", "community", "uni"].includes(cur);
   const bk = S.role === "uni" ? [["uni", "landmark"], ["community", "users-round"], ["search", "search"], ["prefs", "settings"]]
@@ -320,7 +325,7 @@ function shell(r) {
     : [["home", "house"], ["courses", "book-open"], ["create"], ["messages", "message-circle"], ["more", "layout-grid"]];
   const bottom = bk.map(([k, i]) => k === "create"
     ? `<button class="bn-create" data-act="compose" data-arg="${S.role === "prof" ? "announcement" : "post"}||" aria-label="${esc(t("nav.create"))}">${ic("plus")}</button>`
-    : `<a href="#${k}" ${cur === k || (k === "more" && moreOn) ? 'aria-current="page"' : ""}><span class="bn-i">${ic(i)}${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}</span><span>${t(k === "plan" ? "nav.planShort" : "nav." + navKey(k))}</span></a>`).join("");
+    : `<a href="#${k}" class="${pop(k).trim()}" ${cur === k || (k === "more" && moreOn) ? 'aria-current="page"' : ""}><span class="bn-i">${ic(i)}${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}</span><span>${t(k === "plan" ? "nav.planShort" : "nav." + navKey(k))}</span></a>`).join("");
   return `<div class="shell">
     <aside class="side" aria-label="UNYDE">${logo("#" + homeRoute())}
       ${S.role === "uni" ? "" : `<button class="btn primary side-create" data-act="compose" data-arg="${S.role === "prof" ? "announcement" : "post"}||">${ic("plus")}${t("nav.create")}</button>`}
@@ -334,7 +339,7 @@ function shell(r) {
         ${S.role === "uni" ? "" : `<button class="btn icon ghost ${S.focus ? "on" : ""}" data-act="focus" aria-label="${esc(t("focus.toggle"))}" aria-pressed="${S.focus}">${ic("focus")}</button>`}
         ${themeBtn("ghost")}
         <button class="btn sm ghost top-lang" data-act="lang" aria-label="${esc(t("switchLangLabel"))}">${ic("languages")}<span>${t("switchLang")}</span></button>
-        <div class="bell ${S.focus ? "muted-bell" : ""}"><button class="btn icon ghost" data-act="notif" aria-label="${esc(t("nav.notifications"))}" aria-expanded="${NOTIF}">${ic("bell")}</button>${unread ? '<span class="dot"></span>' : ""}${NOTIF ? notifPop() : ""}</div>
+        <div class="bell ${S.focus ? "muted-bell" : ""}"><button class="btn icon ghost" data-act="notif" aria-label="${esc(t("nav.notifications"))}" aria-expanded="${NOTIF}">${ic("bell")}</button>${unread && !inQuiet() ? '<span class="dot"></span>' : ""}${inQuiet() ? `<span class="quiet" title="${esc(t("quiet.on"))}">${ic("moon")}</span>` : ""}${NOTIF ? notifPop() : ""}</div>
         <a class="top-av" href="#profile" aria-label="${esc(t("nav.profile"))}">${av(myId())}</a></header>
       ${navigator.onLine === false ? `<p class="offline" role="status">${ic("wifi-off")}${t("pwa.offline")}</p>` : ""}
       ${S.focus ? `<p class="focusbar" role="status">${ic("focus")}<span><b>${t("focus.on")}</b> · ${t("focus.onB")}</span><button class="btn sm" data-act="focus">${t("focus.off")}</button></p>` : ""}
@@ -348,7 +353,7 @@ function shell(r) {
 const allNotifs = () => [...S.localNotifs.map((n) => ({ ...n, ago: hoursAgo(n) })), ...D.notifications];
 function notifPop() {
   const items = allNotifs().map((n) => `<button class="it ${S.read.includes(n.id) ? "" : "unread"}" data-act="note" data-arg="${n.id}"><span class="row-ic">${ic(n.icon)}</span><span>${esc(L(n))}<small>${ago(n.ago)}</small></span></button>`).join("");
-  return `<div class="pop" role="dialog" aria-label="${esc(t("notif.title"))}"><div class="pop-h"><b>${t("notif.title")}</b><button class="btn sm ghost" data-act="markall">${t("notif.markAll")}</button></div>${items}<div class="foot">${t("notif.sample")}</div></div>`;
+  return `<div class="pop" role="dialog" aria-label="${esc(t("notif.title"))}"><div class="pop-h"><b>${t("notif.title")}</b><button class="btn sm ghost" data-act="markall">${t("notif.markAll")}</button></div>${S.digest ? digestHTML(allNotifs()) : ""}${items}<div class="foot">${t("notif.sample")}</div></div>`;
 }
 
 function view(r) {
@@ -377,6 +382,12 @@ function view(r) {
     case "projects": return projectsView();
     case "cv": return cvView();
     case "more": return moreView();
+    case "trust": return trustView();
+    case "recap": return recapView();
+    case "badges": return badgesView();
+    case "skills": return skillsView();
+    case "mentors": return mentorsView();
+    case "offline": return offlineView();
     default: return homeView();
   }
 }
@@ -385,7 +396,7 @@ function view(r) {
 function storyStrip() {
   const cs = current();
   return `<section class="stories" aria-label="${esc(t("feed.myCourses"))}"><p class="muted small">${t("feed.myCourses")}</p><div class="st-row">
-    ${cs.map((c, i) => `<a class="story" href="#course-${lc(c)}" data-lp="${c}" style="--d:${i * 40}ms;--ch:${courseHue(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}"><span class="st-ring"><span class="st-in"><b class="ltr">${c.replace(/\d+/, "")}</b><small class="ltr">${c.replace(/^[A-Z]+/, "")}</small></span><span class="st-ai">${ic("sparkles")}</span></span><span class="st-n">${esc(cname(c))}</span></a>`).join("")}
+    ${cs.map((c, i) => `<a class="story" href="#course-${lc(c)}" data-lp="${c}" style="--d:${i * 40}ms;--ch:${courseHue(c)};--cc:${courseCol(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}"><span class="st-ring"><span class="st-in"><b class="ltr">${c.replace(/\d+/, "")}</b><small class="ltr">${c.replace(/^[A-Z]+/, "")}</small></span><span class="st-ai">${ic("sparkles")}</span></span><span class="st-n">${esc(cname(c))}</span></a>`).join("")}
     <a class="story" href="#plan"><span class="st-ring plan"><span class="st-in">${ic("git-fork")}</span></span><span class="st-n">${t("nav.plan")}</span></a></div></section>`;
 }
 function dayCard(compact) {
@@ -419,18 +430,18 @@ function homeView() {
     .map(([k, l]) => `<button class="chip" data-act="feedf" data-arg="${k}" aria-pressed="${FEEDF === k}">${t(l)}</button>`).join("");
   const sk = streak(), due = cardQueue("all").queue.length;
   const tools = `<div class="home-chips"><a class="hchip streak" href="#cards" title="${esc(t("home.streakB"))}">${ic("flame")}<span>${sk ? t("home.streak", { n: sk }) : t("home.streak0")}</span></a>${due ? `<a class="hchip" href="#cards">${ic("layers")}<span>${t("home.due", { n: due })}</span></a>` : ""}<a class="hchip" href="#path">${ic("route")}<span>${t("nav.path")}</span></a><a class="hchip" href="#rooms">${ic("timer")}<span>${t("nav.rooms")}</span></a></div>`;
-  const W = { stories: storyStrip, tools: () => tools, progress: progressCard, week: weekCard, day: () => `<div class="home-aside-d">${dayCard()}</div>`, comms: () => (S.focus ? "" : suggestComms()) };
-  const topW = S.home.order.filter((k) => ["stories", "tools"].includes(k) && shown(k)).map((k) => W[k]()).join("");
-  const asideW = S.home.order.filter((k) => !["stories", "tools"].includes(k) && shown(k)).map((k) => W[k]()).join("");
+  const W = { continue: continueCard, today: () => (S.focus ? "" : todayCard()), stories: storyStrip, tools: () => tools, progress: progressCard, week: weekCard, day: () => `<div class="home-aside-d">${dayCard()}</div>`, comms: () => (S.focus ? "" : suggestComms()) };
+  const topW = S.home.order.filter((k) => ["continue", "today", "stories", "tools"].includes(k) && shown(k)).map((k) => W[k]()).join("");
+  const asideW = S.home.order.filter((k) => !["continue", "today", "stories", "tools"].includes(k) && shown(k)).map((k) => W[k]()).join("");
   if (S.focus) return `<div class="home"><div class="home-main">
       ${helloBand(t("focus.onB"))}
-      ${topW}${shown("day") || shown("week") ? `<div class="home-aside-m">${shown("day") ? dayCard(true) : ""}${shown("week") ? weekCard() : ""}</div>` : ""}
+      ${examSoon()}${topW}${shown("day") || shown("week") ? `<div class="home-aside-m">${shown("day") ? dayCard(true) : ""}${shown("week") ? weekCard() : ""}</div>` : ""}
       <h2 class="mb" style="margin-top:8px">${t("home.tools")}</h2><div class="tools">${toolTiles(["cards", "path", "rooms", "projects"])}</div></div>
     <aside class="home-aside">${asideW}</aside></div>`;
   return `<div class="home">
     <div class="home-main">
       ${helloBand(`${esc(L(D.university))} · ${esc(specName())} · ${levelName()}`)}
-      ${topW}
+      ${examSoon()}${topW}
       ${shown("day") || shown("week") ? `<div class="home-aside-m">${shown("day") ? dayCard(true) : ""}${shown("week") ? weekCard() : ""}</div>` : ""}
       ${composerBar()}
       <div class="filters scroll" role="group">${chips}</div>
@@ -674,8 +685,8 @@ function listView(ds) {
 function ccard(c, ds, act) {
   const x = st(c, ds), pct = x === "done" ? 100 : Math.round(((S.exam[c]?.chs.length || 0) / C[c].ch.length) * 100);
   const inner = `<span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="cc-h"><span class="cc-ic">${ic(courseIcon(c))}</span><span class="muted small ltr" style="font-weight:600">${c}</span></span><span class="cc-r">${x !== "locked" && !act ? `<span class="mring" title="${esc(t("fx.covered", { n: pct }))}">${ring(pct, 30, 4, x === "done" ? "var(--ok)" : "var(--primary)", "var(--surface3)")}<span class="sr">${t("fx.covered", { n: pct })}</span></span>` : ""}${badge(x)}</span></span><span class="t">${esc(cname(c))}</span><span class="m"><span>${t("credits", { n: C[c].cr })}</span><span>·</span><span>${t("catShort." + C[c].cat)}</span>${isElective(c) ? `<span>·</span><span>${t("req.elective")}</span>` : ""}</span>`;
-  if (act) return `<button class="ccard s-${x}" style="--ch:${courseHue(c)}" data-act="${act}" data-arg="${c}">${inner}</button>`;
-  return `<div class="ccard s-${x} has-chat" style="--ch:${courseHue(c)}" data-lp="${c}"><a class="ccard-l" href="#course-${lc(c)}-about">${inner}</a><a class="chat-cta" href="#course-${lc(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}">${ic("sparkles")}<span>${t("course.ai")}</span></a></div>`;
+  if (act) return `<button class="ccard s-${x}" style="--ch:${courseHue(c)};--cc:${courseCol(c)}" data-act="${act}" data-arg="${c}">${inner}</button>`;
+  return `<div class="ccard s-${x} has-chat" style="--ch:${courseHue(c)};--cc:${courseCol(c)}" data-lp="${c}"><a class="ccard-l" href="#course-${lc(c)}-about">${inner}</a><a class="chat-cta" href="#course-${lc(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}">${ic("sparkles")}<span>${t("course.ai")}</span></a></div>`;
 }
 
 /* course detail pieces, shared by the drawer and the course page */
@@ -740,9 +751,9 @@ function courseView(c, tab) {
       <section class="card"><h2 style="margin-bottom:10px">${t("course.about")}</h2><p>${esc(cdesc(c))}</p>
         <div class="kv" style="margin:18px 0"><div><small>${t("profile.level")}</small><b>${t("yearOrdinal")[C[c].level - 1]}</b></div><div><small>${t("catShort." + C[c].cat)}</small><b>${t("credits", { n: C[c].cr })}</b></div><div><small>${t("req.compulsory")} / ${t("req.elective")}</small><b>${isElective(c) ? t("req.elective") : t("req.compulsory")}</b></div></div>
         <h3 style="margin-bottom:10px">${t("course.chapters")}</h3>${chaptersList(c)}</section>
-      <section class="card" style="display:flex;flex-direction:column;gap:18px">${prereqBlock(c, ds)}${toggleBlock(c, ds)}</section></div>`;
+      <section class="card" style="display:flex;flex-direction:column;gap:18px">${prereqBlock(c, ds)}${toggleBlock(c, ds)}</section></div>${tipsBlock(c)}`;
   return `<a class="crumb" href="#courses">${ic(ar() ? "arrow-right" : "arrow-left")}${t("nav.courses")}</a>
-    <div class="chead"><div class="chead-ic" style="--ch:${courseHue(c)};view-transition-name:course-hero">${ic(courseIcon(c))}</div><div class="grow"><div class="m" style="margin:0 0 6px"><span class="badge b-plain ltr">${c}</span>${badge(x)}<span class="muted small">${t("credits", { n: C[c].cr })}</span>${trust("demo")}</div><h1>${esc(cname(c))}</h1></div></div>
+    <div class="chead" style="--cc:${courseCol(c)}">${courseArt(c)}<div class="chead-ic" style="--ch:${courseHue(c)};--cc:${courseCol(c)};view-transition-name:course-hero">${ic(courseIcon(c))}</div><div class="grow"><div class="m" style="margin:0 0 6px"><span class="badge b-plain ltr">${c}</span>${badge(x)}<span class="muted small">${t("credits", { n: C[c].cr })}</span>${trust("demo")}</div><h1>${esc(cname(c))}</h1></div></div>
     <nav class="tabs" aria-label="${esc(cname(c))}">${tabs}</nav>${body}`;
 }
 
@@ -752,7 +763,7 @@ function materialsTab(c) {
   const groups = C[c].ch.map((_, i) => i).filter((i) => sel === "all" || String(sel) === String(i)).map((i) => `<div class="chgroup"><h3><span class="badge b-plain">${t("course.chapter", { n: i + 1 })}</span>${esc(chname(c, i))}</h3><div class="files">${all.filter((f) => f.i === i).map((f) => `
       <div class="file"><span class="ft ${f.type}">${ftLabel[f.type]}</span><span class="tx"><b>${esc(fileTitle(f))}</b><small>${fileMeta(f)}</small></span>
       <span class="acts"><button class="btn sm" data-act="file" data-arg="${f.id}">${ic("eye")}${t("mat.openFile")}</button><button class="btn sm ghost" data-act="askfile" data-arg="${f.id}">${ic("sparkles")}${t("mat.askAbout")}</button></span></div>`).join("")}</div></div>`).join("");
-  return `<div class="plan-tools"><div class="filters scroll" role="group" aria-label="${esc(t("mat.filter"))}">${chips}</div><button class="btn sm" data-act="upload">${ic("upload")}${t("mat.upload")}</button></div>
+  return `<div class="plan-tools"><div class="filters scroll" role="group" aria-label="${esc(t("mat.filter"))}">${chips}</div><span class="row-btns"><button class="btn sm ${S.offline.includes(c) ? "" : "ghost"}" data-act="offline" data-arg="${c}" aria-pressed="${S.offline.includes(c)}">${ic(S.offline.includes(c) ? "check" : "cloud-download")}${S.offline.includes(c) ? t("off.savedBadge") : t("off.save")}</button><button class="btn sm" data-act="upload">${ic("upload")}${t("mat.upload")}</button></span></div>
     <p class="note">${ic("info")}${t("mat.preview")}</p>${groups}`;
 }
 
@@ -773,10 +784,10 @@ function modalInner() {
   const wide = f.type === "ppt";
   const lines = (n, w) => Array.from({ length: n }, (_, i) => `<div class="ln" style="width:${w - ((i * 17) % 30)}%"></div>`).join("");
   const page = pg === 1
-    ? `<span class="stamp">${t("demo")}</span><h2>${esc(fileTitle(f))}</h2><p style="color:#5B6685">${esc(cname(f.code))} · <span class="ltr">${f.code}</span></p>${lines(wide ? 2 : 5, 96)}<div class="fig">${ic(wide ? "presentation" : "file-text")}</div>${wide ? "" : lines(4, 90)}`
+    ? `<span class="stamp">${t("demo")}</span><h2>${esc(fileTitle(f))}</h2><p style="color:#3A5C8C">${esc(cname(f.code))} · <span class="ltr">${f.code}</span></p>${lines(wide ? 2 : 5, 96)}<div class="fig">${ic(wide ? "presentation" : "file-text")}</div>${wide ? "" : lines(4, 90)}`
     : `<span class="stamp">${t("demo")}</span><h2 style="font-size:18px">${esc(chname(f.code, f.i))} · ${pg}</h2>${lines(wide ? 3 : 7, 95)}${pg === 2 ? `<div class="fig">${ic("bar-chart-3")}</div>` : lines(5, 85)}`;
   return `<div class="modal" data-act="closemodal"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fv-t" data-stop="1">
-    <div class="sheet-h"><span class="ft ${f.type}" style="width:36px;height:42px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800">${ftLabel[f.type]}</span><div class="grow"><b id="fv-t">${esc(fileTitle(f))}</b><small>${fileMeta(f)}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
+    <div class="sheet-h"><span class="ft ${f.type}" style="width:36px;height:42px;border-radius:8px;display:grid;place-items:center;color:#FFFFFF;font-size:10px;font-weight:800">${ftLabel[f.type]}</span><div class="grow"><b id="fv-t">${esc(fileTitle(f))}</b><small>${fileMeta(f)}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
     <div class="sheet-b"><div class="paper ${wide ? "wide" : ""}">${page}</div><p class="note" style="justify-content:center;margin-top:14px">${ic("info")}${t("mat.preview")}</p></div>
     <div class="sheet-f"><div style="display:flex;align-items:center;gap:8px">${pages > 1 ? `<button class="btn icon sm" data-act="fpage" data-arg="-1" ${pg === 1 ? "disabled" : ""} aria-label="${esc(t("mat.prev"))}">${ic(ar() ? "chevron-right" : "chevron-left")}</button><span class="muted small">${t("mat.page", { n: pg, total: pages })}</span><button class="btn icon sm" data-act="fpage" data-arg="1" ${pg === pages ? "disabled" : ""} aria-label="${esc(t("mat.next"))}">${ic(ar() ? "chevron-left" : "chevron-right")}</button>` : ""}</div>
       ${S.role === "student" ? `<button class="btn primary sm" data-act="askfile" data-arg="${f.id}">${ic("sparkles")}${t("mat.askAbout")}</button>` : ""}</div>
@@ -806,7 +817,7 @@ function composeModal() {
         <label for="cp-kind">${t("comp.achKind")}<select class="input" id="cp-kind" data-comp="kind">${Object.keys(achIcon).map((x) => `<option value="${x}" ${m.kind === x ? "selected" : ""}>${t("comp.kinds." + x)}</option>`).join("")}</select></label>
         <label for="cp-org">${t("comp.achOrg")}<input class="input" id="cp-org" data-comp="org" maxlength="60" value="${esc(m.org)}"></label></div>` : ""}
       <label class="sr" for="cp-text">${t("comp.text")}</label>
-      <textarea class="input big" id="cp-text" data-comp="text" rows="4" maxlength="1200" placeholder="${esc(ty === "question" ? t("comp.textQ") : ty === "announcement" ? t("comp.textAnn") : t("comp.text"))}">${esc(m.text)}</textarea>
+      <textarea class="input big" id="cp-text" data-comp="text" rows="4" maxlength="1200" placeholder="${esc(ty === "question" ? t("comp.textQ") : ty === "announcement" ? t("comp.textAnn") : t("comp.text"))}">${esc(m.text)}</textarea>${S.voice && SR ? `<div class="row-btns">${micBtn("cp-text")}<small class="muted">${t("voice.btn")}</small></div>` : ""}<div id="dups">${dupsHTML()}</div>
       ${ty === "photo" ? `<div class="photo-in">${m.img ? `<img src="${m.img}" alt="">` : ""}<label class="btn" for="cp-file">${ic("image-plus")}${m.img ? t("comp.changePhoto") : t("comp.addPhoto")}</label><input class="sr" id="cp-file" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">${t("comp.photoHint")}</small></div>` : ""}
       ${ty === "achievement" ? `<p class="note">${ic("info")}${t("post.selfReported")}</p>` : ""}
       <div class="form">
@@ -840,7 +851,7 @@ function publish() {
     if (S.role === "student") S.ach.unshift(p.ach);
   }
   if (m.type === "photo") IMG[id] = m.img;
-  S.posts.unshift(p); save();
+  S.posts.unshift(p); markDay("post"); save();
   MODAL = null; COMP = null; FEEDF = "all"; render(); toast(t("comp.done"));
   document.getElementById("post-" + id)?.scrollIntoView({ block: "center", behavior: "smooth" });
 }
@@ -879,7 +890,7 @@ function aiTab(c) {
   return `<div class="chat">${list}<section class="conv" aria-label="${esc(t("ai.title"))}">
     <div class="conv-h"><span class="av bot">${ic("sparkles")}</span><div class="grow"><b>${t("course.chatWith", { c: esc(cname(c)) })}</b><small class="muted"><span class="ltr">${c}</span> · ${t("course.chapters")}: ${C[c].ch.length}</small></div><span class="badge b-demo">${ic("flask-conical")}<span class="hide-sm">${t("ai.simulated")}</span><span class="show-sm">${t("demo")}</span></span></div>
     <div class="msgs" id="msgs" aria-live="polite">${msgs}</div>
-    <form class="composer" data-form="chat" data-arg="${c}"><label class="sr" for="composer">${t("ai.placeholder")}</label><textarea id="composer" rows="1" placeholder="${esc(t("ai.placeholder"))}">${esc(DRAFT[c] || "")}</textarea><button class="btn primary icon" type="submit" aria-label="${esc(t("ai.send"))}">${ic("send-horizontal")}</button></form>
+    <form class="composer" data-form="chat" data-arg="${c}"><label class="sr" for="composer">${t("ai.placeholder")}</label><textarea id="composer" rows="1" placeholder="${esc(t("ai.placeholder"))}">${esc(DRAFT[c] || "")}</textarea>${micBtn("composer")}<button class="btn primary icon" type="submit" aria-label="${esc(t("ai.send"))}">${ic("send-horizontal")}</button></form>
   </section></div>`;
 }
 function send(c, text) {
@@ -900,14 +911,14 @@ function send(c, text) {
     const generic = /summar|lectur|chapter|exam|review|ملخص|لخص|محاضر|فصل|امتحان|راجع|مراجع|course|المادة/i.test(text);
     if (k < 0 && !generic && words.length) {
       Object.assign(pending, { pending: false, nf: true, q: text, text: t("ai.notFound", { q: text }, lang), src: [] });
-      markDay(); save(); if (parse().v === "course") { render(); focusComposer(); } return;
+      markDay("tutor"); save(); if (parse().v === "course") { render(); focusComposer(); } return;
     }
     if (k < 0) k = 0;
     th.ch ??= k;
     const key = c + "~" + k; S.askN[key] = (S.askN[key] || 0) + 1;
     const reply = t("ai.reply", { q: text, course: cname(c, lang), ch: chname(c, k, lang) }, lang);
     Object.assign(pending, { pending: false, text: reply, src: [`${c}~${k}~pdf`, `${c}~${k}~sum`], slide: [k + 1, 2 + (text.length % 11)], rep: S.askN[key] >= 3 && S.askN[key] % 3 === 0 ? k : null });
-    markDay();
+    markDay("tutor");
     save();
     if (parse().v === "course") { render(); focusComposer(); }
   }, 1100);
@@ -988,13 +999,13 @@ function searchResults() {
   }
   const ds = doneSet(), cs = [], chs = [], fs = [];
   for (const c of spec().courses) {
-    if (norm(cname(c, "en") + " " + cname(c, "ar") + " " + c).includes(q)) cs.push(c);
-    C[c].ch.forEach((_, i) => { if (norm(chname(c, i, "en") + " " + chname(c, i, "ar")).includes(q)) chs.push([c, i]); });
-    for (const f of files(c)) if (norm(fileTitle(f)).includes(q) && fs.length < 12) fs.push(f);
+    if (smatch(cname(c, "en") + " " + cname(c, "ar") + " " + c, q)) cs.push(c);
+    C[c].ch.forEach((_, i) => { if (smatch(chname(c, i, "en") + " " + chname(c, i, "ar"), q)) chs.push([c, i]); });
+    for (const f of files(c)) if (smatch(fileTitle(f), q) && fs.length < 12) fs.push(f);
   }
-  const ppl = Object.keys(D.people).filter((id) => norm(D.people[id].name.en + " " + D.people[id].name.ar + " " + L(D.people[id].title)).includes(q));
-  const ps = allPosts().filter(visible).filter((p) => norm(ptext(p) + " " + (p.course || "")).includes(q)).slice(0, 6);
-  const cms = D.communities.filter((c) => norm(c.name.en + " " + c.name.ar).includes(q));
+  const ppl = Object.keys(D.people).filter((id) => smatch(D.people[id].name.en + " " + D.people[id].name.ar + " " + L(D.people[id].title), q));
+  const ps = allPosts().filter(visible).filter((p) => smatch(ptext(p) + " " + (p.course || ""), q)).slice(0, 6);
+  const cms = D.communities.filter((c) => smatch(c.name.en + " " + c.name.ar, q));
   if (!cs.length && !chs.length && !fs.length && !ppl.length && !ps.length && !cms.length) return `<div class="empty">${illo("search")}<p>${t("search.none", { q: esc(SQ) })}</p></div>`;
   const sec = (title, n, body) => (n ? `<section style="margin-top:22px"><h3 style="margin-bottom:10px">${title} <span class="muted small">${n}</span></h3>${body}</section>` : "");
   return sec(t("search.courses"), cs.length, `<div class="cgrid">${cs.map((c) => ccard(c, ds)).join("")}</div>`)
@@ -1007,7 +1018,7 @@ function searchResults() {
 function searchView() {
   return `<div class="page-h"><div><h1>${t("search.title")}</h1></div></div>
     <div class="searchbox">${ic("search")}<label class="sr" for="q">${t("search.title")}</label><input class="input" id="q" type="search" autocomplete="off" placeholder="${esc(t("search.placeholder"))}" value="${esc(SQ)}"></div>
-    <div id="results">${searchResults()}</div>`;
+    <p class="note" style="margin-top:10px">${ic("info")}<span>${t("search.smart")}</span></p><div id="results">${searchResults()}</div>`;
 }
 
 /* ── privacy & settings ────────────────────────────────────────────────── */
@@ -1031,7 +1042,7 @@ function prefsView() {
   return `<div class="page-h"><div><h1>${t("set.title")}</h1></div></div>
     <div class="grid g-2">
       <section class="card"><h2>${t("set.appearance")}</h2><div class="radios" style="margin-top:14px">${["light", "dark", "system"].map((v) => radio("theme", v, t("theme." + v), S.theme, 'data-set="theme"')).join("")}${radio("theme", "time", t("look.time"), S.theme, 'data-set="theme"')}${radio("theme", "oled", t("look.oled"), S.theme, 'data-set="theme"')}</div>
-        <h3 class="sub-h">${t("look.accent")}</h3><div class="swatches" role="radiogroup" aria-label="${esc(t("look.accent"))}">${["dusk", "ocean", "teal", "rose"].map((v) => `<label class="sw-${v}" for="ac-${v}"><input type="radio" id="ac-${v}" name="accent" value="${v}" data-set="accent" ${S.accent === v ? "checked" : ""}><i></i><span>${t("look.accents." + v)}</span></label>`).join("")}</div>
+        <h3 class="sub-h">${t("look.accent")}</h3><div class="swatches" role="radiogroup" aria-label="${esc(t("look.accent"))}">${["blue", "steel", "cyan"].map((v) => `<label class="sw-${v}" for="ac-${v}"><input type="radio" id="ac-${v}" name="accent" value="${v}" data-set="accent" ${S.accent === v ? "checked" : ""}><i></i><span>${t("look.accents." + v)}</span></label>`).join("")}</div>
         <h3 class="sub-h">${t("look.size")}</h3><div class="radios">${["normal", "large"].map((v) => radio("fsize", v, t("look.sizes." + v), S.fontSize, 'data-set="fsize"')).join("")}</div>
         <p class="note" style="margin-top:12px">${ic("info")}<span>${t("look.uniTheme")}</span></p>
         <h2 style="margin-top:24px">${t("set.language")}</h2><p class="muted small" style="margin:4px 0 14px">${t("set.languageHint")}</p><div class="radios">${radio("lang", "ar", "العربية", S.lang, 'data-set="lang"')}${radio("lang", "en", "English", S.lang, 'data-set="lang"')}</div>
@@ -1046,6 +1057,7 @@ function prefsView() {
       <section class="card"><h2>${t("pwa.title")}</h2><p class="muted" style="margin:8px 0 14px">${t("pwa.b")}</p><div class="row-btns"><button class="btn primary" data-act="install">${ic("download")}${t("pwa.btn")}</button><button class="btn" data-act="notifperm">${ic("bell-ring")}${t("pwa.notif")}</button></div>
         <h2 style="margin-top:24px">${t("gest.title")}</h2><p class="muted small" style="margin-top:8px">${t("gest.b")}</p>
         <h2 style="margin-top:24px">${t("focus.toggle")}</h2><div class="switch"><label for="st-focus">${t("focus.onB")}</label><input class="tog" type="checkbox" id="st-focus" data-set="focus" ${S.focus ? "checked" : ""}></div></section>
+      ${easeCard()}
       <section class="card"><h2>${t("set.about")}</h2><p class="muted" style="margin-top:8px">${t("set.aboutB")}</p><p class="muted" style="margin-top:8px">${t("feed.demoNote")}</p></section>
       <section class="card"><h2>${t("set.reset")}</h2><p class="muted" style="margin:8px 0 14px">${t("set.resetB")}</p><button class="btn" data-act="reset">${ic("rotate-ccw")}${t("set.reset")}</button></section>
     </div>`;
@@ -1067,7 +1079,7 @@ function illo(kind) {
   const art = {
     empty: `<path d="M58 62l42-20 42 20-42 20z" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M58 62v30l42 20 42-20V62" stroke="var(--primary)" stroke-width="3" fill="var(--surface)"/><path d="M100 82v30" stroke="var(--primary)" stroke-width="3"/><path d="M58 62l-12 14 42 20 12-14M142 62l12 14-42 20-12-14" stroke="var(--primary)" stroke-width="3" fill="var(--surface2)"/>${spark(150, 30)}${spark(48, 36)}`,
     done: `<rect x="62" y="34" width="70" height="52" rx="10" fill="var(--surface2)" stroke="var(--primary)" stroke-width="3" transform="rotate(-8 97 60)"/><rect x="66" y="40" width="70" height="52" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M86 66l10 10 20-20" stroke="var(--ok)" stroke-width="5"/>${spark(150, 32)}${spark(46, 90)}<circle cx="156" cy="88" r="4" fill="var(--violet)" stroke="none"/><circle cx="50" cy="40" r="4" fill="var(--cyan)" stroke="none"/>`,
-    chat: `<rect x="44" y="34" width="76" height="46" rx="16" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M62 80l-6 14 18-14" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><rect x="88" y="62" width="68" height="40" rx="14" fill="var(--primary)" stroke="none"/><path d="M140 102l8 12-20-12" fill="var(--primary)" stroke="none"/><path d="M60 52h44M60 64h28" stroke="var(--muted)" stroke-width="3"/><path d="M102 80h40M102 90h22" stroke="#fff" stroke-width="3"/>${spark(160, 36)}`,
+    chat: `<rect x="44" y="34" width="76" height="46" rx="16" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M62 80l-6 14 18-14" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><rect x="88" y="62" width="68" height="40" rx="14" fill="var(--primary)" stroke="none"/><path d="M140 102l8 12-20-12" fill="var(--primary)" stroke="none"/><path d="M60 52h44M60 64h28" stroke="var(--muted)" stroke-width="3"/><path d="M102 80h40M102 90h22" stroke="#FFFFFF" stroke-width="3"/>${spark(160, 36)}`,
     path: `<path d="M34 100C70 100 60 52 100 52s34-30 66-30" stroke="var(--primary)" stroke-width="3" stroke-dasharray="2 9"/><circle cx="34" cy="100" r="9" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><circle cx="100" cy="52" r="9" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M160 22v-14l18 7-18 7" fill="var(--cyan)" stroke="var(--cyan)" stroke-width="2"/><path d="M160 8v30" stroke="var(--primary)" stroke-width="3"/><circle cx="34" cy="100" r="3" fill="var(--primary)" stroke="none"/>`,
     calm: `<path d="M128 26a26 26 0 1 0 22 40 22 22 0 0 1-22-40z" fill="var(--cyan)" stroke="none" opacity=".9"/><rect x="56" y="84" width="88" height="12" rx="3" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><rect x="62" y="72" width="76" height="12" rx="3" fill="var(--surface2)" stroke="var(--primary)" stroke-width="3"/><rect x="68" y="60" width="64" height="12" rx="3" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><circle cx="60" cy="34" r="2.5" fill="var(--primary)" stroke="none"/><circle cx="80" cy="22" r="2" fill="var(--violet)" stroke="none"/>${spark(42, 54)}`,
     search: `<circle cx="92" cy="60" r="28" fill="var(--surface)" stroke="var(--primary)" stroke-width="4"/><path d="M112 80l26 26" stroke="var(--primary)" stroke-width="8"/><path d="M80 52a14 14 0 0 1 14-8" stroke="var(--cyan)" stroke-width="4"/>${spark(152, 32)}${spark(50, 96)}`
@@ -1088,11 +1100,12 @@ function sound(kind) {
       o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + 0.4); });
   } catch {}
 }
-function celebrate(msg) {
+function celebrate(msg, big) {
   if (msg) toast(msg);
+  if (big) flourish(msg);
   haptic(25); sound("win");
   if (reduced()) return;
-  const box = document.createElement("div"), cols = ["var(--primary)", "var(--cyan)", "var(--violet)", "#FFC94D", "var(--ok)"];
+  const box = document.createElement("div"), cols = ["var(--primary)", "var(--cyan)", "var(--violet)", "#E3F1F8", "var(--ok)"];
   box.className = "confetti"; box.setAttribute("aria-hidden", "true");
   box.innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}vw;--d:${(Math.random() * 0.45).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;--s:${(0.7 + Math.random() * 0.8).toFixed(2)};--c:${cols[i % cols.length]}"></i>`).join("");
   document.body.appendChild(box); setTimeout(() => box.remove(), 2400);
@@ -1124,32 +1137,24 @@ function applyDigits(root = app) {
 function sky() { const h = new Date().getHours(); return h >= 5 && h < 12 ? "morning" : h < 17 && h >= 12 ? "day" : h >= 17 && h < 20 ? "evening" : "night"; }
 function helloBand(sub) {
   const k = sky(), sea = S.season !== "none" ? `<span class="season-b">${ic({ exam: "book-open-check", grad: "graduation-cap", ramadan: "moon-star" }[S.season])}${t("season.badge." + S.season)}</span>` : "";
-  const deco = { morning: `<span class="sun"></span>`, day: `<span class="sun hi"></span><span class="cloud c1"></span>`, evening: `<span class="sun low"></span>`, night: `<span class="moon"></span>${[12, 28, 46, 64, 80, 90].map((x, i) => `<i class="star" style="--x:${x}%;--y:${18 + ((i * 37) % 60)}%;--d:${i * 0.4}s"></i>`).join("")}` }[S.season === "ramadan" ? "night" : k];
+  const deco = { morning: `<span class="sun"></span>`, day: `<span class="beam"></span><span class="sun hi"></span><span class="cloud c1"></span>`, evening: `<span class="sun low"></span>`, night: `<span class="moon"></span>${[12, 28, 46, 64, 80, 90].map((x, i) => `<i class="star" style="--x:${x}%;--y:${18 + ((i * 37) % 60)}%;--d:${i * 0.4}s"></i>`).join("")}` }[S.season === "ramadan" ? "night" : k];
   return `<section class="hello sky sky-${S.season === "ramadan" ? "night" : k}"><div class="sky-deco" aria-hidden="true">${deco}${S.season === "ramadan" ? `<span class="lantern">${ic("lamp")}</span>` : ""}<svg class="sky-path" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 50C90 50 110 14 200 14s120 30 200 18" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/></svg></div>
     <div class="sky-t"><div class="sky-top">${sea}<button class="btn icon sm sky-btn" data-act="homecfg" aria-label="${esc(t("homecfg.title"))}">${ic("sliders-horizontal")}</button></div><h1>${t("greet." + k, { name: esc(S.name) })}</h1><p>${sub}</p></div></section>`;
 }
 
 /* private weekly activity chart */
-function weekCard() {
-  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
-  const vals = days.map((d) => S.act[dayKey(d)] || 0), max = Math.max(...vals, 4), total = vals.reduce((a, b) => a + b, 0);
-  return `<section class="card week"><div class="card-h"><h2>${t("week.title")}</h2><span class="trust">${ic("lock")}${t("week.private")}</span></div>
-    <div class="wbars" role="img" aria-label="${esc(t("week.aria", { n: total }))}">${days.map((d, i) => `<div class="wb ${i === 6 ? "today" : ""} ${vals[i] ? "on" : ""}"><span class="wv" style="--v:${vals[i] / max}"><b>${vals[i] || ""}</b></span><small>${fmtDate(d, { weekday: "narrow" })}</small></div>`).join("")}</div>
-    <p class="muted small">${total ? t("week.sum", { n: total }) : t("week.none")}</p></section>`;
-}
-
 /* shareable achievement image (drawn in the browser) */
 async function shareAch(a) {
   try { await document.fonts?.ready; } catch {}
   const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d"), css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, v("--primaryHi") || "#7A5CFF"); g.addColorStop(1, v("--primaryDeep") || "#3B22C9");
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, v("--primaryHi") || "#3A5C8C"); g.addColorStop(1, v("--primaryDeep") || "#24428F");
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   const r = x.createRadialGradient(W * 0.85, H * 0.15, 10, W * 0.85, H * 0.15, 420); r.addColorStop(0, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)");
   x.fillStyle = r; x.fillRect(0, 0, W, H);
   x.strokeStyle = "rgba(255,255,255,.45)"; x.lineWidth = 4; x.setLineDash([4, 16]); x.lineCap = "round";
   x.beginPath(); x.moveTo(60, 560); x.bezierCurveTo(360, 560, 420, 470, 640, 470); x.bezierCurveTo(860, 470, 980, 420, 1140, 420); x.stroke(); x.setLineDash([]);
-  const rtl = ar(), X = rtl ? W - 80 : 80; x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left"; x.fillStyle = "#fff";
+  const rtl = ar(), X = rtl ? W - 80 : 80; x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left"; x.fillStyle = "#FFFFFF";
   const font = (w, s) => `${w} ${s}px "Readex Pro", "IBM Plex Sans Arabic", Inter, sans-serif`;
   x.font = font(700, 34); x.fillText("UNYDE", X, 100);
   x.font = font(500, 30); x.globalAlpha = 0.85; x.fillText(t("comp.kinds." + a.kind), X, 190); x.globalAlpha = 1;
@@ -1164,9 +1169,9 @@ async function shareAch(a) {
 }
 
 /* home layout settings */
-const HOMEW = ["stories", "tools", "progress", "week", "day", "comms"];
+const HOMEW = ["continue", "today", "stories", "tools", "progress", "week", "day", "comms"];
 function homeCfgModal() {
-  const order = S.home.order, row = (k, i) => `<div class="hcfg"><span class="grow">${ic({ stories: "circle-dot", tools: "sparkle", progress: "pie-chart", week: "bar-chart-3", day: "calendar-clock", comms: "users-round" }[k])}${t("homecfg.w." + k)}</span>
+  const order = S.home.order, row = (k, i) => `<div class="hcfg"><span class="grow">${ic({ continue: "history", today: "list-checks", stories: "circle-dot", tools: "sparkle", progress: "pie-chart", week: "bar-chart-3", day: "calendar-clock", comms: "users-round" }[k])}${t("homecfg.w." + k)}</span>
       <button class="btn icon sm ghost" data-act="hmove" data-arg="${k}|-1" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("homecfg.up"))}">${ic("arrow-up")}</button><button class="btn icon sm ghost" data-act="hmove" data-arg="${k}|1" ${i === order.length - 1 ? "disabled" : ""} aria-label="${esc(t("homecfg.down"))}">${ic("arrow-down")}</button>
       <input class="tog" type="checkbox" data-hshow="${k}" ${S.home.hide.includes(k) ? "" : "checked"} aria-label="${esc(t("homecfg.show", { w: t("homecfg.w." + k) }))}"></div>`;
   return `<div class="modal" data-act="closemodal"><div class="sheet md" role="dialog" aria-modal="true" aria-labelledby="hc-t" data-stop="1"><div class="sheet-h"><div class="grow"><b id="hc-t">${t("homecfg.title")}</b><small>${t("homecfg.sub")}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
@@ -1187,7 +1192,7 @@ function splash() {
   let seen = false; try { seen = !!sessionStorage.getItem("unyde-splash"); sessionStorage.setItem("unyde-splash", "1"); } catch {}
   if (seen || reduced()) return;
   const el = document.createElement("div"); el.className = "splash"; el.setAttribute("aria-hidden", "true");
-  el.innerHTML = `<div class="sp-in"><span class="sp-logo">${LOGO_()}</span><b>${"UNYDE".split("").map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("")}</b><svg viewBox="0 0 240 30" class="sp-path"><path d="M4 22C60 22 70 6 120 6s70 16 116 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>`;
+  el.innerHTML = `${orb()}<div class="sp-in"><span class="sp-logo">${LOGO_()}</span><b>${"UNYDE".split("").map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("")}</b><svg viewBox="0 0 240 30" class="sp-path"><path d="M4 22C60 22 70 6 120 6s70 16 116 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>`;
   document.body.appendChild(el); setTimeout(() => el.classList.add("out"), 950); setTimeout(() => el.remove(), 1500);
 }
 
@@ -1204,9 +1209,419 @@ function act3(a, arg, c, x) {
   return false;
 }
 
+/* ── v5: usability, aesthetics, experience and value additions ─────────── */
+const CCOLS = ["#63A7D4", "#3A5C8C", "#24428F", "#63A7D4", "#3A5C8C"];
+const courseCol = (c) => CCOLS[hashN(c + "col") % CCOLS.length];
+const AVP = [["#3A5C8C", "#24428F"], ["#63A7D4", "#24428F"], ["#24428F", "#02060A"], ["#63A7D4", "#3A5C8C"], ["#3A5C8C", "#13263B"], ["#E3F1F8", "#3A5C8C"]];
+const avCols = (id) => { const [a, b] = AVP[hashN(id + "pal") % AVP.length]; return `--a1:${a};--a2:${b}`; };
+const orb = (n = 12) => `<div class="orb" aria-hidden="true"><div class="orb-in">${Array.from({ length: n }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div></div>`;
+
+/* 3D tilt for cards and a parallax hero (pointer only, skipped with reduced motion) */
+const TILT = ".tool, .ccard, .bdg-c, .career, .cont, .stat, .mentor, .prog, .ev, .listing, .room-c";
+let TEL = null;
+document.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || reduced()) return;
+  const h = e.target.closest(".hello.sky");
+  if (h) { const r = h.getBoundingClientRect(); h.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); h.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); }
+  const el = e.target.closest(TILT);
+  if (TEL && TEL !== el) { TEL.classList.remove("tilting"); TEL.style.removeProperty("--rx"); TEL.style.removeProperty("--ry"); TEL = null; }
+  if (!el) return;
+  const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, k = Math.min(10, 2400 / Math.max(r.width, 120));
+  el.classList.add("tilt", "tilting"); el.style.setProperty("--ry", ((x - 0.5) * k).toFixed(2) + "deg"); el.style.setProperty("--rx", ((0.5 - y) * k).toFixed(2) + "deg"); el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%"); TEL = el;
+}, { passive: true });
+document.addEventListener("pointerleave", () => { if (TEL) { TEL.classList.remove("tilting"); TEL.style.removeProperty("--rx"); TEL.style.removeProperty("--ry"); TEL = null; } }, true);
+
+/* activity: every real action is counted by kind, for the week chart, badges and the recap */
+function markDay(kind) {
+  const k = dayKey(); S.act[k] = (S.act[k] || 0) + 1; if (!S.days.includes(k)) S.days.push(k);
+  if (kind) S.cnt[kind] = (S.cnt[kind] || 0) + 1;
+  save(); setTimeout(newBadges, 0);
+}
+
+/* continue where you left off */
+function trackLast(r) {
+  if (!S.entered || S.role !== "student") return;
+  const h = location.hash.slice(1);
+  if (["course", "room", "cards", "path"].includes(r.v) && S.last?.h !== h) { S.last = { h, ts: Date.now() }; save(); }
+}
+function lastLabel(h) {
+  let m = h.match(/^course-([a-z]+\d+)(?:-(\w+))?$/);
+  if (m) { const c = m[1].toUpperCase(); if (!C[c] || !inPlan(c)) return null; const tab = m[2] || "ai"; return { icon: courseIcon(c), t: cname(c), s: `${c} · ${tab === "exam" ? t("exam.tab") : t("course." + tab)}` }; }
+  if ((m = h.match(/^r-(\w+)$/))) { const r = roomsAll().find((x) => x.id === m[1]); return r ? { icon: "timer", t: roomTitle(r), s: t("rooms.title") } : null; }
+  if (h === "cards") return { icon: "layers", t: t("nav.cards"), s: t("cards.sub") };
+  if (h === "path") return { icon: "route", t: t("nav.path"), s: t("path.sub") };
+  return null;
+}
+function continueCard() {
+  if (!S.last || location.hash.slice(1) === S.last.h) return "";
+  const l = lastLabel(S.last.h); if (!l) return "";
+  return `<a class="card cont" href="#${S.last.h}"><span class="cont-ic">${ic(l.icon)}</span><span class="tx"><small>${t("cont.title")} · ${ago((Date.now() - S.last.ts) / 36e5)}</small><b>${esc(l.t)}</b><span class="muted small">${esc(l.s)}</span></span><span class="btn sm primary">${t("cont.go")}${ic(ar() ? "arrow-left" : "arrow-right")}</span></a>`;
+}
+
+/* today's plan: three small things, chosen once a day */
+function taskFor(id) {
+  if (id === "cards") { const n = cardQueue("all").queue.length; return { icon: "layers", text: t("today.cards", { n: Math.min(Math.max(n, 1), 10) }), href: "#cards" }; }
+  let m = id.match(/^dl-(\w+)$/);
+  if (m) { const d = D.deadlines.find((x) => x.code === m[1]); return d && { icon: "calendar-clock", text: t("today.dl", { t: L(d), n: d.inDays }), href: `#course-${lc(d.code)}-exam` }; }
+  if ((m = id.match(/^ex-(\w+)-(\d+)$/))) return { icon: "list-checks", text: t("today.review", { ch: chname(m[1], +m[2]), c: m[1] }), href: `#course-${lc(m[1])}-exam` };
+  if ((m = id.match(/^pr-(\w+)$/))) return { icon: "target", text: t("today.practice", { c: cname(m[1]) }), href: `#course-${lc(m[1])}-practice` };
+  if (id === "room") return { icon: "timer", text: t("today.room"), href: "#rooms" };
+  if ((m = id.match(/^ai-(\w+)$/))) return { icon: "sparkles", text: t("today.ask", { c: cname(m[1]) }), href: `#course-${lc(m[1])}` };
+  return null;
+}
+function todayPlan() {
+  const k = dayKey();
+  if (S.todayPlan?.d !== k || !S.todayPlan.ids?.length) {
+    const cs = current(), ids = [];
+    if (cardQueue("all").queue.length) ids.push("cards");
+    const dl = D.deadlines.filter((d) => cs.includes(d.code)).sort((a, b) => a.inDays - b.inDays)[0];
+    if (dl) { ids.push("dl-" + dl.code); const ex = S.exam[dl.code]?.chs || [], i = C[dl.code].ch.findIndex((_, j) => !ex.includes(j)); if (i >= 0) ids.push(`ex-${dl.code}-${i}`); }
+    const pr = cs.find((c) => D.questions[c] && (!dl || c !== dl.code)) || cs.find((c) => D.questions[c]); if (pr) ids.push("pr-" + pr);
+    ids.push("room"); if (cs[0]) ids.push("ai-" + cs[0]);
+    S.todayPlan = { d: k, ids: [...new Set(ids)].filter((id) => taskFor(id)).slice(0, 3), done: [] }; save();
+  }
+  return S.todayPlan;
+}
+function todayCard() {
+  const p = todayPlan(), n = p.done.length, all = p.ids.length;
+  return `<section class="card today"><div class="card-h"><div><h2>${t("today.title")}</h2><p class="muted small">${t("today.sub")}</p></div><span class="tdone ${n === all ? "all" : ""}">${n}/${all}</span></div>
+    <ul class="tlist">${p.ids.map((id) => { const x = taskFor(id); if (!x) return ""; const d = p.done.includes(id); return `<li class="${d ? "done" : ""}"><label class="tchk"><input type="checkbox" data-today="${id}" ${d ? "checked" : ""}><span class="sr">${t("today.mark")}</span></label><span class="t-ic">${ic(x.icon)}</span><a href="${x.href}">${esc(x.text)}</a></li>`; }).join("")}</ul>
+    ${n === all ? `<p class="note ok">${ic("party-popper")}<span>${t("today.done")}</span></p>` : ""}</section>`;
+}
+
+/* exam is close: a gentle prompt, never automatic */
+function examSoon() {
+  if (S.role !== "student") return "";
+  const cs = current(), d = D.deadlines.filter((x) => cs.includes(x.code) && x.inDays <= 5 && /quiz|exam|midterm|final/i.test(x.en) && S.examDismiss[x.code] !== dayKey()).sort((a, b) => a.inDays - b.inDays)[0];
+  if (!d) return "";
+  return `<div class="callout exam-soon">${ic("alarm-clock")}<span><b>${t("examSoon.t", { t: L(d), n: d.inDays })}</b> ${esc(cname(d.code))}</span><a class="btn sm primary" href="#course-${lc(d.code)}-exam">${t("examSoon.go")}</a><button class="btn icon sm ghost" data-act="exdismiss" data-arg="${d.code}" aria-label="${esc(t("examSoon.hide"))}">${ic("x")}</button></div>`;
+}
+
+/* weekly goal inside "Your week" */
+const activeDays7 = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return S.act[dayKey(d)] ? 1 : 0; }).reduce((a, b) => a + b, 0);
+function weekCard() {
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
+  const vals = days.map((d) => S.act[dayKey(d)] || 0), max = Math.max(...vals, 4), total = vals.reduce((a, b) => a + b, 0);
+  const n = activeDays7(), g = S.goal, met = n >= g;
+  return `<section class="card week"><div class="card-h"><h2>${t("week.title")}</h2><span class="trust">${ic("lock")}${t("week.private")}</span></div>
+    <div class="wbars" role="img" aria-label="${esc(t("week.aria", { n: total }))}">${days.map((d, i) => `<div class="wb ${i === 6 ? "today" : ""} ${vals[i] ? "on" : ""}"><span class="wv" style="--v:${vals[i] / max}"><b>${vals[i] || ""}</b></span><small>${fmtDate(d, { weekday: "narrow" })}</small></div>`).join("")}</div>
+    <p class="muted small">${total ? t("week.sum", { n: total }) : t("week.none")}</p>
+    <div class="goal"><div class="goal-h"><b>${t("goal.title")}</b><div class="seg sm" role="group" aria-label="${esc(t("goal.pick"))}">${[3, 5, 7].map((x) => `<button data-act="goal" data-arg="${x}" aria-pressed="${g === x}">${t("goal.days", { n: x })}</button>`).join("")}</div></div>
+      <div class="gbar" role="img" aria-label="${esc(t("goal.prog", { n, g }))}"><i style="width:${Math.min(100, (n / g) * 100)}%"></i></div>
+      <small class="${met ? "ok" : "muted"}">${met ? t("goal.met") : t("goal.prog", { n, g })}</small></div></section>`;
+}
+
+/* smarter search: tolerant of spelling, spaces in codes, and Arabic typed in Latin letters */
+const SK = { "ق": "q", "ء": "q", "أ": "q", "إ": "q", "ئ": "q", "ؤ": "q", "ح": "h", "ه": "h", "ة": "h", "خ": "x", "ع": "3", "غ": "g", "ث": "s", "س": "s", "ص": "s", "ت": "t", "ط": "t", "د": "d", "ض": "d", "ذ": "d", "ظ": "d", "ز": "z", "ك": "k", "ج": "j", "ش": "c", "ب": "b", "ف": "f", "ر": "r", "ل": "l", "م": "m", "ن": "n" };
+function skel(s) {
+  let x = norm(s).replace(/sh/g, "c").replace(/kh/g, "x").replace(/gh/g, "g").replace(/th/g, "s").replace(/dh/g, "d").replace(/ph/g, "f").replace(/ck/g, "k");
+  return [...x].map((ch) => SK[ch] ?? ({ 2: "q", 7: "h", 5: "x", 9: "s", 6: "t", 8: "g", q: "q", c: "k", p: "b", v: "f", g: "j", x: "ks" }[ch] ?? (/[a-z3]/.test(ch) && !/[aeiouwy]/.test(ch) ? ch : ch === " " ? " " : ""))).join("").replace(/\s+/g, " ").trim();
+}
+function smatch(h, q) {
+  const H = norm(h);
+  if (H.includes(q)) return true;
+  const q2 = q.replace(/\s+/g, ""); if (q2.length >= 3 && H.replace(/\s+/g, "").includes(q2)) return true;
+  const sq = skel(q).replace(/\s+/g, ""); if (sq.length < 3) return false;
+  const sh = skel(h); return sh.replace(/\s+/g, "").includes(sq) || sh.split(" ").some((w) => w.length >= sq.length && lev(w.slice(0, sq.length), sq) <= (sq.length >= 5 ? 1 : 0));
+}
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+
+/* undo after actions that remove something */
+const UNDOA = { delpost: "post.deleted", hide: "post.hidden", rmlist: "undo.listing", tdel: "undo.task", rate: "undo.card" };
+function undoToast(msg, before) {
+  document.querySelector(".toast")?.remove();
+  const el = document.createElement("div"); el.className = "toast has-act"; el.setAttribute("role", "status");
+  el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="toast-undo">${ic("undo-2")}${esc(t("undo.btn"))}</button>`;
+  el.querySelector("button").addEventListener("click", (e) => { e.stopPropagation(); S = load(JSON.parse(before)); save(); el.remove(); render(); toast(t("undo.done")); });
+  document.body.appendChild(el); window.lucide?.createIcons?.(); setTimeout(() => el.remove(), 6500);
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]"), k = el && UNDOA[el.dataset.act]; if (!k) return;
+  const before = JSON.stringify(S); setTimeout(() => { if (JSON.stringify(S) !== before) undoToast(t(k), before); }, 0);
+}, true);
+
+/* quiet hours and a daily digest */
+function inQuiet(d = new Date()) {
+  if (!S.quiet.on) return false;
+  const m = d.getHours() * 60 + d.getMinutes(), a = toMin(S.quiet.from), b = toMin(S.quiet.to);
+  return a <= b ? m >= a && m < b : m >= a || m < b;
+}
+function digestHTML(list) {
+  const kinds = {}; for (const n of list.filter((x) => !S.read.includes(x.id))) { const k = n.conv ? "msg" : n.post ? "ans" : n.ev ? "ev" : "course"; kinds[k] = (kinds[k] || 0) + 1; }
+  const parts = Object.entries(kinds).map(([k, v]) => t("digest." + k, { n: v }));
+  return `<div class="digest">${ic("inbox")}<span><b>${t("digest.title")}</b>${parts.length ? parts.join(" · ") : t("digest.none")}</span></div>`;
+}
+
+/* voice input (off until turned on; the browser does the recognition) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let REC = null;
+const micBtn = (target) => (S.voice && SR ? `<button type="button" class="btn icon ghost mic ${REC?.target === target ? "on" : ""}" data-act="mic" data-arg="${target}" aria-pressed="${REC?.target === target}" aria-label="${esc(t("voice.btn"))}">${ic("mic")}</button>` : "");
+function mic(target) {
+  if (REC) { const same = REC.target === target; try { REC.r.stop(); } catch {} REC = null; render(); if (same) return; }
+  const r = new SR(); r.lang = ar() ? "ar-JO" : "en-GB"; r.interimResults = false; r.maxAlternatives = 1;
+  r.onresult = (ev) => { const said = ev.results[0][0].transcript, el = document.getElementById(target); if (!el) return; el.value = (el.value ? el.value + " " : "") + said; el.dispatchEvent(new Event("input", { bubbles: true })); el.focus(); };
+  r.onerror = () => toast(t("voice.err"));
+  r.onend = () => { REC = null; render(); const el = document.getElementById(target); if (el) { el.focus(); el.setSelectionRange?.(el.value.length, el.value.length); } };
+  REC = { r, target }; try { r.start(); toast(t("voice.listen")); } catch { REC = null; toast(t("voice.err")); } render();
+}
+
+/* readable font, loaded only when asked */
+function lazyFont(id, href) { if (document.getElementById(id)) return; const l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); }
+const FONT_READ = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap";
+const FONT_RUQAA = "https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap";
+
+/* keyboard shortcuts */
+let GPEND = 0;
+const KEYS = [["?", "keys.help"], ["/", "keys.search"], ["n", "keys.new"], ["g h", "keys.home"], ["g c", "keys.courses"], ["g p", "keys.plan"], ["g m", "keys.msgs"], ["g t", "keys.today"], ["Ctrl K", "keys.cmd"], ["Esc", "keys.close"]];
+const keysModal = () => dialog("ky", t("keys.title"), `<dl class="keys">${KEYS.map(([k, l]) => `<div><dt>${k.split(" ").map((x) => `<kbd>${x}</kbd>`).join(" ")}</dt><dd>${t(l)}</dd></div>`).join("")}</dl>`, `<button class="btn primary" data-act="closemodal">${t("course.close")}</button>`);
+document.addEventListener("keydown", (e) => {
+  if (!S.entered || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable]") || (MODAL && MODAL.kind !== "keys")) return;
+  const k = e.key.toLowerCase();
+  if (Date.now() - GPEND < 900) { GPEND = 0; const to = { h: homeRoute(), c: "courses", p: "plan", m: "messages", t: "home" }[k]; if (to) { e.preventDefault(); go(to); } return; }
+  if (k === "g") { GPEND = Date.now(); return; }
+  if (e.key === "?") { e.preventDefault(); MODAL = MODAL?.kind === "keys" ? null : { kind: "keys" }; render(); return; }
+  if (k === "/") { e.preventDefault(); go("search"); setTimeout(() => document.getElementById("q")?.focus(), 60); return; }
+  if (k === "n" && S.role !== "uni") { e.preventDefault(); openCompose(S.role === "prof" ? "announcement" : "post", "", ""); }
+});
+
+/* course cover art, made from the course code */
+function courseArt(c) {
+  const n = hashN(c + "art"), rnd = (i) => ((n >> (i % 24)) & 255) / 255;
+  const arcs = Array.from({ length: 5 }, (_, i) => `<circle cx="${480 + rnd(i) * 90}" cy="${30 + rnd(i + 3) * 60}" r="${30 + i * 22}" fill="none" stroke="url(#ca-${c})" stroke-width="${1 + (i % 2)}" opacity="${0.75 - i * 0.12}"/>`).join("");
+  const dots = Array.from({ length: 18 }, (_, i) => `<circle cx="${20 + i * 26}" cy="${96 - Math.sin(i / 2.4 + rnd(i)) * 18}" r="${i % 4 ? 1.6 : 3}" fill="url(#ca-${c})"/>`).join("");
+  return `<svg class="c-art" viewBox="0 0 600 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="ca-${c}" x1="0" x2="1"><stop offset="0" stop-color="${courseCol(c)}"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient></defs>${arcs}${dots}<path d="M0 104C140 104 170 70 300 70s190 26 300 14" fill="none" stroke="url(#ca-${c})" stroke-width="1.5" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`;
+}
+
+/* ambient sound for study rooms (made in the browser, nothing is downloaded) */
+let AMB = null;
+function ambient(kind) {
+  if (AMB) { try { AMB.nodes.forEach((n) => n.stop?.()); AMB.ctx.close(); } catch {} AMB = null; }
+  if (!kind || kind === "off") { render(); return; }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(), len = ctx.sampleRate * 3, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; } else d[i] = w; }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const f = ctx.createBiquadFilter(), g = ctx.createGain(); g.gain.value = kind === "rain" ? 0.08 : kind === "waves" ? 0.12 : 0.22;
+  f.type = kind === "rain" ? "highpass" : "lowpass"; f.frequency.value = kind === "rain" ? 900 : kind === "waves" ? 600 : 400;
+  src.connect(f).connect(g).connect(ctx.destination); const nodes = [src];
+  if (kind === "waves") { const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.12; lg.gain.value = 0.1; lfo.connect(lg).connect(g.gain); lfo.start(); nodes.push(lfo); }
+  src.start(); AMB = { kind, ctx, nodes }; render();
+}
+const ambientRow = () => `<div class="amb"><b>${ic("headphones")}${t("amb.title")}</b><div class="seg sm" role="group" aria-label="${esc(t("amb.title"))}">${["off", "rain", "brown", "waves"].map((k) => `<button data-act="amb" data-arg="${k}" aria-pressed="${(AMB?.kind || "off") === k}">${t("amb." + k)}</button>`).join("")}</div></div>`;
+addEventListener("hashchange", () => { if (AMB && !location.hash.startsWith("#r-")) ambient("off"); });
+
+/* app icon style (inside the app and the browser tab) */
+function setFavicon() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#63A7D4"/><stop offset="1" stop-color="#E3F1F8"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="${S.icon === "light" ? "#FFFFFF" : "#02060A"}"/><path d="M12.5 11v9.5a7.5 7.5 0 0 0 15 0V11" fill="none" stroke="${S.icon === "mono" ? "#FFFFFF" : S.icon === "light" ? "#02060A" : "url(#g)"}" stroke-width="4.2" stroke-linecap="round"/></svg>`;
+  let l = document.querySelector('link[rel="icon"]'); if (!l) { l = document.createElement("link"); l.rel = "icon"; document.head.appendChild(l); }
+  l.href = "data:image/svg+xml," + encodeURIComponent(svg);
+}
+
+/* private badges */
+const BADGES = [
+  ["tutor1", "sparkles", () => S.cnt.tutor >= 1], ["tutor10", "message-circle-question", () => S.cnt.tutor >= 10],
+  ["cards10", "layers", () => S.cnt.cards >= 10], ["cards100", "library", () => S.cnt.cards >= 100],
+  ["practice20", "target", () => S.cnt.practice >= 20], ["room1", "timer", () => S.cnt.room >= 1], ["room10", "hourglass", () => S.cnt.room >= 10],
+  ["exam", "list-checks", () => Object.entries(S.exam).some(([c, e]) => C[c] && e.chs.length === C[c].ch.length)],
+  ["post1", "message-square-heart", () => S.cnt.post >= 1], ["streak3", "flame", () => streak() >= 3], ["streak7", "flame-kindling", () => streak() >= 7],
+  ["half", "milestone", () => { const s = stats(); return s.doneCr >= s.total / 2; }], ["goal", "flag", () => Object.keys(S.goalMet).length > 0], ["today", "check-check", () => S.cnt.today >= 1]
+];
+function newBadges(silent) {
+  if (S.role !== "student" || !S.entered) return;
+  const got = BADGES.filter(([id, , ok]) => !S.badges[id] && ok()); if (!got.length) return;
+  for (const [id] of got) S.badges[id] = Date.now(); save();
+  if (!silent) celebrate(t("badge.unlocked", { b: t("badge.n." + got[0][0]) }), true);
+}
+function badgeArt(icon, on) { return `<span class="bdg ${on ? "on" : ""}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bg-${icon}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--primary)"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient></defs><path d="M50 4l40 23v46L50 96 10 73V27z" fill="${on ? "url(#bg-" + icon + ")" : "none"}" stroke="${on ? "url(#bg-" + icon + ")" : "var(--line)"}" stroke-width="3" ${on ? "" : 'stroke-dasharray="6 6"'}/></svg>${ic(icon)}</span>`; }
+function badgesView() {
+  const n = Object.keys(S.badges).length;
+  return `<div class="page-h"><div><h1>${t("badge.title")}</h1><p>${t("badge.sub", { n, all: BADGES.length })}</p></div>${trust("self", t("week.private"))}</div>
+    <div class="badges">${BADGES.map(([id, icon]) => { const on = !!S.badges[id]; return `<div class="card bdg-c ${on ? "on" : ""}">${badgeArt(icon, on)}<b>${t("badge.n." + id)}</b><small>${on ? t("badge.on", { d: fmtDate(new Date(S.badges[id])) }) : t("badge.h." + id)}</small>${on ? `<span class="stars" aria-hidden="true">${ic("star")}</span>` : ""}</div>`; }).join("")}</div>
+    <p class="note" style="margin-top:16px">${ic("lock")}<span>${t("badge.note")}</span></p>`;
+}
+
+/* semester recap: a short private story */
+let RECAP = 0;
+function recapData() {
+  const ds = doneSet(), courseN = {};
+  for (const [k, v] of Object.entries(S.askN)) { const c = k.split("~")[0]; courseN[c] = (courseN[c] || 0) + v; }
+  const top = Object.entries(courseN).sort((a, b) => b[1] - a[1])[0]?.[0];
+  return { days: S.days.length, tutor: S.cnt.tutor || 0, cards: S.cnt.cards || 0, practice: S.cnt.practice || 0, mins: (S.cnt.room || 0) * 25, top, badges: Object.keys(S.badges).length, done: spec().courses.filter((c) => ds.has(c)).length, all: spec().courses.length };
+}
+function recapView() {
+  const d = recapData(), slides = [
+    ["sparkles", t("recap.s1t", { name: esc(S.name.split(" ")[0]) }), t("recap.s1b")],
+    ["calendar-check", t("recap.days", { n: d.days }), d.days ? t("recap.daysB") : t("recap.zero")],
+    ["brain", t("recap.learn", { a: d.tutor, b: d.cards, c: d.practice }), t("recap.learnB")],
+    ["timer", t("recap.mins", { n: d.mins }), d.top ? t("recap.top", { c: esc(cname(d.top)) }) : t("recap.noTop")],
+    ["award", t("recap.badges", { n: d.badges }), t("recap.plan", { n: d.done, all: d.all })]
+  ], i = Math.min(RECAP, slides.length - 1), [icon, h, b] = slides[i];
+  return `<div class="recap"><div class="rc-bars">${slides.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="rc-slide" aria-live="polite"><span class="rc-ic">${ic(icon)}</span><h1>${h}</h1><p>${b}</p></div>
+    <div class="rc-nav"><button class="btn" data-act="recap" data-arg="-1" ${i === 0 ? "disabled" : ""}>${ic(ar() ? "arrow-right" : "arrow-left")}${t("recap.prev")}</button>${i < slides.length - 1 ? `<button class="btn primary" data-act="recap" data-arg="1">${t("recap.next")}${ic(ar() ? "arrow-left" : "arrow-right")}</button>` : `<button class="btn primary" data-act="recapimg">${ic("image-down")}${t("recap.save")}</button>`}</div>
+    <p class="note">${ic("lock")}<span>${t("recap.note")}</span></p></div>`;
+}
+async function recapImage() {
+  try { await document.fonts?.ready; } catch {}
+  const d = recapData(), W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  x.fillStyle = "#02060A"; x.fillRect(0, 0, W, H);
+  const r = x.createRadialGradient(W * 0.8, 0, 10, W * 0.8, 0, 900); r.addColorStop(0, "rgba(99,167,212,.28)"); r.addColorStop(1, "rgba(99,167,212,0)"); x.fillStyle = r; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(80, 0, W - 80, 0); g.addColorStop(0, "#E3F1F8"); g.addColorStop(1, "#63A7D4");
+  const rtl = ar(), X = rtl ? W - 90 : 90; x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left";
+  const font = (w, s) => `${w} ${s}px Jost, "Readex Pro", "IBM Plex Sans Arabic", sans-serif`;
+  x.fillStyle = "#FFFFFF"; x.font = font(300, 40); x.textAlign = "center"; x.direction = "ltr"; x.fillText("U N Y D E", W / 2, 130); x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left";
+  x.fillStyle = g; x.fillRect(90, 180, W - 180, 4);
+  x.fillStyle = "#FFFFFF"; x.font = font(500, 64); x.fillText(t("recap.imgT"), X, 300);
+  const rows = [[d.days, t("recap.kDays")], [d.tutor, t("recap.kTutor")], [d.cards, t("recap.kCards")], [d.practice, t("recap.kPractice")], [d.mins, t("recap.kMins")], [d.badges, t("recap.kBadges")]];
+  rows.forEach(([v, l], i) => { const y = 440 + i * 130; x.fillStyle = g; x.font = font(600, 84); x.fillText(String(v), X, y); x.fillStyle = "#63A7D4"; x.font = font(400, 34); x.fillText(l, rtl ? X - 220 : X + 220, y - 10); });
+  x.fillStyle = "#63A7D4"; x.font = font(400, 28); x.fillText(t("recap.imgFoot"), X, H - 90);
+  cv.toBlob((b) => { if (!b) { toast(t("share.fail")); return; } const u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = "unyde-semester.png"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); toast(t("share.done")); }, "image/png");
+}
+
+/* "this helped me" on answers to your own question (no public count) */
+const helpedBtn = (p, cm) => (p.type === "question" && p.by === myId() && cm.by !== myId() ? `<button class="link ${S.helped[cm.id] ? "on" : ""}" data-act="helped" data-arg="${cm.id}" aria-pressed="${!!S.helped[cm.id]}">${ic("heart-handshake")}${S.helped[cm.id] ? t("helped.on") : t("helped.btn")}</button>` : "");
+const helpedTag = (cm) => (S.helped[cm.id] ? `<span class="tag ok soft">${ic("heart-handshake")}${t("helped.tag")}</span>` : "");
+
+/* similar questions while you type one */
+function tokens(s) { return new Set(norm(s).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3)); }
+function similarQs(text) {
+  const a = tokens(text); if (a.size < 2) return [];
+  return allPosts().filter((p) => p.type === "question" && visible(p) && !S.hidden.includes(p.id)).map((p) => { const b = tokens(ptext(p)); let n = 0; for (const w of a) if (b.has(w)) n++; return [p, n / Math.min(a.size, b.size || 1)]; }).filter(([, s]) => s >= 0.34).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([p]) => p);
+}
+function dupsHTML() {
+  if (!COMP || COMP.type !== "question") return "";
+  const list = similarQs(COMP.text || ""); if (!list.length) return "";
+  return `<div class="dups"><b>${ic("copy-check")}${t("dup.title")}</b>${list.map((p) => `<button type="button" class="dup" data-act="dupgo" data-arg="${p.id}"><span>${esc(ptext(p).slice(0, 110))}</span><small>${commentsOf(p).length ? t("dup.answers", { n: commentsOf(p).length }) : t("dup.none")}${acceptedOf(p) ? " · " + t("post.accepted") : ""}</small></button>`).join("")}<small class="muted">${t("dup.hint")}</small></div>`;
+}
+
+/* mentors: older students and graduates, both sides opt in */
+const MENTORS = ["m1", "m2", "a1", "a2"];
+function mentorsView() {
+  const on = S.mentor.want || S.mentor.give;
+  const intro = `<div class="page-h"><div><h1>${t("mentor.title")}</h1><p>${t("mentor.sub")}</p></div></div>
+    <section class="card"><div class="switch"><label for="mt-want">${t("mentor.want")}</label><input class="tog" type="checkbox" id="mt-want" data-mentor="want" ${S.mentor.want ? "checked" : ""}></div>
+      <div class="switch"><label for="mt-give">${t("mentor.give")}${S.year < 2 ? ` <small class="muted">${t("mentor.giveYear")}</small>` : ""}</label><input class="tog" type="checkbox" id="mt-give" data-mentor="give" ${S.mentor.give ? "checked" : ""} ${S.year < 2 ? "disabled" : ""}></div>
+      <p class="note">${ic("shield-check")}<span>${t("mentor.privacy")}</span></p></section>`;
+  if (!on) return intro + `<div class="card empty" style="margin-top:16px">${illo("chat")}<p>${t("mentor.off")}</p></div>`;
+  const cs = current();
+  const list = MENTORS.filter((id) => D.people[id]?.spec === S.spec).map((id) => {
+    const p = D.people[id], help = (p.helps || []).filter((c) => inPlan(c)).slice(0, 3), sent = S.mreq[id];
+    return `<div class="card mentor">${av(id)}<div class="grow"><b>${esc(pname(id))}</b> ${p.alum ? `<span class="badge b-plain">${ic("graduation-cap")}${t("mentor.alum", { y: p.grad })}</span>` : `<span class="badge b-plain">${t("yearOrdinal")[p.year - 1]}</span>`}
+      <p class="muted small">${esc(L(p.title))}</p>${help.length ? `<p class="small">${t("mentor.helps")} ${help.map((c) => `<span class="tag code ltr ${cs.includes(c) ? "hot" : ""}">${c}</span>`).join(" ")}</p>` : ""}</div>
+      ${S.mentor.want ? `<button class="btn sm ${sent ? "" : "primary"}" data-act="mreq" data-arg="${id}" ${sent ? "disabled" : ""}>${ic(sent ? "check" : "hand-helping")}${sent ? t("mentor.sent") : t("mentor.ask")}</button>` : ""}</div>`;
+  }).join("");
+  return intro + `<h2 class="mb" style="margin-top:20px">${t("mentor.list")}</h2>${trust("demo")}<div class="list mentors" style="margin-top:10px">${list}</div>
+    ${S.mentor.give ? `<p class="note" style="margin-top:12px">${ic("info")}<span>${t("mentor.giveNote")}</span></p>` : ""}`;
+}
+
+/* tips from previous students, about the course only, checked before they show */
+let TIPERR = null;
+const PROFRE = /دكتور|الدكتور|دكتوره|د\.\s|أستاذ|الأستاذ|استاذ|المدرس|المحاضر|\bdr\.?\b|doctor|professor|\bprof\b|instructor|lecturer|teacher/i;
+function tipsBlock(c) {
+  const tips = [...S.tips.filter((x) => x.c === c), ...(D.tips || []).filter((x) => x.c === c)];
+  return `<section class="card tips"><div class="card-h"><h2>${t("tips.title")}</h2>${trust("student")}</div><p class="muted small" style="margin:-4px 0 12px">${t("tips.sub")}</p>
+    ${tips.length ? `<ul class="tip-l">${tips.map((x) => `<li>${ic("lightbulb")}<span>${esc(x.text ?? L(x))}${x.pending ? ` <span class="badge b-open">${t("tips.pending")}</span>` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">${t("tips.none")}</p>`}
+    ${S.role === "student" && doneSet().has(c) ? `<form class="tip-f" data-form="tip" data-arg="${c}"><label class="sr" for="tip-in">${t("tips.ph")}</label><input class="input" id="tip-in" name="tip" maxlength="200" placeholder="${esc(t("tips.ph"))}"><button class="btn" type="submit">${ic("send-horizontal")}${t("tips.add")}</button></form>${TIPERR === c ? `<p class="ferr" role="alert">${ic("alert-circle")}${t("tips.profErr")}</p>` : ""}` : ""}
+    <p class="note">${ic("shield-check")}<span>${t("tips.rule")}</span></p></section>`;
+}
+
+/* skills and career directions, suggested from course names */
+const SKILLS = { data: ["F102", "F103", "F104", "HM302", "BA204", "BA302", "U103"], guest: ["HM201", "HM202", "HM203", "HM204", "BA301"], mkt: ["HM301", "BA202", "HM304", "F105"], people: ["F101", "HM303", "BA201", "BA203", "HM401", "BA401"], law: ["HM305", "HM205", "BA303"], comms: ["U101", "U102", "F105"], proj: ["HM403", "BA304", "BA403", "HM304", "HM402"] };
+const CAREERS = { hm: { front: ["guest", "comms", "people"], revenue: ["data", "mkt"], fnb: ["guest", "law", "people"], events: ["proj", "mkt", "comms"], hr: ["people", "law", "comms"] }, ba: { ops: ["data", "guest"], mkt: ["mkt", "comms"], hrs: ["people", "law"], startup: ["proj", "mkt", "data"], fin: ["data", "law"] } };
+function skillPct(k) { const ds = doneSet(), list = SKILLS[k].filter(inPlan); return list.length ? Math.round((list.filter((c) => ds.has(c)).length / list.length) * 100) : null; }
+function skillsView() {
+  const ks = Object.keys(SKILLS).filter((k) => skillPct(k) != null), car = CAREERS[S.spec] || {};
+  return `<div class="page-h"><div><h1>${t("skills.title")}</h1><p>${t("skills.sub")}</p></div>${trust("demo", t("skills.suggest"))}</div>
+    <div class="grid g-dash"><section class="card"><h2 class="mb">${t("skills.mine")}</h2>${ks.map((k) => { const p = skillPct(k); return `<div class="sk"><div class="sk-h"><b>${t("skills.k." + k)}</b><span class="muted small">${p}%</span></div><div class="gbar"><i style="width:${p}%"></i></div><small class="muted">${SKILLS[k].filter(inPlan).map((c) => `<span class="ltr ${doneSet().has(c) ? "done" : ""}">${c}</span>`).join(" · ")}</small></div>`; }).join("")}</section>
+      <section class="card"><h2 class="mb">${t("skills.careers")}</h2><div class="careers">${Object.entries(car).map(([id, need]) => { const fit = Math.round(need.reduce((a, k) => a + (skillPct(k) || 0), 0) / need.length); return `<div class="career">${ring(fit, 52, 5, "var(--cyan)", "var(--surface3)")}<div><b>${t("skills.c." + id)}</b><small class="muted">${need.map((k) => t("skills.k." + k)).join(" · ")}</small></div><span class="fit">${fit}%</span></div>`; }).join("")}</div>
+        <p class="note">${ic("info")}<span>${t("skills.note")}</span></p></section></div>`;
+}
+
+/* trust centre */
+function trustView() {
+  const rows = ["students", "profs", "uni", "ai"].map((k) => `<tr><th scope="row">${t("trustc.w." + k)}</th><td>${t("trustc.s." + k)}</td></tr>`).join("");
+  return `<div class="page-h"><div><h1>${t("trustc.title")}</h1><p>${t("trustc.sub")}</p></div></div>
+    <div class="grid g-dash"><section class="card"><h2 class="mb">${ic("hard-drive")} ${t("trustc.keepT")}</h2><p>${t("trustc.keep")}</p>
+      <h2 class="mb" style="margin-top:22px">${ic("ban")} ${t("trustc.neverT")}</h2><ul class="never">${t("trustc.never").map((x) => `<li>${ic("x")}<span>${x}</span></li>`).join("")}</ul></section>
+      <section class="card"><h2 class="mb">${ic("eye")} ${t("trustc.whoT")}</h2><table class="who-t"><tbody>${rows}</tbody></table>
+        <h2 class="mb" style="margin-top:22px">${ic("sliders-horizontal")} ${t("trustc.ctrlT")}</h2><div class="row-btns"><a class="btn" href="#privacy">${ic("shield-check")}${t("nav.privacy")}</a><button class="btn" data-act="export">${ic("download")}${t("priv.export")}</button><button class="btn" data-act="reset">${ic("trash-2")}${t("trustc.delete")}</button></div></section></div>
+    <p class="note" style="margin-top:16px">${ic("flask-conical")}<span>${t("trustc.demo")}</span></p>`;
+}
+
+/* saved for offline reading */
+function offlineView() {
+  const list = S.offline.filter(inPlan);
+  return `<div class="page-h"><div><h1>${t("off.title")}</h1><p>${t("off.sub")}</p></div><span class="badge ${navigator.onLine ? "b-plain" : "b-open"}">${ic(navigator.onLine ? "wifi" : "wifi-off")}${navigator.onLine ? t("off.online") : t("off.offline")}</span></div>
+    ${list.length ? `<div class="list">${list.map((c) => `<div class="card off-c"><div class="card-h"><h2>${esc(cname(c))} <span class="tag code ltr">${c}</span></h2><button class="btn sm ghost" data-act="offline" data-arg="${c}">${ic("trash-2")}${t("off.remove")}</button></div><ol class="chlist">${C[c].ch.map((_, i) => `<li><span class="n">${i + 1}</span>${esc(chname(c, i))}</li>`).join("")}</ol><a class="btn sm" href="#course-${lc(c)}-materials">${ic("folder-open")}${t("off.open")}</a></div>`).join("")}</div>`
+      : `<div class="card empty">${illo("empty")}<p>${t("off.none")}</p><a class="btn" href="#courses">${ic("book-open")}${t("nav.courses")}</a></div>`}
+    <p class="note" style="margin-top:16px">${ic("info")}<span>${t("off.note")}</span></p>`;
+}
+
+/* bigger celebration text for real milestones */
+function flourish(msg) {
+  if (reduced() || !msg) return;
+  if (ar()) lazyFont("f-ruqaa", FONT_RUQAA);
+  const el = document.createElement("div"); el.className = "flourish"; el.setAttribute("aria-hidden", "true"); el.innerHTML = `<b>${esc(msg)}</b>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
+}
+
+function act5(a, arg, c, x) {
+  switch (a) {
+    case "exdismiss": S.examDismiss[arg] = dayKey(); save(); render(); return true;
+    case "goal": S.goal = +arg; save(); render(); checkGoal(); return true;
+    case "mic": mic(arg); return true;
+    case "amb": ambient(arg); return true;
+    case "keys": MODAL = { kind: "keys" }; render(); return true;
+    case "recap": RECAP = Math.max(0, RECAP + +arg); render(); return true;
+    case "recapimg": recapImage(); return true;
+    case "helped": S.helped[arg] = !S.helped[arg]; save(); render(); if (S.helped[arg]) toast(t("helped.toast")); return true;
+    case "dupgo": { const p = postById(arg); MODAL = null; COMP = null; OPEN.add(arg); go("c-" + p.comm); setTimeout(() => document.getElementById("post-" + arg)?.scrollIntoView({ block: "center" }), 80); return true; }
+    case "mreq": S.mreq[arg] = Date.now(); save(); render(); toast(t("mentor.sentT")); return true;
+    case "offline": S.offline = S.offline.includes(arg) ? S.offline.filter((q) => q !== arg) : [...S.offline, arg]; save(); render(); toast(S.offline.includes(arg) ? t("off.saved") : t("off.removed")); return true;
+  }
+  return false;
+}
+function checkGoal() {
+  const wk = dayKey(new Date(Date.now() - new Date().getDay() * 864e5));
+  if (activeDays7() >= S.goal && !S.goalMet[wk]) { S.goalMet[wk] = true; save(); celebrate(t("goal.met")); newBadges(); }
+}
+function change5(el) {
+  if (el.dataset.today) {
+    const id = el.dataset.today, p = todayPlan(); p.done = el.checked ? [...new Set([...p.done, id])] : p.done.filter((q) => q !== id); save(); render();
+    if (el.checked && p.done.length === p.ids.length) { markDay("today"); celebrate(t("today.done")); }
+    return true;
+  }
+  if (el.dataset.mentor) { S.mentor[el.dataset.mentor] = el.checked; save(); render(); return true; }
+  if (el.dataset.quiet) { const k = el.dataset.quiet; S.quiet[k] = el.type === "checkbox" ? el.checked : el.value; save(); render(); return true; }
+  const k = el.dataset.set;
+  if (k === "digest" || k === "voice" || k === "readable") { S[k] = el.checked; save(); render(); if (k === "voice" && el.checked) toast(t("voice.on")); return true; }
+  if (k === "icon") { S.icon = el.value; save(); render(); return true; }
+  return false;
+}
+
+/* skills on the CV, suggested from completed courses */
+function cvSkills() {
+  const ks = Object.keys(SKILLS).filter((k) => (skillPct(k) || 0) > 0);
+  return ks.length ? `<section><h2>${t("skills.cv")}</h2><p class="cv-courses">${ks.map((k) => t("skills.k." + k)).join(" · ")}</p><p class="muted small">${t("skills.cvNote")}</p></section>` : "";
+}
+
+/* settings: ease of use */
+function easeCard() {
+  const sw = (id, k, label, extra = "") => `<div class="switch"><label for="${id}">${label}</label><input class="tog" type="checkbox" id="${id}" data-set="${k}" ${S[k] ? "checked" : ""} ${extra}></div>`;
+  return `<section class="card"><h2>${t("ease.title")}</h2>
+    ${sw("st-digest", "digest", t("ease.digest"))}
+    <div class="switch"><label for="st-quiet">${t("ease.quiet")}</label><input class="tog" type="checkbox" id="st-quiet" data-quiet="on" ${S.quiet.on ? "checked" : ""}></div>
+    ${S.quiet.on ? `<div class="form" style="margin:4px 0 8px"><label for="q-from">${t("ease.from")}<input class="input ltr" type="time" id="q-from" data-quiet="from" value="${S.quiet.from}"></label><label for="q-to">${t("ease.to")}<input class="input ltr" type="time" id="q-to" data-quiet="to" value="${S.quiet.to}"></label></div>` : ""}
+    <p class="note">${ic("info")}<span>${t("ease.notifNote")}</span></p>
+    ${sw("st-voice", "voice", t("ease.voice"), SR ? "" : "disabled")}
+    <p class="note">${ic(SR ? "shield-alert" : "info")}<span>${SR ? t("ease.voiceNote") : t("ease.voiceNo")}</span></p>
+    ${sw("st-readable", "readable", t("ease.readable"))}
+    <h3 class="sub-h">${t("ease.icon")}</h3><div class="radios">${["grad", "mono", "light"].map((v) => radio("icon", v, t("ease.icons." + v), S.icon, 'data-set="icon"')).join("")}</div>
+    <p class="note" style="margin-top:8px">${ic("info")}<span>${t("ease.iconNote")}</span></p>
+    <div class="row-btns" style="margin-top:14px"><button class="btn" data-act="keys">${ic("keyboard")}${t("keys.title")}</button><a class="btn" href="#trust">${ic("badge-check")}${t("nav.trust")}</a></div></section>`;
+}
+
 /* ── v3: shared helpers ─────────────────────────────────────────────────── */
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-function markDay() { const k = dayKey(); S.act[k] = (S.act[k] || 0) + 1; if (!S.days.includes(k)) S.days.push(k); save(); }
 function streak() { let n = 0; const d = new Date(); if (!S.days.includes(dayKey(d))) d.setDate(d.getDate() - 1); while (S.days.includes(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
 const locale = () => (ar() ? "ar-JO-u-nu-latn" : "en-GB");
 function dateAt(inDays, hm = "09:00") { const d = new Date(); d.setDate(d.getDate() + inDays); d.setHours(+hm.slice(0, 2), +hm.slice(3, 5), 0, 0); return d; }
@@ -1248,6 +1663,8 @@ function cmdItems() {
   add("act", "circle-help", t("feed.q"), t("cmd.actions"), `data-act="compose" data-arg="question||"`);
   add("act", isDark() ? "sun" : "moon", t("theme.toggle"), t("cmd.actions"), `data-act="theme"`);
   add("act", "focus", t("focus.toggle"), t("cmd.actions"), `data-act="focus"`);
+  if (S.role === "student") for (const [k, i] of [["recap", "film"], ["offline", "cloud-download"]]) add("nav", i, t("nav." + k), t("cmd.go"), `href="#${k}"`);
+  add("act", "keyboard", t("keys.title"), t("cmd.actions"), `data-act="keys"`);
   add("act", "languages", t("switchLangLabel"), t("cmd.actions"), `data-act="lang"`);
   let list = q ? out.filter((x) => norm(x.label + " " + x.sub).includes(q)) : out.slice(0, 9);
   if (raw && S.role === "student" && (/^(ask|اسأل)/i.test(raw) || !list.length)) {
@@ -1377,7 +1794,7 @@ function rateCard(id, g) {
   if (!S.cards[id]) S.newDay = { d: dayKey(), n: (S.newDay?.d === dayKey() ? S.newDay.n : 0) + 1 };
   const cur = S.cards[id] || { box: 0 }, box = g === "again" ? 0 : g === "hard" ? Math.max(1, cur.box) : g === "good" ? Math.min(5, cur.box + 1) : Math.min(5, cur.box + 2);
   S.cards[id] = { box, due: g === "again" ? Date.now() + 10 * 6e4 : Date.now() + INTERVAL[box] * 864e5 };
-  FLIP = false; markDay(); save(); render();
+  FLIP = false; markDay("cards"); save(); render();
   if (!cardQueue().queue.length) celebrate(t("fx.cardsDone"));
 }
 function cardsView() {
@@ -1406,6 +1823,7 @@ function cvView() {
       ${S.bio ? `<section><h2>${t("me.about")}</h2><p>${esc(S.bio)}</p></section>` : ""}
       <section><h2>${t("cv.ach")}</h2>${S.ach.length ? S.ach.map((a) => `<div class="cv-row"><b>${esc(L(a.title))}</b><span>${esc(t("comp.kinds." + a.kind))}${a.org ? " · " + esc(L(a.org)) : ""}${a.year ? " · " + a.year : ""} · ${t("trust.self")}</span></div>`).join("") : `<p class="muted">${t("cv.none")}</p>`}</section>
       ${S.privacy.courses ? `<section><h2>${t("cv.courses")}</h2><p class="cv-courses">${done.map((c) => esc(cname(c))).join(" · ")}</p></section>` : ""}
+      ${cvSkills()}
       <footer>${t("cv.self")} ${t("demoBanner")}</footer>
     </article>`;
 }
@@ -1423,7 +1841,7 @@ function tick() {
   if (TIMER.running && s <= 0) {
     const wasFocus = TIMER.mode === "focus";
     TIMER.mode = wasFocus ? "break" : "focus"; TIMER.left = wasFocus ? 300 : 1500; TIMER.running = false; clearInterval(TICK); TICK = null;
-    if (wasFocus) markDay();
+    if (wasFocus) markDay("room");
     toast(wasFocus ? t("rooms.doneFocus") : t("rooms.doneBreak")); sound("bell"); haptic(40); render();
   }
 }
@@ -1444,7 +1862,7 @@ function roomView(id) {
         <div class="tring" id="timer-ring" style="--p:${1 - s / (TIMER.mode === "focus" ? 1500 : 300)}"><span id="timer" class="ltr" aria-live="off">${mmss(s)}</span></div>
         <div class="row-btns" style="justify-content:center"><button class="btn primary" data-act="tgo">${ic(TIMER.running ? "pause" : "play")}${TIMER.running ? t("rooms.pause") : t("rooms.start")}</button><button class="btn" data-act="treset">${ic("rotate-ccw")}${t("rooms.reset")}</button></div>
         <div class="people">${people.map((m) => `<span class="pp">${av(m)}<small>${esc(m === ME ? t("post.you") : pname(m).split(" ").slice(0, 2).join(" "))}</small></span>`).join("")}</div>
-        <button class="btn" disabled aria-describedby="voice-n">${ic("mic-off")}${t("rooms.voice")}</button><p class="muted small" id="voice-n">${t("rooms.voiceNote")}</p></section>
+        <button class="btn" disabled aria-describedby="voice-n">${ic("mic-off")}${t("rooms.voice")}</button><p class="muted small" id="voice-n">${t("rooms.voiceNote")}</p>${ambientRow()}</section>
       <section class="card room-chat"><h2 class="mb">${t("rooms.chat")}</h2><div class="th-b" id="thread">${msgs.length ? msgs.map((m) => `<div class="bm me"><div><div class="bub">${esc(m.text)}</div><small>${ago(hoursAgo(m))} · ${t("msg.local")}</small></div></div>`).join("") : `<p class="muted small">${t("msg.none")}</p>`}</div>
         <form class="composer" data-form="roommsg" data-arg="${id}"><label class="sr" for="rm-in">${t("rooms.ph")}</label><textarea id="rm-in" rows="1" maxlength="500" placeholder="${esc(t("rooms.ph"))}"></textarea><button class="btn primary icon" type="submit" aria-label="${esc(t("msg.send"))}">${ic("send-horizontal")}</button></form></section>
     </div>`;
@@ -1544,14 +1962,15 @@ function uniView() {
 
 /* ── more hub & home tools ─────────────────────────────────────────────── */
 function toolTiles(keys) {
-  const meta = { path: ["route", "path.sub"], cards: ["layers", "cards.sub"], rooms: ["timer", "rooms.sub"], partners: ["users-round", "partners.sub"], projects: ["kanban-square", "projects.sub"], events: ["calendar-days", "events.sub"], market: ["shopping-bag", "market.sub"], cv: ["file-user", "cv.sub"], community: ["users-round", "comm.sub"], plan: ["git-fork", "plan.sample"], privacy: ["shield-check", "priv.sub"], prefs: ["settings", "set.roleB"] };
+  const meta = { recap: ["film", "recap.tile"], badges: ["award", "badge.tile"], skills: ["compass", "skills.tile"], mentors: ["hand-helping", "mentor.tile"], offline: ["cloud-download", "off.tile"], trust: ["badge-check", "trustc.tile"], path: ["route", "path.sub"], cards: ["layers", "cards.sub"], rooms: ["timer", "rooms.sub"], partners: ["users-round", "partners.sub"], projects: ["kanban-square", "projects.sub"], events: ["calendar-days", "events.sub"], market: ["shopping-bag", "market.sub"], cv: ["file-user", "cv.sub"], community: ["users-round", "comm.sub"], plan: ["git-fork", "plan.sample"], privacy: ["shield-check", "priv.sub"], prefs: ["settings", "set.roleB"] };
   const live = { cards: () => cardQueue("all").queue.length, rooms: () => roomsAll().filter((r) => r.live).length, events: () => D.events.filter((e) => e.inDays <= 3).length };
   return keys.map((k) => `<a class="tool" href="#${k}"><span class="tool-ic">${ic(meta[k][0])}</span><b>${t("nav." + navKey(k))}</b><small>${t(meta[k][1])}</small>${live[k] && live[k]() ? `<span class="cnt">${live[k]()}</span>` : ""}</a>`).join("");
 }
 function moreView() {
-  const study = ["path", "cards", "rooms", "partners", "projects", "cv"], campus = S.focus ? [] : ["community", "events", "market"], me = ["privacy", "prefs"];
+  const study = ["path", "cards", "rooms", "partners", "projects", "cv", "offline"], growth = ["recap", "badges", "skills", "mentors"], campus = S.focus ? [] : ["community", "events", "market"], me = ["privacy", "trust", "prefs"];
   return `<div class="page-h"><div><h1>${t("more.title")}</h1><p>${t("more.sub")}</p></div></div>
     <h2 class="mb">${t("navg.study")}</h2><div class="tools">${toolTiles(study)}</div>
+    <h2 class="mb" style="margin-top:20px">${t("navg.growth")}</h2><div class="tools">${toolTiles(growth)}</div>
     ${campus.length ? `<h2 class="mb" style="margin-top:20px">${t("navg.campus")}</h2><div class="tools">${toolTiles(campus)}</div>` : ""}
     <h2 class="mb" style="margin-top:20px">${t("navg.me")}</h2><div class="tools">${toolTiles(me)}</div>`;
 }
@@ -1565,6 +1984,7 @@ function extraModal(k) {
   }
   if (k === "cmd") return cmdModal();
   if (k === "homecfg") return homeCfgModal();
+  if (k === "keys") return keysModal();
   if (k === "quick") {
     const c = MODAL.code;
     return `<div class="modal" data-act="closemodal"><div class="sheet sm" role="dialog" aria-modal="true" aria-labelledby="qk-t" data-stop="1"><div class="sheet-h"><span class="chead-ic sm">${ic("book-open")}</span><div class="grow"><b id="qk-t">${esc(cname(c))}</b><small class="ltr">${c}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
@@ -1605,7 +2025,7 @@ let DEFERRED = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); DEFERRED = e; });
 addEventListener("online", () => render()); addEventListener("offline", () => render());
 function act2(a, arg, c, x, y, e) {
-  if (act3(a, arg, c, x)) return;
+  if (act5(a, arg, c, x) || act3(a, arg, c, x)) return;
   switch (a) {
     case "onbspec": S.spec = arg; Z.key = ""; save(); render(); break;
     case "onbyear": S.year = +arg; save(); render(); break;
@@ -1664,6 +2084,11 @@ function renderKeep(f) {
 }
 function form2(kind, f) {
   const fd = new FormData(f), val = (k) => String(fd.get(k) || "").trim();
+  if (kind === "tip") {
+    const text = val("tip"), c = f.dataset.arg; if (!text) return;
+    if (PROFRE.test(text)) { TIPERR = c; render(); const n = document.getElementById("tip-in"); if (n) { n.value = text; n.focus(); } return; }
+    guard(text, () => { TIPERR = null; S.tips.unshift({ c, text, pending: true, ts: Date.now() }); save(); render(); toast(t("tips.done")); });
+  }
   if (kind === "room") {
     const topic = val("topic"); if (!topic) return;
     guard(topic, () => { const id = "ur" + Date.now(); S.rooms.unshift({ id, course: val("course"), host: ME, at: val("time") || "20:00", live: true, members: [ME], title: topic }); MODAL = null; save(); go("r-" + id); });
@@ -1728,14 +2153,16 @@ function applyTheme() {
   const root = document.documentElement;
   if (S.theme === "system") delete root.dataset.theme; else root.dataset.theme = isDark() ? "dark" : "light";
   root.dataset.oled = S.theme === "oled";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", S.theme === "oled" ? "#000000" : isDark() ? "#0D0A1E" : "#F5F2FF");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", S.theme === "oled" ? "#02060A" : isDark() ? "#0B1521" : "#E3F1F8");
 }
 function render() {
   const r = parse();
   const root = document.documentElement;
   root.lang = S.lang; root.dir = I[S.lang].dir; applyTheme();
   root.dataset.accent = S.accent; root.dataset.size = S.fontSize; root.dataset.season = S.season;
-  root.dataset.contrast = S.contrast; root.dataset.spacing = S.spacing;
+  root.dataset.contrast = S.contrast; root.dataset.spacing = S.spacing; root.dataset.readable = S.readable;
+  if (S.readable) lazyFont("f-read", FONT_READ);
+  trackLast(r);
   if (S.entered && r.v === "course" && S.recent[0] !== r.code) { S.recent = [r.code, ...S.recent.filter((x) => x !== r.code)].slice(0, 5); save(); }
   if (S.entered && r.v === "messages" && r.id && !S.convRead[r.id]) { S.convRead[r.id] = true; save(); }
   const onb = S.entered && !S.onboarded && S.role === "student";
@@ -1746,7 +2173,7 @@ function render() {
   app.innerHTML = !S.entered ? signin() : onb ? onboarding() : shell(r);
   LASTV = location.hash;
   window.lucide?.createIcons?.();
-  applyDigits();
+  applyDigits(); setFavicon();
   const m = document.getElementById("msgs"); if (m) m.scrollTop = m.scrollHeight;
   const th = document.getElementById("thread"); if (th) th.scrollTop = th.scrollHeight;
   if (document.getElementById("vp")) setupMap();
@@ -1760,6 +2187,7 @@ function lang(next) {
 }
 function enter() {
   S.entered = true; AUTH = { err: null, loading: false, show: false, id: "" };
+  setTimeout(() => newBadges(true), 0);
   try { sessionStorage.setItem("unyde-session", "1"); } catch {}
   save(); location.hash = homeRoute();
   if (S.onboarded && S.role === "student") { SKEL = true; setTimeout(() => { SKEL = false; if (parse().v === "home" && !MODAL) render(); }, 450); }
@@ -1829,7 +2257,7 @@ document.addEventListener("click", (e) => {
     }
     case "prstart": startPractice(arg); render(); break;
     case "prpick": { const p = P[c], item = p.qs[p.i]; item.pick = optionsFor(c, item)[+x][0]; render(); break; }
-    case "prcheck": { const it = P[arg].qs[P[arg].i]; it.checked = true; markDay(); if (it.pick !== D.questions[arg][it.qi].a) S.cards[arg + "~" + it.qi] = { box: 0, due: Date.now() }; save(); render(); break; }
+    case "prcheck": { const it = P[arg].qs[P[arg].i]; it.checked = true; markDay("practice"); if (it.pick !== D.questions[arg][it.qi].a) S.cards[arg + "~" + it.qi] = { box: 0, due: Date.now() }; save(); render(); break; }
     case "prnext": { const p = P[arg]; if (p.i < p.qs.length - 1) p.i++; else p.step = "done"; render(); break; }
     case "pragain": startPractice(arg); render(); break;
     case "prchange": P[arg].step = "setup"; render(); break;
@@ -1891,7 +2319,7 @@ document.addEventListener("submit", (e) => {
     if (!text) { input.focus(); return; }
     guard(text, () => {
       (S.comments[pid] ??= []).push({ id: "uc" + Date.now(), by: myId(), ts: Date.now(), text });
-      markDay(); save(); render();
+      markDay("post"); save(); render();
       if (S.role === "prof" && parse().v === "prof") toast(t("prof.answered"));
       document.getElementById("cf-" + pid)?.focus();
     });
@@ -1915,18 +2343,20 @@ document.addEventListener("input", (e) => {
   if (el.id === "q") { SQ = el.value; const r = document.getElementById("results"); r.innerHTML = searchResults(); window.lucide?.createIcons?.(); applyDigits(r); }
   if (el.id === "mq") { MSGQ = el.value; render(); const n = document.getElementById("mq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
   if (el.dataset.comp && COMP) { COMP[el.dataset.comp] = el.value; COMP.err = null; }
+  if (el.id === "cp-text" && COMP?.type === "question") { const d = document.getElementById("dups"); if (d) { d.innerHTML = dupsHTML(); window.lucide?.createIcons?.(); } }
   if (el.id === "cmd-q") { CMDQ = el.value; CMDI = 0; const l = document.getElementById("cmd-list"); l.innerHTML = cmdList(); window.lucide?.createIcons?.(); }
   if (el.id === "dm-in") { const cid = parse().id; if (cid) DMDRAFT[cid] = el.value; }
   if (el.id === "composer" || el.id === "dm-in" || el.id === "rm-in") { if (el.id === "composer") { const c = parse().code; if (c) DRAFT[c] = el.value; } el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 140) + "px"; }
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
+  if (change5(el)) return;
   if (el.id === "cp-file") { readPhoto(el.files[0]); return; }
   if (el.dataset.comp && COMP) { COMP[el.dataset.comp] = el.value; if (el.dataset.comp === "course" && el.value) { COMP.comm = lc(el.value); render(); } return; }
   if (el.dataset.priv) { const k = el.dataset.priv; S.privacy[k] = el.type === "checkbox" ? el.checked : el.value; save(); toast(t("priv.saved")); return; }
   if (el.dataset.hshow) { const w = el.dataset.hshow; S.home.hide = el.checked ? S.home.hide.filter((x) => x !== w) : [...S.home.hide, w]; save(); render(); return; }
   if (el.dataset.onb) { const set = new Set(S.done[S.spec]); el.checked ? set.add(el.dataset.onb) : set.delete(el.dataset.onb); S.done[S.spec] = [...set]; save(); render(); return; }
-  if (el.dataset.exam) { const [c, i] = el.dataset.exam.split("|"), ex = S.exam[c]; ex.chs = el.checked ? [...new Set([...ex.chs, +i])] : ex.chs.filter((q) => q !== +i); markDay(); save(); render(); if (el.checked && ex.chs.length === C[c].ch.length) celebrate(t("fx.examReady")); return; }
+  if (el.dataset.exam) { const [c, i] = el.dataset.exam.split("|"), ex = S.exam[c]; ex.chs = el.checked ? [...new Set([...ex.chs, +i])] : ex.chs.filter((q) => q !== +i); markDay("exam"); save(); render(); if (el.checked && ex.chs.length === C[c].ch.length) celebrate(t("fx.examReady")); return; }
   if (el.dataset.path) { PATH.skip = el.value; render(); return; }
   if (el.dataset.pt) { S.partner.course = el.value; save(); render(); return; }
   const k = el.dataset.set; if (!k) return;
@@ -2018,7 +2448,7 @@ function start(d) {
   let session = false; try { session = !!sessionStorage.getItem("unyde-session"); } catch {}
   if (S.entered && !S.remember && !session) { S.entered = false; save(); }
   window.claude?.hot?.snapshot?.(() => S);
-  render(); splash();
+  render(); splash(); newBadges(true);
 }
 try { if ("serviceWorker" in navigator && window.top === window && /^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

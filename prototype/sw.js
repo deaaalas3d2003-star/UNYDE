@@ -1,6 +1,6 @@
 /* UNYDE demo service worker: network first, cached copy when offline. Caches only this demo's own files. */
-const CACHE = "unyde-demo-v4";
-const FILES = ["./", "index.html", "styles.css", "data.js", "data-social.js", "data-campus.js", "i18n.js", "i18n2.js", "i18n3.js", "i18n4.js", "app.js", "icon.svg", "manifest.json"];
+const CACHE = "unyde-demo-v5";
+const FILES = ["./", "index.html", "styles.css", "depth.css", "data.js", "data-social.js", "data-campus.js", "data-v5.js", "i18n.js", "i18n2.js", "i18n3.js", "i18n4.js", "i18n5.js", "app.js", "icon.svg", "manifest.json"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", (e) => {
