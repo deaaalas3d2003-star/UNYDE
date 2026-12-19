@@ -1,5 +1,5 @@
 /*
- * UNYDE interactive prototype v3. Plain script, no build step.
+ * UNYDE interactive prototype v4. Plain script, no build step.
  * Reads demo data from window.UNYDE_DATA and text from window.UNYDE_I18N.
  * All state stays in this browser (localStorage); nothing is sent anywhere.
  */
@@ -20,13 +20,16 @@ function fresh(lang) {
     joined: ["uni", "fac", "hm", "ba", "careers", "study"], dms: {}, reqs: {}, convRead: {}, newConvs: [], ach: [],
     privacy: { profile: "university", messages: "courses", courses: true, progress: false, online: false, receipts: false, cross: false },
     // v3
-    onboarded: false, accent: "blue", fontSize: "normal", focus: false, cards: {}, days: [], exam: {}, nextSem: null, askN: {},
+    onboarded: false, fontSize: "normal", focus: false, cards: {}, days: [], exam: {}, nextSem: null, askN: {},
     rooms: [], roomMsgs: {}, partner: { on: false, course: "", slots: [] }, listings: [], sold: {}, removedL: [],
-    going: {}, remind: {}, localNotifs: [], projects: [], projTasks: {}, faq: [], votes: {}, reported: []
+    going: {}, remind: {}, localNotifs: [], projects: [], projTasks: {}, faq: [], votes: {}, reported: [],
+    // v4 design
+    v: 4, accent: "dusk", season: "none", digits: "latn", contrast: false, spacing: false, sound: false, haptics: true, act: {}, cover: 0, react: {},
+    home: { order: ["stories", "tools", "progress", "week", "day", "comms"], hide: [] }
   };
 }
 let S = fresh();
-const load = (s) => { const f = fresh(); return { ...f, ...s, privacy: { ...f.privacy, ...(s.privacy || {}) }, notif: { ...f.notif, ...(s.notif || {}) }, partner: { ...f.partner, ...(s.partner || {}) } }; };
+const load = (s) => { const f = fresh(); return { ...f, ...s, privacy: { ...f.privacy, ...(s.privacy || {}) }, notif: { ...f.notif, ...(s.notif || {}) }, partner: { ...f.partner, ...(s.partner || {}) }, home: s.home?.order?.length === 6 ? s.home : f.home, ...(s.v >= 4 ? {} : { v: 4, accent: "dusk" }) }; };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done) S = load(s); } catch {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 
@@ -102,7 +105,7 @@ function ring(pct, size = 132, stroke = 12, color = "var(--cyan)", track = "rgb(
 }
 
 let LOGOID = 0;
-const LOGO_ = () => { const id = "lg" + ++LOGOID; return `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#52D6FC"/><stop offset="1" stop-color="#2F5BF5"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="#fff"/><rect x=".5" y=".5" width="39" height="39" rx="11.5" fill="none" stroke="#E1E7F6"/><path d="M12.5 11v9.5a7.5 7.5 0 0 0 15 0V11" fill="none" stroke="url(#${id})" stroke-width="4.2" stroke-linecap="round"/><path d="M30 5.5l1.1 2.4 2.4 1.1-2.4 1.1L30 12.5l-1.1-2.4-2.4-1.1 2.4-1.1z" fill="#2F5BF5"/></svg>`; };
+const LOGO_ = () => { const id = "lg" + ++LOGOID; return `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cyan)"/><stop offset="1" stop-color="var(--primary)"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="#fff"/><rect x=".5" y=".5" width="39" height="39" rx="11.5" fill="none" stroke="#E8E3F6"/><path d="M12.5 11v9.5a7.5 7.5 0 0 0 15 0V11" fill="none" stroke="url(#${id})" stroke-width="4.2" stroke-linecap="round"/><path d="M30 5.5l1.1 2.4 2.4 1.1-2.4 1.1L30 12.5l-1.1-2.4-2.4-1.1 2.4-1.1z" fill="#2F5BF5"/></svg>`; };
 const logo = (href = "#home") => `<a class="logo" href="${href}" aria-label="UNYDE">${LOGO_()}<span>UNYDE</span></a>`;
 
 /* ── people & time ─────────────────────────────────────────────────────── */
@@ -114,7 +117,7 @@ function person(id) {
   return { id, ...D.people[id] };
 }
 const pname = (id) => L(person(id).name);
-const av = (id, cls = "") => { const p = person(id); return `<span class="av ${cls}" style="--h:${p.hue}" aria-hidden="true">${esc(initials(pname(id)))}</span>`; };
+const av = (id, cls = "") => { const p = person(id), n = hashN(id + "av"); return `<span class="av ${cls}" style="--h:${(p.hue + (n % 70)) % 360};--x:${20 + (n % 60)}%;--y:${15 + ((n >> 3) % 60)}%;--r:${n % 360}deg" aria-hidden="true">${esc(initials(pname(id)))}</span>`; };
 function roleBadge(id) {
   const p = person(id);
   let b = p.role === "prof" ? `<span class="badge b-prof">${ic("graduation-cap")}${t("role.prof")}</span>` : "";
@@ -155,16 +158,16 @@ const postById = (id) => allPosts().find((p) => p.id === id) || [...S.posts, ...
 const visible = (p) => p.by === ME || p.by === MEPROF || isMember(p.comm);
 
 const artMap = {
-  poster: ["#2F5BF5", "#52D6FC", "concierge-bell", { en: "Hospitality Day", ar: "يوم الضيافة" }],
-  study: ["#0F8A62", "#52D6FC", "library", { en: "Statistics revision", ar: "مراجعة الإحصاء" }]
+  poster: ["#5A3FF0", "#FF8A5B", "concierge-bell", { en: "Hospitality Day", ar: "يوم الضيافة" }],
+  study: ["#0F8A62", "#5A3FF0", "library", { en: "Statistics revision", ar: "مراجعة الإحصاء" }]
 };
 function art(key) {
   const [a, b, icon, cap] = artMap[key] || artMap.poster;
   return `<div class="art" style="--a:${a};--b:${b}" role="img" aria-label="${esc(L(cap))}"><span class="art-ic">${ic(icon)}</span><b>${esc(L(cap))}</b><span class="art-tag">${t("demo")}</span></div>`;
 }
 const achIcon = { cert: "badge-check", award: "trophy", project: "folder-kanban", intern: "briefcase", volunteer: "heart-handshake" };
-function achCard(a, note = true) {
-  return `<div class="achc"><span class="achc-ic">${ic(achIcon[a.kind] || "award")}</span><div><b>${esc(L(a.title))}</b><small>${esc(t("comp.kinds." + a.kind))}${a.org && L(a.org) ? " · " + esc(L(a.org)) : ""}${a.year ? " · " + a.year : ""}</small>${note ? `<small class="self">${ic("info")}${t("post.selfReported")}</small>` : ""}</div></div>`;
+function achCard(a, note = true, share = "") {
+  return `<div class="achc"><span class="achc-ic">${ic(achIcon[a.kind] || "award")}</span><div><b>${esc(L(a.title))}</b><small>${esc(t("comp.kinds." + a.kind))}${a.org && L(a.org) ? " · " + esc(L(a.org)) : ""}${a.year ? " · " + a.year : ""}</small>${note ? `<small class="self">${ic("info")}${t("post.selfReported")}</small>` : ""}${share ? `<button class="link share" data-act="shareach" data-arg="${share}">${ic("image-down")}${t("share.btn")}</button>` : ""}</div></div>`;
 }
 const typeIcon = { question: "circle-help", achievement: "award", photo: "image", announcement: "megaphone", post: "message-square", poll: "bar-chart-3" };
 
@@ -196,7 +199,7 @@ function postHTML(p) {
       <div class="ph-m"><button class="btn icon ghost sm" data-act="menu" data-arg="${p.id}" aria-label="${esc(t("post.more"))}" aria-expanded="${MENU === p.id}">${ic("more-horizontal")}</button>${menu}</div></header>
     <div class="ptags"><span class="tag t-${p.type}">${ic(typeIcon[p.type])}${t("post.type." + p.type)}</span>${p.course ? `<a class="tag code ltr" href="#course-${lc(p.course)}">${p.course}</a>` : ""}${p.type === "announcement" ? trust("prof") : ""}${p.type === "achievement" ? trust("self") : ""}${S.faq.includes(p.id) ? `<span class="tag">${ic("book-marked")}${t("faq.title")}</span>` : ""}</div>
     <p class="ptext">${esc(ptext(p))}</p>
-    ${p.type === "poll" ? pollHTML(p) : ""}${p.ach ? achCard(p.ach) : ""}${img}
+    ${p.type === "poll" ? pollHTML(p) : ""}${p.ach ? achCard(p.ach, true, p.by === ME && S.role === "student" ? "p|" + p.id : "") : ""}${img}
     <div class="pacts">
       <button class="pa ${POP === p.id ? "pop" : ""}" data-act="helpful" data-arg="${p.id}" aria-pressed="${!!S.helpful[p.id]}">${ic("thumbs-up")}<span>${t("post.helpful")}</span>${helpfulN(p) ? `<b>${helpfulN(p)}</b>` : ""}</button>
       <button class="pa" data-act="opencm" data-arg="${p.id}" aria-expanded="${open}">${ic("message-circle")}<span>${isQ ? t("post.answer") : t("post.comment")}</span>${cmts.length ? `<b>${cmts.length}</b>` : ""}</button>
@@ -209,7 +212,7 @@ function postHTML(p) {
   </article>`;
 }
 function feedHTML(list, emptyMsg = t("feed.empty")) {
-  return list.length ? `<div class="feed">${list.map(postHTML).join("")}</div>` : `<div class="card empty"><div class="ic">${ic("inbox")}</div><p>${emptyMsg}</p></div>`;
+  return list.length ? `<div class="feed">${list.map(postHTML).join("")}</div>` : `<div class="card empty">${illo("empty")}<p>${emptyMsg}</p></div>`;
 }
 function composerBar(opts = {}) {
   const a = (type, icon, label) => `<button class="cb-t" data-act="compose" data-arg="${type}|${opts.comm || ""}|${opts.course || ""}">${ic(icon)}<span>${label}</span></button>`;
@@ -265,7 +268,7 @@ function themeBtn(cls = "") {
   const dark = isDark();
   return `<button class="btn icon ${cls}" data-act="theme" aria-label="${esc(t("theme.toggle"))}" aria-pressed="${dark}">${ic(dark ? "sun" : "moon")}</button>`;
 }
-const isDark = () => S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches) || (S.theme === "time" && (new Date().getHours() >= 19 || new Date().getHours() < 6));
+const isDark = () => S.theme === "dark" || S.theme === "oled" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches) || (S.theme === "time" && (new Date().getHours() >= 19 || new Date().getHours() < 6));
 function signin() {
   const e = AUTH.err;
   return `<div class="auth">
@@ -349,7 +352,7 @@ function notifPop() {
 }
 
 function view(r) {
-  if (focusBlocked(r.v)) return `<div class="card empty" style="margin-top:20px"><div class="ic glow">${ic("focus")}</div><h3>${t("focus.on")}</h3><p>${t("focus.blocked")}</p><div class="row-btns"><a class="btn primary" href="#home">${ic("house")}${t("nav.home")}</a><button class="btn" data-act="focus">${t("focus.off")}</button></div></div>`;
+  if (focusBlocked(r.v)) return `<div class="card empty" style="margin-top:20px">${illo("calm")}<h3>${t("focus.on")}</h3><p>${t("focus.blocked")}</p><div class="row-btns"><a class="btn primary" href="#home">${ic("house")}${t("nav.home")}</a><button class="btn" data-act="focus">${t("focus.off")}</button></div></div>`;
   switch (r.v) {
     case "plan": return planView();
     case "courses": return coursesView();
@@ -382,7 +385,7 @@ function view(r) {
 function storyStrip() {
   const cs = current();
   return `<section class="stories" aria-label="${esc(t("feed.myCourses"))}"><p class="muted small">${t("feed.myCourses")}</p><div class="st-row">
-    ${cs.map((c, i) => `<a class="story" href="#course-${lc(c)}" data-lp="${c}" style="--d:${i * 40}ms" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}"><span class="st-ring"><span class="st-in"><b class="ltr">${c.replace(/\d+/, "")}</b><small class="ltr">${c.replace(/^[A-Z]+/, "")}</small></span><span class="st-ai">${ic("sparkles")}</span></span><span class="st-n">${esc(cname(c))}</span></a>`).join("")}
+    ${cs.map((c, i) => `<a class="story" href="#course-${lc(c)}" data-lp="${c}" style="--d:${i * 40}ms;--ch:${courseHue(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}"><span class="st-ring"><span class="st-in"><b class="ltr">${c.replace(/\d+/, "")}</b><small class="ltr">${c.replace(/^[A-Z]+/, "")}</small></span><span class="st-ai">${ic("sparkles")}</span></span><span class="st-n">${esc(cname(c))}</span></a>`).join("")}
     <a class="story" href="#plan"><span class="st-ring plan"><span class="st-in">${ic("git-fork")}</span></span><span class="st-n">${t("nav.plan")}</span></a></div></section>`;
 }
 function dayCard(compact) {
@@ -416,23 +419,25 @@ function homeView() {
     .map(([k, l]) => `<button class="chip" data-act="feedf" data-arg="${k}" aria-pressed="${FEEDF === k}">${t(l)}</button>`).join("");
   const sk = streak(), due = cardQueue("all").queue.length;
   const tools = `<div class="home-chips"><a class="hchip streak" href="#cards" title="${esc(t("home.streakB"))}">${ic("flame")}<span>${sk ? t("home.streak", { n: sk }) : t("home.streak0")}</span></a>${due ? `<a class="hchip" href="#cards">${ic("layers")}<span>${t("home.due", { n: due })}</span></a>` : ""}<a class="hchip" href="#path">${ic("route")}<span>${t("nav.path")}</span></a><a class="hchip" href="#rooms">${ic("timer")}<span>${t("nav.rooms")}</span></a></div>`;
+  const W = { stories: storyStrip, tools: () => tools, progress: progressCard, week: weekCard, day: () => `<div class="home-aside-d">${dayCard()}</div>`, comms: () => (S.focus ? "" : suggestComms()) };
+  const topW = S.home.order.filter((k) => ["stories", "tools"].includes(k) && shown(k)).map((k) => W[k]()).join("");
+  const asideW = S.home.order.filter((k) => !["stories", "tools"].includes(k) && shown(k)).map((k) => W[k]()).join("");
   if (S.focus) return `<div class="home"><div class="home-main">
-      <div class="hello"><h1>${t("home.hello", { name: esc(S.name) })}</h1><p class="muted">${t("focus.onB")}</p></div>
-      ${storyStrip()}${tools}<div class="home-aside-m">${dayCard(true)}</div>
+      ${helloBand(t("focus.onB"))}
+      ${topW}${shown("day") || shown("week") ? `<div class="home-aside-m">${shown("day") ? dayCard(true) : ""}${shown("week") ? weekCard() : ""}</div>` : ""}
       <h2 class="mb" style="margin-top:8px">${t("home.tools")}</h2><div class="tools">${toolTiles(["cards", "path", "rooms", "projects"])}</div></div>
-    <aside class="home-aside">${progressCard()}<div class="home-aside-d">${dayCard()}</div></aside></div>`;
+    <aside class="home-aside">${asideW}</aside></div>`;
   return `<div class="home">
     <div class="home-main">
-      <div class="hello"><h1>${t("home.hello", { name: esc(S.name) })}</h1><p class="muted">${esc(L(D.university))} · ${esc(specName())} · ${levelName()}</p></div>
-      ${storyStrip()}
-      ${tools}
-      <div class="home-aside-m">${dayCard(true)}</div>
+      ${helloBand(`${esc(L(D.university))} · ${esc(specName())} · ${levelName()}`)}
+      ${topW}
+      ${shown("day") || shown("week") ? `<div class="home-aside-m">${shown("day") ? dayCard(true) : ""}${shown("week") ? weekCard() : ""}</div>` : ""}
       ${composerBar()}
       <div class="filters scroll" role="group">${chips}</div>
       <p class="note">${ic("info")}<span>${t("feed.order")} ${t("feed.demoNote")}</span></p>
       ${SKEL ? skeleton() : feedHTML(list, FEEDF === "saved" ? t("feed.emptySaved") : t("feed.empty"))}
     </div>
-    <aside class="home-aside">${progressCard()}<div class="home-aside-d">${dayCard()}</div>${suggestComms()}</aside>
+    <aside class="home-aside">${asideW}</aside>
   </div>`;
 }
 
@@ -500,7 +505,7 @@ function threadHTML(c) {
   const ms = convMsgs(c), p = c.with ? person(c.with) : null;
   const sub = c.with ? `${roleBadge(c.with)}<small>${esc(L(p.title))}</small>` : `<small>${t("msg.group", { n: c.members })}${c.course ? " · " + esc(cname(c.course)) : ""}</small>`;
   let lastMine = -1; ms.forEach((m, i) => { if (m.by === ME && m.ts) lastMine = i; });
-  const bubbles = ms.map((m, i) => `<div class="bm ${m.by === ME ? "me" : ""}">${m.by !== ME && !c.with ? av(m.by, "sm") : ""}<div><div class="bub">${!c.with && m.by !== ME ? `<b class="bn">${esc(pname(m.by))}</b>` : ""}${esc(m.text ?? L(m))}</div><small>${ago(hoursAgo(m))}${i === lastMine ? " · " + t("msg.local") : ""}</small></div></div>`).join("");
+  const bubbles = ms.map((m, i) => `<div class="bm ${m.by === ME ? "me" : ""}">${m.by !== ME && !c.with ? av(m.by, "sm") : ""}<div><div class="bub">${!c.with && m.by !== ME ? `<b class="bn">${esc(pname(m.by))}</b>` : ""}${esc(m.text ?? L(m))}</div>${rx(c.id + "~" + i)}<small>${ago(hoursAgo(m))}${i === lastMine ? " · " + t("msg.local") : ""}</small></div></div>`).join("");
   const req = c.kind === "request";
   return `<section class="thread" aria-label="${esc(convTitle(c))}">
     <header class="th-h"><a class="btn icon ghost th-back" href="#messages" aria-label="${esc(t("msg.back"))}">${ic(ar() ? "arrow-right" : "arrow-left")}</a>${convAv(c)}<div class="grow"><b>${c.with ? `<a href="#u-${c.with}">${esc(convTitle(c))}</a>` : esc(convTitle(c))}</b><div class="th-sub">${sub}</div></div>
@@ -537,7 +542,7 @@ function profileView(id) {
   const actions = self
     ? `${S.role === "student" ? `<button class="btn" data-act="viewas" aria-pressed="${VIEWAS}">${ic(VIEWAS ? "eye-off" : "eye")}${VIEWAS ? t("me.viewAsOff") : t("me.viewAs")}</button>` : ""}${!VIEWAS && S.role === "student" ? `<button class="btn primary" data-act="editon">${ic("pencil")}${t("me.edit")}</button>` : ""}`
     : canMessage(id) ? `<button class="btn primary" data-act="dm" data-arg="${id}">${ic("message-circle")}${t("msg.start")}</button>` : `<span class="muted small blocked">${ic("lock")}${t("msg.blocked")}</span>`;
-  const head = `<section class="card prof-card"><div class="cover" style="--h:${p.hue}"></div><div class="prof-in">${av(p.id, "xl")}
+  const head = `<section class="card prof-card"><div class="cover ${self && S.role === "student" ? "cv-" + S.cover : ""}" style="--h:${p.hue}"></div><div class="prof-in">${av(p.id, "xl")}
       <div class="prof-t"><div class="m"><h1>${esc(name)}</h1>${roleBadge(p.id)}${self ? `<span class="badge b-demo">${ic("flask-conical")}${t("demo")}</span>` : ""}</div>
         <p class="headline">${esc(L(p.title))}</p><p class="muted small">${meta}</p></div>
       <div class="prof-a">${actions}</div></div>
@@ -548,6 +553,7 @@ function profileView(id) {
       <label for="pf-head">${t("me.headline")}<input class="input" id="pf-head" name="headline" maxlength="80" placeholder="${esc(t("me.headlinePh"))}" value="${esc(S.headline)}"></label>
       <label for="pf-spec">${t("profile.spec")}<select class="input" id="pf-spec" name="spec">${Object.keys(D.specs).map((k) => `<option value="${k}" ${k === S.spec ? "selected" : ""}>${esc(specName(k))}</option>`).join("")}</select></label>
       <label for="pf-year">${t("profile.level")}<select class="input" id="pf-year" name="year">${[1, 2, 3, 4].map((y) => `<option value="${y}" ${y === S.year ? "selected" : ""}>${t("yearOrdinal")[y - 1]}</option>`).join("")}</select></label>
+      <fieldset class="full covers"><legend>${t("me.cover")}</legend>${[0, 1, 2, 3, 4, 5].map((n) => `<label class="cvp cv-${n}" for="cvr-${n}"><input type="radio" id="cvr-${n}" name="cover" value="${n}" ${S.cover === n ? "checked" : ""}><span class="sr">${t("me.cover")} ${n + 1}</span></label>`).join("")}</fieldset>
       <label for="pf-bio" class="full">${t("me.bio")}<textarea class="input" id="pf-bio" name="bio" rows="3" maxlength="280">${esc(S.bio)}</textarea></label>
     </div><p class="note" style="margin:12px 0">${ic("info")}${t("profile.specChange")}</p>
     <div class="row-btns"><button class="btn primary" type="submit">${t("profile.save")}</button><button class="btn" type="button" data-act="editoff">${t("profile.cancel")}</button></div></form>` : "";
@@ -555,7 +561,7 @@ function profileView(id) {
     ${p.role === "prof" && p.office ? `<p class="note" style="margin-top:10px">${ic("clock")}${esc(L(p.office))}</p>` : ""}
     ${p.teaches ? `<h3 class="sub-h">${t("me.teaches")}</h3><div class="chips">${p.teaches.map((c) => `<a class="tag code" href="#c-${lc(c)}"><span class="ltr">${c}</span> ${esc(cname(c))}</a>`).join("")}</div>` : ""}</section>`;
   const achS = p.role === "prof" ? "" : `<section class="card"><div class="card-h"><h2>${t("me.ach")}</h2>${self && !VIEWAS ? `<button class="btn sm" data-act="compose" data-arg="achievement||">${ic("plus")}${t("me.achAdd")}</button>` : ""}</div>
-    ${ach.length ? `<div class="list">${ach.map((a) => achCard(a, false)).join("")}</div><p class="note" style="margin-top:10px">${ic("info")}${t("post.selfReported")}</p>` : `<p class="muted">${t("me.achEmpty")}</p>`}</section>`;
+    ${ach.length ? `<div class="list">${ach.map((a, i) => achCard(a, false, self && !VIEWAS && S.role === "student" ? "a|" + i : "")).join("")}</div><p class="note" style="margin-top:10px">${ic("info")}${t("post.selfReported")}</p>` : `<p class="muted">${t("me.achEmpty")}</p>`}</section>`;
   const showCourses = self ? !asOther || pv.courses : false;
   const skills = self && S.role === "student" ? `<section class="card"><div class="card-h"><h2>${t("me.skills")}</h2>${!asOther ? `<span class="muted small">${pv.courses ? ic("eye") : ic("eye-off")}</span>` : ""}</div>
     ${showCourses ? `<div class="chips">${done.map((c) => `<span class="tag">${esc(cname(c))}</span>`).join("")}</div><p class="note" style="margin-top:10px">${ic("info")}${t("me.skillsNote")}</p>` : `<p class="muted">${ic("lock")} ${t("me.hiddenByPrivacy")}</p>`}</section>` : "";
@@ -582,7 +588,7 @@ function profView() {
     <div class="grid g-stats3">${[["q", un.length, "circle-help"], ["a", answered, "message-circle-reply"], ["ann", anns, "megaphone"]].map(([k, v, i]) => `<div class="card stat"><span class="stat-ic">${ic(i)}</span><b>${v}</b><span class="lab">${t("prof.stats." + k)}</span></div>`).join("")}</div>
     <div class="grid g-dash" style="margin-top:16px">
       <section><div class="card-h"><h2>${t("prof.unanswered")}</h2><span class="badge b-open">${t("prof.unansweredN", { n: un.length })}</span></div>
-        ${un.length ? `<div class="feed">${un.map((p) => { OPEN.add(p.id); return postHTML(p); }).join("")}</div>` : `<div class="card empty"><div class="ic">${ic("party-popper")}</div><p>${t("prof.allAnswered")}</p></div>`}</section>
+        ${un.length ? `<div class="feed">${un.map((p) => { OPEN.add(p.id); return postHTML(p); }).join("")}</div>` : `<div class="card empty">${illo("done")}<p>${t("prof.allAnswered")}</p></div>`}</section>
       <section class="card"><h2>${t("prof.topics")}</h2><p class="muted small" style="margin:4px 0 14px">${t("prof.topicsNote")}</p>${PROFC.map(topic).join("")}</section>
     </div>`;
 }
@@ -650,7 +656,8 @@ function mapView(ds) {
     return `<button class="node s-${x} ${DRAWER === c ? "sel" : ""} ${dim ? "dim" : ""}" style="left:${p.x}px;top:${p.y}px" data-act="node" data-arg="${c}" aria-label="${esc(cname(c))}, ${c}, ${t("status." + x)}">
       <span class="cd">${ic(stIcon[x])}<span class="ltr">${c}</span><span>· ${t("credits", { n: C[c].cr })}</span>${isElective(c) ? `<span>· ${t("req.elective")}</span>` : ""}</span><span class="nm">${esc(cname(c))}</span></button>`;
   }).join("");
-  const hd = heads.map((h) => `<div class="colh" style="left:${h.x}px;top:14px">${t("yearOrdinal")[h.lv - 1]}</div>`).join("");
+  const lvPct = (lv) => { const cs = spec().courses.filter((c) => C[c].level === lv); return Math.round((cs.filter((c) => ds.has(c)).length / cs.length) * 100); };
+  const hd = heads.map((h) => `<div class="colh" style="left:${h.x}px;top:14px">${t("yearOrdinal")[h.lv - 1]}<span class="colp" style="--p:${lvPct(h.lv)}%"><i></i></span><small>${lvPct(h.lv)}%</small></div>`).join("");
   return `<div class="viewport" id="vp" data-w="${W}" data-h="${H}">
       <div class="canvas" id="cv" style="width:${W}px;height:${H}px"><svg class="edges" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${edges}</svg>${hd}${nodes}</div>
       <div class="zoom"><button class="btn" data-act="zoom" data-arg="in" aria-label="${esc(t("plan.zoomIn"))}">${ic("plus")}</button><button class="btn" data-act="zoom" data-arg="out" aria-label="${esc(t("plan.zoomOut"))}">${ic("minus")}</button><button class="btn" data-act="zoom" data-arg="fit" aria-label="${esc(t("plan.fit"))}">${ic("maximize-2")}</button></div>
@@ -665,10 +672,10 @@ function listView(ds) {
   }).join("")}</div>`;
 }
 function ccard(c, ds, act) {
-  const x = st(c, ds);
-  const inner = `<span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="muted small ltr" style="font-weight:600">${c}</span>${badge(x)}</span><span class="t">${esc(cname(c))}</span><span class="m"><span>${t("credits", { n: C[c].cr })}</span><span>·</span><span>${t("catShort." + C[c].cat)}</span>${isElective(c) ? `<span>·</span><span>${t("req.elective")}</span>` : ""}</span>`;
-  if (act) return `<button class="ccard s-${x}" data-act="${act}" data-arg="${c}">${inner}</button>`;
-  return `<div class="ccard s-${x} has-chat" data-lp="${c}"><a class="ccard-l" href="#course-${lc(c)}-about">${inner}</a><a class="chat-cta" href="#course-${lc(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}">${ic("sparkles")}<span>${t("course.ai")}</span></a></div>`;
+  const x = st(c, ds), pct = x === "done" ? 100 : Math.round(((S.exam[c]?.chs.length || 0) / C[c].ch.length) * 100);
+  const inner = `<span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="cc-h"><span class="cc-ic">${ic(courseIcon(c))}</span><span class="muted small ltr" style="font-weight:600">${c}</span></span><span class="cc-r">${x !== "locked" && !act ? `<span class="mring" title="${esc(t("fx.covered", { n: pct }))}">${ring(pct, 30, 4, x === "done" ? "var(--ok)" : "var(--primary)", "var(--surface3)")}<span class="sr">${t("fx.covered", { n: pct })}</span></span>` : ""}${badge(x)}</span></span><span class="t">${esc(cname(c))}</span><span class="m"><span>${t("credits", { n: C[c].cr })}</span><span>·</span><span>${t("catShort." + C[c].cat)}</span>${isElective(c) ? `<span>·</span><span>${t("req.elective")}</span>` : ""}</span>`;
+  if (act) return `<button class="ccard s-${x}" style="--ch:${courseHue(c)}" data-act="${act}" data-arg="${c}">${inner}</button>`;
+  return `<div class="ccard s-${x} has-chat" style="--ch:${courseHue(c)}" data-lp="${c}"><a class="ccard-l" href="#course-${lc(c)}-about">${inner}</a><a class="chat-cta" href="#course-${lc(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}">${ic("sparkles")}<span>${t("course.ai")}</span></a></div>`;
 }
 
 /* course detail pieces, shared by the drawer and the course page */
@@ -735,7 +742,7 @@ function courseView(c, tab) {
         <h3 style="margin-bottom:10px">${t("course.chapters")}</h3>${chaptersList(c)}</section>
       <section class="card" style="display:flex;flex-direction:column;gap:18px">${prereqBlock(c, ds)}${toggleBlock(c, ds)}</section></div>`;
   return `<a class="crumb" href="#courses">${ic(ar() ? "arrow-right" : "arrow-left")}${t("nav.courses")}</a>
-    <div class="chead"><div class="chead-ic">${ic("book-open")}</div><div class="grow"><div class="m" style="margin:0 0 6px"><span class="badge b-plain ltr">${c}</span>${badge(x)}<span class="muted small">${t("credits", { n: C[c].cr })}</span>${trust("demo")}</div><h1>${esc(cname(c))}</h1></div></div>
+    <div class="chead"><div class="chead-ic" style="--ch:${courseHue(c)};view-transition-name:course-hero">${ic(courseIcon(c))}</div><div class="grow"><div class="m" style="margin:0 0 6px"><span class="badge b-plain ltr">${c}</span>${badge(x)}<span class="muted small">${t("credits", { n: C[c].cr })}</span>${trust("demo")}</div><h1>${esc(cname(c))}</h1></div></div>
     <nav class="tabs" aria-label="${esc(cname(c))}">${tabs}</nav>${body}`;
 }
 
@@ -867,7 +874,7 @@ function aiTab(c) {
           ? `<div class="msg bot"><span class="av bot">${ic("sparkles")}</span><div class="bub"><span class="typing" aria-label="${esc(t("ai.thinking"))}"><i></i><i></i><i></i></span> <span class="muted small">${t("ai.thinking")}</span></div></div>`
           : m.nf ? `<div class="msg bot"><span class="av bot">${ic("sparkles")}</span><div><div class="bub">${esc(m.text)}<div class="srcs"><span class="lab">${trust("unverified")}</span><button class="btn sm" data-act="askcomm" data-arg="${c}|${esc(m.q)}">${ic("users-round")}${t("ai.askComm")}</button></div></div></div></div>`
           : `<div class="msg bot"><span class="av bot">${ic("sparkles")}</span><div><div class="bub">${esc(m.text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}${m.rep != null ? `<div class="repeat">${ic("repeat")}<span>${t("ai.repeat", { ch: esc(chname(c, m.rep)), n: S.askN[c + "~" + m.rep] })}</span>${D.questions[c] ? `<button class="btn sm primary" data-act="repeatpr" data-arg="${c}|${m.rep}">${t("ai.repeatGo")}</button>` : ""}</div>` : ""}<div class="srcs">${trust("ai", t("ai.aiTrust"))}<span class="lab">${ic("book-marked")}${t("ai.sources")} · ${t("ai.sourceNote")}</span>${m.src.map((id, i) => `<button class="src" data-act="file" data-arg="${id}"><b>[${i + 1}]</b>${esc(fileTitle(fileById(id)))}${i === 0 && m.slide ? ` · ${t("ai.slide", { l: m.slide[0], s: m.slide[1] })}` : ""}</button>`).join("")}</div></div></div></div>`).join("")
-    : `<div class="empty" style="margin:auto"><div class="ic glow">${ic("sparkles")}</div><h3>${t("ai.emptyT", { course: esc(cname(c)) })}</h3><p style="max-width:440px">${t("ai.emptyB")}</p><p class="small" style="margin-top:6px">${t("ai.suggested")}</p>
+    : `<div class="empty" style="margin:auto">${illo("chat")}<h3>${t("ai.emptyT", { course: esc(cname(c)) })}</h3><p style="max-width:440px">${t("ai.emptyB")}</p><p class="small" style="margin-top:6px">${t("ai.suggested")}</p>
         <div class="sugs">${sugg.map((q) => `<button data-act="sug" data-arg="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
   return `<div class="chat">${list}<section class="conv" aria-label="${esc(t("ai.title"))}">
     <div class="conv-h"><span class="av bot">${ic("sparkles")}</span><div class="grow"><b>${t("course.chatWith", { c: esc(cname(c)) })}</b><small class="muted"><span class="ltr">${c}</span> · ${t("course.chapters")}: ${C[c].ch.length}</small></div><span class="badge b-demo">${ic("flask-conical")}<span class="hide-sm">${t("ai.simulated")}</span><span class="show-sm">${t("demo")}</span></span></div>
@@ -977,7 +984,7 @@ function searchResults() {
   const q = norm(SQ.trim());
   if (!q) {
     const pop = ["RevPAR", chname("HM302", 3), cname("F104")];
-    return `<div class="empty"><div class="ic">${ic("search")}</div><p>${t("search.start")}</p><p class="small">${t("search.popular")}</p><div class="sugs">${pop.map((p) => `<button data-act="sq" data-arg="${esc(p)}">${esc(p)}</button>`).join("")}</div></div>`;
+    return `<div class="empty">${illo("search")}<p>${t("search.start")}</p><p class="small">${t("search.popular")}</p><div class="sugs">${pop.map((p) => `<button data-act="sq" data-arg="${esc(p)}">${esc(p)}</button>`).join("")}</div></div>`;
   }
   const ds = doneSet(), cs = [], chs = [], fs = [];
   for (const c of spec().courses) {
@@ -988,7 +995,7 @@ function searchResults() {
   const ppl = Object.keys(D.people).filter((id) => norm(D.people[id].name.en + " " + D.people[id].name.ar + " " + L(D.people[id].title)).includes(q));
   const ps = allPosts().filter(visible).filter((p) => norm(ptext(p) + " " + (p.course || "")).includes(q)).slice(0, 6);
   const cms = D.communities.filter((c) => norm(c.name.en + " " + c.name.ar).includes(q));
-  if (!cs.length && !chs.length && !fs.length && !ppl.length && !ps.length && !cms.length) return `<div class="empty"><div class="ic">${ic("search-x")}</div><p>${t("search.none", { q: esc(SQ) })}</p></div>`;
+  if (!cs.length && !chs.length && !fs.length && !ppl.length && !ps.length && !cms.length) return `<div class="empty">${illo("search")}<p>${t("search.none", { q: esc(SQ) })}</p></div>`;
   const sec = (title, n, body) => (n ? `<section style="margin-top:22px"><h3 style="margin-bottom:10px">${title} <span class="muted small">${n}</span></h3>${body}</section>` : "");
   return sec(t("search.courses"), cs.length, `<div class="cgrid">${cs.map((c) => ccard(c, ds)).join("")}</div>`)
     + sec(t("search.people"), ppl.length, `<div class="list">${ppl.map((id) => `<a class="row" href="#u-${id}">${av(id)}<span class="tx"><b>${esc(pname(id))} ${roleBadge(id)}</b><small>${esc(L(D.people[id].title))}</small></span>${ic(ar() ? "chevron-left" : "chevron-right")}</a>`).join("")}</div>`)
@@ -1023,14 +1030,19 @@ function prefsView() {
   const tog = (k) => `<div class="switch"><label for="nt-${k}">${t("set.n" + k[0].toUpperCase() + k.slice(1).replace("app", "App"))}</label><input class="tog" type="checkbox" id="nt-${k}" data-set="notif" data-arg="${k}" ${S.notif[k] ? "checked" : ""}></div>`;
   return `<div class="page-h"><div><h1>${t("set.title")}</h1></div></div>
     <div class="grid g-2">
-      <section class="card"><h2>${t("set.appearance")}</h2><div class="radios" style="margin-top:14px">${["light", "dark", "system"].map((v) => radio("theme", v, t("theme." + v), S.theme, 'data-set="theme"')).join("")}${radio("theme", "time", t("look.time"), S.theme, 'data-set="theme"')}</div>
-        <h3 class="sub-h">${t("look.accent")}</h3><div class="swatches" role="radiogroup" aria-label="${esc(t("look.accent"))}">${["blue", "violet", "teal", "rose"].map((v) => `<label class="sw-${v}" for="ac-${v}"><input type="radio" id="ac-${v}" name="accent" value="${v}" data-set="accent" ${S.accent === v ? "checked" : ""}><i></i><span>${t("look.accents." + v)}</span></label>`).join("")}</div>
+      <section class="card"><h2>${t("set.appearance")}</h2><div class="radios" style="margin-top:14px">${["light", "dark", "system"].map((v) => radio("theme", v, t("theme." + v), S.theme, 'data-set="theme"')).join("")}${radio("theme", "time", t("look.time"), S.theme, 'data-set="theme"')}${radio("theme", "oled", t("look.oled"), S.theme, 'data-set="theme"')}</div>
+        <h3 class="sub-h">${t("look.accent")}</h3><div class="swatches" role="radiogroup" aria-label="${esc(t("look.accent"))}">${["dusk", "ocean", "teal", "rose"].map((v) => `<label class="sw-${v}" for="ac-${v}"><input type="radio" id="ac-${v}" name="accent" value="${v}" data-set="accent" ${S.accent === v ? "checked" : ""}><i></i><span>${t("look.accents." + v)}</span></label>`).join("")}</div>
         <h3 class="sub-h">${t("look.size")}</h3><div class="radios">${["normal", "large"].map((v) => radio("fsize", v, t("look.sizes." + v), S.fontSize, 'data-set="fsize"')).join("")}</div>
         <p class="note" style="margin-top:12px">${ic("info")}<span>${t("look.uniTheme")}</span></p>
         <h2 style="margin-top:24px">${t("set.language")}</h2><p class="muted small" style="margin:4px 0 14px">${t("set.languageHint")}</p><div class="radios">${radio("lang", "ar", "العربية", S.lang, 'data-set="lang"')}${radio("lang", "en", "English", S.lang, 'data-set="lang"')}</div>
         <h2 style="margin-top:24px">${t("set.aiLang")}</h2><div class="radios" style="margin-top:14px">${radio("ailang", "auto", t("set.aiAuto"), S.aiLang, 'data-set="ailang"')}${radio("ailang", "ar", "العربية", S.aiLang, 'data-set="ailang"')}${radio("ailang", "en", "English", S.aiLang, 'data-set="ailang"')}</div></section>
       <section class="card"><h2>${t("set.role")}</h2><p class="muted small" style="margin:4px 0 14px">${t("set.roleB")}</p><div class="radios">${radio("role", "student", t("role.student"), S.role, 'data-set="role"')}${radio("role", "prof", t("role.prof"), S.role, 'data-set="role"')}${radio("role", "uni", t("set.roles.uni"), S.role, 'data-set="role"')}</div>
         <h2 style="margin:24px 0 6px">${t("set.notif")}</h2>${tog("inapp")}${tog("email")}${tog("push")}<p class="note" style="margin-top:10px">${ic("info")}${t("set.nDemo")}</p></section>
+      <section class="card"><h2>${t("look.personal")}</h2>
+        <h3 class="sub-h">${t("season.title")}</h3><p class="muted small" style="margin:-4px 0 10px">${t("season.b")}</p><div class="radios">${["none", "exam", "grad", "ramadan"].map((v) => radio("season", v, t("season." + v), S.season, 'data-set="season"')).join("")}</div>
+        <h3 class="sub-h">${t("look.digits")}</h3><div class="radios">${radio("digits", "latn", `<span data-keep>${t("look.latn")}</span>`, S.digits, 'data-set="digits"')}${radio("digits", "arab", t("look.arab"), S.digits, 'data-set="digits"')}</div><p class="note" style="margin-top:8px">${ic("info")}<span>${t("look.digitsB")}</span></p>
+        ${["contrast", "spacing", "sound", "haptics"].map((k) => `<div class="switch"><label for="st-${k}">${t("look." + k)}</label><input class="tog" type="checkbox" id="st-${k}" data-set="${k}" ${S[k] ? "checked" : ""}></div>`).join("")}
+        <div class="row-btns" style="margin-top:14px"><button class="btn" data-act="homecfg">${ic("sliders-horizontal")}${t("homecfg.title")}</button><button class="btn" data-act="fxtest">${ic("party-popper")}${t("look.celebrate")}</button></div></section>
       <section class="card"><h2>${t("pwa.title")}</h2><p class="muted" style="margin:8px 0 14px">${t("pwa.b")}</p><div class="row-btns"><button class="btn primary" data-act="install">${ic("download")}${t("pwa.btn")}</button><button class="btn" data-act="notifperm">${ic("bell-ring")}${t("pwa.notif")}</button></div>
         <h2 style="margin-top:24px">${t("gest.title")}</h2><p class="muted small" style="margin-top:8px">${t("gest.b")}</p>
         <h2 style="margin-top:24px">${t("focus.toggle")}</h2><div class="switch"><label for="st-focus">${t("focus.onB")}</label><input class="tog" type="checkbox" id="st-focus" data-set="focus" ${S.focus ? "checked" : ""}></div></section>
@@ -1039,9 +1051,162 @@ function prefsView() {
     </div>`;
 }
 
+/* ── v4 design: course identity, illustrations, motion, seasons, sharing ── */
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hashN = (s) => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+const CICON = [[/revenue/i, "trending-up"], [/food|beverage/i, "utensils"], [/front office/i, "key-round"], [/housekeep|rooms division/i, "bed-double"], [/marketing/i, "megaphone"], [/law|legal/i, "scale"], [/human/i, "users-round"], [/statist/i, "bar-chart-3"], [/account/i, "calculator"], [/econom/i, "landmark"], [/financ/i, "wallet"], [/arabic|english|language/i, "languages"], [/comput|information/i, "monitor"], [/touris|travel/i, "map"], [/event/i, "party-popper"], [/communic/i, "messages-square"], [/national|civic/i, "flag"], [/project|research|graduat/i, "folder-kanban"], [/hospitality|hotel/i, "concierge-bell"], [/manage|organi/i, "briefcase"]];
+const courseIcon = (c) => CICON.find(([r]) => r.test(cname(c, "en")))?.[1] || "book-open";
+const CHUES = [252, 274, 296, 322, 14, 32, 168, 192, 216];
+const courseHue = (c) => CHUES[hashN(c) % CHUES.length];
+
+/* line illustrations in the brand colours */
+function illo(kind) {
+  const base = `class="illo" viewBox="0 0 200 130" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const glow = `<circle cx="100" cy="68" r="52" fill="var(--accentSoft)" stroke="none"/>`;
+  const spark = (x, y) => `<path d="M${x} ${y - 7}v14M${x - 7} ${y}h14" stroke="var(--cyan)" stroke-width="3"/>`;
+  const art = {
+    empty: `<path d="M58 62l42-20 42 20-42 20z" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M58 62v30l42 20 42-20V62" stroke="var(--primary)" stroke-width="3" fill="var(--surface)"/><path d="M100 82v30" stroke="var(--primary)" stroke-width="3"/><path d="M58 62l-12 14 42 20 12-14M142 62l12 14-42 20-12-14" stroke="var(--primary)" stroke-width="3" fill="var(--surface2)"/>${spark(150, 30)}${spark(48, 36)}`,
+    done: `<rect x="62" y="34" width="70" height="52" rx="10" fill="var(--surface2)" stroke="var(--primary)" stroke-width="3" transform="rotate(-8 97 60)"/><rect x="66" y="40" width="70" height="52" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M86 66l10 10 20-20" stroke="var(--ok)" stroke-width="5"/>${spark(150, 32)}${spark(46, 90)}<circle cx="156" cy="88" r="4" fill="var(--violet)" stroke="none"/><circle cx="50" cy="40" r="4" fill="var(--cyan)" stroke="none"/>`,
+    chat: `<rect x="44" y="34" width="76" height="46" rx="16" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M62 80l-6 14 18-14" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><rect x="88" y="62" width="68" height="40" rx="14" fill="var(--primary)" stroke="none"/><path d="M140 102l8 12-20-12" fill="var(--primary)" stroke="none"/><path d="M60 52h44M60 64h28" stroke="var(--muted)" stroke-width="3"/><path d="M102 80h40M102 90h22" stroke="#fff" stroke-width="3"/>${spark(160, 36)}`,
+    path: `<path d="M34 100C70 100 60 52 100 52s34-30 66-30" stroke="var(--primary)" stroke-width="3" stroke-dasharray="2 9"/><circle cx="34" cy="100" r="9" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><circle cx="100" cy="52" r="9" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><path d="M160 22v-14l18 7-18 7" fill="var(--cyan)" stroke="var(--cyan)" stroke-width="2"/><path d="M160 8v30" stroke="var(--primary)" stroke-width="3"/><circle cx="34" cy="100" r="3" fill="var(--primary)" stroke="none"/>`,
+    calm: `<path d="M128 26a26 26 0 1 0 22 40 22 22 0 0 1-22-40z" fill="var(--cyan)" stroke="none" opacity=".9"/><rect x="56" y="84" width="88" height="12" rx="3" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><rect x="62" y="72" width="76" height="12" rx="3" fill="var(--surface2)" stroke="var(--primary)" stroke-width="3"/><rect x="68" y="60" width="64" height="12" rx="3" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><circle cx="60" cy="34" r="2.5" fill="var(--primary)" stroke="none"/><circle cx="80" cy="22" r="2" fill="var(--violet)" stroke="none"/>${spark(42, 54)}`,
+    search: `<circle cx="92" cy="60" r="28" fill="var(--surface)" stroke="var(--primary)" stroke-width="4"/><path d="M112 80l26 26" stroke="var(--primary)" stroke-width="8"/><path d="M80 52a14 14 0 0 1 14-8" stroke="var(--cyan)" stroke-width="4"/>${spark(152, 32)}${spark(50, 96)}`
+  };
+  return `<svg ${base}>${glow}${art[kind] || art.empty}</svg>`;
+}
+
+/* celebrations (private), sounds and haptics (optional) */
+function haptic(ms = 12) { if (S.haptics) try { navigator.vibrate?.(ms); } catch {} }
+let AC = null;
+function sound(kind) {
+  if (!S.sound) return;
+  try {
+    AC ??= new (window.AudioContext || window.webkitAudioContext)();
+    const notes = kind === "win" ? [523, 659, 784] : kind === "bell" ? [880, 660] : [660];
+    notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + i * 0.12;
+      o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+      o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + 0.4); });
+  } catch {}
+}
+function celebrate(msg) {
+  if (msg) toast(msg);
+  haptic(25); sound("win");
+  if (reduced()) return;
+  const box = document.createElement("div"), cols = ["var(--primary)", "var(--cyan)", "var(--violet)", "#FFC94D", "var(--ok)"];
+  box.className = "confetti"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}vw;--d:${(Math.random() * 0.45).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;--s:${(0.7 + Math.random() * 0.8).toFixed(2)};--c:${cols[i % cols.length]}"></i>`).join("");
+  document.body.appendChild(box); setTimeout(() => box.remove(), 2400);
+}
+
+/* page transitions: the course circle grows into the course page */
+function vt(fn) {
+  if (!document.startViewTransition || reduced() || !S.entered) { fn(); return; }
+  try { document.startViewTransition(fn); } catch { fn(); }
+}
+document.addEventListener("click", (e) => {
+  const st = e.target.closest("a.story .st-ring, a.story, .ccard [href^='#course-']");
+  if (!st) return;
+  document.querySelectorAll("[style*=view-transition-name]").forEach((n) => n.style.removeProperty("view-transition-name"));
+  const el = st.closest("a.story")?.querySelector(".st-ring") || st.closest(".ccard")?.querySelector(".cc-ic") || st;
+  el.style.viewTransitionName = "course-hero";
+}, true);
+
+/* digits: Arabic-Indic numerals when chosen (not inside codes, times or inputs) */
+const AD = "٠١٢٣٤٥٦٧٨٩";
+function applyDigits(root = app) {
+  if (!(ar() && S.digits === "arab") || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /\d/.test(n.nodeValue) && !n.parentElement.closest(".ltr, kbd, code, script, style, input, textarea, [data-keep]") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  for (const n of list) n.nodeValue = n.nodeValue.replace(/\d/g, (d) => AD[d]);
+}
+
+/* time-of-day greeting and optional seasons */
+function sky() { const h = new Date().getHours(); return h >= 5 && h < 12 ? "morning" : h < 17 && h >= 12 ? "day" : h >= 17 && h < 20 ? "evening" : "night"; }
+function helloBand(sub) {
+  const k = sky(), sea = S.season !== "none" ? `<span class="season-b">${ic({ exam: "book-open-check", grad: "graduation-cap", ramadan: "moon-star" }[S.season])}${t("season.badge." + S.season)}</span>` : "";
+  const deco = { morning: `<span class="sun"></span>`, day: `<span class="sun hi"></span><span class="cloud c1"></span>`, evening: `<span class="sun low"></span>`, night: `<span class="moon"></span>${[12, 28, 46, 64, 80, 90].map((x, i) => `<i class="star" style="--x:${x}%;--y:${18 + ((i * 37) % 60)}%;--d:${i * 0.4}s"></i>`).join("")}` }[S.season === "ramadan" ? "night" : k];
+  return `<section class="hello sky sky-${S.season === "ramadan" ? "night" : k}"><div class="sky-deco" aria-hidden="true">${deco}${S.season === "ramadan" ? `<span class="lantern">${ic("lamp")}</span>` : ""}<svg class="sky-path" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 50C90 50 110 14 200 14s120 30 200 18" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/></svg></div>
+    <div class="sky-t"><div class="sky-top">${sea}<button class="btn icon sm sky-btn" data-act="homecfg" aria-label="${esc(t("homecfg.title"))}">${ic("sliders-horizontal")}</button></div><h1>${t("greet." + k, { name: esc(S.name) })}</h1><p>${sub}</p></div></section>`;
+}
+
+/* private weekly activity chart */
+function weekCard() {
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
+  const vals = days.map((d) => S.act[dayKey(d)] || 0), max = Math.max(...vals, 4), total = vals.reduce((a, b) => a + b, 0);
+  return `<section class="card week"><div class="card-h"><h2>${t("week.title")}</h2><span class="trust">${ic("lock")}${t("week.private")}</span></div>
+    <div class="wbars" role="img" aria-label="${esc(t("week.aria", { n: total }))}">${days.map((d, i) => `<div class="wb ${i === 6 ? "today" : ""} ${vals[i] ? "on" : ""}"><span class="wv" style="--v:${vals[i] / max}"><b>${vals[i] || ""}</b></span><small>${fmtDate(d, { weekday: "narrow" })}</small></div>`).join("")}</div>
+    <p class="muted small">${total ? t("week.sum", { n: total }) : t("week.none")}</p></section>`;
+}
+
+/* shareable achievement image (drawn in the browser) */
+async function shareAch(a) {
+  try { await document.fonts?.ready; } catch {}
+  const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, v("--primaryHi") || "#7A5CFF"); g.addColorStop(1, v("--primaryDeep") || "#3B22C9");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const r = x.createRadialGradient(W * 0.85, H * 0.15, 10, W * 0.85, H * 0.15, 420); r.addColorStop(0, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = r; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(255,255,255,.45)"; x.lineWidth = 4; x.setLineDash([4, 16]); x.lineCap = "round";
+  x.beginPath(); x.moveTo(60, 560); x.bezierCurveTo(360, 560, 420, 470, 640, 470); x.bezierCurveTo(860, 470, 980, 420, 1140, 420); x.stroke(); x.setLineDash([]);
+  const rtl = ar(), X = rtl ? W - 80 : 80; x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left"; x.fillStyle = "#fff";
+  const font = (w, s) => `${w} ${s}px "Readex Pro", "IBM Plex Sans Arabic", Inter, sans-serif`;
+  x.font = font(700, 34); x.fillText("UNYDE", X, 100);
+  x.font = font(500, 30); x.globalAlpha = 0.85; x.fillText(t("comp.kinds." + a.kind), X, 190); x.globalAlpha = 1;
+  x.font = font(700, 64);
+  const words = L(a.title).split(/\s+/), lines = []; let line = "";
+  for (const w of words) { const tst = line ? line + " " + w : w; if (x.measureText(tst).width > W - 160 && line) { lines.push(line); line = w; } else line = tst; }
+  lines.push(line); lines.slice(0, 3).forEach((l, i) => x.fillText(l, X, 280 + i * 80));
+  x.font = font(500, 30); x.globalAlpha = 0.9; x.fillText([L(a.org), a.year].filter(Boolean).join(" · "), X, 300 + Math.min(lines.length, 3) * 80);
+  x.font = font(600, 30); x.globalAlpha = 1; x.fillText(S.name, X, 530);
+  x.font = font(500, 22); x.globalAlpha = 0.8; x.fillText(t("share.self"), X, 580); x.globalAlpha = 1;
+  cv.toBlob((b) => { if (!b) { toast(t("share.fail")); return; } const u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = "unyde-achievement.png"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); toast(t("share.done")); }, "image/png");
+}
+
+/* home layout settings */
+const HOMEW = ["stories", "tools", "progress", "week", "day", "comms"];
+function homeCfgModal() {
+  const order = S.home.order, row = (k, i) => `<div class="hcfg"><span class="grow">${ic({ stories: "circle-dot", tools: "sparkle", progress: "pie-chart", week: "bar-chart-3", day: "calendar-clock", comms: "users-round" }[k])}${t("homecfg.w." + k)}</span>
+      <button class="btn icon sm ghost" data-act="hmove" data-arg="${k}|-1" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("homecfg.up"))}">${ic("arrow-up")}</button><button class="btn icon sm ghost" data-act="hmove" data-arg="${k}|1" ${i === order.length - 1 ? "disabled" : ""} aria-label="${esc(t("homecfg.down"))}">${ic("arrow-down")}</button>
+      <input class="tog" type="checkbox" data-hshow="${k}" ${S.home.hide.includes(k) ? "" : "checked"} aria-label="${esc(t("homecfg.show", { w: t("homecfg.w." + k) }))}"></div>`;
+  return `<div class="modal" data-act="closemodal"><div class="sheet md" role="dialog" aria-modal="true" aria-labelledby="hc-t" data-stop="1"><div class="sheet-h"><div class="grow"><b id="hc-t">${t("homecfg.title")}</b><small>${t("homecfg.sub")}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
+    <div class="sheet-b plain">${order.map(row).join("")}</div><div class="sheet-f end"><button class="btn" data-act="hreset">${t("homecfg.reset")}</button><button class="btn primary" data-act="closemodal">${t("homecfg.done")}</button></div></div></div>`;
+}
+const shown = (k) => !S.home.hide.includes(k);
+
+/* reactions in private messages (no public counts) */
+const EMO = ["👍", "❤️", "😂", "🎉", "🙏"];
+let RXP = null;
+function rx(key) {
+  const cur = S.react[key];
+  return `<span class="rx-w">${cur ? `<button class="rx" data-act="rx" data-arg="${key}|${cur}" aria-label="${esc(t("rx.remove"))}">${cur}</button>` : ""}<button class="rx-add" data-act="rxpick" data-arg="${key}" aria-label="${esc(t("rx.add"))}" aria-expanded="${RXP === key}">${ic("smile-plus")}</button>${RXP === key ? `<span class="rx-pick" role="menu">${EMO.map((e) => `<button role="menuitem" data-act="rx" data-arg="${key}|${e}">${e}</button>`).join("")}</span>` : ""}</span>`;
+}
+
+/* splash on first open of a session */
+function splash() {
+  let seen = false; try { seen = !!sessionStorage.getItem("unyde-splash"); sessionStorage.setItem("unyde-splash", "1"); } catch {}
+  if (seen || reduced()) return;
+  const el = document.createElement("div"); el.className = "splash"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<div class="sp-in"><span class="sp-logo">${LOGO_()}</span><b>${"UNYDE".split("").map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("")}</b><svg viewBox="0 0 240 30" class="sp-path"><path d="M4 22C60 22 70 6 120 6s70 16 116 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>`;
+  document.body.appendChild(el); setTimeout(() => el.classList.add("out"), 950); setTimeout(() => el.remove(), 1500);
+}
+
+function act3(a, arg, c, x) {
+  switch (a) {
+    case "homecfg": MODAL = { kind: "homecfg" }; render(); return true;
+    case "hmove": { const o = S.home.order, i = o.indexOf(c), j = i + +x; if (j >= 0 && j < o.length) [o[i], o[j]] = [o[j], o[i]]; save(); render(); return true; }
+    case "hreset": S.home = { order: [...HOMEW], hide: [] }; save(); render(); return true;
+    case "shareach": { const a2 = c === "p" ? postById(x)?.ach : S.ach[+x]; if (a2) shareAch(a2); return true; }
+    case "rxpick": RXP = RXP === arg ? null : arg; render(); return true;
+    case "rx": if (S.react[c] === x) delete S.react[c]; else { S.react[c] = x; haptic(); } RXP = null; save(); render(); return true;
+    case "fxtest": celebrate(t("fx.test")); return true;
+  }
+  return false;
+}
+
 /* ── v3: shared helpers ─────────────────────────────────────────────────── */
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-function markDay() { const k = dayKey(); if (!S.days.includes(k)) { S.days.push(k); save(); } }
+function markDay() { const k = dayKey(); S.act[k] = (S.act[k] || 0) + 1; if (!S.days.includes(k)) S.days.push(k); save(); }
 function streak() { let n = 0; const d = new Date(); if (!S.days.includes(dayKey(d))) d.setDate(d.getDate() - 1); while (S.days.includes(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
 const locale = () => (ar() ? "ar-JO-u-nu-latn" : "en-GB");
 function dateAt(inDays, hm = "09:00") { const d = new Date(); d.setDate(d.getDate() + inDays); d.setHours(+hm.slice(0, 2), +hm.slice(3, 5), 0, 0); return d; }
@@ -1120,7 +1285,7 @@ function onboarding() {
     <p class="note" style="margin-top:14px">${ic("shield-check")}<span>${t("onb.privacy")}</span></p>`;
   return `<div class="auth onb"><span class="blob b1"></span><span class="blob b2"></span>
     <header class="auth-top">${logo("#")}<button class="btn soft sm" data-act="onbskip">${t("onb.skip")}</button></header>
-    <main class="auth-card onb-card" id="main"><div class="onb-h">${steps}<small class="muted">${t("onb.step", { n: ONB })}</small></div>${body}
+    <main class="auth-card onb-card" id="main"><div class="onb-art">${illo(["path", "done", "chat"][ONB - 1])}</div><div class="onb-h">${steps}<small class="muted">${t("onb.step", { n: ONB })}</small></div>${body}
       <div class="onb-f">${ONB > 1 ? `<button class="btn" data-act="onbgo" data-arg="-1">${ic(ar() ? "arrow-right" : "arrow-left")}${t("onb.back")}</button>` : "<span></span>"}
         ${ONB < 3 ? `<button class="btn primary" data-act="onbgo" data-arg="1">${t("onb.next")}${ic(ar() ? "arrow-left" : "arrow-right")}</button>` : `<button class="btn primary" data-act="onbskip">${ic("check")}${t("onb.finish")}</button>`}</div></main></div>`;
 }
@@ -1156,7 +1321,7 @@ function simulate(max, skipFirst) {
 }
 function pathView() {
   const ds = doneSet(), next = pickSem(ds, PATH.max), sems = simulate(PATH.max), alt = PATH.skip ? simulate(PATH.max, PATH.skip) : null;
-  if (!spec().courses.some((c) => !ds.has(c))) return `<div class="page-h"><div><h1>${t("path.title")}</h1></div></div><div class="card empty"><div class="ic glow">${ic("party-popper")}</div><h3>${t("path.done")}</h3></div>`;
+  if (!spec().courses.some((c) => !ds.has(c))) return `<div class="page-h"><div><h1>${t("path.title")}</h1></div></div><div class="card empty">${illo("path")}<h3>${t("path.done")}</h3></div>`;
   const delay = alt ? alt.length - sems.length : 0;
   const crs = [12, 15, 18].map((n) => `<button class="chip" data-act="pathmax" data-arg="${n}" aria-pressed="${PATH.max === n}">${n}</button>`).join("");
   return `<div class="page-h"><div><h1>${t("path.title")}</h1><p>${t("path.sub")}</p></div><a class="btn" href="#plan">${ic("git-fork")}${t("nav.plan")}</a></div>
@@ -1213,6 +1378,7 @@ function rateCard(id, g) {
   const cur = S.cards[id] || { box: 0 }, box = g === "again" ? 0 : g === "hard" ? Math.max(1, cur.box) : g === "good" ? Math.min(5, cur.box + 1) : Math.min(5, cur.box + 2);
   S.cards[id] = { box, due: g === "again" ? Date.now() + 10 * 6e4 : Date.now() + INTERVAL[box] * 864e5 };
   FLIP = false; markDay(); save(); render();
+  if (!cardQueue().queue.length) celebrate(t("fx.cardsDone"));
 }
 function cardsView() {
   const courses = [...new Set(cardPool().map((x) => x.c))];
@@ -1227,7 +1393,7 @@ function cardsView() {
         <span class="face bk"><small class="ltr">${cur.c}</small><b>${esc(face.back)}</b><span>${esc(face.expl)}</span></span></button>
       <p class="muted small" style="text-align:center">${t("cards.left", { n: q.queue.length })} · ${t("cards.from", { c: esc(cname(cur.c)) })}</p>
       ${FLIP ? `<div class="rate">${[["again", "rotate-ccw"], ["hard", "turtle"], ["good", "thumbs-up"], ["easy", "zap"]].map(([g, i]) => `<button class="btn r-${g}" data-act="rate" data-arg="${cur.id}|${g}">${ic(i)}${t("cards." + g)}</button>`).join("")}</div>` : `<div class="rate one"><button class="btn primary" data-act="flip">${ic("eye")}${t("cards.show")}</button></div>`}</div>`
-      : `<div class="card empty"><div class="ic glow">${ic("party-popper")}</div><h3>${t("cards.doneT")}</h3><p>${t("cards.doneB")}</p></div>`}`;
+      : `<div class="card empty">${illo("done")}<h3>${t("cards.doneT")}</h3><p>${t("cards.doneB")}</p></div>`}`;
 }
 
 /* ── CV ────────────────────────────────────────────────────────────────── */
@@ -1258,7 +1424,7 @@ function tick() {
     const wasFocus = TIMER.mode === "focus";
     TIMER.mode = wasFocus ? "break" : "focus"; TIMER.left = wasFocus ? 300 : 1500; TIMER.running = false; clearInterval(TICK); TICK = null;
     if (wasFocus) markDay();
-    toast(wasFocus ? t("rooms.doneFocus") : t("rooms.doneBreak")); render();
+    toast(wasFocus ? t("rooms.doneFocus") : t("rooms.doneBreak")); sound("bell"); haptic(40); render();
   }
 }
 function roomsView() {
@@ -1266,7 +1432,7 @@ function roomsView() {
   return `<div class="page-h"><div><h1>${t("rooms.title")}</h1><p>${t("rooms.sub")}</p></div><button class="btn primary" data-act="newroom">${ic("plus")}${t("rooms.create")}</button></div>
     <p class="note" style="margin-bottom:14px">${ic("info")}<span>${t("feed.demoNote")}</span></p>
     ${list.length ? `<div class="cgrid">${list.map((r) => `<a class="card room" href="#r-${r.id}"><div class="card-h"><span class="tag code ltr">${r.course}</span>${r.live ? `<span class="tag live">${ic("radio")}${t("rooms.live")}</span>` : `<span class="muted small">${t("rooms.at", { t: r.at })}</span>`}</div><b>${esc(roomTitle(r))}</b><small class="muted">${esc(cname(r.course))}</small>
-      <div class="stack">${r.members.slice(0, 4).map((m) => av(m, "sm")).join("")}<span class="muted small">${t("rooms.members", { n: r.members.length })}</span></div></a>`).join("")}</div>` : `<div class="card empty"><p>${t("rooms.empty")}</p></div>`}`;
+      <div class="stack">${r.members.slice(0, 4).map((m) => av(m, "sm")).join("")}<span class="muted small">${t("rooms.members", { n: r.members.length })}</span></div></a>`).join("")}</div>` : `<div class="card empty">${illo("chat")}<p>${t("rooms.empty")}</p></div>`}`;
 }
 function roomView(id) {
   const r = roomsAll().find((x) => x.id === id), s = tleft(), msgs = S.roomMsgs[id] || [];
@@ -1290,13 +1456,13 @@ function partnersView() {
   const pt = S.partner, cs = current().length ? current() : spec().courses;
   if (!pt.course || !inPlan(pt.course)) pt.course = cs[0];
   const head = `<div class="page-h"><div><h1>${t("partners.title")}</h1><p>${t("partners.sub")}</p></div>${pt.on ? `<button class="btn" data-act="ptoff">${ic("eye-off")}${t("partners.stop")}</button>` : ""}</div>`;
-  if (!pt.on) return head + `<section class="card empty"><div class="ic">${ic("users-round")}</div><h3>${t("partners.off")}</h3><p style="max-width:460px">${t("partners.offB")}</p><button class="btn primary" data-act="pton">${ic("check")}${t("partners.on")}</button></section>`;
+  if (!pt.on) return head + `<section class="card empty">${illo("chat")}<h3>${t("partners.off")}</h3><p style="max-width:460px">${t("partners.offB")}</p><button class="btn primary" data-act="pton">${ic("check")}${t("partners.on")}</button></section>`;
   const matches = Object.entries(D.avail).filter(([, a]) => a.courses.includes(pt.course)).map(([id, a]) => [id, a.slots.filter((s) => pt.slots.includes(s))]).filter(([, sh]) => sh.length);
   return head + `<div class="grid g-dash">
     <section class="card"><label class="lab" for="pt-course">${t("partners.course")}</label><select class="input" id="pt-course" data-pt="course" style="margin:8px 0 18px">${cs.map((c) => `<option value="${c}" ${pt.course === c ? "selected" : ""}>${c} · ${esc(cname(c))}</option>`).join("")}</select>
       <span class="lab">${t("partners.slots")}</span><div class="slots" role="group">${[0, 1, 2, 3, 4].map((d) => `<div class="sday"><small>${t("partners.days")[d]}</small>${["m", "a", "e"].map((p) => `<button class="slot" data-act="ptslot" data-arg="${d}${p}" aria-pressed="${pt.slots.includes(d + p)}" aria-label="${esc(slotLabel(d + p))}">${t("partners.parts." + p)}</button>`).join("")}</div>`).join("")}</div>
       <p class="note" style="margin-top:12px">${ic("shield-check")}<span>${t("partners.offB")}</span></p></section>
-    <section><h2 class="mb">${t("partners.matches")}</h2>${matches.length ? `<div class="list">${matches.map(([id, sh]) => `<div class="card match">${av(id)}<div class="grow"><a href="#u-${id}"><b>${esc(pname(id))}</b></a><small class="muted">${esc(L(D.people[id].title))}</small><div class="chips" style="margin-top:6px">${sh.map((s) => `<span class="tag ok">${esc(slotLabel(s))}</span>`).join("")}</div></div>${canMessage(id) ? `<button class="btn sm primary" data-act="dm" data-arg="${id}">${ic("message-circle")}${t("partners.msg")}</button>` : ""}</div>`).join("")}</div>` : `<div class="card empty"><p>${t("partners.none")}</p></div>`}</section></div>`;
+    <section><h2 class="mb">${t("partners.matches")}</h2>${matches.length ? `<div class="list">${matches.map(([id, sh]) => `<div class="card match">${av(id)}<div class="grow"><a href="#u-${id}"><b>${esc(pname(id))}</b></a><small class="muted">${esc(L(D.people[id].title))}</small><div class="chips" style="margin-top:6px">${sh.map((s) => `<span class="tag ok">${esc(slotLabel(s))}</span>`).join("")}</div></div>${canMessage(id) ? `<button class="btn sm primary" data-act="dm" data-arg="${id}">${ic("message-circle")}${t("partners.msg")}</button>` : ""}</div>`).join("")}</div>` : `<div class="card empty">${illo("search")}<p>${t("partners.none")}</p></div>`}</section></div>`;
 }
 
 /* ── marketplace ───────────────────────────────────────────────────────── */
@@ -1327,7 +1493,7 @@ function eventsView() {
         <small class="muted">${t("events.goingN", { n: e.going + (S.going[e.id] ? 1 : 0) })}</small>
         <div class="row-btns" style="margin-top:10px"><button class="btn sm ${S.going[e.id] ? "primary" : ""}" data-act="going" data-arg="${e.id}" aria-pressed="${!!S.going[e.id]}">${ic(S.going[e.id] ? "check" : "calendar-plus")}${t("events.going")}</button>
           <button class="btn sm" data-act="remind" data-arg="${e.id}" aria-pressed="${!!S.remind[e.id]}" ${S.remind[e.id] ? "disabled" : ""}>${ic("bell-ring")}${S.remind[e.id] ? t("events.reminded") : t("events.remind")}</button>
-          <button class="btn sm ghost" data-act="ics" data-arg="${e.id}">${ic("download")}${t("events.ics")}</button></div></div></article>`; }).join("")}</div>` : `<div class="card empty"><p>${t("events.none")}</p></div>`}
+          <button class="btn sm ghost" data-act="ics" data-arg="${e.id}">${ic("download")}${t("events.ics")}</button></div></div></article>`; }).join("")}</div>` : `<div class="card empty">${illo("empty")}<p>${t("events.none")}</p></div>`}
     <p class="note" style="margin-top:14px">${ic("info")}<span>${t("feed.demoNote")}</span></p>`;
 }
 function icsFor(e) {
@@ -1398,6 +1564,7 @@ function extraModal(k) {
     return dialog("md", t(leak ? "mod.leakT" : "mod.phoneT"), `<p>${t(leak ? "mod.leakB" : "mod.phoneB")}</p>`, leak ? `<button class="btn primary" data-act="modedit">${t("mod.ok")}</button>` : `<button class="btn" data-act="modany">${t("mod.anyway")}</button><button class="btn primary" data-act="modedit">${ic("pencil")}${t("mod.edit")}</button>`);
   }
   if (k === "cmd") return cmdModal();
+  if (k === "homecfg") return homeCfgModal();
   if (k === "quick") {
     const c = MODAL.code;
     return `<div class="modal" data-act="closemodal"><div class="sheet sm" role="dialog" aria-modal="true" aria-labelledby="qk-t" data-stop="1"><div class="sheet-h"><span class="chead-ic sm">${ic("book-open")}</span><div class="grow"><b id="qk-t">${esc(cname(c))}</b><small class="ltr">${c}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
@@ -1438,6 +1605,7 @@ let DEFERRED = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); DEFERRED = e; });
 addEventListener("online", () => render()); addEventListener("offline", () => render());
 function act2(a, arg, c, x, y, e) {
+  if (act3(a, arg, c, x)) return;
   switch (a) {
     case "onbspec": S.spec = arg; Z.key = ""; save(); render(); break;
     case "onbyear": S.year = +arg; save(); render(); break;
@@ -1533,7 +1701,7 @@ document.addEventListener("touchstart", (e) => {
   const p = e.touches[0], lp = e.target.closest("[data-lp]");
   TS = { x: p.clientX, y: p.clientY, post: e.target.closest(".post:not(.skel)"), edge: ar() ? p.clientX > innerWidth - 22 : p.clientX < 22 };
   clearTimeout(LPT); LPFIRED = false;
-  if (lp) LPT = setTimeout(() => { LPFIRED = true; MODAL = { kind: "quick", code: lp.dataset.lp }; render(); navigator.vibrate?.(12); }, 520);
+  if (lp) LPT = setTimeout(() => { LPFIRED = true; MODAL = { kind: "quick", code: lp.dataset.lp }; render(); haptic(12); }, 520);
 }, { passive: true });
 document.addEventListener("touchmove", (e) => {
   if (!TS) return;
@@ -1547,7 +1715,7 @@ document.addEventListener("touchend", (e) => {
   if (!TS) return;
   const p = e.changedTouches[0], dx = p.clientX - TS.x, dy = p.clientY - TS.y;
   if (TS.post) { TS.post.style.transform = ""; TS.post.classList.remove("swiping"); }
-  if (TS.post && Math.abs(dx) > 90 && Math.abs(dy) < 40) { const id = TS.post.id.slice(5); S.saved[id] = !S.saved[id]; save(); render(); toast(S.saved[id] ? t("gest.saved") : t("post.unsave")); }
+  if (TS.post && Math.abs(dx) > 90 && Math.abs(dy) < 40) { const id = TS.post.id.slice(5); S.saved[id] = !S.saved[id]; haptic(15); save(); render(); toast(S.saved[id] ? t("gest.saved") : t("post.unsave")); }
   else if (TS.edge && (ar() ? dx < -80 : dx > 80) && Math.abs(dy) < 60 && location.hash) history.back();
   TS = null;
 }, { passive: true });
@@ -1558,15 +1726,16 @@ document.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-lp
 /* ── render & interactions ─────────────────────────────────────────────── */
 function applyTheme() {
   const root = document.documentElement;
-  if (S.theme === "system") delete root.dataset.theme; else root.dataset.theme = S.theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark() ? "#0A1020" : "#EEF2FC");
+  if (S.theme === "system") delete root.dataset.theme; else root.dataset.theme = isDark() ? "dark" : "light";
+  root.dataset.oled = S.theme === "oled";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", S.theme === "oled" ? "#000000" : isDark() ? "#0D0A1E" : "#F5F2FF");
 }
 function render() {
   const r = parse();
   const root = document.documentElement;
   root.lang = S.lang; root.dir = I[S.lang].dir; applyTheme();
-  root.dataset.accent = S.accent; root.dataset.size = S.fontSize;
-  if (S.entered) markDay();
+  root.dataset.accent = S.accent; root.dataset.size = S.fontSize; root.dataset.season = S.season;
+  root.dataset.contrast = S.contrast; root.dataset.spacing = S.spacing;
   if (S.entered && r.v === "course" && S.recent[0] !== r.code) { S.recent = [r.code, ...S.recent.filter((x) => x !== r.code)].slice(0, 5); save(); }
   if (S.entered && r.v === "messages" && r.id && !S.convRead[r.id]) { S.convRead[r.id] = true; save(); }
   const onb = S.entered && !S.onboarded && S.role === "student";
@@ -1577,6 +1746,7 @@ function render() {
   app.innerHTML = !S.entered ? signin() : onb ? onboarding() : shell(r);
   LASTV = location.hash;
   window.lucide?.createIcons?.();
+  applyDigits();
   const m = document.getElementById("msgs"); if (m) m.scrollTop = m.scrollHeight;
   const th = document.getElementById("thread"); if (th) th.scrollTop = th.scrollHeight;
   if (document.getElementById("vp")) setupMap();
@@ -1596,7 +1766,7 @@ function enter() {
   render();
 }
 
-addEventListener("hashchange", () => { DRAWER = null; NOTIF = false; MODAL = null; EDIT = false; MENU = null; if (!location.hash.startsWith("#profile")) VIEWAS = false; render(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { DRAWER = null; NOTIF = false; MODAL = null; EDIT = false; MENU = null; RXP = null; if (!location.hash.startsWith("#profile")) VIEWAS = false; vt(() => { render(); scrollTo(0, 0); }); });
 
 let blockClick = false;
 document.addEventListener("click", (e) => {
@@ -1604,6 +1774,7 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
   if (NOTIF && !e.target.closest(".bell")) { NOTIF = false; if (!el) { render(); return; } }
   if (MENU && !e.target.closest(".ph-m")) { MENU = null; if (!el) { render(); return; } }
+  if (RXP && !e.target.closest(".rx-w")) { RXP = null; if (!el) { render(); return; } }
   if (!el) return;
   if (el.dataset.act === "closemodal" && e.target.closest("[data-stop]") && !e.target.closest("button[data-act=closemodal]")) return;
   const a = el.dataset.act, arg = el.dataset.arg ?? "";
@@ -1631,8 +1802,8 @@ document.addEventListener("click", (e) => {
     case "closedrawer": DRAWER = null; DSEEN = null; render(); break;
     case "toggle": {
       const set = new Set(S.done[S.spec]);
-      set.has(arg) ? set.delete(arg) : set.add(arg);
-      S.done[S.spec] = [...set]; save(); render(); break;
+      const added = !set.has(arg); added ? set.add(arg) : set.delete(arg);
+      S.done[S.spec] = [...set]; save(); render(); if (added) celebrate(t("fx.courseDone")); break;
     }
     case "filter": FILTER = arg; render(); break;
     case "pview": PLANVIEW = arg; render(); break;
@@ -1734,14 +1905,14 @@ document.addEventListener("submit", (e) => {
   if (kind === "profile") {
     const fd = new FormData(f), name = String(fd.get("name") || "").trim();
     if (!name) return;
-    S.name = name.slice(0, 40); S.year = +fd.get("year"); S.headline = String(fd.get("headline") || "").trim().slice(0, 80); S.bio = String(fd.get("bio") || "").trim().slice(0, 280);
+    S.name = name.slice(0, 40); S.year = +fd.get("year"); S.headline = String(fd.get("headline") || "").trim().slice(0, 80); S.bio = String(fd.get("bio") || "").trim().slice(0, 280); S.cover = Math.max(0, Math.min(5, +fd.get("cover") || 0));
     if (fd.get("spec") !== S.spec) { S.spec = fd.get("spec"); DRAWER = null; Z.key = ""; CF = "all"; FILTER = "all"; }
     EDIT = false; save(); render(); toast(t("profile.saved"));
   }
 });
 document.addEventListener("input", (e) => {
   const el = e.target;
-  if (el.id === "q") { SQ = el.value; const r = document.getElementById("results"); r.innerHTML = searchResults(); window.lucide?.createIcons?.(); }
+  if (el.id === "q") { SQ = el.value; const r = document.getElementById("results"); r.innerHTML = searchResults(); window.lucide?.createIcons?.(); applyDigits(r); }
   if (el.id === "mq") { MSGQ = el.value; render(); const n = document.getElementById("mq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
   if (el.dataset.comp && COMP) { COMP[el.dataset.comp] = el.value; COMP.err = null; }
   if (el.id === "cmd-q") { CMDQ = el.value; CMDI = 0; const l = document.getElementById("cmd-list"); l.innerHTML = cmdList(); window.lucide?.createIcons?.(); }
@@ -1753,12 +1924,16 @@ document.addEventListener("change", (e) => {
   if (el.id === "cp-file") { readPhoto(el.files[0]); return; }
   if (el.dataset.comp && COMP) { COMP[el.dataset.comp] = el.value; if (el.dataset.comp === "course" && el.value) { COMP.comm = lc(el.value); render(); } return; }
   if (el.dataset.priv) { const k = el.dataset.priv; S.privacy[k] = el.type === "checkbox" ? el.checked : el.value; save(); toast(t("priv.saved")); return; }
+  if (el.dataset.hshow) { const w = el.dataset.hshow; S.home.hide = el.checked ? S.home.hide.filter((x) => x !== w) : [...S.home.hide, w]; save(); render(); return; }
   if (el.dataset.onb) { const set = new Set(S.done[S.spec]); el.checked ? set.add(el.dataset.onb) : set.delete(el.dataset.onb); S.done[S.spec] = [...set]; save(); render(); return; }
-  if (el.dataset.exam) { const [c, i] = el.dataset.exam.split("|"), ex = S.exam[c]; ex.chs = el.checked ? [...new Set([...ex.chs, +i])] : ex.chs.filter((q) => q !== +i); markDay(); save(); render(); return; }
+  if (el.dataset.exam) { const [c, i] = el.dataset.exam.split("|"), ex = S.exam[c]; ex.chs = el.checked ? [...new Set([...ex.chs, +i])] : ex.chs.filter((q) => q !== +i); markDay(); save(); render(); if (el.checked && ex.chs.length === C[c].ch.length) celebrate(t("fx.examReady")); return; }
   if (el.dataset.path) { PATH.skip = el.value; render(); return; }
   if (el.dataset.pt) { S.partner.course = el.value; save(); render(); return; }
   const k = el.dataset.set; if (!k) return;
   if (k === "accent") { S.accent = el.value; save(); render(); }
+  if (k === "season") { S.season = el.value; save(); render(); }
+  if (k === "digits") { S.digits = el.value; save(); render(); }
+  if (["contrast", "spacing", "sound", "haptics"].includes(k)) { S[k] = el.checked; save(); render(); if (k === "sound" && el.checked) sound("tap"); if (k === "haptics" && el.checked) haptic(20); }
   if (k === "fsize") { S.fontSize = el.value; save(); render(); }
   if (k === "focus") { S.focus = el.checked; save(); render(); }
   if (k === "lang") lang(el.value);
@@ -1843,7 +2018,7 @@ function start(d) {
   let session = false; try { session = !!sessionStorage.getItem("unyde-session"); } catch {}
   if (S.entered && !S.remember && !session) { S.entered = false; save(); }
   window.claude?.hot?.snapshot?.(() => S);
-  render();
+  render(); splash();
 }
 try { if ("serviceWorker" in navigator && window.top === window && /^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

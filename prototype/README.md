@@ -1,4 +1,4 @@
-# UNYDE prototype (v3)
+# UNYDE prototype (v4)
 
 A clickable, front-end-only version of UNYDE, so you can see and try the product before the backend is connected. It is separate from the production app in `src/` and changes nothing there.
 
@@ -9,9 +9,9 @@ A clickable, front-end-only version of UNYDE, so you can see and try the product
 | `data.js` | **Demo academic data only**: university, faculty, two specializations, 31 courses with prerequisites, chapters, sample practice questions and notifications. |
 | `data-social.js` | **Fictional social content only**: demo people (students and professors), posts, communities, conversations, a demo timetable and anonymous topic counts. No real person, account or conversation. "Demo University B" stands in for any other university. |
 | `data-campus.js` | **Fictional campus content only**: study rooms, free times for partner matching, marketplace listings, events, a project board, faculty activity totals and one poll. Dates are relative to today. |
-| `i18n.js`, `i18n2.js`, `i18n3.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
+| `i18n.js` … `i18n4.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
 | `app.js` | Screens, routing and all interactions. |
-| `styles.css` | Design direction C (soft light blue, royal blue `#2F5BF5`, cyan `#52D6FC`), four accent colours, light and dark themes, motion, print styles for the CV. |
+| `styles.css` | The "Dusk" palette (lavender mist background, electric indigo `#5A3FF0`, coral glow `#FF8A5B`, magenta `#D14FD8`). It also holds the earlier blue palette as the "Ocean" accent, plus teal and rose; light, dark and OLED-black themes; motion; print styles for the CV. |
 | `manifest.json`, `sw.js`, `icon.svg` | Install-to-home-screen support and an offline copy of the demo's own files. |
 
 Routes:
@@ -23,6 +23,44 @@ Routes:
 - **Campus:** `#events`, `#market`.
 - **You:** `#profile`, `#u-<id>`, `#cv`, `#privacy`, `#prefs`.
 - **Roles:** `#prof` (professor view) and `#uni` (university dashboard), chosen in Settings.
+
+## New in v4: Dusk colours and design layer
+
+1. **New default colours.** "Dusk" replaces the blue palette, which stays available as the "Ocean" accent. The logo, icon and install colours follow it.
+2. **Identity:**
+   - a signature dashed "path line" under page titles and across the home greeting;
+   - every course has its own colour and an icon picked from its name, used on its story ring, card and page header;
+   - avatars get a geometric pattern from the person's name.
+3. **Motion:**
+   - opening a course morphs its circle or icon into the course header (View Transitions, where the browser supports them);
+   - a short logo splash once per session;
+   - private celebrations (confetti) when a course is marked done, an exam checklist is complete or the day's cards are finished;
+   - all motion is skipped with "reduce motion".
+4. **Time and seasons:**
+   - the home greeting shows a sky that follows the time of day (morning, day, evening, night);
+   - optional seasons (exams, graduation, Ramadan) are off by default;
+   - a true-black OLED theme.
+5. **Type:**
+   - Readex Pro for headings;
+   - tabular numbers;
+   - an option for Arabic-Indic digits (١٢٣) in Arabic, which leaves course codes and typed text alone.
+6. **Illustrations:**
+   - line drawings for empty states and onboarding;
+   - a slowly moving colour mesh on sign-in.
+7. **Data:**
+   - "Your week" is a private chart of what you actually did in the demo (for example practice, review cards, tutor questions, posts and finished room sessions). Opening the app does not count.
+   - Every course card has a progress ring.
+   - The map shows a progress bar per year.
+8. **Social:**
+   - an achievement can be downloaded as a 1200×630 image, marked "self-reported";
+   - six profile covers;
+   - reactions in private messages only, never public counts.
+9. **Customisation:**
+   - reorder or hide home cards;
+   - optional sounds (off by default) and vibration;
+   - high contrast and wider spacing.
+
+A university colour theme is not included: it would need the university's written approval.
 
 ## New in v3
 
@@ -85,6 +123,8 @@ Routes:
   - payments, which UNYDE never handles;
   - the university dashboard's numbers, which are demo totals;
   - exam dates, which are demo dates;
-  - the graduation estimate, which uses the sample plan rather than real course offerings.
+  - the graduation estimate, which uses the sample plan rather than real course offerings;
+  - the achievement image, which is made in your browser and only downloaded; nothing is posted or verified;
+  - the "Your week" chart, which counts only actions in this demo on this device.
 - **Not in this demo:** verified achievements (these need a real agreement with the university) and push notifications from a server.
 - State is kept in this browser only (`localStorage`, key `unyde-demo-v2`, kept so earlier demo data carries over).

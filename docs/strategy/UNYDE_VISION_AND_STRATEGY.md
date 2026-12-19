@@ -144,3 +144,20 @@ Still needing real infrastructure:
 - real exam dates and course offerings.
 
 See `prototype/README.md` for the full list of what is real and what is simulated.
+
+## 10. Prototype v4: visual identity
+
+The prototype moves to the "Dusk" palette: electric indigo, coral and magenta on a lavender background. The earlier blue stays as the "Ocean" accent.
+
+The design layer adds:
+
+- a signature path line and a colour and icon for each course;
+- course-to-page transitions and private celebrations;
+- a greeting sky that follows the time of day, optional seasons and an OLED theme;
+- a display font and an option for Arabic-Indic digits;
+- line illustrations for empty states;
+- a private weekly activity chart and progress rings;
+- self-reported achievement images, profile covers and reactions in private messages only;
+- home cards you can reorder or hide, optional sounds and vibration, high contrast and wider spacing.
+
+A university-branded theme is left out until a university approves it in writing.
