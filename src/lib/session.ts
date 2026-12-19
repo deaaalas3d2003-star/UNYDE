@@ -15,6 +15,7 @@ export type CurrentUser = {
   locale: "ar" | "en" | null;
   status: "active" | "suspended";
   onboardingCompleted: boolean;
+  twoFactorEnabled: boolean;
 };
 
 export class AuthError extends Error {
@@ -42,6 +43,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     locale: u.locale ?? null,
     status: u.status,
     onboardingCompleted: u.onboardingCompleted,
+    twoFactorEnabled: Boolean((u as { twoFactorEnabled?: boolean | null }).twoFactorEnabled),
   };
 });
 

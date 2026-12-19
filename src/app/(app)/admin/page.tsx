@@ -5,7 +5,7 @@ import { CheckCircle2, CircleAlert } from "lucide-react";
 import { db } from "@/db";
 import { requireUser } from "@/lib/session";
 import { env, features } from "@/lib/env";
-import { PageHeader, StatCard } from "@/components/ui/misc";
+import { Alert, PageHeader, StatCard } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata() {
@@ -14,7 +14,7 @@ export async function generateMetadata() {
 }
 
 export default async function AdminHome() {
-  await requireUser({ roles: ["admin"] });
+  const me = await requireUser({ roles: ["admin"] });
   const t = await getTranslations("admin.overview");
   const nf = new Intl.NumberFormat(await getLocale());
   const [c] = (await db.execute(sql`
@@ -52,6 +52,12 @@ export default async function AdminHome() {
   return (
     <div className="space-y-8">
       <PageHeader title={t("title")} description={t("subtitle")} />
+      {!me.twoFactorEnabled ? (
+        <Alert tone="warning" title={t("twoFactorBanner.title")}>
+          <p>{t("twoFactorBanner.body")}</p>
+          <Link href="/settings" className="mt-1 inline-block font-medium text-primary hover:underline">{t("twoFactorBanner.action")}</Link>
+        </Alert>
+      ) : null}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-muted">{t("queues")}</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

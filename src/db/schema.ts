@@ -115,9 +115,28 @@ export const user = pgTable("user", {
   subscriptionTier: text("subscription_tier").notNull().default("free"),
   isDemoAccount: boolean("is_demo_account").notNull().default(false),
   deletionRequestedAt: timestamp("deletion_requested_at", { withTimezone: true }),
+  /** Better Auth two-factor plugin (TOTP authenticator app). */
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/** TOTP secrets and hashed backup codes (Better Auth two-factor plugin). Never returned to clients. */
+export const twoFactor = pgTable(
+  "two_factor",
+  {
+    id: text("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    verified: boolean("verified").default(true),
+    failedVerificationCount: integer("failed_verification_count").default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  },
+  (t) => [index("two_factor_user_idx").on(t.userId), index("two_factor_secret_idx").on(t.secret)],
+);
 
 export const session = pgTable(
   "session",

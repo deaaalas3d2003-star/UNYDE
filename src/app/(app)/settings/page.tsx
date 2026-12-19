@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/session";
 import { env, features } from "@/lib/env";
+import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
 import { signOutAction } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,6 +54,13 @@ export default async function SettingsPage() {
       <Card>
         <CardHeader><CardTitle>{t("security.title")}</CardTitle></CardHeader>
         <CardContent><PasswordForm /></CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("twoFactor.title")}</CardTitle>
+          <CardDescription>{t("twoFactor.description")}</CardDescription>
+        </CardHeader>
+        <CardContent><TwoFactorSettings enabled={user.twoFactorEnabled} /></CardContent>
       </Card>
       <Card>
         <CardHeader>

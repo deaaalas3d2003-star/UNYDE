@@ -67,3 +67,14 @@ describe("test-only rate-limit switch", () => {
     process.env.DATABASE_URL = saved.db;
   });
 });
+
+describe("client IP behind trusted proxies", () => {
+  it("ignores client-supplied X-Forwarded-For entries", async () => {
+    const { clientIpFrom } = await import("@/lib/rate-limit");
+    // client forged "1.1.1.1"; our proxy appended the real address
+    expect(clientIpFrom("1.1.1.1, 203.0.113.9", null, 1)).toBe("203.0.113.9");
+    expect(clientIpFrom("1.1.1.1, 203.0.113.9, 10.0.0.2", null, 2)).toBe("203.0.113.9");
+    expect(clientIpFrom(null, "198.51.100.4", 1)).toBe("198.51.100.4");
+    expect(clientIpFrom("1.1.1.1", null, 0)).toBe("unknown");
+  });
+});

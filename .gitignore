@@ -51,3 +51,5 @@ next-env.d.ts
 /.test-storage
 /test-results
 /playwright-report
+!.env.production.example
+.env.production

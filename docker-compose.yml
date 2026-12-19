@@ -1,0 +1,44 @@
+# UNYDE: app + PostgreSQL (pgvector) + optional ClamAV.
+#   cp .env.production.example .env.production   # fill in secrets
+#   docker compose up -d --build
+#   docker compose --profile scan up -d          # also run ClamAV malware scanning
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: unyde
+      POSTGRES_USER: unyde
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unyde -d unyde"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      DATABASE_URL: postgres://unyde:${POSTGRES_PASSWORD}@db:5432/unyde
+      STORAGE_DIR: /data/storage
+    ports:
+      - "127.0.0.1:3000:3000" # put an HTTPS reverse proxy (e.g. Caddy) in front
+    volumes:
+      - app-data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    profiles: ["scan"]
+
+volumes:
+  db-data:
+  app-data:

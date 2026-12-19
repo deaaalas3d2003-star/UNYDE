@@ -1,4 +1,5 @@
 import "server-only";
+import { env } from "@/lib/env";
 import { sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { db } from "@/db";
@@ -35,7 +36,19 @@ export async function rateLimit(key: string, max: number, windowSeconds: number)
   return Number(rows[0]?.count ?? 1) <= max;
 }
 
+/**
+ * The client address as seen by our own reverse proxies. Each trusted proxy
+ * APPENDS the address it saw to X-Forwarded-For, so with N trusted proxies the
+ * real client is the N-th entry from the right. Entries further left were
+ * supplied by the client and can be forged, so they are never used.
+ */
+export function clientIpFrom(xff: string | null, realIp: string | null, trustedHops: number) {
+  const entries = (xff ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (trustedHops > 0 && entries.length >= trustedHops) return entries[entries.length - trustedHops];
+  return realIp?.trim() || "unknown";
+}
+
 export async function clientIp() {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  return clientIpFrom(h.get("x-forwarded-for"), h.get("x-real-ip"), env.TRUSTED_PROXY_HOPS);
 }

@@ -1,7 +1,15 @@
 {
   "title": "Settings",
-  "appearance": { "title": "Language & appearance", "language": "Interface language", "theme": "Theme" },
-  "ai": { "title": "AI assistant", "language": "Default answer language", "languageHint": "You can also change it for each question in the chat." },
+  "appearance": {
+    "title": "Language & appearance",
+    "language": "Interface language",
+    "theme": "Theme"
+  },
+  "ai": {
+    "title": "AI assistant",
+    "language": "Default answer language",
+    "languageHint": "You can also change it for each question in the chat."
+  },
   "notifications": {
     "title": "Notifications",
     "description": "In-app notifications are always on. Choose where else you want to hear from UNYDE.",
@@ -37,5 +45,28 @@
     "deleteRequested": "Deletion requested on {date}. An administrator will complete it within 30 days.",
     "cancelDeletion": "Cancel deletion request"
   },
-  "session": { "title": "Session", "signOut": "Sign out of this device" }
+  "session": {
+    "title": "Session",
+    "signOut": "Sign out of this device"
+  },
+  "twoFactor": {
+    "title": "Two-step verification",
+    "description": "Protect your account with a code from an authenticator app (for example Google Authenticator or Microsoft Authenticator) in addition to your password.",
+    "intro": "Confirm your password to start the setup.",
+    "password": "Current password",
+    "start": "Set up",
+    "step1": "Install an authenticator app on your phone.",
+    "step2": "Scan the QR code, or enter the key manually.",
+    "step3": "Enter the 6-digit code shown in the app to finish.",
+    "qrAlt": "QR code to add UNYDE to your authenticator app",
+    "manual": "Setup key (if you can't scan):",
+    "backupTitle": "Save your backup codes now",
+    "backupBody": "If you lose your phone, each of these codes lets you sign in once. They won't be shown again.",
+    "code": "Code from the app",
+    "confirm": "Turn on",
+    "enabled": "Two-step verification is on.",
+    "on": "Two-step verification is on for your account.",
+    "disable": "Turn off",
+    "disabled": "Two-step verification was turned off."
+  }
 }

@@ -24,7 +24,12 @@
     "pushOn": "Push configured",
     "pushOff": "Push not configured",
     "scanOn": "Malware scanning on",
-    "scanOff": "Malware scanning not configured"
+    "scanOff": "Malware scanning not configured",
+    "twoFactorBanner": {
+      "title": "Protect your administrator account",
+      "body": "Turn on two-step verification in Settings. Administrator accounts can see transcripts and moderate all content.",
+      "action": "Open settings"
+    }
   },
   "decision": {
     "note": "Note (optional, shown to the user)",
@@ -49,13 +54,28 @@
   "moderation": {
     "title": "Content moderation",
     "subtitle": "Shared files stay invisible to students and the AI until approved.",
-    "tabs": { "pending": "Pending", "approved": "Approved", "rejected": "Rejected", "removed": "Removed" },
+    "tabs": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "removed": "Removed"
+    },
     "empty": "Nothing in this queue.",
     "uploader": "Uploaded by",
     "rights": "Rights declared",
     "rightsMissing": "No rights declaration",
-    "scan": { "not_scanned": "Not scanned (scanner not configured)", "clean": "Scan: clean", "infected": "Scan: infected", "error": "Scan error" },
-    "extraction": { "ready": "Text extracted", "failed": "Extraction failed", "pending": "Extraction pending", "processing": "Extracting" },
+    "scan": {
+      "not_scanned": "Not scanned (scanner not configured)",
+      "clean": "Scan: clean",
+      "infected": "Scan: infected",
+      "error": "Scan error"
+    },
+    "extraction": {
+      "ready": "Text extracted",
+      "failed": "Extraction failed",
+      "pending": "Extraction pending",
+      "processing": "Extracting"
+    },
     "preview": "Extracted text preview",
     "noText": "No extracted text.",
     "openFile": "Open file",
@@ -175,7 +195,13 @@
     "costHint": "Estimate from published per-token prices; check your provider invoice for the exact amount.",
     "byDay": "Per day",
     "outcomes": "Chat outcomes (30 days)",
-    "outcome": { "answered": "Answered with citations", "not_found": "Not found in files", "general": "General explanation", "demo": "Demo (no generation)", "error": "Declined / error" }
+    "outcome": {
+      "answered": "Answered with citations",
+      "not_found": "Not found in files",
+      "general": "General explanation",
+      "demo": "Demo (no generation)",
+      "error": "Declined / error"
+    }
   },
   "audit": {
     "title": "Audit log",
@@ -193,7 +219,11 @@
     "to": "To",
     "subject": "Subject",
     "status": "Status",
-    "statusValue": { "logged": "Logged (not sent)", "sent": "Sent", "failed": "Failed" },
+    "statusValue": {
+      "logged": "Logged (not sent)",
+      "sent": "Sent",
+      "failed": "Failed"
+    },
     "empty": "No emails yet."
   }
 }

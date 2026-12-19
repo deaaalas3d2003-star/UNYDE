@@ -134,10 +134,22 @@ export async function signInAction(_: ActionState, form: FormData): Promise<Acti
       ? await auth.api.signInEmail({ body: { email: identifier.toLowerCase(), password: pw }, headers: await headers() })
       : await auth.api.signInUsername({ body: { username: identifier, password: pw }, headers: await headers() });
     if (!res) return { error: "invalidCredentials" };
-    userId = res.user.id;
+    // Accounts with an authenticator app get a second step; no session exists yet.
+    if ("twoFactorRedirect" in res && res.twoFactorRedirect) redirect("/two-factor");
+    userId = (res as { user: { id: string } }).user.id;
   } catch (e) {
+    if (isRedirect(e)) throw e;
     return mapAuthError(e);
   }
+  return finishSignIn(userId);
+}
+
+function isRedirect(e: unknown) {
+  return typeof e === "object" && e !== null && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT");
+}
+
+/** Shared end of every successful sign-in (password, or password + second factor). */
+async function finishSignIn(userId: string): Promise<ActionState> {
   const u = await db.query.user.findFirst({ where: eq(schema.user.id, userId) });
   if (!u) return { error: "generic" };
   if (u.locale) {
@@ -148,6 +160,39 @@ export async function signInAction(_: ActionState, form: FormData): Promise<Acti
     return { error: "suspended" };
   }
   redirect(u.onboardingCompleted ? homePathFor(u.role as Role) : "/onboarding");
+}
+
+const twoFactorSchema = z.object({
+  code: z.string().trim().min(6, "codeInvalid").max(32),
+  method: z.enum(["totp", "backup"]).default("totp"),
+  trustDevice: z.literal("on").optional(),
+});
+
+/** Second sign-in step: a 6-digit authenticator code or a one-time backup code. */
+export async function verifyTwoFactorAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = twoFactorSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { fieldErrors: { code: "codeInvalid" } };
+  if (!(await rateLimit(`2fa:${await clientIp()}`, 10, 300))) return { error: "rateLimited" };
+  const { code, method, trustDevice } = parsed.data;
+  let userId: string;
+  try {
+    const body = { code: code.replace(/\s+/g, ""), trustDevice: trustDevice === "on" };
+    const res =
+      method === "backup"
+        ? await auth.api.verifyBackupCode({ body, headers: await headers() })
+        : await auth.api.verifyTOTP({ body, headers: await headers() });
+    userId = res.user.id;
+  } catch (e) {
+    if (e instanceof APIError) {
+      const c = String((e.body as { code?: string } | undefined)?.code ?? "");
+      if (c.includes("COOKIE")) return { error: "twoFactorExpired" };
+      if (c.includes("LOCK") || e.status === "TOO_MANY_REQUESTS") return { error: "rateLimited" };
+      return { fieldErrors: { code: "codeInvalid" } };
+    }
+    return { error: "generic" };
+  }
+  await audit({ actorId: userId, action: "auth.two_factor_sign_in", targetType: "user", targetId: userId, metadata: { method } });
+  return finishSignIn(userId);
 }
 
 export async function signOutAction() {

@@ -2,7 +2,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { username } from "better-auth/plugins";
+import { twoFactor, username } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { db, schema } from "@/db";
 import { env } from "@/lib/env";
@@ -23,6 +23,7 @@ export const auth = betterAuth({
       account: schema.account,
       verification: schema.verification,
       rateLimit: schema.rateLimit,
+      twoFactor: schema.twoFactor,
     },
   }),
   user: {
@@ -99,6 +100,12 @@ export const auth = betterAuth({
       maxUsernameLength: 20,
       // Usernames are university student IDs.
       usernameValidator: (value) => studentIdRegex.test(value),
+    }),
+    // Optional authenticator-app (TOTP) sign-in step, with backup codes.
+    // Strongly recommended for administrators (the admin dashboard reminds them).
+    twoFactor({
+      issuer: "UNYDE",
+      accountLockout: { enabled: true, maxFailedAttempts: 5, durationSeconds: 15 * 60 },
     }),
     nextCookies(),
   ],

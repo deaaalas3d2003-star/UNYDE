@@ -5,6 +5,8 @@ const schema = z.object({
   APP_URL: z.string().url().default("http://localhost:3000"),
   BETTER_AUTH_SECRET: z.string().min(16),
   FILE_SIGNING_SECRET: z.string().min(16),
+  /** Reverse proxies in front of the app that append to X-Forwarded-For. */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   STUDENT_ID_PATTERN: z.string().default("^[0-9]{6,10}$"),
   PROFESSOR_EMAIL_DOMAINS: z.string().default("hu.edu.jo"),
   ANTHROPIC_API_KEY: z.string().optional().default(""),

@@ -12,9 +12,9 @@ function ServiceWorker() {
   return null;
 }
 
-export function Providers({ children, dir }: { children: React.ReactNode; dir: "rtl" | "ltr" }) {
+export function Providers({ children, dir, nonce }: { children: React.ReactNode; dir: "rtl" | "ltr"; nonce?: string }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
       {children}
       <Toaster position={dir === "rtl" ? "top-left" : "top-right"} dir={dir} richColors closeButton />
       <ServiceWorker />
