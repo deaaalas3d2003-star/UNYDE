@@ -1,0 +1,54 @@
+import type { Viewport } from "next";
+import { notFound } from "next/navigation";
+import { MotionProvider } from "@/components/motion-provider";
+import { Toaster } from "@/components/toaster";
+import { dirOf, isLocale, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n";
+import { arabic, inter } from "@/lib/fonts";
+import { buildMetadata, personJsonLd } from "@/lib/metadata";
+import "../globals.css";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  return buildMetadata(lang);
+}
+
+export const viewport: Viewport = {
+  themeColor: "#090909",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const dict = getDictionary(lang);
+
+  return (
+    <html lang={lang} dir={dirOf(lang)} className={`${inter.variable} ${arabic.variable}`}>
+      <body>
+        <a href="#main" className="skip-link">
+          {dict.a11y.skip}
+        </a>
+        <MotionProvider>
+          {children}
+          <Toaster />
+        </MotionProvider>
+        <script
+          type="application/ld+json"
+          // Static, trusted data from src/config/site.ts.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()).replace(/</g, "\\u003c") }}
+        />
+      </body>
+    </html>
+  );
+}

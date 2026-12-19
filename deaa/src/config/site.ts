@@ -1,0 +1,85 @@
+/**
+ * Single source of truth for DEAA®'s personal information and links.
+ * Update a value here and every component (navigation, hero quick links,
+ * connect cards, contact section, footer, vCard, SEO) picks it up.
+ *
+ * A social entry whose `url` is null is hidden everywhere automatically.
+ */
+
+export type SocialId = "instagram" | "whatsapp" | "snapchat" | "email" | "linkedin" | "telegram";
+
+export interface SocialLink {
+  id: SocialId;
+  /** Brand name, never translated. */
+  label: string;
+  /** Public handle or value shown under the label. null = show no handle. */
+  handle: string | null;
+  /** Destination. null = not available yet, so the link is not rendered. */
+  url: string | null;
+}
+
+export const site = {
+  brand: "DEAA®",
+  /** Plain name, used where the ® symbol would be read aloud awkwardly. */
+  name: "DEAA",
+  statement: "Creative Mind. Digital Vision. Endless Possibilities.",
+  email: "deaa.alasad.nft@gmail.com",
+  whatsappNumber: "+962781205234",
+  whatsappDisplay: "+962 78 120 5234",
+  portrait: {
+    src: "/images/deaa-portrait.jpg",
+    width: 1122,
+    height: 1402,
+  },
+} as const;
+
+export const socials: SocialLink[] = [
+  {
+    id: "instagram",
+    label: "Instagram",
+    handle: "@deaa.alasad",
+    url: "https://www.instagram.com/deaa.alasad?jplx=MW51NHJwMTF5dWFtNg%3D%3D&utm_source=qr",
+  },
+  {
+    id: "whatsapp",
+    label: "WhatsApp",
+    handle: site.whatsappDisplay,
+    url: "https://wa.me/962781205234",
+  },
+  {
+    id: "snapchat",
+    label: "Snapchat",
+    handle: null,
+    url: "https://snapchat.com/t/Y1d0RjZg",
+  },
+  {
+    id: "email",
+    label: "Email",
+    handle: site.email,
+    url: `mailto:${site.email}`,
+  },
+  // Not available yet: add the real URL and the link appears everywhere.
+  { id: "linkedin", label: "LinkedIn", handle: null, url: null },
+  { id: "telegram", label: "Telegram", handle: null, url: null },
+];
+
+/** Social links that have a real destination, in display order. */
+export const activeSocials = socials.filter(
+  (s): s is SocialLink & { url: string } => typeof s.url === "string" && s.url.length > 0,
+);
+
+export function socialById(id: SocialId) {
+  return activeSocials.find((s) => s.id === id);
+}
+
+/**
+ * The public URL of the site. Set NEXT_PUBLIC_SITE_URL once the permanent
+ * domain exists. On Vercel, the production domain is picked up automatically.
+ */
+export function siteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3000";
+}
