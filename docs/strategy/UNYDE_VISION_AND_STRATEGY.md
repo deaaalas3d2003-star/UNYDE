@@ -78,3 +78,17 @@ The full RICE table, with reach estimates, goes into `UNYDE_PRODUCT_ROADMAP.md` 
 3. **Sign-in methods.** Today it is university ID or email plus password. The reference image shows social sign-in buttons. Adding Google or Microsoft sign-in changes the privacy policy and the data UNYDE receives.
 4. **Community reach at launch.** Own university only, or all universities from day one.
 5. **Order of work.** The proposal above starts with A → B → C.
+
+## 8. Decisions taken (19 Dec 2026)
+
+The founder asked to "do what is recommended and suitable". The recommended options were applied:
+
+| Question | Decision |
+| --- | --- |
+| Visual direction | **C, the blend**: soft light-blue background, white surfaces, one soft shadow, royal blue `#2F5BF5` for actions, cyan `#52D6FC` only for highlights (rings, live states). |
+| Customer logos, testimonials, pricing | **Hidden** until real ones exist. No invented logos, quotes or prices anywhere. |
+| Sign-in | **University ID and password only.** No Google, Discord or Facebook buttons. |
+| Community scope | **Own university by default.** Communities open to all universities exist, but joining one asks for confirmation and turns on a visible privacy setting. |
+| Order of work | Design system and redesign in the prototype first (done in prototype v2), then the production app. |
+
+What prototype v2 adds, all on fictional demo content and all working in the browser only: sign-in screen, social feed (questions, achievements, photos, announcements; newest first, never ranked by reactions), communities (university, faculty, major, course, interest, cross-university), private and group messages with message requests, a LinkedIn-style profile with self-reported achievements and "view as others see it", a tutor chat that opens first when a course is tapped, a professor view with unanswered questions and anonymous topic counts (threshold of 5), a privacy center, reporting, light and dark mode, and motion that respects reduced-motion settings.
