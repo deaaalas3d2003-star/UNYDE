@@ -1,0 +1,63 @@
+{
+  "source": {
+    "note": "REPLACE-ME: title of the official study plan document, the office that issued it, and how you obtained it",
+    "url": "https://example.com/REPLACE-ME",
+    "date": "2026-01-01"
+  },
+  "university": { "slug": "hashemite-university", "nameAr": "الجامعة الهاشمية", "nameEn": "The Hashemite University" },
+  "faculties": [
+    {
+      "slug": "business",
+      "nameAr": "كلية الأعمال",
+      "nameEn": "Faculty of Business",
+      "specializations": [
+        {
+          "slug": "business-administration",
+          "nameAr": "إدارة الأعمال",
+          "nameEn": "Business Administration",
+          "plan": {
+            "nameAr": "REPLACE-ME: اسم الخطة الدراسية كما في الوثيقة",
+            "nameEn": "REPLACE-ME: study plan name as in the document",
+            "version": "REPLACE-ME 2025/2026",
+            "courses": [
+              { "code": "REPLACE-ME-101", "requirement": "compulsory", "year": 1, "semester": 1 },
+              { "code": "REPLACE-ME-201", "requirement": "compulsory", "year": 2, "semester": 1 },
+              { "code": "REPLACE-ME-301", "requirement": "elective", "year": 3, "semester": 2 }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "code": "REPLACE-ME-101",
+      "nameAr": "REPLACE-ME: اسم المادة بالعربية",
+      "nameEn": "REPLACE-ME: course name in English",
+      "creditHours": 3,
+      "category": "faculty",
+      "level": 1,
+      "faculty": "business"
+    },
+    {
+      "code": "REPLACE-ME-201",
+      "nameAr": "REPLACE-ME: مادة لها متطلب سابق واحد",
+      "nameEn": "REPLACE-ME: course with one prerequisite",
+      "creditHours": 3,
+      "category": "major",
+      "level": 2,
+      "faculty": "business",
+      "prerequisites": [{ "anyOf": ["REPLACE-ME-101"] }]
+    },
+    {
+      "code": "REPLACE-ME-301",
+      "nameAr": "REPLACE-ME: مادة تتطلب واحدة من مادتين",
+      "nameEn": "REPLACE-ME: course needing any one of two courses",
+      "creditHours": 3,
+      "category": "major",
+      "level": 3,
+      "faculty": "business",
+      "prerequisites": [{ "anyOf": ["REPLACE-ME-101", "REPLACE-ME-201"], "min": 1 }]
+    }
+  ]
+}

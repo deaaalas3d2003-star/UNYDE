@@ -40,9 +40,10 @@ export default async function PlanPage() {
       <PageHeader
         title={t("plan.title")}
         description={t("plan.subtitle")}
-        eyebrow={view.plan.isDemo ? <Badge tone="warning">{tc("demo.badge")}</Badge> : undefined}
+        eyebrow={view.plan.isDemo ? <Badge tone="warning">{tc("demo.badge")}</Badge> : <Badge tone="success">{t("plan.verified")}</Badge>}
       />
       {view.plan.isDemo ? <Alert tone="warning">{tc("demo.planNotice")}</Alert> : null}
+      {!view.plan.isDemo && view.plan.sourceNote ? <p className="text-xs text-muted">{t("plan.source", { source: view.plan.sourceNote })}</p> : null}
       <div className="rounded-lg border border-border bg-surface p-4">
         <div className="mb-2 flex justify-between text-sm">
           <span className="font-medium">{t("home.progress")}</span>

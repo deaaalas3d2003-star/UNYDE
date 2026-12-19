@@ -1,7 +1,7 @@
 # UNYDE: app + PostgreSQL (pgvector) + optional ClamAV.
 #   cp .env.production.example .env.production   # fill in secrets
-#   docker compose up -d --build
-#   docker compose --profile scan up -d          # also run ClamAV malware scanning
+#   docker compose --env-file .env.production up -d --build   # pass --env-file to every compose command
+#   docker compose --env-file .env.production --profile scan up -d         # also run ClamAV malware scanning
 services:
   db:
     image: pgvector/pgvector:pg16

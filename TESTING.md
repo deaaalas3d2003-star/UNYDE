@@ -3,20 +3,22 @@
 | Suite | Command | Needs | What it covers |
 | --- | --- | --- | --- |
 | Unit | `npm run test:unit` | Nothing | Degree-plan engine, citation resolution, refusal detection, language detection, chunking, upload validation, signed URLs, pseudonyms, cost estimate, practice grading, safe answer rendering, translation parity |
-| Integration | `npm run test:integration` | PostgreSQL `unyde_test` database | RAG isolation and grounding with a fake LLM, demo mode, daily limit, course/material/practice permissions, analytics threshold |
-| End-to-end | `npm run test:e2e` | PostgreSQL `unyde_test`, Chromium (Playwright) | The 17 required journeys in Arabic and English, staff flows, security over HTTP, responsive layouts |
+| Integration | `npm run test:integration` | PostgreSQL `unyde_test` and `unyde_data_test` databases | RAG isolation and grounding with a fake LLM, demo mode, daily limit, course/material/practice permissions, analytics threshold, the official-data importer and demo-data removal |
+| End-to-end | `npm run test:e2e` | PostgreSQL `unyde_test`, Chromium (Playwright) | The 17 required journeys in Arabic and English, staff flows, security over HTTP, two-step verification, the page CSP, responsive layouts |
 | Types / lint | `npm run typecheck`, `npm run lint` | Nothing | |
 
 `npm test` runs unit and integration together.
 
 ## Test database
 
-Integration and e2e tests **never** use the development database. They reset, migrate and seed `unyde_test` before each run (`tests/support/global-setup.ts`, `tests/e2e/global-setup.ts`). Both refuse to reset a database whose name doesn't end in `_test`.
+Integration and e2e tests **never** use the development database. They reset, migrate and seed `unyde_test` before each run (`tests/support/global-setup.ts`, `tests/e2e/global-setup.ts`). Both refuse to reset a database whose name doesn't end in `_test`. `tests/integration/data-scripts.test.ts` uses its own `unyde_data_test` database, because removing demo data would break the other tests.
 
 ```bash
-createdb unyde_test -O unyde
-psql -d unyde_test -c "CREATE EXTENSION IF NOT EXISTS vector; CREATE EXTENSION IF NOT EXISTS pg_trgm;"
-# optional: TEST_DATABASE_URL=postgres://… (default postgres://unyde:unyde_dev@localhost:5432/unyde_test)
+for db in unyde_test unyde_data_test; do
+  createdb "$db" -O unyde
+  psql -d "$db" -c "CREATE EXTENSION IF NOT EXISTS vector; CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+done
+# optional: TEST_DATABASE_URL / DATA_TEST_DATABASE_URL=postgres://…
 ```
 
 No test calls a real AI model or sends email. `ANTHROPIC_API_KEY` and `SMTP_URL` are blanked. The RAG tests inject a fake model through `setLLMForTesting`.
@@ -28,7 +30,8 @@ No test calls a real AI model or sends email. `ANTHROPIC_API_KEY` and `SMTP_URL`
   1. `journeys-1-student.spec.ts`: journeys 1–13 and 17, run once in **English** and once in **Arabic**, each with a new student.
   2. `journeys-2-staff.spec.ts`: professor registration, admin verification (15), course claim (14), claim approval, file approval making a student's upload visible to others (16), and the admin resolving the report (17).
   3. `security.spec.ts`: redirects for signed-out users, anonymous API rejection, signed file links bound to the user and tamper-proof, no chat outside the student's plan, security headers.
-  4. `responsive.spec.ts`: phone (390 px), tablet (820 px) and desktop (1440 px) in both languages; no horizontal overflow on key pages, and navigation reachable.
+  4. `two-factor.spec.ts`: a professor turns on two-step verification with a code computed like an authenticator app (RFC 6238), then: password alone no longer signs in, a wrong code is refused, a correct code signs in, a backup code works only once, and turning it off restores password sign-in. It also checks that every page gets a CSP with a fresh nonce.
+  5. `responsive.spec.ts`: phone (390 px), tablet (820 px) and desktop (1440 px) in both languages; no horizontal overflow on key pages, and navigation reachable.
 
 | # | Required journey | Where |
 | --- | --- | --- |
@@ -50,8 +53,13 @@ No test calls a real AI model or sends email. `ANTHROPIC_API_KEY` and `SMTP_URL`
 | 16 | Administrator approving a file | journeys-2 |
 | 17 | Reporting inappropriate content | journeys-1 (report), journeys-2 (admin resolves it) |
 
+## Docker
+
+The image and the Compose stack were checked by hand: the image builds; the stack starts; migrations run; the first admin is created; `/api/health` returns `ok`; admin sign-in works in a browser with no CSP errors; and a restart keeps the data and skips the seed. To repeat this, follow DEPLOYMENT.md (Option A) with a throwaway `.env.production` and `APP_URL=http://localhost:3000`.
+
 ## Not covered by automated tests
 
+- ClamAV scanning inside the Compose stack (the `scan` profile was not started here).
 - Real Claude answers (no API key during development). Run a manual review of answer quality before launch.
 - Real email delivery and web-push delivery (no SMTP or push service in the test environment).
 - PDF rendering inside the viewer iframe (headless Chromium doesn't render PDFs). Check it manually in a real browser.

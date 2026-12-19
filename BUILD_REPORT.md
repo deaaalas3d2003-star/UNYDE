@@ -70,14 +70,29 @@ A mutation check confirmed that the RAG isolation tests are meaningful: removing
 | Limitation | Impact | What's needed |
 | --- | --- | --- |
 | No Anthropic API key during the build | Live answers and AI question generation untested against the real model | Add `ANTHROPIC_API_KEY`, then review real answers for quality and citation behavior |
-| All academic data is demo data | Plans, courses, prerequisites and lectures are not official | Replace with the official study plans via Admin → Academic data, with source notes |
+| All academic data is demo data | Plans, courses, prerequisites and lectures are not official | Import the official study plans with `npm run data:import` (source required), then `npm run data:remove-demo` |
 | No SMTP configured | Emails are logged, not sent; password reset by email doesn't work | Configure `SMTP_URL` |
 | No ClamAV | Uploads are "not scanned" (other validation still applies) | Run `clamd` and set `CLAMAV_ADDRESS` |
 | No OCR | Scanned PDFs can't be read or searched by the AI | OCR in a later version |
 | Live AI answer quality, push delivery, real-browser PDF rendering | Not verifiable here | Manual check before launch (see TESTING.md) |
-| No global CSP for pages; no admin 2FA | Defense-in-depth gaps | Planned hardening (see SECURITY.md) |
+| Two-step verification is optional, even for admins | An admin account protected only by a password | Turn it on for every admin (the admin overview warns until you do) |
 | Legal pages are drafts | Not legal advice | Lawyer review |
 | Student IDs aren't checked against the university | Anyone can register with a well-formed ID | A university integration, or transcript verification (available) |
+
+## Deployment readiness (second round, 2026-12-19)
+
+Added after V1, to make the app ready to run on a server:
+
+| Area | What was added | How it was checked |
+| --- | --- | --- |
+| Packaging | `Dockerfile` (embedding model baked in), `docker-compose.yml` (PostgreSQL + pgvector, app, optional ClamAV), entrypoint that migrates and seeds only an empty database, `.env.production.example` | Built and run here: health `ok`, admin sign-in in a browser, restart keeps data |
+| Health check | `GET /api/health`: database status and which optional services are configured, never their values | Docker health check, manual |
+| Page CSP | A per-request nonce, `strict-dynamic`, `object-src 'none'`, `frame-ancestors 'self'` | Full e2e suite runs under it; no console errors in the Docker check |
+| Client IP | `TRUSTED_PROXY_HOPS`: a value the client puts in `X-Forwarded-For` is ignored | Unit test |
+| Two-step verification | Authenticator app plus backup codes for any account; lockout after 5 wrong codes; admin warning banner | 6 e2e tests |
+| Official data | `npm run data:import` (validation, required source, cycle check, all or nothing, audit log, plans never overwritten), `data/official-plan.template.json`, `npm run data:remove-demo`; the plan page shows "Official plan" and its source | 8 integration tests |
+
+Final run after this round: unit and integration **98 / 98**, end-to-end **42 / 42**, TypeScript and ESLint clean.
 
 ## Running it
 
@@ -89,4 +104,4 @@ See [README.md](README.md). In short: `npm install` → configure `.env.local` �
 2. Load the official study plans for Business Administration and Hotel Management, with sources.
 3. Configure SMTP and ClamAV; deploy behind HTTPS (DEPLOYMENT.md checklist).
 4. Run a pilot with a small group of students and one or two professors, and collect reports.
-5. Next version: OCR, admin 2FA, a page CSP, more faculties.
+5. Next version: OCR, required two-step verification for admins, more faculties.

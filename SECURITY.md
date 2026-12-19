@@ -16,6 +16,7 @@
 | Professor sign-up | Only email domains in `PROFESSOR_EMAIL_DOMAINS`; account starts **unverified** and gets no course access until an admin verifies it **and** approves a course claim |
 | Roles | `role`, `status` and other privileged fields are `input: false`; they can only be set by server code |
 | Sessions | Database sessions (14 days), HTTP-only cookies; read from the DB on every request (no cookie cache), so suspension or role change applies immediately. Suspending a user deletes their sessions |
+| Two-step verification | Optional for every account (Settings): an authenticator app (TOTP) plus 10 single-use backup codes, shown once. Turning it on or off needs the password; turning it on needs a working code first. After the password, sign-in asks for a code (10 attempts per 5 min per IP; the account locks for 15 min after 5 wrong codes). "Trust this device" skips the code for 30 days on that browser. Admins see a warning until they turn it on; it is **not yet enforced** for admins |
 | Password reset | Single-use expiring token by email; the response does not reveal whether an account exists |
 | Rate limits | Sign-in: 10/min per endpoint (Better Auth), plus 20 per 5 min per IP and 8 per 5 min per identifier. Sign-up: 5 per 10 min per IP. Reset: 5 per 15 min. Uploads, reports, claims, transcripts, password change, copyright and AI also have limits (see `src/actions/*`) |
 
@@ -52,6 +53,8 @@
 
 ## Web hardening
 
+- **Content-Security-Policy on every page**, with a fresh nonce per request: `script-src 'self' 'nonce-…' 'strict-dynamic'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`, plus `upgrade-insecure-requests` when `APP_URL` is HTTPS. Styles allow `'unsafe-inline'` (used by the UI library); scripts do not. The full test suite runs under this policy.
+- Client IP for rate limits is read from `X-Forwarded-For`, counting `TRUSTED_PROXY_HOPS` entries from the right, so a value the client adds itself is ignored (tested).
 - Security headers on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and a restrictive `Permissions-Policy`.
 - AI answers are rendered by a small Markdown renderer that builds React elements and never injects HTML, so model output cannot run scripts or create links (tested).
 - Server Actions are protected by Next.js origin checks; Better Auth checks the origin on auth endpoints.
@@ -60,11 +63,11 @@
 
 ## Known gaps (to address before a public launch)
 
-- **No global Content-Security-Policy** for HTML pages yet (it needs nonce support for Next.js inline scripts). Uploaded files do have a strict CSP.
-- **Client IP for rate limiting** is read from `X-Forwarded-For`. Deploy behind a reverse proxy that **overwrites** this header, or IP-based limits can be bypassed; per-account limits still apply.
+- **`TRUSTED_PROXY_HOPS` must match your deployment** (default 1 proxy). If it is wrong, IP-based limits can be bypassed or can group users together; per-account limits still apply.
+- Styles in the page CSP allow `'unsafe-inline'`.
 - **No malware scanning** unless ClamAV is configured.
 - **No email verification gate**: email is used for recovery. Students identify with their university ID, which is not checked against the university's systems (that would need a university integration).
-- **No 2FA for admins** yet. Use a long unique password and keep the admin list small.
+- **Two-step verification is optional**, even for admins. Turn it on for every admin account and keep the admin list small.
 - The test-only switch `UNYDE_DISABLE_AUTH_RATE_LIMIT=1` is honored only when the database name ends in `_test`, so it has no effect on a real deployment.
 
 ## Reporting a vulnerability

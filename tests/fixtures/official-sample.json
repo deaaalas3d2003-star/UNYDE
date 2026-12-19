@@ -1,0 +1,37 @@
+{
+  "source": { "note": "TEST FIXTURE ONLY — not real university data; used by automated tests", "date": "2026-01-01" },
+  "university": { "slug": "hashemite-university", "nameAr": "الجامعة الهاشمية", "nameEn": "The Hashemite University" },
+  "faculties": [
+    {
+      "slug": "business",
+      "nameAr": "كلية الأعمال",
+      "nameEn": "Faculty of Business",
+      "specializations": [
+        {
+          "slug": "business-administration",
+          "nameAr": "إدارة الأعمال",
+          "nameEn": "Business Administration",
+          "plan": {
+            "nameAr": "خطة اختبار",
+            "nameEn": "Test plan",
+            "version": "test-1",
+            "courses": [
+              { "code": "TEST-101", "year": 1, "semester": 1 },
+              { "code": "TEST-102", "year": 1, "semester": 2 },
+              { "code": "TEST-201", "year": 2, "semester": 1 },
+              { "code": "TEST-301", "requirement": "elective", "year": 3, "semester": 1 }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "courses": [
+    { "code": "TEST-101", "nameAr": "مادة أولى", "nameEn": "First course", "creditHours": 3, "category": "university" },
+    { "code": "TEST-102", "nameAr": "مادة ثانية", "nameEn": "Second course", "creditHours": 3, "category": "faculty", "faculty": "business" },
+    { "code": "TEST-201", "nameAr": "مادة ثالثة", "nameEn": "Third course", "creditHours": 3, "category": "major", "faculty": "business",
+      "prerequisites": [{ "anyOf": ["TEST-101"] }, { "anyOf": ["TEST-102"] }] },
+    { "code": "TEST-301", "nameAr": "مادة رابعة", "nameEn": "Fourth course", "creditHours": 2, "category": "major", "faculty": "business",
+      "prerequisites": [{ "anyOf": ["TEST-101", "TEST-201"], "min": 1 }], "corequisites": [{ "anyOf": ["TEST-102"] }] }
+  ]
+}

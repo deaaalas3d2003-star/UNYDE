@@ -65,7 +65,9 @@
     "hasDependents": "Remove the courses that depend on it first.",
     "verifiedLocked": "Verified records can only be changed by an administrator.",
     "filter": "Show",
-    "all": "All"
+    "all": "All",
+    "verified": "Official plan",
+    "source": "Source: {source}"
   },
   "search": {
     "title": "Search",

@@ -62,6 +62,10 @@ These demo passwords are public. Never enable `SEED_DEMO_ACCOUNTS` in production
 
 Without `ANTHROPIC_API_KEY`, the assistant runs in **demo mode**: retrieval and citations are real, but no answer is generated and the interface says so. To enable generation, set `ANTHROPIC_API_KEY` (and optionally `AI_MODEL`, `AI_EFFORT`). See [AI_RAG.md](AI_RAG.md).
 
+### Running it on a server
+
+The simplest way is Docker Compose: `cp .env.production.example .env.production`, fill it in, then `docker compose --env-file .env.production up -d --build`, with HTTPS in front (a Caddy example is included). See [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Scripts
 
 | Command | What it does |
@@ -72,8 +76,10 @@ Without `ANTHROPIC_API_KEY`, the assistant runs in **demo mode**: retrieval and 
 | `npm run db:migrate` | Apply migrations in `drizzle/` |
 | `npm run db:seed` | Seed university structure, demo data and the first admin |
 | `npm run db:reset` | Drop everything, migrate and seed (refuses in production) |
+| `npm run data:import -- FILE.json [--apply]` | Check, then import, official academic data with its source ([data/README.md](data/README.md)) |
+| `npm run data:remove-demo [-- --apply]` | Check, then remove, demo data once official data is in place |
 | `npm run test:unit` | Unit tests (no database) |
-| `npm run test:integration` | Integration tests (uses the separate `unyde_test` database) |
+| `npm run test:integration` | Integration tests (uses the separate `unyde_test` and `unyde_data_test` databases) |
 | `npm run test:e2e` | End-to-end tests (production build on port 3100, `unyde_test` database) |
 
 ## Documentation
