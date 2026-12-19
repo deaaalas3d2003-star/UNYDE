@@ -1,5 +1,5 @@
 /*
- * UNYDE interactive prototype v2. Plain script, no build step.
+ * UNYDE interactive prototype v3. Plain script, no build step.
  * Reads demo data from window.UNYDE_DATA and text from window.UNYDE_I18N.
  * All state stays in this browser (localStorage); nothing is sent anywhere.
  */
@@ -18,11 +18,15 @@ function fresh(lang) {
     notif: { inapp: true, email: true, push: false },
     posts: [], helpful: {}, saved: {}, comments: {}, accepted: {}, hidden: [],
     joined: ["uni", "fac", "hm", "ba", "careers", "study"], dms: {}, reqs: {}, convRead: {}, newConvs: [], ach: [],
-    privacy: { profile: "university", messages: "courses", courses: true, progress: false, online: false, receipts: false, cross: false }
+    privacy: { profile: "university", messages: "courses", courses: true, progress: false, online: false, receipts: false, cross: false },
+    // v3
+    onboarded: false, accent: "blue", fontSize: "normal", focus: false, cards: {}, days: [], exam: {}, nextSem: null, askN: {},
+    rooms: [], roomMsgs: {}, partner: { on: false, course: "", slots: [] }, listings: [], sold: {}, removedL: [],
+    going: {}, remind: {}, localNotifs: [], projects: [], projTasks: {}, faq: [], votes: {}, reported: []
   };
 }
 let S = fresh();
-const load = (s) => { const f = fresh(); return { ...f, ...s, privacy: { ...f.privacy, ...(s.privacy || {}) }, notif: { ...f.notif, ...(s.notif || {}) } }; };
+const load = (s) => { const f = fresh(); return { ...f, ...s, privacy: { ...f.privacy, ...(s.privacy || {}) }, notif: { ...f.notif, ...(s.notif || {}) }, partner: { ...f.partner, ...(s.partner || {}) } }; };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done) S = load(s); } catch {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 
@@ -30,7 +34,8 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
 let DRAWER = null, FILTER = "all", PLANVIEW = "map", CF = "all", SQ = "", EDIT = false, NOTIF = false;
 let MODAL = null, MENU = null, POP = null, VIEWAS = false, FEEDF = "all", MSGQ = "", LASTV = "";
 let AUTH = { err: null, loading: false, show: false, id: "" };
-const CHAT = {}, DRAFT = {}, P = {}, MATCH = {}, OPEN = new Set(), IMG = {};
+const CHAT = {}, DRAFT = {}, DMDRAFT = {}, P = {}, MATCH = {}, OPEN = new Set(), IMG = {};
+let SKEL = false; // brief skeleton feed right after entering
 let COMP = null; // composer draft
 const Z = { x: 0, y: 0, k: 1, key: "" };
 
@@ -161,7 +166,7 @@ const achIcon = { cert: "badge-check", award: "trophy", project: "folder-kanban"
 function achCard(a, note = true) {
   return `<div class="achc"><span class="achc-ic">${ic(achIcon[a.kind] || "award")}</span><div><b>${esc(L(a.title))}</b><small>${esc(t("comp.kinds." + a.kind))}${a.org && L(a.org) ? " · " + esc(L(a.org)) : ""}${a.year ? " · " + a.year : ""}</small>${note ? `<small class="self">${ic("info")}${t("post.selfReported")}</small>` : ""}</div></div>`;
 }
-const typeIcon = { question: "circle-help", achievement: "award", photo: "image", announcement: "megaphone", post: "message-square" };
+const typeIcon = { question: "circle-help", achievement: "award", photo: "image", announcement: "megaphone", post: "message-square", poll: "bar-chart-3" };
 
 function commentHTML(p, cm, acc) {
   const isProf = person(cm.by).role === "prof", isAcc = acc === cm.id;
@@ -183,14 +188,15 @@ function postHTML(p) {
   const img = p.type === "photo" ? (p.art ? art(p.art) : IMG[p.id] ? `<img class="pimg" src="${IMG[p.id]}" alt="${esc(ptext(p).slice(0, 80))}">` : `<div class="art gone">${ic("image-off")}<small>${t("post.imgGone")}</small></div>`) : "";
   const menu = MENU === p.id ? `<div class="menu" role="menu">
       <button role="menuitem" data-act="save" data-arg="${p.id}">${ic("bookmark")}${S.saved[p.id] ? t("post.unsave") : t("post.save")}</button>
+      ${S.role === "prof" && isQ && p.course && PROFC.includes(p.course) ? `<button role="menuitem" data-act="faq" data-arg="${p.id}">${ic("book-marked")}${S.faq.includes(p.id) ? t("faq.rm") : t("faq.add")}</button>` : ""}
       ${mine ? `<button role="menuitem" data-act="delpost" data-arg="${p.id}">${ic("trash-2")}${t("post.del")}</button>` : `<button role="menuitem" data-act="hide" data-arg="${p.id}">${ic("eye-off")}${t("post.hide")}</button><button role="menuitem" class="danger" data-act="report" data-arg="${p.id}">${ic("flag")}${t("post.report")}</button>`}</div>` : "";
   return `<article class="post t-${p.type}" id="post-${p.id}">
     <header class="ph">${av(p.by)}<div class="ph-t"><div class="ph-n"><a href="#u-${p.by}">${esc(pname(p.by))}</a>${roleBadge(p.by)}</div>
       <small>${ago(hoursAgo(p))}${c ? ` · <a href="#c-${c.id}">${esc(L(c.name))}</a>` : ""}</small></div>
       <div class="ph-m"><button class="btn icon ghost sm" data-act="menu" data-arg="${p.id}" aria-label="${esc(t("post.more"))}" aria-expanded="${MENU === p.id}">${ic("more-horizontal")}</button>${menu}</div></header>
-    <div class="ptags"><span class="tag t-${p.type}">${ic(typeIcon[p.type])}${t("post.type." + p.type)}</span>${p.course ? `<a class="tag code ltr" href="#course-${lc(p.course)}">${p.course}</a>` : ""}</div>
+    <div class="ptags"><span class="tag t-${p.type}">${ic(typeIcon[p.type])}${t("post.type." + p.type)}</span>${p.course ? `<a class="tag code ltr" href="#course-${lc(p.course)}">${p.course}</a>` : ""}${p.type === "announcement" ? trust("prof") : ""}${p.type === "achievement" ? trust("self") : ""}${S.faq.includes(p.id) ? `<span class="tag">${ic("book-marked")}${t("faq.title")}</span>` : ""}</div>
     <p class="ptext">${esc(ptext(p))}</p>
-    ${p.ach ? achCard(p.ach) : ""}${img}
+    ${p.type === "poll" ? pollHTML(p) : ""}${p.ach ? achCard(p.ach) : ""}${img}
     <div class="pacts">
       <button class="pa ${POP === p.id ? "pop" : ""}" data-act="helpful" data-arg="${p.id}" aria-pressed="${!!S.helpful[p.id]}">${ic("thumbs-up")}<span>${t("post.helpful")}</span>${helpfulN(p) ? `<b>${helpfulN(p)}</b>` : ""}</button>
       <button class="pa" data-act="opencm" data-arg="${p.id}" aria-expanded="${open}">${ic("message-circle")}<span>${isQ ? t("post.answer") : t("post.comment")}</span>${cmts.length ? `<b>${cmts.length}</b>` : ""}</button>
@@ -208,7 +214,7 @@ function feedHTML(list, emptyMsg = t("feed.empty")) {
 function composerBar(opts = {}) {
   const a = (type, icon, label) => `<button class="cb-t" data-act="compose" data-arg="${type}|${opts.comm || ""}|${opts.course || ""}">${ic(icon)}<span>${label}</span></button>`;
   return `<div class="card cbar"><div class="cb-top">${av(myId())}<button class="cb-in" data-act="compose" data-arg="${S.role === "prof" ? "announcement" : "post"}|${opts.comm || ""}|${opts.course || ""}">${t("feed.compose")}</button></div>
-    <div class="cb-types">${S.role === "prof" ? a("announcement", "megaphone", t("comp.announce")) + a("post", "message-square", t("feed.post")) : a("question", "circle-help", t("feed.q")) + a("achievement", "award", t("feed.ach"))}${a("photo", "image", t("feed.photo"))}</div></div>`;
+    <div class="cb-types">${S.role === "prof" ? a("announcement", "megaphone", t("comp.announce")) + `<button class="cb-t" data-act="newpoll">${ic("bar-chart-3")}<span>${t("post.type.poll")}</span></button>` : a("question", "circle-help", t("feed.q")) + a("achievement", "award", t("feed.ach"))}${a("photo", "image", t("feed.photo"))}</div></div>`;
 }
 
 /* ── materials (generated from chapters; demo only) ────────────────────── */
@@ -234,7 +240,7 @@ const fileMeta = (f) => (f.type === "ppt" ? t("mat.slidesN", { n: f.n }) : t("ma
 /* ── routing ───────────────────────────────────────────────────────────── */
 function parse() {
   const h = location.hash.slice(1);
-  let m = h.match(/^course-([a-z]+\d+)(?:-(about|community|materials|ai|practice))?$/);
+  let m = h.match(/^course-([a-z]+\d+)(?:-(about|community|materials|ai|practice|exam))?$/);
   if (m) {
     const code = m[1].toUpperCase();
     if (C[code] && inPlan(code)) return { v: "course", code, tab: m[2] || "ai" };
@@ -244,9 +250,14 @@ function parse() {
   if ((m = h.match(/^u-([a-z0-9]+)$/)) && (m[1] === ME || m[1] === MEPROF || D.people[m[1]])) return m[1] === ME ? { v: "profile" } : { v: "user", id: m[1] };
   if ((m = h.match(/^m-([a-z0-9-]+)$/))) return { v: "messages", id: m[1] };
   if (h === "prof" && S.role === "prof") return { v: "prof" };
-  if (["home", "plan", "courses", "search", "profile", "prefs", "community", "messages", "privacy"].includes(h)) return { v: h };
-  return { v: S.role === "prof" ? "prof" : "home" };
+  if (h === "uni" && S.role === "uni") return { v: "uni" };
+  if ((m = h.match(/^r-([a-z0-9]+)$/)) && roomsAll().some((r) => r.id === m[1])) return { v: "room", id: m[1] };
+  if (S.role === "uni" && !["community", "search", "privacy", "prefs", "comm"].includes(h)) return { v: "uni" };
+  if (["home", "plan", "courses", "search", "profile", "prefs", "community", "messages", "privacy", "more", "events", "market", "cv"].includes(h)) return { v: h };
+  if (S.role === "student" && ["path", "cards", "rooms", "partners", "projects"].includes(h)) return { v: h };
+  return { v: homeRoute() };
 }
+const homeRoute = () => (S.role === "prof" ? "prof" : S.role === "uni" ? "uni" : "home");
 const go = (h) => { if (location.hash === "#" + h) render(); else location.hash = h; };
 
 /* ── sign-in ───────────────────────────────────────────────────────────── */
@@ -254,7 +265,7 @@ function themeBtn(cls = "") {
   const dark = isDark();
   return `<button class="btn icon ${cls}" data-act="theme" aria-label="${esc(t("theme.toggle"))}" aria-pressed="${dark}">${ic(dark ? "sun" : "moon")}</button>`;
 }
-const isDark = () => S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+const isDark = () => S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches) || (S.theme === "time" && (new Date().getHours() >= 19 || new Date().getHours() < 6));
 function signin() {
   const e = AUTH.err;
   return `<div class="auth">
@@ -283,33 +294,47 @@ function signin() {
 }
 
 /* ── shell ─────────────────────────────────────────────────────────────── */
-function navItems() {
-  const base = [["home", "house"], ["community", "users-round"], ["messages", "message-circle"], ["courses", "book-open"], ["plan", "git-fork"], ["search", "search"], ["profile", "user-round"], ["privacy", "shield-check"], ["prefs", "settings"]];
-  return S.role === "prof" ? [["prof", "presentation"], ...base.filter(([k]) => !["plan", "courses"].includes(k))] : base;
+function navGroups() {
+  const social = S.focus ? [] : [["community", "users-round"], ["messages", "message-circle"]];
+  const campus = S.focus ? [] : [["events", "calendar-days"], ["market", "shopping-bag"]];
+  const me = [["privacy", "shield-check"], ["prefs", "settings"]];
+  const g = (k, items) => ({ k, items });
+  if (S.role === "uni") return [g("main", [["uni", "landmark"], ["community", "users-round"], ["search", "search"]]), g("me", me)];
+  if (S.role === "prof") return [g("main", [["prof", "presentation"], ...social, ["search", "search"]]), g("campus", campus), g("me", [["profile", "user-round"], ...me])].filter((x) => x.items.length);
+  return [g("main", [["home", "house"], ...social]), g("study", [["courses", "book-open"], ["plan", "git-fork"], ["path", "route"], ["cards", "layers"], ["rooms", "timer"], ["partners", "users-round"], ["projects", "kanban-square"]]), g("campus", campus), g("me", [["profile", "user-round"], ["cv", "file-user"], ...me])].filter((x) => x.items.length);
 }
+const navItems = () => navGroups().flatMap((x) => x.items);
 const navKey = (k) => (k === "prefs" ? "settings" : k);
 const unreadMsgs = () => convos().filter((c) => c.kind !== "request" && !S.convRead[c.id] && lastMsg(c)?.by !== ME).length + convos().filter((c) => c.kind === "request").length;
 function shell(r) {
-  const cur = r.v === "course" ? "courses" : r.v === "comm" ? "community" : r.v === "user" ? "community" : r.v;
-  const unread = D.notifications.filter((n) => !S.read.includes(n.id)).length, um = unreadMsgs();
-  const side = navItems().map(([k, i]) => `<a class="nav" href="#${k}" ${cur === k ? 'aria-current="page"' : ""}>${ic(i)}<span>${t("nav." + navKey(k))}</span>${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}</a>`).join("");
-  const bk = S.role === "prof" ? [["prof", "presentation"], ["community", "users-round"], ["create"], ["messages", "message-circle"], ["profile", "user-round"]] : [["home", "house"], ["courses", "book-open"], ["create"], ["messages", "message-circle"], ["community", "users-round"]];
+  const cur = r.v === "course" ? "courses" : r.v === "comm" ? "community" : r.v === "user" ? "community" : r.v === "room" ? "rooms" : r.v;
+  const unread = S.focus ? 0 : allNotifs().filter((n) => !S.read.includes(n.id)).length, um = S.focus ? 0 : unreadMsgs();
+  const link = ([k, i]) => `<a class="nav" href="#${k}" ${cur === k ? 'aria-current="page"' : ""}>${ic(i)}<span>${t("nav." + navKey(k))}</span>${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}${k === "cards" && cardQueue("all").queue.length ? `<b class="cnt soft">${cardQueue("all").queue.length}</b>` : ""}</a>`;
+  const side = navGroups().map((g) => `<p class="navg">${t("navg." + g.k)}</p>${g.items.map(link).join("")}`).join("");
+  const moreOn = !["courses", "messages", "home", "prof", "community", "uni"].includes(cur);
+  const bk = S.role === "uni" ? [["uni", "landmark"], ["community", "users-round"], ["search", "search"], ["prefs", "settings"]]
+    : S.role === "prof" ? [["prof", "presentation"], ["community", "users-round"], ["create"], ["messages", "message-circle"], ["more", "layout-grid"]]
+    : [["home", "house"], ["courses", "book-open"], ["create"], ["messages", "message-circle"], ["more", "layout-grid"]];
   const bottom = bk.map(([k, i]) => k === "create"
     ? `<button class="bn-create" data-act="compose" data-arg="${S.role === "prof" ? "announcement" : "post"}||" aria-label="${esc(t("nav.create"))}">${ic("plus")}</button>`
-    : `<a href="#${k}" ${cur === k ? 'aria-current="page"' : ""}><span class="bn-i">${ic(i)}${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}</span><span>${t(k === "plan" ? "nav.planShort" : "nav." + navKey(k))}</span></a>`).join("");
+    : `<a href="#${k}" ${cur === k || (k === "more" && moreOn) ? 'aria-current="page"' : ""}><span class="bn-i">${ic(i)}${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}</span><span>${t(k === "plan" ? "nav.planShort" : "nav." + navKey(k))}</span></a>`).join("");
   return `<div class="shell">
-    <aside class="side" aria-label="UNYDE">${logo(S.role === "prof" ? "#prof" : "#home")}
-      <button class="btn primary side-create" data-act="compose" data-arg="${S.role === "prof" ? "announcement" : "post"}||">${ic("plus")}${t("nav.create")}</button>
+    <aside class="side" aria-label="UNYDE">${logo("#" + homeRoute())}
+      ${S.role === "uni" ? "" : `<button class="btn primary side-create" data-act="compose" data-arg="${S.role === "prof" ? "announcement" : "post"}||">${ic("plus")}${t("nav.create")}</button>`}
       <nav class="side-nav">${side}</nav><div class="grow"></div>
-      <a class="who" href="#profile">${av(myId())}<span><b>${esc(pname(myId()))}</b><small>${S.role === "prof" ? t("role.prof") : esc(specName())}</small></span></a>
+      <a class="who" href="#profile">${av(myId())}<span><b>${esc(pname(myId()))}</b><small>${S.role === "prof" ? t("role.prof") : S.role === "uni" ? t("set.roles.uni") : esc(specName())}</small></span></a>
       <a class="nav" href="#home" data-act="exit">${ic("log-out")}<span>${t("nav.exit")}</span></a></aside>
     <div class="main">
-      <header class="top">${logo(S.role === "prof" ? "#prof" : "#home")}<span class="demo">${ic("flask-conical")}<span>${t("demo")}</span><span class="long">· ${t("demoBanner").split("·")[1] || ""}</span></span><div class="grow"></div>
-        <a class="btn icon ghost top-search" href="#search" aria-label="${esc(t("nav.search"))}">${ic("search")}</a>
+      <header class="top">${logo("#" + homeRoute())}<span class="demo">${ic("flask-conical")}<span>${t("demo")}</span><span class="long">· ${t("demoBanner").split("·")[1] || ""}</span></span><div class="grow"></div>
+        <button class="cmd-btn" data-act="cmd" aria-label="${esc(t("cmd.open"))}" aria-keyshortcuts="Control+K">${ic("search")}<span>${t("cmd.open")}</span><kbd>Ctrl K</kbd></button>
+        <button class="btn icon ghost top-search" data-act="cmd" aria-label="${esc(t("cmd.open"))}">${ic("search")}</button>
+        ${S.role === "uni" ? "" : `<button class="btn icon ghost ${S.focus ? "on" : ""}" data-act="focus" aria-label="${esc(t("focus.toggle"))}" aria-pressed="${S.focus}">${ic("focus")}</button>`}
         ${themeBtn("ghost")}
         <button class="btn sm ghost top-lang" data-act="lang" aria-label="${esc(t("switchLangLabel"))}">${ic("languages")}<span>${t("switchLang")}</span></button>
-        <div class="bell"><button class="btn icon ghost" data-act="notif" aria-label="${esc(t("nav.notifications"))}" aria-expanded="${NOTIF}">${ic("bell")}</button>${unread ? '<span class="dot"></span>' : ""}${NOTIF ? notifPop() : ""}</div>
+        <div class="bell ${S.focus ? "muted-bell" : ""}"><button class="btn icon ghost" data-act="notif" aria-label="${esc(t("nav.notifications"))}" aria-expanded="${NOTIF}">${ic("bell")}</button>${unread ? '<span class="dot"></span>' : ""}${NOTIF ? notifPop() : ""}</div>
         <a class="top-av" href="#profile" aria-label="${esc(t("nav.profile"))}">${av(myId())}</a></header>
+      ${navigator.onLine === false ? `<p class="offline" role="status">${ic("wifi-off")}${t("pwa.offline")}</p>` : ""}
+      ${S.focus ? `<p class="focusbar" role="status">${ic("focus")}<span><b>${t("focus.on")}</b> · ${t("focus.onB")}</span><button class="btn sm" data-act="focus">${t("focus.off")}</button></p>` : ""}
       <main class="page ${LASTV !== location.hash ? "enter" : ""}" id="main">${view(r)}</main>
     </div>
     <nav class="bottom" aria-label="UNYDE">${bottom}</nav>
@@ -317,12 +342,14 @@ function shell(r) {
   </div>`;
 }
 
+const allNotifs = () => [...S.localNotifs.map((n) => ({ ...n, ago: hoursAgo(n) })), ...D.notifications];
 function notifPop() {
-  const items = D.notifications.map((n) => `<button class="it ${S.read.includes(n.id) ? "" : "unread"}" data-act="note" data-arg="${n.id}"><span class="row-ic">${ic(n.icon)}</span><span>${esc(L(n))}<small>${ago(n.ago)}</small></span></button>`).join("");
+  const items = allNotifs().map((n) => `<button class="it ${S.read.includes(n.id) ? "" : "unread"}" data-act="note" data-arg="${n.id}"><span class="row-ic">${ic(n.icon)}</span><span>${esc(L(n))}<small>${ago(n.ago)}</small></span></button>`).join("");
   return `<div class="pop" role="dialog" aria-label="${esc(t("notif.title"))}"><div class="pop-h"><b>${t("notif.title")}</b><button class="btn sm ghost" data-act="markall">${t("notif.markAll")}</button></div>${items}<div class="foot">${t("notif.sample")}</div></div>`;
 }
 
 function view(r) {
+  if (focusBlocked(r.v)) return `<div class="card empty" style="margin-top:20px"><div class="ic glow">${ic("focus")}</div><h3>${t("focus.on")}</h3><p>${t("focus.blocked")}</p><div class="row-btns"><a class="btn primary" href="#home">${ic("house")}${t("nav.home")}</a><button class="btn" data-act="focus">${t("focus.off")}</button></div></div>`;
   switch (r.v) {
     case "plan": return planView();
     case "courses": return coursesView();
@@ -336,6 +363,17 @@ function view(r) {
     case "comm": return commView(r.id);
     case "messages": return messagesView(r.id);
     case "prof": return profView();
+    case "uni": return uniView();
+    case "path": return pathView();
+    case "cards": return cardsView();
+    case "rooms": return roomsView();
+    case "room": return roomView(r.id);
+    case "partners": return partnersView();
+    case "market": return marketView();
+    case "events": return eventsView();
+    case "projects": return projectsView();
+    case "cv": return cvView();
+    case "more": return moreView();
     default: return homeView();
   }
 }
@@ -344,7 +382,7 @@ function view(r) {
 function storyStrip() {
   const cs = current();
   return `<section class="stories" aria-label="${esc(t("feed.myCourses"))}"><p class="muted small">${t("feed.myCourses")}</p><div class="st-row">
-    ${cs.map((c, i) => `<a class="story" href="#course-${lc(c)}" style="--d:${i * 40}ms" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}"><span class="st-ring"><span class="st-in"><b class="ltr">${c.replace(/\d+/, "")}</b><small class="ltr">${c.replace(/^[A-Z]+/, "")}</small></span><span class="st-ai">${ic("sparkles")}</span></span><span class="st-n">${esc(cname(c))}</span></a>`).join("")}
+    ${cs.map((c, i) => `<a class="story" href="#course-${lc(c)}" data-lp="${c}" style="--d:${i * 40}ms" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}"><span class="st-ring"><span class="st-in"><b class="ltr">${c.replace(/\d+/, "")}</b><small class="ltr">${c.replace(/^[A-Z]+/, "")}</small></span><span class="st-ai">${ic("sparkles")}</span></span><span class="st-n">${esc(cname(c))}</span></a>`).join("")}
     <a class="story" href="#plan"><span class="st-ring plan"><span class="st-in">${ic("git-fork")}</span></span><span class="st-n">${t("nav.plan")}</span></a></div></section>`;
 }
 function dayCard(compact) {
@@ -372,19 +410,27 @@ function suggestComms() {
 }
 function homeView() {
   const mineIds = new Set(spec().courses);
-  const f = { all: () => true, question: (p) => p.type === "question", achievement: (p) => p.type === "achievement", photo: (p) => p.type === "photo", mycourses: (p) => p.course && mineIds.has(p.course), saved: (p) => S.saved[p.id] };
+  const f = { all: () => true, question: (p) => p.type === "question", achievement: (p) => p.type === "achievement", photo: (p) => p.type === "photo", poll: (p) => p.type === "poll", mycourses: (p) => p.course && mineIds.has(p.course), saved: (p) => S.saved[p.id] };
   const list = allPosts().filter(visible).filter(f[FEEDF]);
-  const chips = [["all", "feed.all"], ["question", "feed.questions"], ["achievement", "feed.achievements"], ["photo", "feed.photos"], ["mycourses", "feed.mycourses"], ["saved", "feed.saved"]]
+  const chips = [["all", "feed.all"], ["question", "feed.questions"], ["achievement", "feed.achievements"], ["photo", "feed.photos"], ["poll", "post.type.poll"], ["mycourses", "feed.mycourses"], ["saved", "feed.saved"]]
     .map(([k, l]) => `<button class="chip" data-act="feedf" data-arg="${k}" aria-pressed="${FEEDF === k}">${t(l)}</button>`).join("");
+  const sk = streak(), due = cardQueue("all").queue.length;
+  const tools = `<div class="home-chips"><a class="hchip streak" href="#cards" title="${esc(t("home.streakB"))}">${ic("flame")}<span>${sk ? t("home.streak", { n: sk }) : t("home.streak0")}</span></a>${due ? `<a class="hchip" href="#cards">${ic("layers")}<span>${t("home.due", { n: due })}</span></a>` : ""}<a class="hchip" href="#path">${ic("route")}<span>${t("nav.path")}</span></a><a class="hchip" href="#rooms">${ic("timer")}<span>${t("nav.rooms")}</span></a></div>`;
+  if (S.focus) return `<div class="home"><div class="home-main">
+      <div class="hello"><h1>${t("home.hello", { name: esc(S.name) })}</h1><p class="muted">${t("focus.onB")}</p></div>
+      ${storyStrip()}${tools}<div class="home-aside-m">${dayCard(true)}</div>
+      <h2 class="mb" style="margin-top:8px">${t("home.tools")}</h2><div class="tools">${toolTiles(["cards", "path", "rooms", "projects"])}</div></div>
+    <aside class="home-aside">${progressCard()}<div class="home-aside-d">${dayCard()}</div></aside></div>`;
   return `<div class="home">
     <div class="home-main">
       <div class="hello"><h1>${t("home.hello", { name: esc(S.name) })}</h1><p class="muted">${esc(L(D.university))} · ${esc(specName())} · ${levelName()}</p></div>
       ${storyStrip()}
+      ${tools}
       <div class="home-aside-m">${dayCard(true)}</div>
       ${composerBar()}
       <div class="filters scroll" role="group">${chips}</div>
       <p class="note">${ic("info")}<span>${t("feed.order")} ${t("feed.demoNote")}</span></p>
-      ${feedHTML(list, FEEDF === "saved" ? t("feed.emptySaved") : t("feed.empty"))}
+      ${SKEL ? skeleton() : feedHTML(list, FEEDF === "saved" ? t("feed.emptySaved") : t("feed.empty"))}
     </div>
     <aside class="home-aside">${progressCard()}<div class="home-aside-d">${dayCard()}</div>${suggestComms()}</aside>
   </div>`;
@@ -422,7 +468,7 @@ function commView(id) {
         ${group ? `<a class="btn" href="#m-${group.id}">${ic("messages-square")}${t("comm.group")}</a>` : ""}</div></section>
     <div class="cgrid2">
       <div>${mem ? composerBar({ comm: id, course: isCourse ? c.code : "" }) : ""}${feedHTML(list)}</div>
-      <aside><section class="card"><h3 class="mb">${t("comm.rulesT")}</h3><ol class="rules"><li>${t("comm.r1")}</li><li>${t("comm.r2")}</li><li>${t("comm.r3")}</li></ol></section></aside>
+      <aside>${isCourse ? faqBlock(c.code) : ""}<section class="card"><h3 class="mb">${t("comm.rulesT")}</h3><ol class="rules"><li>${t("comm.r1")}</li><li>${t("comm.r2")}</li><li>${t("comm.r3")}</li></ol></section></aside>
     </div>`;
 }
 
@@ -462,7 +508,7 @@ function threadHTML(c) {
     ${p && p.role === "prof" ? `<div class="th-note">${ic("clock")}<span>${esc(L(p.office))} · ${t("msg.officeHint")}</span></div>` : ""}
     <div class="th-b" id="thread">${bubbles}</div>
     ${req ? `<div class="th-req"><p>${ic("shield")} ${t("msg.reqB", { name: esc(pname(c.with)) })}</p><div class="row-btns"><button class="btn primary" data-act="reqok" data-arg="${c.id}">${t("msg.accept")}</button><button class="btn" data-act="reqno" data-arg="${c.id}">${t("msg.decline")}</button></div></div>`
-      : `<form class="composer" data-form="dm" data-arg="${c.id}"><label class="sr" for="dm-in">${t("msg.ph")}</label><textarea id="dm-in" rows="1" maxlength="1000" placeholder="${esc(t("msg.ph"))}"></textarea><button class="btn primary icon" type="submit" aria-label="${esc(t("msg.send"))}">${ic("send-horizontal")}</button></form>`}
+      : `<form class="composer" data-form="dm" data-arg="${c.id}"><label class="sr" for="dm-in">${t("msg.ph")}</label><textarea id="dm-in" rows="1" maxlength="1000" placeholder="${esc(t("msg.ph"))}">${esc(DMDRAFT[c.id] || "")}</textarea><button class="btn primary icon" type="submit" aria-label="${esc(t("msg.send"))}">${ic("send-horizontal")}</button></form>`}
   </section>`;
 }
 function canMessage(id) {
@@ -531,7 +577,7 @@ function profView() {
     const n = base.map((v, i) => v + local[i]), max = Math.max(...n, 5);
     return `<div class="topic"><h3><span class="ltr">${code}</span> · ${esc(cname(code))}</h3>${C[code].ch.map((_, i) => `<div class="tb"><span>${i + 1}. ${esc(chname(code, i))}</span>${n[i] >= 5 ? `<div class="bar"><i style="width:${(n[i] / max) * 100}%"></i></div><small>${t("prof.ask", { n: n[i] })}</small>` : `<div class="bar"></div><small class="muted">${t("prof.few")}</small>`}</div>`).join("")}</div>`;
   };
-  return `<div class="page-h"><div><h1>${t("prof.title")}</h1><p>${t("prof.demo", { c: PROFC.join(" · ") })}</p></div><button class="btn primary" data-act="compose" data-arg="announcement|hm301|HM301">${ic("megaphone")}${t("prof.announce")}</button></div>
+  return `<div class="page-h"><div><h1>${t("prof.title")}</h1><p>${t("prof.demo", { c: PROFC.join(" · ") })}</p></div><div class="row-btns"><button class="btn" data-act="newpoll">${ic("bar-chart-3")}${t("poll.new")}</button><button class="btn primary" data-act="compose" data-arg="announcement|hm301|HM301">${ic("megaphone")}${t("prof.announce")}</button></div></div>
     <div class="callout info" style="margin-bottom:16px">${ic("shield-check")}<span>${t("prof.privacy")}</span></div>
     <div class="grid g-stats3">${[["q", un.length, "circle-help"], ["a", answered, "message-circle-reply"], ["ann", anns, "megaphone"]].map(([k, v, i]) => `<div class="card stat"><span class="stat-ic">${ic(i)}</span><b>${v}</b><span class="lab">${t("prof.stats." + k)}</span></div>`).join("")}</div>
     <div class="grid g-dash" style="margin-top:16px">
@@ -602,7 +648,7 @@ function mapView(ds) {
     const x = st(c, ds), p = pos[c];
     const dim = (FILTER !== "all" && FILTER !== x) || (rel && !rel.has(c));
     return `<button class="node s-${x} ${DRAWER === c ? "sel" : ""} ${dim ? "dim" : ""}" style="left:${p.x}px;top:${p.y}px" data-act="node" data-arg="${c}" aria-label="${esc(cname(c))}, ${c}, ${t("status." + x)}">
-      <span class="cd">${ic(stIcon[x])}<span class="ltr">${c}</span><span>· ${t("cr", { n: C[c].cr })}</span>${isElective(c) ? `<span>· ${t("req.elective")}</span>` : ""}</span><span class="nm">${esc(cname(c))}</span></button>`;
+      <span class="cd">${ic(stIcon[x])}<span class="ltr">${c}</span><span>· ${t("credits", { n: C[c].cr })}</span>${isElective(c) ? `<span>· ${t("req.elective")}</span>` : ""}</span><span class="nm">${esc(cname(c))}</span></button>`;
   }).join("");
   const hd = heads.map((h) => `<div class="colh" style="left:${h.x}px;top:14px">${t("yearOrdinal")[h.lv - 1]}</div>`).join("");
   return `<div class="viewport" id="vp" data-w="${W}" data-h="${H}">
@@ -622,7 +668,7 @@ function ccard(c, ds, act) {
   const x = st(c, ds);
   const inner = `<span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="muted small ltr" style="font-weight:600">${c}</span>${badge(x)}</span><span class="t">${esc(cname(c))}</span><span class="m"><span>${t("credits", { n: C[c].cr })}</span><span>·</span><span>${t("catShort." + C[c].cat)}</span>${isElective(c) ? `<span>·</span><span>${t("req.elective")}</span>` : ""}</span>`;
   if (act) return `<button class="ccard s-${x}" data-act="${act}" data-arg="${c}">${inner}</button>`;
-  return `<div class="ccard s-${x} has-chat"><a class="ccard-l" href="#course-${lc(c)}-about">${inner}</a><a class="chat-cta" href="#course-${lc(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}">${ic("sparkles")}<span>${t("course.ai")}</span></a></div>`;
+  return `<div class="ccard s-${x} has-chat" data-lp="${c}"><a class="ccard-l" href="#course-${lc(c)}-about">${inner}</a><a class="chat-cta" href="#course-${lc(c)}" aria-label="${esc(t("course.chatWith", { c: cname(c) }))}">${ic("sparkles")}<span>${t("course.ai")}</span></a></div>`;
 }
 
 /* course detail pieces, shared by the drawer and the course page */
@@ -675,20 +721,21 @@ function coursesView() {
 /* ── course page ───────────────────────────────────────────────────────── */
 function courseView(c, tab) {
   const ds = doneSet(), x = st(c, ds);
-  const tabs = [["ai", "", "sparkles"], ["community", "-community", "users-round"], ["materials", "-materials", "folder-open"], ["practice", "-practice", "target"], ["about", "-about", "info"]]
-    .map(([k, suf, i]) => `<a href="#course-${lc(c)}${suf}" ${tab === k ? 'aria-current="page"' : ""}>${ic(i)}${t("course." + k)}</a>`).join("");
+  const tabs = [["ai", "", "sparkles"], ["community", "-community", "users-round"], ["materials", "-materials", "folder-open"], ["practice", "-practice", "target"], ["exam", "-exam", "alarm-clock"], ["about", "-about", "info"]]
+    .map(([k, suf, i]) => `<a href="#course-${lc(c)}${suf}" ${tab === k ? 'aria-current="page"' : ""}>${ic(i)}${k === "exam" ? t("exam.tab") : t("course." + k)}</a>`).join("");
   let body = "";
   if (tab === "materials") body = materialsTab(c);
   else if (tab === "ai") body = aiTab(c);
   else if (tab === "practice") body = practiceTab(c);
-  else if (tab === "community") body = `<div class="cgrid2"><div>${composerBar({ comm: lc(c), course: c })}${feedHTML(allPosts().filter((p) => p.comm === lc(c) || p.course === c))}</div><aside><section class="card"><h3 class="mb">${t("comm.rulesT")}</h3><ol class="rules"><li>${t("comm.r1")}</li><li>${t("comm.r2")}</li><li>${t("comm.r3")}</li></ol></section>${D.convos.find((g) => g.course === c) ? `<a class="card crow-l" href="#m-${D.convos.find((g) => g.course === c).id}" style="margin-top:12px"><span class="cic k-course">${ic("messages-square")}</span><span class="tx"><b>${t("comm.group")}</b><small>${t("msg.course")}</small></span></a>` : ""}</aside></div>`;
+  else if (tab === "exam") body = examTab(c);
+  else if (tab === "community") body = `<div class="cgrid2"><div>${composerBar({ comm: lc(c), course: c })}${feedHTML(allPosts().filter((p) => p.comm === lc(c) || p.course === c))}</div><aside>${faqBlock(c)}<section class="card"><h3 class="mb">${t("comm.rulesT")}</h3><ol class="rules"><li>${t("comm.r1")}</li><li>${t("comm.r2")}</li><li>${t("comm.r3")}</li></ol></section>${D.convos.find((g) => g.course === c) ? `<a class="card crow-l" href="#m-${D.convos.find((g) => g.course === c).id}" style="margin-top:12px"><span class="cic k-course">${ic("messages-square")}</span><span class="tx"><b>${t("comm.group")}</b><small>${t("msg.course")}</small></span></a>` : ""}</aside></div>`;
   else body = `<div class="grid g-dash">
       <section class="card"><h2 style="margin-bottom:10px">${t("course.about")}</h2><p>${esc(cdesc(c))}</p>
         <div class="kv" style="margin:18px 0"><div><small>${t("profile.level")}</small><b>${t("yearOrdinal")[C[c].level - 1]}</b></div><div><small>${t("catShort." + C[c].cat)}</small><b>${t("credits", { n: C[c].cr })}</b></div><div><small>${t("req.compulsory")} / ${t("req.elective")}</small><b>${isElective(c) ? t("req.elective") : t("req.compulsory")}</b></div></div>
         <h3 style="margin-bottom:10px">${t("course.chapters")}</h3>${chaptersList(c)}</section>
       <section class="card" style="display:flex;flex-direction:column;gap:18px">${prereqBlock(c, ds)}${toggleBlock(c, ds)}</section></div>`;
   return `<a class="crumb" href="#courses">${ic(ar() ? "arrow-right" : "arrow-left")}${t("nav.courses")}</a>
-    <div class="chead"><div class="chead-ic">${ic("book-open")}</div><div class="grow"><div class="m" style="margin:0 0 6px"><span class="badge b-plain ltr">${c}</span>${badge(x)}<span class="muted small">${t("credits", { n: C[c].cr })}</span></div><h1>${esc(cname(c))}</h1></div></div>
+    <div class="chead"><div class="chead-ic">${ic("book-open")}</div><div class="grow"><div class="m" style="margin:0 0 6px"><span class="badge b-plain ltr">${c}</span>${badge(x)}<span class="muted small">${t("credits", { n: C[c].cr })}</span>${trust("demo")}</div><h1>${esc(cname(c))}</h1></div></div>
     <nav class="tabs" aria-label="${esc(cname(c))}">${tabs}</nav>${body}`;
 }
 
@@ -706,7 +753,7 @@ function materialsTab(c) {
 let SEEN = null; // animate a modal only when it first opens, not on every re-render
 function modal() {
   const html = modalInner(), fresh = SEEN !== MODAL; SEEN = MODAL;
-  return fresh ? html.replace('class="modal"', 'class="modal in"') : html;
+  return fresh ? html.replace('class="modal', 'class="modal in') : html;
 }
 function modalInner() {
   const k = MODAL.kind;
@@ -714,6 +761,7 @@ function modalInner() {
   if (k === "cross") return dialog("cx", t("comm.crossT"), `<p>${t("comm.crossB")}</p>`, `<button class="btn" data-act="closemodal">${t("set.cancel")}</button><button class="btn primary" data-act="crossok" data-arg="${MODAL.id}">${t("comm.crossOk")}</button>`);
   if (k === "report") return dialog("rp", t("report.title"), `<fieldset class="radios col"><legend class="muted small">${t("report.why")}</legend>${[1, 2, 3, 4, 5].map((i) => `<label for="rr${i}"><input type="radio" name="rr" id="rr${i}" value="${i}" ${i === 1 ? "checked" : ""}>${t("report.r" + i)}</label>`).join("")}</fieldset>`, `<button class="btn" data-act="closemodal">${t("set.cancel")}</button><button class="btn primary danger-bg" data-act="doreport" data-arg="${MODAL.id}">${t("report.send")}</button>`);
   if (k === "compose") return composeModal();
+  const ex = extraModal(k); if (ex) return ex;
   const f = fileById(MODAL.id), pages = f.type === "pdf" ? 3 : f.type === "ppt" ? 3 : 1, pg = MODAL.page;
   const wide = f.type === "ppt";
   const lines = (n, w) => Array.from({ length: n }, (_, i) => `<div class="ln" style="width:${w - ((i * 17) % 30)}%"></div>`).join("");
@@ -817,7 +865,8 @@ function aiTab(c) {
         ? `<div class="msg me"><div class="bub">${esc(m.text)}</div></div>`
         : m.pending
           ? `<div class="msg bot"><span class="av bot">${ic("sparkles")}</span><div class="bub"><span class="typing" aria-label="${esc(t("ai.thinking"))}"><i></i><i></i><i></i></span> <span class="muted small">${t("ai.thinking")}</span></div></div>`
-          : `<div class="msg bot"><span class="av bot">${ic("sparkles")}</span><div><div class="bub">${esc(m.text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}<div class="srcs"><span class="lab">${ic("book-marked")}${t("ai.sources")} · ${t("ai.sourceNote")}</span>${m.src.map((id, i) => `<button class="src" data-act="file" data-arg="${id}"><b>[${i + 1}]</b>${esc(fileTitle(fileById(id)))}</button>`).join("")}</div></div></div></div>`).join("")
+          : m.nf ? `<div class="msg bot"><span class="av bot">${ic("sparkles")}</span><div><div class="bub">${esc(m.text)}<div class="srcs"><span class="lab">${trust("unverified")}</span><button class="btn sm" data-act="askcomm" data-arg="${c}|${esc(m.q)}">${ic("users-round")}${t("ai.askComm")}</button></div></div></div></div>`
+          : `<div class="msg bot"><span class="av bot">${ic("sparkles")}</span><div><div class="bub">${esc(m.text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}${m.rep != null ? `<div class="repeat">${ic("repeat")}<span>${t("ai.repeat", { ch: esc(chname(c, m.rep)), n: S.askN[c + "~" + m.rep] })}</span>${D.questions[c] ? `<button class="btn sm primary" data-act="repeatpr" data-arg="${c}|${m.rep}">${t("ai.repeatGo")}</button>` : ""}</div>` : ""}<div class="srcs">${trust("ai", t("ai.aiTrust"))}<span class="lab">${ic("book-marked")}${t("ai.sources")} · ${t("ai.sourceNote")}</span>${m.src.map((id, i) => `<button class="src" data-act="file" data-arg="${id}"><b>[${i + 1}]</b>${esc(fileTitle(fileById(id)))}${i === 0 && m.slide ? ` · ${t("ai.slide", { l: m.slide[0], s: m.slide[1] })}` : ""}</button>`).join("")}</div></div></div></div>`).join("")
     : `<div class="empty" style="margin:auto"><div class="ic glow">${ic("sparkles")}</div><h3>${t("ai.emptyT", { course: esc(cname(c)) })}</h3><p style="max-width:440px">${t("ai.emptyB")}</p><p class="small" style="margin-top:6px">${t("ai.suggested")}</p>
         <div class="sugs">${sugg.map((q) => `<button data-act="sug" data-arg="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
   return `<div class="chat">${list}<section class="conv" aria-label="${esc(t("ai.title"))}">
@@ -841,10 +890,17 @@ function send(c, text) {
     const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3);
     let k = C[c].ch.findIndex((_, i) => words.some((w) => (chname(c, i, "en") + " " + chname(c, i, "ar")).toLowerCase().includes(w)));
     const num = text.match(/\d+/); if (k < 0 && num && +num[0] >= 1 && +num[0] <= C[c].ch.length) k = +num[0] - 1;
+    const generic = /summar|lectur|chapter|exam|review|ملخص|لخص|محاضر|فصل|امتحان|راجع|مراجع|course|المادة/i.test(text);
+    if (k < 0 && !generic && words.length) {
+      Object.assign(pending, { pending: false, nf: true, q: text, text: t("ai.notFound", { q: text }, lang), src: [] });
+      markDay(); save(); if (parse().v === "course") { render(); focusComposer(); } return;
+    }
     if (k < 0) k = 0;
     th.ch ??= k;
+    const key = c + "~" + k; S.askN[key] = (S.askN[key] || 0) + 1;
     const reply = t("ai.reply", { q: text, course: cname(c, lang), ch: chname(c, k, lang) }, lang);
-    Object.assign(pending, { pending: false, text: reply, src: [`${c}~${k}~pdf`, `${c}~${k}~sum`] });
+    Object.assign(pending, { pending: false, text: reply, src: [`${c}~${k}~pdf`, `${c}~${k}~sum`], slide: [k + 1, 2 + (text.length % 11)], rep: S.askN[key] >= 3 && S.askN[key] % 3 === 0 ? k : null });
+    markDay();
     save();
     if (parse().v === "course") { render(); focusComposer(); }
   }, 1100);
@@ -957,6 +1013,7 @@ function privacyView() {
       <section class="card"><h2>${t("priv.profile")}</h2><div class="radios col" style="margin-top:12px">${radio("pvp", "university", t("priv.pUni"), pv.profile, 'data-priv="profile"')}${radio("pvp", "all", t("priv.pAll"), pv.profile, 'data-priv="profile"')}${radio("pvp", "me", t("priv.pMe"), pv.profile, 'data-priv="profile"')}</div>
         <h2 style="margin-top:22px">${t("priv.messages")}</h2><div class="radios col" style="margin-top:12px">${[["courses", "mCourses"], ["university", "mUni"], ["all", "mAll"], ["none", "mNone"]].map(([v, l]) => radio("pvm", v, t("priv." + l), pv.messages, 'data-priv="messages"')).join("")}</div></section>
       <section class="card">${tog("courses", t("priv.showCourses"))}${tog("progress", t("priv.showProgress"))}${tog("online", t("priv.online"))}${tog("receipts", t("priv.receipts"))}${tog("cross", t("priv.cross"))}</section>
+      <section class="card"><h2 class="mb">${t("trust.title")}</h2><p class="muted small" style="margin-bottom:12px">${t("trust.b")}</p><div class="chips">${Object.keys(TRUSTI).map((k) => trust(k)).join("")}</div></section>
       <section class="card"><h2 class="mb">${t("priv.never")}</h2><ul class="checks">${[1, 2, 3, 4].map((i) => `<li>${ic("eye-off")}${t("priv.n" + i)}</li>`).join("")}</ul></section>
       <section class="card"><h2 class="mb">${t("priv.principles")}</h2><ul class="checks ok">${[1, 2, 3].map((i) => `<li>${ic("check-circle-2")}${t("priv.pr" + i)}</li>`).join("")}</ul>
         <h2 style="margin:20px 0 12px">${t("priv.data")}</h2><div class="row-btns"><button class="btn" data-act="export">${ic("download")}${t("priv.export")}</button><button class="btn" data-act="reset">${ic("trash-2")}${t("priv.del")}</button></div></section>
@@ -966,15 +1023,537 @@ function prefsView() {
   const tog = (k) => `<div class="switch"><label for="nt-${k}">${t("set.n" + k[0].toUpperCase() + k.slice(1).replace("app", "App"))}</label><input class="tog" type="checkbox" id="nt-${k}" data-set="notif" data-arg="${k}" ${S.notif[k] ? "checked" : ""}></div>`;
   return `<div class="page-h"><div><h1>${t("set.title")}</h1></div></div>
     <div class="grid g-2">
-      <section class="card"><h2>${t("set.appearance")}</h2><div class="radios" style="margin-top:14px">${["light", "dark", "system"].map((v) => radio("theme", v, t("theme." + v), S.theme, 'data-set="theme"')).join("")}</div>
+      <section class="card"><h2>${t("set.appearance")}</h2><div class="radios" style="margin-top:14px">${["light", "dark", "system"].map((v) => radio("theme", v, t("theme." + v), S.theme, 'data-set="theme"')).join("")}${radio("theme", "time", t("look.time"), S.theme, 'data-set="theme"')}</div>
+        <h3 class="sub-h">${t("look.accent")}</h3><div class="swatches" role="radiogroup" aria-label="${esc(t("look.accent"))}">${["blue", "violet", "teal", "rose"].map((v) => `<label class="sw-${v}" for="ac-${v}"><input type="radio" id="ac-${v}" name="accent" value="${v}" data-set="accent" ${S.accent === v ? "checked" : ""}><i></i><span>${t("look.accents." + v)}</span></label>`).join("")}</div>
+        <h3 class="sub-h">${t("look.size")}</h3><div class="radios">${["normal", "large"].map((v) => radio("fsize", v, t("look.sizes." + v), S.fontSize, 'data-set="fsize"')).join("")}</div>
+        <p class="note" style="margin-top:12px">${ic("info")}<span>${t("look.uniTheme")}</span></p>
         <h2 style="margin-top:24px">${t("set.language")}</h2><p class="muted small" style="margin:4px 0 14px">${t("set.languageHint")}</p><div class="radios">${radio("lang", "ar", "العربية", S.lang, 'data-set="lang"')}${radio("lang", "en", "English", S.lang, 'data-set="lang"')}</div>
         <h2 style="margin-top:24px">${t("set.aiLang")}</h2><div class="radios" style="margin-top:14px">${radio("ailang", "auto", t("set.aiAuto"), S.aiLang, 'data-set="ailang"')}${radio("ailang", "ar", "العربية", S.aiLang, 'data-set="ailang"')}${radio("ailang", "en", "English", S.aiLang, 'data-set="ailang"')}</div></section>
-      <section class="card"><h2>${t("set.role")}</h2><p class="muted small" style="margin:4px 0 14px">${t("set.roleB")}</p><div class="radios">${radio("role", "student", t("role.student"), S.role, 'data-set="role"')}${radio("role", "prof", t("role.prof"), S.role, 'data-set="role"')}</div>
+      <section class="card"><h2>${t("set.role")}</h2><p class="muted small" style="margin:4px 0 14px">${t("set.roleB")}</p><div class="radios">${radio("role", "student", t("role.student"), S.role, 'data-set="role"')}${radio("role", "prof", t("role.prof"), S.role, 'data-set="role"')}${radio("role", "uni", t("set.roles.uni"), S.role, 'data-set="role"')}</div>
         <h2 style="margin:24px 0 6px">${t("set.notif")}</h2>${tog("inapp")}${tog("email")}${tog("push")}<p class="note" style="margin-top:10px">${ic("info")}${t("set.nDemo")}</p></section>
+      <section class="card"><h2>${t("pwa.title")}</h2><p class="muted" style="margin:8px 0 14px">${t("pwa.b")}</p><div class="row-btns"><button class="btn primary" data-act="install">${ic("download")}${t("pwa.btn")}</button><button class="btn" data-act="notifperm">${ic("bell-ring")}${t("pwa.notif")}</button></div>
+        <h2 style="margin-top:24px">${t("gest.title")}</h2><p class="muted small" style="margin-top:8px">${t("gest.b")}</p>
+        <h2 style="margin-top:24px">${t("focus.toggle")}</h2><div class="switch"><label for="st-focus">${t("focus.onB")}</label><input class="tog" type="checkbox" id="st-focus" data-set="focus" ${S.focus ? "checked" : ""}></div></section>
       <section class="card"><h2>${t("set.about")}</h2><p class="muted" style="margin-top:8px">${t("set.aboutB")}</p><p class="muted" style="margin-top:8px">${t("feed.demoNote")}</p></section>
       <section class="card"><h2>${t("set.reset")}</h2><p class="muted" style="margin:8px 0 14px">${t("set.resetB")}</p><button class="btn" data-act="reset">${ic("rotate-ccw")}${t("set.reset")}</button></section>
     </div>`;
 }
+
+/* ── v3: shared helpers ─────────────────────────────────────────────────── */
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function markDay() { const k = dayKey(); if (!S.days.includes(k)) { S.days.push(k); save(); } }
+function streak() { let n = 0; const d = new Date(); if (!S.days.includes(dayKey(d))) d.setDate(d.getDate() - 1); while (S.days.includes(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+const locale = () => (ar() ? "ar-JO-u-nu-latn" : "en-GB");
+function dateAt(inDays, hm = "09:00") { const d = new Date(); d.setDate(d.getDate() + inDays); d.setHours(+hm.slice(0, 2), +hm.slice(3, 5), 0, 0); return d; }
+const fmtDate = (d, o = { weekday: "short", day: "numeric", month: "short" }) => new Intl.DateTimeFormat(locale(), o).format(d);
+function download(name, mime, text) {
+  const u = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement("a");
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+const TRUSTI = { official: "badge-check", prof: "graduation-cap", student: "user-round", ai: "sparkles", unverified: "circle-dashed", demo: "flask-conical", self: "pencil-line" };
+const trust = (k, label) => `<span class="trust tr-${k}">${ic(TRUSTI[k])}${label || t("trust." + k)}</span>`;
+const focusBlocked = (v) => S.focus && ["community", "comm", "messages", "market", "events", "user"].includes(v);
+
+/* ── moderation before anything is posted ──────────────────────────────── */
+let PENDING = null;
+function modCheck(text) {
+  if (/تسريب|مسرّب|مسرب|مسربة|أسئلة الامتحان|إجابات الامتحان|ورقة الامتحان|\bleak(ed)?\b|answer key|exam answers|exam questions/i.test(text)) return "leak";
+  if (/(\+?\d[\d\s-]{7,}\d)/.test(text) || /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(text)) return "phone";
+  return null;
+}
+function guard(text, fn) {
+  const k = modCheck(text);
+  if (!k) { fn(); return; }
+  PENDING = fn; MODAL = { kind: "mod", k, prev: MODAL }; render();
+}
+
+/* ── command palette ───────────────────────────────────────────────────── */
+let CMDQ = "", CMDI = 0;
+function cmdItems() {
+  const raw = CMDQ.trim(), q = norm(raw.replace(/^(ask|اسأل)\s*/i, ""));
+  const out = [];
+  const add = (kind, icon, label, sub, attr) => out.push({ kind, icon, label, sub, attr });
+  if (S.role === "student") {
+    for (const c of current()) add("course", "sparkles", t("course.chatWith", { c: cname(c) }), c, `href="#course-${lc(c)}"`);
+    for (const c of spec().courses.filter((x) => !current().includes(x))) add("course", "book-open", cname(c), c, `href="#course-${lc(c)}-about"`);
+  }
+  for (const g of navGroups()) for (const [k, i] of g.items) add("nav", i, t("nav." + navKey(k)), t("cmd.go"), `href="#${k}"`);
+  for (const id of Object.keys(D.people)) add("person", "user-round", pname(id), L(D.people[id].title), `href="#u-${id}"`);
+  for (const c of D.communities) add("comm", c.icon, L(c.name), t("comm.kind." + c.kind), `href="#c-${c.id}"`);
+  add("act", "circle-help", t("feed.q"), t("cmd.actions"), `data-act="compose" data-arg="question||"`);
+  add("act", isDark() ? "sun" : "moon", t("theme.toggle"), t("cmd.actions"), `data-act="theme"`);
+  add("act", "focus", t("focus.toggle"), t("cmd.actions"), `data-act="focus"`);
+  add("act", "languages", t("switchLangLabel"), t("cmd.actions"), `data-act="lang"`);
+  let list = q ? out.filter((x) => norm(x.label + " " + x.sub).includes(q)) : out.slice(0, 9);
+  if (raw && S.role === "student" && (/^(ask|اسأل)/i.test(raw) || !list.length)) {
+    const asks = current().slice(0, 3).map((c) => ({ kind: "ask", icon: "message-circle-question", label: t("cmd.ask", { c: cname(c), q: raw.replace(/^(ask|اسأل)\s*/i, "") }), sub: c, attr: `data-act="cmdask" data-arg="${c}|${esc(raw.replace(/^(ask|اسأل)\s*/i, ""))}"` }));
+    list = /^(ask|اسأل)/i.test(raw) ? [...asks, ...list] : [...list, ...asks];
+  }
+  return list.slice(0, 12);
+}
+function cmdList() {
+  const items = cmdItems();
+  if (CMDI >= items.length) CMDI = 0;
+  return items.length ? items.map((x, i) => `<${x.attr.startsWith("href") ? "a" : "button"} class="cmd-it ${i === CMDI ? "on" : ""}" ${x.attr} role="option" aria-selected="${i === CMDI}">${ic(x.icon)}<span class="tx"><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></span>${i === CMDI ? `<kbd>↵</kbd>` : ""}</${x.attr.startsWith("href") ? "a" : "button"}>`).join("") : `<p class="muted" style="padding:16px">${t("cmd.none")}</p>`;
+}
+function cmdModal() {
+  return `<div class="modal top" data-act="closemodal"><div class="sheet md cmd" role="dialog" aria-modal="true" aria-label="${esc(t("cmd.open"))}" data-stop="1">
+    <div class="cmd-in">${ic("search")}<label class="sr" for="cmd-q">${t("cmd.open")}</label><input id="cmd-q" autocomplete="off" placeholder="${esc(t("cmd.ph"))}" value="${esc(CMDQ)}" role="combobox" aria-controls="cmd-list" aria-expanded="true"><kbd>Esc</kbd></div>
+    <div class="cmd-list" id="cmd-list" role="listbox">${cmdList()}</div></div></div>`;
+}
+function openCmd() { CMDQ = ""; CMDI = 0; MODAL = { kind: "cmd" }; render(); setTimeout(() => document.getElementById("cmd-q")?.focus(), 20); }
+
+/* ── onboarding ────────────────────────────────────────────────────────── */
+let ONB = 1;
+function onboarding() {
+  const ds = doneSet();
+  const steps = `<div class="onb-dots">${[1, 2, 3].map((n) => `<i class="${n <= ONB ? "on" : ""}"></i>`).join("")}</div>`;
+  let body = "";
+  if (ONB === 1) body = `<h1>${t("onb.t1")}</h1><p class="muted">${t("onb.b1")}</p>
+    <div class="onb-specs">${Object.keys(D.specs).map((k) => `<button class="onb-spec" data-act="onbspec" data-arg="${k}" aria-pressed="${S.spec === k}"><span class="cic xl k-major">${ic(k === "hm" ? "concierge-bell" : "briefcase")}</span><b>${esc(specName(k))}</b><small>${esc(L(D.faculty))}</small></button>`).join("")}</div>
+    <p class="lab">${t("profile.level")}</p><div class="opts">${[1, 2, 3, 4].map((y) => `<button class="chip" data-act="onbyear" data-arg="${y}" aria-pressed="${S.year === y}">${t("yearOrdinal")[y - 1]}</button>`).join("")}</div>`;
+  if (ONB === 2) {
+    const levels = [...new Set(spec().courses.map((c) => C[c].level))].sort();
+    body = `<h1>${t("onb.t2")}</h1><p class="muted">${t("onb.b2")}</p><div class="onb-courses">${levels.map((lv) => `<h3>${t("yearOrdinal")[lv - 1]}</h3><div class="onb-grid">${spec().courses.filter((c) => C[c].level === lv).map((c) => `<label class="onb-c ${ds.has(c) ? "on" : ""}"><input type="checkbox" data-onb="${c}" ${ds.has(c) ? "checked" : ""}><span class="ltr">${c}</span><b>${esc(cname(c))}</b></label>`).join("")}</div>`).join("")}</div>`;
+  }
+  if (ONB === 3) body = `<h1>${t("onb.t3")}</h1><p class="muted">${t("onb.b3")}</p><div class="list" style="margin-top:14px">${D.communities.filter((c) => c.kind !== "cross" && (c.kind !== "major" || c.id === S.spec)).map(commRow).join("")}</div>
+    <p class="note" style="margin-top:14px">${ic("shield-check")}<span>${t("onb.privacy")}</span></p>`;
+  return `<div class="auth onb"><span class="blob b1"></span><span class="blob b2"></span>
+    <header class="auth-top">${logo("#")}<button class="btn soft sm" data-act="onbskip">${t("onb.skip")}</button></header>
+    <main class="auth-card onb-card" id="main"><div class="onb-h">${steps}<small class="muted">${t("onb.step", { n: ONB })}</small></div>${body}
+      <div class="onb-f">${ONB > 1 ? `<button class="btn" data-act="onbgo" data-arg="-1">${ic(ar() ? "arrow-right" : "arrow-left")}${t("onb.back")}</button>` : "<span></span>"}
+        ${ONB < 3 ? `<button class="btn primary" data-act="onbgo" data-arg="1">${t("onb.next")}${ic(ar() ? "arrow-left" : "arrow-right")}</button>` : `<button class="btn primary" data-act="onbskip">${ic("check")}${t("onb.finish")}</button>`}</div></main></div>`;
+}
+
+/* ── graduation path ───────────────────────────────────────────────────── */
+let PATH = { max: 15, skip: "" };
+const toMin = (x) => +x.slice(0, 2) * 60 + +x.slice(3, 5);
+function clash(a, b) {
+  const A = D.schedule.find((s) => s.code === a), B = D.schedule.find((s) => s.code === b);
+  return !!(A && B && A.days.some((d) => B.days.includes(d)) && toMin(A.at) < toMin(B.end) && toMin(B.at) < toMin(A.end));
+}
+const unlockN = (c) => spec().courses.filter((d) => (C[d].pre || []).some((g) => g.includes(c))).length;
+function pickSem(ds, max, exclude = [], timetable = true) {
+  const open = spec().courses.filter((c) => !ds.has(c) && !exclude.includes(c) && (C[c].pre || []).every((g) => g.some((x) => ds.has(x))));
+  open.sort((a, b) => unlockN(b) - unlockN(a) || C[a].level - C[b].level || a.localeCompare(b));
+  const out = [], clashes = []; let cr = 0;
+  for (const c of open) {
+    if (cr + C[c].cr > max) continue;
+    const k = timetable ? out.find((o) => clash(o, c)) : null;
+    if (k) { clashes.push([c, k]); continue; }
+    out.push(c); cr += C[c].cr;
+  }
+  return { out, cr, clashes };
+}
+function simulate(max, skipFirst) {
+  const ds = doneSet(), sems = []; let guardN = 0;
+  while (spec().courses.some((c) => !ds.has(c)) && guardN++ < 14) {
+    const { out } = pickSem(ds, max, sems.length === 0 && skipFirst ? [skipFirst] : [], sems.length === 0);
+    if (!out.length) { if (sems.length === 0 && skipFirst) { sems.push([]); continue; } break; }
+    out.forEach((c) => ds.add(c)); sems.push(out);
+  }
+  return sems;
+}
+function pathView() {
+  const ds = doneSet(), next = pickSem(ds, PATH.max), sems = simulate(PATH.max), alt = PATH.skip ? simulate(PATH.max, PATH.skip) : null;
+  if (!spec().courses.some((c) => !ds.has(c))) return `<div class="page-h"><div><h1>${t("path.title")}</h1></div></div><div class="card empty"><div class="ic glow">${ic("party-popper")}</div><h3>${t("path.done")}</h3></div>`;
+  const delay = alt ? alt.length - sems.length : 0;
+  const crs = [12, 15, 18].map((n) => `<button class="chip" data-act="pathmax" data-arg="${n}" aria-pressed="${PATH.max === n}">${n}</button>`).join("");
+  return `<div class="page-h"><div><h1>${t("path.title")}</h1><p>${t("path.sub")}</p></div><a class="btn" href="#plan">${ic("git-fork")}${t("nav.plan")}</a></div>
+    <div class="grid g-dash">
+      <section class="card"><div class="card-h"><h2>${t("path.next")}</h2><span class="badge b-open">${t("path.cr", { n: next.cr })}</span></div>
+        <div class="field"><span class="lab">${t("path.max")}</span><div class="opts">${crs}</div></div>
+        <div class="list">${next.out.map((c) => `<a class="row" href="#course-${lc(c)}-about"><span class="ic ic-open">${ic("circle-dot")}</span><span class="tx"><b>${esc(cname(c))}</b><small><span class="ltr">${c}</span> · ${t("credits", { n: C[c].cr })}${unlockN(c) ? " · " + t("path.why", { n: unlockN(c) }) : ""}</small></span>${(() => { const s = D.schedule.find((x) => x.code === c); return s ? `<small class="muted ltr">${s.at}</small>` : ""; })()}</a>`).join("")}</div>
+        ${next.clashes.map(([c, k]) => `<p class="note" style="margin-top:8px">${ic("calendar-x")}<span>${esc(cname(c))} · ${t("path.clash", { c: esc(cname(k)) })}</span></p>`).join("")}
+        <div class="row-btns" style="margin-top:16px"><button class="btn primary" data-act="pathadopt">${ic("check")}${t("path.adopt")}</button></div>
+        ${S.nextSem ? `<p class="note" style="margin-top:10px">${ic("bookmark-check")}<span>${t("path.saved")}: ${S.nextSem.map((c) => `<span class="ltr">${c}</span>`).join(" · ")}</span></p>` : ""}</section>
+      <section class="card grad"><span class="cic xl k-cross">${ic("graduation-cap")}</span><small>${t("path.grad")}</small><b>${t("path.sems", { n: sems.length })}</b>
+        <label class="lab" for="path-skip" style="margin-top:16px">${t("path.skip")}</label><select class="input" id="path-skip" data-path="skip"><option value="">${t("path.skipNone")}</option>${next.out.map((c) => `<option value="${c}" ${PATH.skip === c ? "selected" : ""}>${c} · ${esc(cname(c))}</option>`).join("")}</select>
+        ${PATH.skip ? `<div class="callout ${delay > 0 ? "" : "info"}" style="margin-top:12px">${ic(delay > 0 ? "alert-triangle" : "check-circle-2")}<span>${delay > 0 ? t("path.delay", { c: esc(cname(PATH.skip)), n: delay }) : t("path.noDelay", { c: esc(cname(PATH.skip)) })}</span></div>` : ""}
+        <p class="note" style="margin-top:12px">${ic("info")}<span>${t("path.note")}</span></p></section>
+    </div>
+    <h2 style="margin:22px 0 12px">${t("path.timeline")}</h2>
+    <div class="semline">${sems.map((s, i) => `<section class="card sem"><div class="card-h"><h3>${t("path.sem", { n: i + 1 })}</h3><span class="muted small">${t("path.cr", { n: s.reduce((a, c) => a + C[c].cr, 0) })}</span></div>${s.map((c) => `<a class="tag code" href="#course-${lc(c)}-about"><span class="ltr">${c}</span></a>`).join(" ")}<p class="small muted" style="margin-top:8px">${s.map((c) => esc(cname(c))).join(" · ")}</p></section>`).join("")}</div>`;
+}
+
+/* ── exam night (course tab) ───────────────────────────────────────────── */
+function examTab(c) {
+  const dl = D.deadlines.find((d) => d.code === c), days = dl ? dl.inDays : 7;
+  const ms = Math.max(0, dateAt(days).getTime() - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5);
+  const ex = (S.exam[c] ??= { chs: [] }), done = ex.chs.length, total = C[c].ch.length;
+  const top = allPosts().filter((p) => p.course === c && p.type === "question").sort((a, b) => helpfulN(b) - helpfulN(a)).slice(0, 3);
+  const due = cardPool().filter((x) => x.c === c).length;
+  return `<div class="grid g-dash">
+    <section class="card exam-hero"><span class="badge b-demo">${ic("flask-conical")}${t("exam.date")}</span><h2>${t("exam.title")}</h2>
+      <div class="count"><div><b>${d}</b><small>${ar() ? "يوم" : "days"}</small></div><div><b>${h}</b><small>${ar() ? "ساعة" : "hours"}</small></div></div>
+      <p class="muted small">${fmtDate(dateAt(days), { weekday: "long", day: "numeric", month: "long" })} · <span class="ltr">09:00</span></p>
+      <div class="row-btns" style="margin-top:14px">${D.questions[c] ? `<button class="btn primary" data-act="exampr" data-arg="${c}">${ic("target")}${t("exam.practice")}</button>` : ""}${due ? `<button class="btn" data-act="cardsfor" data-arg="${c}">${ic("layers")}${t("exam.cards")}</button>` : ""}</div>
+      <p class="note" style="margin-top:14px">${ic("moon")}<span>${t("exam.tips")}</span></p></section>
+    <section class="card"><div class="card-h"><h2>${t("exam.chapters")}</h2><span class="muted small">${t("exam.progress", { n: done, t: total })}</span></div>
+      <div class="bar" style="margin-bottom:14px"><i style="width:${(done / total) * 100}%"></i></div>
+      <div class="list">${C[c].ch.map((_, i) => `<label class="chk ${ex.chs.includes(i) ? "on" : ""}"><input type="checkbox" data-exam="${c}|${i}" ${ex.chs.includes(i) ? "checked" : ""}><span>${i + 1}. ${esc(chname(c, i))}</span></label>`).join("")}</div>
+      <h3 class="sub-h">${t("exam.sums")}</h3><div class="files">${files(c).filter((f) => f.type === "sum").map((f) => `<div class="file"><span class="ft sum">SUM</span><span class="tx"><b>${esc(fileTitle(f))}</b><small>${fileMeta(f)}</small></span><span class="acts"><button class="btn sm" data-act="file" data-arg="${f.id}">${ic("eye")}${t("mat.openFile")}</button></span></div>`).join("")}</div></section>
+  </div>
+  <section style="margin-top:16px"><h2 class="mb">${t("exam.top")}</h2>${top.length ? feedHTML(top) : `<p class="muted">${t("exam.none")}</p>`}</section>`;
+}
+
+/* ── review cards (spaced repetition) ──────────────────────────────────── */
+let CARDF = "all", FLIP = false;
+const INTERVAL = [0, 1, 3, 7, 16, 35], NEWPERDAY = 15;
+function cardPool() { const out = []; for (const c of Object.keys(D.questions)) if (inPlan(c)) D.questions[c].forEach((q, i) => out.push({ id: c + "~" + i, c, i })); return out; }
+function cardFace(x) { const q = D.questions[x.c][x.i], tx = q[S.lang]; return { front: tx.q, back: q.type === "tf" ? (q.a ? t("pr.trueL") : t("pr.falseL")) : tx.o[q.a], expl: tx.e }; }
+function cardQueue(f = CARDF) {
+  const now = Date.now(), pool = cardPool().filter((x) => f === "all" || x.c === f);
+  const due = pool.filter((x) => S.cards[x.id] && S.cards[x.id].due <= now), fresh = pool.filter((x) => !S.cards[x.id]);
+  const newLeft = Math.max(0, NEWPERDAY - (S.newDay?.d === dayKey() ? S.newDay.n : 0)); // at most 15 new cards a day
+  return { pool, due, fresh, learned: pool.filter((x) => S.cards[x.id] && S.cards[x.id].box >= 3), queue: [...due, ...fresh.slice(0, newLeft)] };
+}
+function rateCard(id, g) {
+  if (!S.cards[id]) S.newDay = { d: dayKey(), n: (S.newDay?.d === dayKey() ? S.newDay.n : 0) + 1 };
+  const cur = S.cards[id] || { box: 0 }, box = g === "again" ? 0 : g === "hard" ? Math.max(1, cur.box) : g === "good" ? Math.min(5, cur.box + 1) : Math.min(5, cur.box + 2);
+  S.cards[id] = { box, due: g === "again" ? Date.now() + 10 * 6e4 : Date.now() + INTERVAL[box] * 864e5 };
+  FLIP = false; markDay(); save(); render();
+}
+function cardsView() {
+  const courses = [...new Set(cardPool().map((x) => x.c))];
+  const q = cardQueue(), cur = q.queue[0];
+  const chips = [["all", t("cards.all")], ...courses.map((c) => [c, c])].map(([k, l]) => `<button class="chip" data-act="cardf" data-arg="${k}" aria-pressed="${CARDF === k}"><span class="ltr">${esc(l)}</span></button>`).join("");
+  const face = cur && cardFace(cur);
+  return `<div class="page-h"><div><h1>${t("cards.title")}</h1><p>${t("cards.sub")}</p></div><span class="streak">${ic("flame")}${streak() ? t("home.streak", { n: streak() }) : t("home.streak0")}</span></div>
+    <div class="filters scroll" role="group" style="margin-bottom:14px">${chips}</div>
+    <div class="grid g-stats3" style="margin-bottom:16px">${[["due", q.due.length, "clock"], ["fresh", q.fresh.length, "sparkle"], ["learned", q.learned.length, "check-circle-2"]].map(([k, v, i]) => `<div class="card stat"><span class="stat-ic">${ic(i)}</span><b>${v}</b><span class="lab">${t("cards." + k)}</span></div>`).join("")}</div>
+    ${cur ? `<div class="flash-wrap"><button class="flash ${FLIP ? "flip" : ""}" data-act="flip" aria-label="${esc(t("cards.flip"))}" aria-pressed="${FLIP}">
+        <span class="face fr"><small class="ltr">${cur.c}</small><b>${esc(face.front)}</b><em>${t("cards.flip")}</em></span>
+        <span class="face bk"><small class="ltr">${cur.c}</small><b>${esc(face.back)}</b><span>${esc(face.expl)}</span></span></button>
+      <p class="muted small" style="text-align:center">${t("cards.left", { n: q.queue.length })} · ${t("cards.from", { c: esc(cname(cur.c)) })}</p>
+      ${FLIP ? `<div class="rate">${[["again", "rotate-ccw"], ["hard", "turtle"], ["good", "thumbs-up"], ["easy", "zap"]].map(([g, i]) => `<button class="btn r-${g}" data-act="rate" data-arg="${cur.id}|${g}">${ic(i)}${t("cards." + g)}</button>`).join("")}</div>` : `<div class="rate one"><button class="btn primary" data-act="flip">${ic("eye")}${t("cards.show")}</button></div>`}</div>`
+      : `<div class="card empty"><div class="ic glow">${ic("party-popper")}</div><h3>${t("cards.doneT")}</h3><p>${t("cards.doneB")}</p></div>`}`;
+}
+
+/* ── CV ────────────────────────────────────────────────────────────────── */
+function cvView() {
+  const done = spec().courses.filter((c) => doneSet().has(c));
+  return `<div class="page-h no-print"><div><h1>${t("cv.title")}</h1><p>${t("cv.sub")}</p></div><button class="btn primary" data-act="print">${ic("download")}${t("cv.print")}</button></div>
+    <article class="cv-paper">
+      <header><div><h1>${esc(S.name)}</h1><p>${esc(S.headline || `${specName()} · ${levelName()}`)}</p><p class="muted">${esc(L(D.university))} · ${esc(L(D.faculty))}</p></div>${trust("demo")}</header>
+      <section><h2>${t("cv.edu")}</h2><div class="cv-row"><b>${esc(specName())}</b><span>${esc(L(D.university))} · ${levelName()}</span></div></section>
+      ${S.bio ? `<section><h2>${t("me.about")}</h2><p>${esc(S.bio)}</p></section>` : ""}
+      <section><h2>${t("cv.ach")}</h2>${S.ach.length ? S.ach.map((a) => `<div class="cv-row"><b>${esc(L(a.title))}</b><span>${esc(t("comp.kinds." + a.kind))}${a.org ? " · " + esc(L(a.org)) : ""}${a.year ? " · " + a.year : ""} · ${t("trust.self")}</span></div>`).join("") : `<p class="muted">${t("cv.none")}</p>`}</section>
+      ${S.privacy.courses ? `<section><h2>${t("cv.courses")}</h2><p class="cv-courses">${done.map((c) => esc(cname(c))).join(" · ")}</p></section>` : ""}
+      <footer>${t("cv.self")} ${t("demoBanner")}</footer>
+    </article>`;
+}
+
+/* ── study rooms with a shared focus timer ─────────────────────────────── */
+const TIMER = { mode: "focus", left: 25 * 60, running: false, end: 0 }; let TICK = null;
+const roomsAll = () => [...S.rooms, ...D.rooms];
+const roomTitle = (r) => L(r.title);
+const tleft = () => (TIMER.running ? Math.max(0, Math.round((TIMER.end - Date.now()) / 1000)) : TIMER.left);
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+function tick() {
+  const s = tleft(), el = document.getElementById("timer");
+  if (el) el.textContent = mmss(s);
+  const ring = document.getElementById("timer-ring"); if (ring) ring.style.setProperty("--p", 1 - s / (TIMER.mode === "focus" ? 1500 : 300));
+  if (TIMER.running && s <= 0) {
+    const wasFocus = TIMER.mode === "focus";
+    TIMER.mode = wasFocus ? "break" : "focus"; TIMER.left = wasFocus ? 300 : 1500; TIMER.running = false; clearInterval(TICK); TICK = null;
+    if (wasFocus) markDay();
+    toast(wasFocus ? t("rooms.doneFocus") : t("rooms.doneBreak")); render();
+  }
+}
+function roomsView() {
+  const list = roomsAll();
+  return `<div class="page-h"><div><h1>${t("rooms.title")}</h1><p>${t("rooms.sub")}</p></div><button class="btn primary" data-act="newroom">${ic("plus")}${t("rooms.create")}</button></div>
+    <p class="note" style="margin-bottom:14px">${ic("info")}<span>${t("feed.demoNote")}</span></p>
+    ${list.length ? `<div class="cgrid">${list.map((r) => `<a class="card room" href="#r-${r.id}"><div class="card-h"><span class="tag code ltr">${r.course}</span>${r.live ? `<span class="tag live">${ic("radio")}${t("rooms.live")}</span>` : `<span class="muted small">${t("rooms.at", { t: r.at })}</span>`}</div><b>${esc(roomTitle(r))}</b><small class="muted">${esc(cname(r.course))}</small>
+      <div class="stack">${r.members.slice(0, 4).map((m) => av(m, "sm")).join("")}<span class="muted small">${t("rooms.members", { n: r.members.length })}</span></div></a>`).join("")}</div>` : `<div class="card empty"><p>${t("rooms.empty")}</p></div>`}`;
+}
+function roomView(id) {
+  const r = roomsAll().find((x) => x.id === id), s = tleft(), msgs = S.roomMsgs[id] || [];
+  const people = [...new Set([...r.members, ME])];
+  return `<a class="crumb" href="#rooms">${ic(ar() ? "arrow-right" : "arrow-left")}${t("rooms.title")}</a>
+    <div class="page-h"><div><div class="m" style="display:flex;gap:6px;margin-bottom:6px"><span class="tag code ltr">${r.course}</span>${r.live ? `<span class="tag live">${t("rooms.live")}</span>` : ""}</div><h1>${esc(roomTitle(r))}</h1><p>${esc(cname(r.course))}</p></div><a class="btn" href="#rooms">${ic("log-out")}${t("rooms.leave")}</a></div>
+    <div class="grid g-dash">
+      <section class="card timer-card"><div class="seg" role="group"><button data-act="tmode" data-arg="focus" aria-pressed="${TIMER.mode === "focus"}">${t("rooms.focus")}</button><button data-act="tmode" data-arg="break" aria-pressed="${TIMER.mode === "break"}">${t("rooms.brk")}</button></div>
+        <div class="tring" id="timer-ring" style="--p:${1 - s / (TIMER.mode === "focus" ? 1500 : 300)}"><span id="timer" class="ltr" aria-live="off">${mmss(s)}</span></div>
+        <div class="row-btns" style="justify-content:center"><button class="btn primary" data-act="tgo">${ic(TIMER.running ? "pause" : "play")}${TIMER.running ? t("rooms.pause") : t("rooms.start")}</button><button class="btn" data-act="treset">${ic("rotate-ccw")}${t("rooms.reset")}</button></div>
+        <div class="people">${people.map((m) => `<span class="pp">${av(m)}<small>${esc(m === ME ? t("post.you") : pname(m).split(" ").slice(0, 2).join(" "))}</small></span>`).join("")}</div>
+        <button class="btn" disabled aria-describedby="voice-n">${ic("mic-off")}${t("rooms.voice")}</button><p class="muted small" id="voice-n">${t("rooms.voiceNote")}</p></section>
+      <section class="card room-chat"><h2 class="mb">${t("rooms.chat")}</h2><div class="th-b" id="thread">${msgs.length ? msgs.map((m) => `<div class="bm me"><div><div class="bub">${esc(m.text)}</div><small>${ago(hoursAgo(m))} · ${t("msg.local")}</small></div></div>`).join("") : `<p class="muted small">${t("msg.none")}</p>`}</div>
+        <form class="composer" data-form="roommsg" data-arg="${id}"><label class="sr" for="rm-in">${t("rooms.ph")}</label><textarea id="rm-in" rows="1" maxlength="500" placeholder="${esc(t("rooms.ph"))}"></textarea><button class="btn primary icon" type="submit" aria-label="${esc(t("msg.send"))}">${ic("send-horizontal")}</button></form></section>
+    </div>`;
+}
+
+/* ── study partners ────────────────────────────────────────────────────── */
+const slotLabel = (s) => `${t("partners.days")[+s[0]]} ${t("partners.parts." + s[1])}`;
+function partnersView() {
+  const pt = S.partner, cs = current().length ? current() : spec().courses;
+  if (!pt.course || !inPlan(pt.course)) pt.course = cs[0];
+  const head = `<div class="page-h"><div><h1>${t("partners.title")}</h1><p>${t("partners.sub")}</p></div>${pt.on ? `<button class="btn" data-act="ptoff">${ic("eye-off")}${t("partners.stop")}</button>` : ""}</div>`;
+  if (!pt.on) return head + `<section class="card empty"><div class="ic">${ic("users-round")}</div><h3>${t("partners.off")}</h3><p style="max-width:460px">${t("partners.offB")}</p><button class="btn primary" data-act="pton">${ic("check")}${t("partners.on")}</button></section>`;
+  const matches = Object.entries(D.avail).filter(([, a]) => a.courses.includes(pt.course)).map(([id, a]) => [id, a.slots.filter((s) => pt.slots.includes(s))]).filter(([, sh]) => sh.length);
+  return head + `<div class="grid g-dash">
+    <section class="card"><label class="lab" for="pt-course">${t("partners.course")}</label><select class="input" id="pt-course" data-pt="course" style="margin:8px 0 18px">${cs.map((c) => `<option value="${c}" ${pt.course === c ? "selected" : ""}>${c} · ${esc(cname(c))}</option>`).join("")}</select>
+      <span class="lab">${t("partners.slots")}</span><div class="slots" role="group">${[0, 1, 2, 3, 4].map((d) => `<div class="sday"><small>${t("partners.days")[d]}</small>${["m", "a", "e"].map((p) => `<button class="slot" data-act="ptslot" data-arg="${d}${p}" aria-pressed="${pt.slots.includes(d + p)}" aria-label="${esc(slotLabel(d + p))}">${t("partners.parts." + p)}</button>`).join("")}</div>`).join("")}</div>
+      <p class="note" style="margin-top:12px">${ic("shield-check")}<span>${t("partners.offB")}</span></p></section>
+    <section><h2 class="mb">${t("partners.matches")}</h2>${matches.length ? `<div class="list">${matches.map(([id, sh]) => `<div class="card match">${av(id)}<div class="grow"><a href="#u-${id}"><b>${esc(pname(id))}</b></a><small class="muted">${esc(L(D.people[id].title))}</small><div class="chips" style="margin-top:6px">${sh.map((s) => `<span class="tag ok">${esc(slotLabel(s))}</span>`).join("")}</div></div>${canMessage(id) ? `<button class="btn sm primary" data-act="dm" data-arg="${id}">${ic("message-circle")}${t("partners.msg")}</button>` : ""}</div>`).join("")}</div>` : `<div class="card empty"><p>${t("partners.none")}</p></div>`}</section></div>`;
+}
+
+/* ── marketplace ───────────────────────────────────────────────────────── */
+let MKF = "all";
+const listingsAll = () => [...S.listings, ...D.listings].filter((l) => !S.removedL.includes(l.id));
+const kindIcon = { book: "book-open", notes: "notebook-pen", tools: "calculator" };
+function marketView() {
+  const f = { all: () => true, book: (l) => l.kind === "book", notes: (l) => l.kind === "notes", tools: (l) => l.kind === "tools", free: (l) => !l.price };
+  const list = listingsAll().filter(f[MKF]);
+  return `<div class="page-h"><div><h1>${t("market.title")}</h1><p>${t("market.sub")}</p></div><button class="btn primary" data-act="sell">${ic("plus")}${t("market.sell")}</button></div>
+    <div class="callout info" style="margin-bottom:14px">${ic("shield-check")}<span>${t("market.safety")}</span></div>
+    <div class="filters scroll" role="group" style="margin-bottom:14px">${["all", "book", "notes", "tools", "free"].map((k) => `<button class="chip" data-act="mkf" data-arg="${k}" aria-pressed="${MKF === k}">${t("market." + k)}</button>`).join("")}</div>
+    ${list.length ? `<div class="cgrid">${list.map((l) => { const mine = l.by === ME, sold = S.sold[l.id]; return `<article class="card listing ${sold ? "sold" : ""}"><div class="lst-ic">${ic(kindIcon[l.kind])}${sold ? `<span class="tag">${t("market.soldL")}</span>` : ""}</div>
+      <b>${esc(L(l.title))}</b><div class="chips">${l.course ? `<span class="tag code ltr">${l.course}</span>` : ""}<span class="tag">${t("market.conds." + l.cond)}</span></div>
+      <p class="price">${l.price ? t("market.jod", { n: l.price }) : t("market.priceFree")}</p>
+      <div class="seller">${av(l.by, "sm")}<span class="grow"><b>${esc(pname(l.by))}</b><small class="muted">${ago(hoursAgo(l))}</small></span></div>
+      <div class="row-btns">${mine ? `<button class="btn sm" data-act="soldtog" data-arg="${l.id}">${ic("check")}${t("market.sold")}</button><button class="btn sm ghost" data-act="rmlist" data-arg="${l.id}">${ic("trash-2")}${t("market.remove")}</button>` : `<button class="btn sm primary" data-act="contact" data-arg="${l.id}" ${sold ? "disabled" : ""}>${ic("message-circle")}${t("market.contact")}</button>`}</div></article>`; }).join("")}</div>` : `<div class="card empty"><p>${t("feed.empty")}</p></div>`}`;
+}
+
+/* ── events ────────────────────────────────────────────────────────────── */
+let EVF = "up";
+function eventsView() {
+  const list = D.events.filter((e) => EVF === "up" || S.going[e.id]).sort((a, b) => a.inDays - b.inDays);
+  return `<div class="page-h"><div><h1>${t("events.title")}</h1><p>${t("events.sub")}</p></div></div>
+    <div class="filters" role="group" style="margin-bottom:14px"><button class="chip" data-act="evf" data-arg="up" aria-pressed="${EVF === "up"}">${t("events.upcoming")}</button><button class="chip" data-act="evf" data-arg="going" aria-pressed="${EVF === "going"}">${t("events.going")}</button></div>
+    ${list.length ? `<div class="list">${list.map((e) => { const d = dateAt(e.inDays, e.at); return `<article class="card event"><div class="ev-date"><small>${fmtDate(d, { month: "short" })}</small><b>${d.getDate()}</b><small>${fmtDate(d, { weekday: "short" })}</small></div>
+      <div class="grow"><div class="ph-n"><span class="cic sm k-interest">${ic(e.icon)}</span><b>${esc(L(e.title))}</b></div><small class="muted">${esc(L(e.org))} · ${esc(L(e.place))} · <span class="ltr">${e.at}–${e.end}</span></small>
+        <small class="muted">${t("events.goingN", { n: e.going + (S.going[e.id] ? 1 : 0) })}</small>
+        <div class="row-btns" style="margin-top:10px"><button class="btn sm ${S.going[e.id] ? "primary" : ""}" data-act="going" data-arg="${e.id}" aria-pressed="${!!S.going[e.id]}">${ic(S.going[e.id] ? "check" : "calendar-plus")}${t("events.going")}</button>
+          <button class="btn sm" data-act="remind" data-arg="${e.id}" aria-pressed="${!!S.remind[e.id]}" ${S.remind[e.id] ? "disabled" : ""}>${ic("bell-ring")}${S.remind[e.id] ? t("events.reminded") : t("events.remind")}</button>
+          <button class="btn sm ghost" data-act="ics" data-arg="${e.id}">${ic("download")}${t("events.ics")}</button></div></div></article>`; }).join("")}</div>` : `<div class="card empty"><p>${t("events.none")}</p></div>`}
+    <p class="note" style="margin-top:14px">${ic("info")}<span>${t("feed.demoNote")}</span></p>`;
+}
+function icsFor(e) {
+  const f = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
+  const clean = (s) => String(s).replace(/[\n,;]/g, " ");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UNYDE demo//EN", "BEGIN:VEVENT", `UID:${e.id}@unyde.demo`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(dateAt(e.inDays, e.at))}`, `DTEND:${f(dateAt(e.inDays, e.end))}`, `SUMMARY:${clean(L(e.title))}`, `LOCATION:${clean(L(e.place))}`, "DESCRIPTION:UNYDE demo event", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}
+
+/* ── projects ──────────────────────────────────────────────────────────── */
+let PJ = null;
+const projectsAll = () => [...S.projects, ...D.projects];
+function tasksOf(pj) {
+  const ov = (S.projTasks[pj.id] ??= { cols: {}, added: [], removed: [] });
+  return [...(pj.tasks || []).filter((x) => !ov.removed.includes(x.id)), ...ov.added.filter((x) => !ov.removed.includes(x.id))].map((x) => ({ ...x, col: ov.cols[x.id] ?? x.col }));
+}
+function projectsView() {
+  const list = projectsAll(), pj = list.find((p) => p.id === PJ) || list[0];
+  const cols = ["todo", "doing", "done"], tasks = tasksOf(pj);
+  const fwd = ar() ? "arrow-left" : "arrow-right", back = ar() ? "arrow-right" : "arrow-left";
+  return `<div class="page-h"><div><h1>${t("projects.title")}</h1><p>${t("projects.sub")}</p></div><button class="btn" data-act="newproj">${ic("plus")}${t("projects.new")}</button></div>
+    ${list.length > 1 ? `<div class="filters scroll" style="margin-bottom:14px">${list.map((p) => `<button class="chip" data-act="pjsel" data-arg="${p.id}" aria-pressed="${p.id === pj.id}">${esc(L(p.name))}</button>`).join("")}</div>` : ""}
+    <section class="card pj-h"><div class="grow"><div class="chips"><span class="tag code ltr">${pj.course}</span>${pj.inDays ? `<span class="tag">${ic("calendar")}${t("projects.deadline")}: ${fmtDate(dateAt(pj.inDays), { day: "numeric", month: "short" })}</span>` : ""}</div><h2 style="margin-top:8px">${esc(L(pj.name))}</h2></div>
+      <div class="stack">${pj.members.map((m) => av(m, "sm")).join("")}</div></section>
+    <form class="card task-form" data-form="task" data-arg="${pj.id}"><label class="sr" for="tk-text">${t("projects.task")}</label><input class="input" id="tk-text" maxlength="120" placeholder="${esc(t("projects.taskPh"))}">
+      <label class="sr" for="tk-who">${t("projects.who")}</label><select class="input" id="tk-who">${pj.members.map((m) => `<option value="${m}">${esc(m === ME ? t("post.you") : pname(m))}</option>`).join("")}</select>
+      <button class="btn primary" type="submit">${ic("plus")}${t("projects.add")}</button></form>
+    <div class="kanban">${cols.map((col, ci) => `<section class="kcol"><h3>${t("projects." + col)} <span class="muted small">${tasks.filter((x) => x.col === col).length}</span></h3>
+      ${tasks.filter((x) => x.col === col).map((x) => `<div class="kcard ${col}"><p>${esc(x.text ?? L(x))}</p><div class="kmeta">${av(x.who, "sm")}${x.inDays != null ? `<small class="muted">${fmtDate(dateAt(x.inDays), { day: "numeric", month: "short" })}</small>` : ""}<span class="grow"></span>
+        ${ci > 0 ? `<button class="btn icon sm ghost" data-act="tmove" data-arg="${pj.id}|${x.id}|${cols[ci - 1]}" aria-label="${esc(t("projects.moveL"))}">${ic(back)}</button>` : ""}${ci < 2 ? `<button class="btn icon sm ghost" data-act="tmove" data-arg="${pj.id}|${x.id}|${cols[ci + 1]}" aria-label="${esc(t("projects.moveR"))}">${ic(fwd)}</button>` : ""}<button class="btn icon sm ghost" data-act="tdel" data-arg="${pj.id}|${x.id}" aria-label="${esc(t("projects.del"))}">${ic("x")}</button></div></div>`).join("")}</section>`).join("")}</div>
+    ${pj.files ? `<section class="card" style="margin-top:16px"><h3 class="mb">${t("projects.files")}</h3><ul class="checks">${pj.files.map((f) => `<li>${ic("file-text")}${esc(L(f))} ${trust("demo")}</li>`).join("")}</ul></section>` : ""}`;
+}
+
+/* ── university dashboard (aggregates only) ────────────────────────────── */
+function uniView() {
+  const qs = allPosts().filter((p) => p.type === "question"), week = qs.filter((p) => hoursAgo(p) < 168);
+  const ans = qs.filter((p) => acceptedOf(p) || commentsOf(p).some((c) => person(c.by).role === "prof")).length;
+  const score = Object.keys(C).map((c) => [c, (D.topicCounts[c] || []).reduce((a, b) => a + b, 0) + allPosts().filter((p) => p.course === c && p.type === "question").length * 5]).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const max = Math.max(...score.map(([, n]) => n), 1), fmax = Math.max(...D.facultyActivity.map((f) => f.n));
+  return `<div class="page-h"><div><h1>${t("uni.title")}</h1><p>${esc(L(D.university))}</p></div>${trust("demo")}</div>
+    <div class="callout info" style="margin-bottom:16px">${ic("shield-check")}<span>${t("uni.sub")}</span></div>
+    <div class="grid g-stats">${[["students", "1240", "users-round"], ["comms", D.communities.length + Object.keys(C).length, "layout-grid"], ["qs", week.length, "circle-help"], ["answered", qs.length ? Math.round((ans / qs.length) * 100) + "%" : "—", "check-circle-2"]].map(([k, v, i]) => `<div class="card stat"><span class="stat-ic">${ic(i)}</span><b>${v}</b><span class="lab">${t("uni." + k)}</span></div>`).join("")}</div>
+    <div class="grid g-2" style="margin-top:16px">
+      <section class="card"><h2 class="mb">${t("uni.hardest")}</h2>${score.map(([c, n]) => `<div class="tb"><span><span class="ltr">${c}</span> · ${esc(cname(c))}</span><small>${n}</small><div class="bar"><i style="width:${(n / max) * 100}%"></i></div></div>`).join("")}</section>
+      <section class="card"><h2 class="mb">${t("uni.byFac")}</h2>${D.facultyActivity.map((f) => `<div class="tb"><span>${esc(L(f))}</span><small>${f.n}</small><div class="bar"><i style="width:${(f.n / fmax) * 100}%"></i></div></div>`).join("")}
+        <div class="switch" style="margin-top:8px"><span>${t("uni.reports")}</span><b>${S.reported.length}</b></div></section>
+    </div>`;
+}
+
+/* ── more hub & home tools ─────────────────────────────────────────────── */
+function toolTiles(keys) {
+  const meta = { path: ["route", "path.sub"], cards: ["layers", "cards.sub"], rooms: ["timer", "rooms.sub"], partners: ["users-round", "partners.sub"], projects: ["kanban-square", "projects.sub"], events: ["calendar-days", "events.sub"], market: ["shopping-bag", "market.sub"], cv: ["file-user", "cv.sub"], community: ["users-round", "comm.sub"], plan: ["git-fork", "plan.sample"], privacy: ["shield-check", "priv.sub"], prefs: ["settings", "set.roleB"] };
+  const live = { cards: () => cardQueue("all").queue.length, rooms: () => roomsAll().filter((r) => r.live).length, events: () => D.events.filter((e) => e.inDays <= 3).length };
+  return keys.map((k) => `<a class="tool" href="#${k}"><span class="tool-ic">${ic(meta[k][0])}</span><b>${t("nav." + navKey(k))}</b><small>${t(meta[k][1])}</small>${live[k] && live[k]() ? `<span class="cnt">${live[k]()}</span>` : ""}</a>`).join("");
+}
+function moreView() {
+  const study = ["path", "cards", "rooms", "partners", "projects", "cv"], campus = S.focus ? [] : ["community", "events", "market"], me = ["privacy", "prefs"];
+  return `<div class="page-h"><div><h1>${t("more.title")}</h1><p>${t("more.sub")}</p></div></div>
+    <h2 class="mb">${t("navg.study")}</h2><div class="tools">${toolTiles(study)}</div>
+    ${campus.length ? `<h2 class="mb" style="margin-top:20px">${t("navg.campus")}</h2><div class="tools">${toolTiles(campus)}</div>` : ""}
+    <h2 class="mb" style="margin-top:20px">${t("navg.me")}</h2><div class="tools">${toolTiles(me)}</div>`;
+}
+const skeleton = () => `<div class="feed" aria-hidden="true">${[1, 2, 3].map(() => `<div class="post skel"><div class="ph"><span class="sk av"></span><div class="ph-t"><span class="sk l1"></span><span class="sk l2"></span></div></div><span class="sk l3"></span><span class="sk l4"></span><span class="sk l5"></span></div>`).join("")}</div>`;
+
+/* ── extra modals: moderation, quick actions, room, sell, project, poll ── */
+function extraModal(k) {
+  if (k === "mod") {
+    const leak = MODAL.k === "leak";
+    return dialog("md", t(leak ? "mod.leakT" : "mod.phoneT"), `<p>${t(leak ? "mod.leakB" : "mod.phoneB")}</p>`, leak ? `<button class="btn primary" data-act="modedit">${t("mod.ok")}</button>` : `<button class="btn" data-act="modany">${t("mod.anyway")}</button><button class="btn primary" data-act="modedit">${ic("pencil")}${t("mod.edit")}</button>`);
+  }
+  if (k === "cmd") return cmdModal();
+  if (k === "quick") {
+    const c = MODAL.code;
+    return `<div class="modal" data-act="closemodal"><div class="sheet sm" role="dialog" aria-modal="true" aria-labelledby="qk-t" data-stop="1"><div class="sheet-h"><span class="chead-ic sm">${ic("book-open")}</span><div class="grow"><b id="qk-t">${esc(cname(c))}</b><small class="ltr">${c}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
+      <div class="sheet-b plain quick">${[["", "sparkles", "course.ai"], ["-community", "users-round", "course.community"], ["-materials", "folder-open", "course.materials"], ["-practice", "target", "course.practice"], ["-exam", "alarm-clock", "exam.tab"]].map(([s, i, l]) => `<a class="row" href="#course-${lc(c)}${s}">${ic(i)}<span class="tx"><b>${t(l)}</b></span></a>`).join("")}</div></div></div>`;
+  }
+  const form = (id, title, body, submit) => `<div class="modal" data-act="closemodal"><form class="sheet md" role="dialog" aria-modal="true" aria-labelledby="${id}-t" data-stop="1" data-form="${id}"><div class="sheet-h"><div class="grow"><b id="${id}-t">${title}</b></div><button type="button" class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div><div class="sheet-b plain comp">${body}${MODAL.err ? `<p class="ferr" role="alert">${ic("alert-circle")}${MODAL.err}</p>` : ""}</div><div class="sheet-f end"><button type="button" class="btn" data-act="closemodal">${t("comp.cancel")}</button><button class="btn primary" type="submit">${submit}</button></div></form></div>`;
+  const courseOpts = (list, sel) => list.map((c) => `<option value="${c}" ${sel === c ? "selected" : ""}>${c} · ${esc(cname(c))}</option>`).join("");
+  if (k === "room") return form("room", t("rooms.create"), `<div class="form"><label class="full" for="rm-topic">${t("rooms.topic")}<input class="input" id="rm-topic" name="topic" maxlength="80" required></label><label for="rm-course">${t("comp.course")}<select class="input" id="rm-course" name="course">${courseOpts(current().length ? current() : spec().courses)}</select></label><label for="rm-time">${t("rooms.time")}<input class="input ltr" id="rm-time" name="time" type="time" value="${String(new Date().getHours()).padStart(2, "0")}:00"></label></div>`, ic("door-open") + t("rooms.open"));
+  if (k === "sell") return form("sell", t("market.sell"), `<div class="form"><label class="full" for="sl-title">${t("market.item")}<input class="input" id="sl-title" name="title" maxlength="80"></label>
+      <label for="sl-kind">${t("market.kind")}<select class="input" id="sl-kind" name="kind">${["book", "notes", "tools"].map((x) => `<option value="${x}">${t("market." + x)}</option>`).join("")}</select></label>
+      <label for="sl-course">${t("comp.course")}<select class="input" id="sl-course" name="course"><option value="">${t("comp.noCourse")}</option>${courseOpts(spec().courses)}</select></label>
+      <label for="sl-price">${t("market.price")}<input class="input ltr" id="sl-price" name="price" type="number" min="0" max="200" step="0.5" value="0"></label>
+      <label for="sl-cond">${t("market.cond")}<select class="input" id="sl-cond" name="cond">${["new", "good", "used"].map((x) => `<option value="${x}">${t("market.conds." + x)}</option>`).join("")}</select></label>
+      <label class="check full"><input type="checkbox" name="own"><span>${t("market.own")}</span></label></div><p class="note">${ic("shield-check")}<span>${t("market.safety")}</span></p>`, ic("plus") + t("comp.publish"));
+  if (k === "proj") return form("proj", t("projects.new"), `<div class="form"><label class="full" for="pj-name">${t("projects.name")}<input class="input" id="pj-name" name="name" maxlength="80" required></label><label class="full" for="pj-course">${t("comp.course")}<select class="input" id="pj-course" name="course">${courseOpts(spec().courses)}</select></label></div>`, ic("plus") + t("projects.add"));
+  if (k === "poll") return form("poll", t("poll.new"), `<div class="form"><label class="full" for="pl-q">${t("poll.q")}<input class="input" id="pl-q" name="q" maxlength="140"></label>${[1, 2, 3, 4].map((n) => `<label for="pl-o${n}">${t("poll.opt", { n })}<input class="input" id="pl-o${n}" name="o${n}" maxlength="60"></label>`).join("")}<label class="full" for="pl-c">${t("comp.course")}<select class="input" id="pl-c" name="course">${courseOpts(PROFC)}</select></label></div><p class="note">${ic("eye-off")}<span>${t("poll.anon")}</span></p>`, ic("bar-chart-3") + t("poll.create"));
+  return "";
+}
+
+/* ── polls & FAQ inside posts and courses ──────────────────────────────── */
+function pollHTML(p) {
+  const mine = S.votes[p.id], show = mine != null || S.role !== "student";
+  const votes = p.votes.map((v, i) => v + (mine === i ? 1 : 0)), total = votes.reduce((a, b) => a + b, 0) || 1;
+  return `<div class="poll">${p.options.map((o, i) => show
+    ? `<div class="pollr ${mine === i ? "me" : ""}"><span class="pb" style="width:${(votes[i] / total) * 100}%"></span><span class="pt">${mine === i ? ic("check") : ""}${esc(L(o))}</span><b>${Math.round((votes[i] / total) * 100)}%</b></div>`
+    : `<button class="pollb" data-act="vote" data-arg="${p.id}|${i}">${esc(L(o))}</button>`).join("")}
+    <small class="muted">${ic("eye-off")} ${t("poll.anon")} · ${t("poll.votes", { n: votes.reduce((a, b) => a + b, 0) })}</small></div>`;
+}
+function bestAnswer(p) { const cs = commentsOf(p), acc = acceptedOf(p); return cs.find((c) => c.id === acc) || cs.find((c) => person(c.by).role === "prof") || cs[0]; }
+function faqBlock(code) {
+  const items = S.faq.map(postById).filter((p) => p && p.course === code);
+  if (!items.length) return "";
+  return `<section class="card faq"><h3 class="mb">${ic("book-marked")} ${t("faq.title")}</h3>${items.map((p) => { const a = bestAnswer(p); return `<details><summary>${esc(ptext(p))}</summary>${a ? `<p>${esc(a.text ?? L(a))}</p><small class="muted">${esc(pname(a.by))} ${person(a.by).role === "prof" ? trust("prof") : ""}</small>` : ""}</details>`; }).join("")}</section>`;
+}
+
+/* ── v3 actions ────────────────────────────────────────────────────────── */
+let DEFERRED = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); DEFERRED = e; });
+addEventListener("online", () => render()); addEventListener("offline", () => render());
+function act2(a, arg, c, x, y, e) {
+  switch (a) {
+    case "onbspec": S.spec = arg; Z.key = ""; save(); render(); break;
+    case "onbyear": S.year = +arg; save(); render(); break;
+    case "onbgo": ONB = Math.min(3, Math.max(1, ONB + +arg)); render(); scrollTo(0, 0); break;
+    case "onbskip": S.onboarded = true; ONB = 1; save(); location.hash = "home"; SKEL = true; render(); setTimeout(() => { SKEL = false; if (parse().v === "home") render(); }, 550); break;
+    case "focus": S.focus = !S.focus; save(); render(); toast(S.focus ? t("focus.on") : t("focus.toggle") + " ✓"); break;
+    case "cmd": openCmd(); break;
+    case "cmdask": DRAFT[c] = x; CHAT[c] = null; MODAL = null; go("course-" + lc(c)); setTimeout(() => document.getElementById("composer")?.focus(), 60); break;
+    case "pathmax": PATH.max = +arg; PATH.skip = ""; render(); break;
+    case "pathadopt": S.nextSem = pickSem(doneSet(), PATH.max).out; save(); render(); toast(t("path.adopted")); break;
+    case "exampr": P[arg] = { step: "setup", chs: [], d: "any", type: "any", n: 10 }; startPractice(arg); go(`course-${lc(arg)}-practice`); break;
+    case "cardsfor": CARDF = arg; FLIP = false; go("cards"); break;
+    case "cardf": CARDF = arg; FLIP = false; render(); break;
+    case "flip": FLIP = !FLIP; render(); break;
+    case "rate": rateCard(c, x); break;
+    case "repeatpr": P[c] = { step: "setup", chs: [+x], d: "any", type: "any", n: 5 }; startPractice(c); go(`course-${lc(c)}-practice`); break;
+    case "askcomm": openCompose("question", lc(c), c); COMP.text = x; render(); break;
+    case "print": print(); break;
+    case "newroom": MODAL = { kind: "room" }; render(); setTimeout(() => document.getElementById("rm-topic")?.focus(), 30); break;
+    case "tgo": if (TIMER.running) { TIMER.left = tleft(); TIMER.running = false; clearInterval(TICK); TICK = null; } else { TIMER.end = Date.now() + TIMER.left * 1000; TIMER.running = true; TICK = setInterval(tick, 500); } render(); break;
+    case "treset": TIMER.running = false; clearInterval(TICK); TICK = null; TIMER.left = TIMER.mode === "focus" ? 1500 : 300; render(); break;
+    case "tmode": TIMER.mode = arg; TIMER.running = false; clearInterval(TICK); TICK = null; TIMER.left = arg === "focus" ? 1500 : 300; render(); break;
+    case "pton": S.partner.on = true; save(); render(); break;
+    case "ptoff": S.partner.on = false; save(); render(); break;
+    case "ptslot": S.partner.slots = S.partner.slots.includes(arg) ? S.partner.slots.filter((s) => s !== arg) : [...S.partner.slots, arg]; save(); render(); break;
+    case "mkf": MKF = arg; render(); break;
+    case "sell": MODAL = { kind: "sell" }; render(); setTimeout(() => document.getElementById("sl-title")?.focus(), 30); break;
+    case "soldtog": S.sold[arg] = !S.sold[arg]; save(); render(); break;
+    case "rmlist": S.removedL.push(arg); S.listings = S.listings.filter((l) => l.id !== arg); save(); render(); break;
+    case "contact": { const l = listingsAll().find((q) => q.id === arg); const cid = (D.convos.find((q) => q.with === l.by) || S.newConvs.find((q) => q.with === l.by) || { id: "d-" + l.by }).id; DMDRAFT[cid] = (ar() ? "مرحباً، هل ما زال «" + L(l.title) + "» متاحاً؟" : "Hi! Is “" + L(l.title) + "” still available?"); startConv(l.by); break; }
+    case "evf": EVF = arg; render(); break;
+    case "going": S.going[arg] = !S.going[arg]; save(); render(); break;
+    case "remind": { const ev = D.events.find((q) => q.id === arg); S.remind[arg] = true; S.localNotifs.unshift({ id: "ln-" + arg, icon: "bell-ring", ev: arg, ts: Date.now(), en: t("events.remindNote", { e: ev.title.en }, "en"), ar: t("events.remindNote", { e: ev.title.ar }, "ar") }); save(); render(); toast(t("events.reminded")); break; }
+    case "ics": { const ev = D.events.find((q) => q.id === arg); download(`unyde-${ev.id}.ics`, "text/calendar", icsFor(ev)); break; }
+    case "pjsel": PJ = arg; render(); break;
+    case "newproj": MODAL = { kind: "proj" }; render(); setTimeout(() => document.getElementById("pj-name")?.focus(), 30); break;
+    case "tmove": { const ov = S.projTasks[c]; ov.cols[x] = y; save(); render(); break; }
+    case "tdel": S.projTasks[c].removed.push(x); save(); render(); break;
+    case "vote": S.votes[c] = +x; save(); render(); break;
+    case "newpoll": MODAL = { kind: "poll" }; render(); setTimeout(() => document.getElementById("pl-q")?.focus(), 30); break;
+    case "faq": S.faq = S.faq.includes(arg) ? S.faq.filter((f) => f !== arg) : [...S.faq, arg]; MENU = null; save(); render(); toast(S.faq.includes(arg) ? t("faq.added") : t("faq.rm")); break;
+    case "modedit": MODAL = MODAL.prev; PENDING = null; render(); break;
+    case "modany": { const fn = PENDING; PENDING = null; MODAL = MODAL.prev; fn?.(); break; }
+    case "install": if (DEFERRED) { DEFERRED.prompt(); DEFERRED = null; } else toast(t("pwa.manual")); break;
+    case "notifperm":
+      try { if (!("Notification" in window)) throw 0; Notification.requestPermission().then((p) => { if (p === "granted") { try { new Notification("UNYDE", { body: t("pwa.notifOk") }); } catch {} toast(t("pwa.notifOk")); } else toast(t("pwa.notifNo")); }).catch(() => toast(t("pwa.notifNo"))); } catch { toast(t("pwa.notifNo")); }
+      break;
+  }
+}
+// re-render after a validation error without losing what the person typed
+function renderKeep(f) {
+  const kind = f.dataset.form, vals = [...f.elements].filter((el) => el.name).map((el) => [el.name, el.type === "checkbox" ? el.checked : el.value]);
+  render();
+  const nf = document.querySelector(`[data-form="${kind}"]`); if (!nf) return;
+  for (const [n, v] of vals) { const el = nf.elements[n]; if (!el) continue; if (el.type === "checkbox") el.checked = v; else el.value = v; }
+}
+function form2(kind, f) {
+  const fd = new FormData(f), val = (k) => String(fd.get(k) || "").trim();
+  if (kind === "room") {
+    const topic = val("topic"); if (!topic) return;
+    guard(topic, () => { const id = "ur" + Date.now(); S.rooms.unshift({ id, course: val("course"), host: ME, at: val("time") || "20:00", live: true, members: [ME], title: topic }); MODAL = null; save(); go("r-" + id); });
+  }
+  if (kind === "roommsg") {
+    const ta = f.querySelector("textarea"), text = ta.value.trim(); if (!text) return;
+    guard(text, () => { (S.roomMsgs[f.dataset.arg] ??= []).push({ ts: Date.now(), text }); save(); render(); document.getElementById("rm-in")?.focus(); });
+  }
+  if (kind === "sell") {
+    const title = val("title");
+    if (!title) { MODAL.err = t("market.titleErr"); renderKeep(f); return; }
+    if (val("kind") === "notes" && !fd.get("own")) { MODAL.err = t("market.ownErr"); renderKeep(f); return; }
+    guard(title, () => { S.listings.unshift({ id: "ul" + Date.now(), by: ME, ts: Date.now(), kind: val("kind"), course: val("course"), price: Math.max(0, +val("price") || 0), cond: val("cond"), title }); MODAL = null; MKF = "all"; save(); render(); toast(t("market.posted")); });
+  }
+  if (kind === "proj") {
+    const name = val("name"); if (!name) return;
+    const id = "upj" + Date.now(); S.projects.unshift({ id, course: val("course"), members: [ME], name, tasks: [] }); PJ = id; MODAL = null; save(); render(); toast(t("projects.created"));
+  }
+  if (kind === "task") {
+    const text = f.querySelector("#tk-text").value.trim(); if (!text) { f.querySelector("#tk-text").focus(); return; }
+    const pj = projectsAll().find((p) => p.id === f.dataset.arg); tasksOf(pj);
+    S.projTasks[pj.id].added.push({ id: "ut" + Date.now(), col: "todo", who: f.querySelector("#tk-who").value, text }); save(); render(); document.getElementById("tk-text")?.focus();
+  }
+  if (kind === "poll") {
+    const q = val("q"), opts = [1, 2, 3, 4].map((n) => val("o" + n)).filter(Boolean);
+    if (!q || opts.length < 2) { MODAL.err = t("poll.err"); renderKeep(f); return; }
+    guard(q + " " + opts.join(" "), () => { const course = val("course"); S.posts.unshift({ id: "up" + Date.now(), type: "poll", by: MEPROF, ts: Date.now(), course, comm: lc(course), text: q, options: opts, votes: opts.map(() => 0), helpful: 0, comments: [] }); MODAL = null; save(); render(); toast(t("poll.done")); });
+  }
+}
+
+/* ── phone gestures: swipe to save, edge swipe back, long-press quick actions ── */
+let TS = null, LPT = null, LPFIRED = false;
+document.addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 1 || e.target.closest("#vp, .modal, input, textarea, select")) { TS = null; return; }
+  const p = e.touches[0], lp = e.target.closest("[data-lp]");
+  TS = { x: p.clientX, y: p.clientY, post: e.target.closest(".post:not(.skel)"), edge: ar() ? p.clientX > innerWidth - 22 : p.clientX < 22 };
+  clearTimeout(LPT); LPFIRED = false;
+  if (lp) LPT = setTimeout(() => { LPFIRED = true; MODAL = { kind: "quick", code: lp.dataset.lp }; render(); navigator.vibrate?.(12); }, 520);
+}, { passive: true });
+document.addEventListener("touchmove", (e) => {
+  if (!TS) return;
+  const p = e.touches[0], dx = p.clientX - TS.x, dy = p.clientY - TS.y;
+  if (Math.hypot(dx, dy) > 10) clearTimeout(LPT);
+  if (TS.post && Math.abs(dx) > Math.abs(dy) * 1.5 && Math.abs(dx) > 12) { TS.post.style.transform = `translateX(${dx * 0.35}px)`; TS.post.classList.add("swiping"); }
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  clearTimeout(LPT);
+  if (LPFIRED) setTimeout(() => (LPFIRED = false), 450); // swallow only the click that ends the long press
+  if (!TS) return;
+  const p = e.changedTouches[0], dx = p.clientX - TS.x, dy = p.clientY - TS.y;
+  if (TS.post) { TS.post.style.transform = ""; TS.post.classList.remove("swiping"); }
+  if (TS.post && Math.abs(dx) > 90 && Math.abs(dy) < 40) { const id = TS.post.id.slice(5); S.saved[id] = !S.saved[id]; save(); render(); toast(S.saved[id] ? t("gest.saved") : t("post.unsave")); }
+  else if (TS.edge && (ar() ? dx < -80 : dx > 80) && Math.abs(dy) < 60 && location.hash) history.back();
+  TS = null;
+}, { passive: true });
+document.addEventListener("click", (e) => { if (LPFIRED && e.target.closest("[data-lp]")) { LPFIRED = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+document.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-lp]") && matchMedia("(pointer:coarse)").matches) e.preventDefault(); });
+
 
 /* ── render & interactions ─────────────────────────────────────────────── */
 function applyTheme() {
@@ -986,18 +1565,22 @@ function render() {
   const r = parse();
   const root = document.documentElement;
   root.lang = S.lang; root.dir = I[S.lang].dir; applyTheme();
+  root.dataset.accent = S.accent; root.dataset.size = S.fontSize;
+  if (S.entered) markDay();
   if (S.entered && r.v === "course" && S.recent[0] !== r.code) { S.recent = [r.code, ...S.recent.filter((x) => x !== r.code)].slice(0, 5); save(); }
   if (S.entered && r.v === "messages" && r.id && !S.convRead[r.id]) { S.convRead[r.id] = true; save(); }
-  const title = !S.entered ? t("auth.title") : r.v === "course" ? cname(r.code) : r.v === "comm" ? L(comm(r.id).name) : r.v === "user" ? pname(r.id) : t("nav." + navKey(r.v));
+  const onb = S.entered && !S.onboarded && S.role === "student";
+  const title = !S.entered ? t("auth.title") : onb ? t("onb.t1") : r.v === "course" ? cname(r.code) : r.v === "comm" ? L(comm(r.id).name) : r.v === "user" ? pname(r.id) : r.v === "room" ? roomTitle(roomsAll().find((x) => x.id === r.id)) : t("nav." + navKey(r.v));
   document.title = `${title} · UNYDE`;
   if (!DRAWER) DSEEN = null;
   if (!MODAL) SEEN = null;
-  app.innerHTML = S.entered ? shell(r) : signin();
+  app.innerHTML = !S.entered ? signin() : onb ? onboarding() : shell(r);
   LASTV = location.hash;
   window.lucide?.createIcons?.();
   const m = document.getElementById("msgs"); if (m) m.scrollTop = m.scrollHeight;
   const th = document.getElementById("thread"); if (th) th.scrollTop = th.scrollHeight;
   if (document.getElementById("vp")) setupMap();
+  if (MODAL?.kind === "cmd") { const q = document.getElementById("cmd-q"); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
   if (POP) setTimeout(() => (POP = null), 400);
 }
 
@@ -1008,7 +1591,9 @@ function lang(next) {
 function enter() {
   S.entered = true; AUTH = { err: null, loading: false, show: false, id: "" };
   try { sessionStorage.setItem("unyde-session", "1"); } catch {}
-  save(); location.hash = S.role === "prof" ? "prof" : "home"; render();
+  save(); location.hash = homeRoute();
+  if (S.onboarded && S.role === "student") { SKEL = true; setTimeout(() => { SKEL = false; if (parse().v === "home" && !MODAL) render(); }, 450); }
+  render();
 }
 
 addEventListener("hashchange", () => { DRAWER = null; NOTIF = false; MODAL = null; EDIT = false; MENU = null; if (!location.hash.startsWith("#profile")) VIEWAS = false; render(); scrollTo(0, 0); });
@@ -1028,14 +1613,16 @@ document.addEventListener("click", (e) => {
     case "exit": e.preventDefault(); S.entered = false; save(); try { sessionStorage.removeItem("unyde-session"); } catch {} location.hash = ""; render(); break;
     case "lang": lang(); break;
     case "theme": S.theme = isDark() ? "light" : "dark"; save(); render(); break;
+    default: act2(a, arg, c, x, y, e); break;
     case "pwshow": { const pw = document.getElementById("a-pw")?.value || ""; AUTH.id = document.getElementById("a-id")?.value || ""; AUTH.show = !AUTH.show; render(); const f = document.getElementById("a-pw"); if (f) { f.value = pw; f.focus(); } break; }
     case "forgot": toast(t("auth.forgotToast")); break;
     case "notif": NOTIF = !NOTIF; render(); break;
-    case "markall": S.read = D.notifications.map((n) => n.id); save(); render(); break;
+    case "markall": S.read = allNotifs().map((n) => n.id); save(); render(); break;
     case "note": {
       S.read = [...new Set([...S.read, arg])]; save(); NOTIF = false;
-      const n = D.notifications.find((q) => q.id === arg);
-      if (n?.post) { const p = postById(n.post); OPEN.add(n.post); go("c-" + p.comm); setTimeout(() => document.getElementById("post-" + n.post)?.scrollIntoView({ block: "center" }), 60); }
+      const n = allNotifs().find((q) => q.id === arg);
+      if (n?.ev) go("events");
+      else if (n?.post) { const p = postById(n.post); OPEN.add(n.post); go("c-" + p.comm); setTimeout(() => document.getElementById("post-" + n.post)?.scrollIntoView({ block: "center" }), 60); }
       else if (n?.conv) go("m-" + n.conv);
       else if (n && inPlan(n.course)) go("course-" + lc(n.course)); else render();
       break;
@@ -1071,7 +1658,7 @@ document.addEventListener("click", (e) => {
     }
     case "prstart": startPractice(arg); render(); break;
     case "prpick": { const p = P[c], item = p.qs[p.i]; item.pick = optionsFor(c, item)[+x][0]; render(); break; }
-    case "prcheck": P[arg].qs[P[arg].i].checked = true; render(); break;
+    case "prcheck": { const it = P[arg].qs[P[arg].i]; it.checked = true; markDay(); if (it.pick !== D.questions[arg][it.qi].a) S.cards[arg + "~" + it.qi] = { box: 0, due: Date.now() }; save(); render(); break; }
     case "prnext": { const p = P[arg]; if (p.i < p.qs.length - 1) p.i++; else p.step = "done"; render(); break; }
     case "pragain": startPractice(arg); render(); break;
     case "prchange": P[arg].step = "setup"; render(); break;
@@ -1093,7 +1680,7 @@ document.addEventListener("click", (e) => {
     case "hide": S.hidden.push(arg); MENU = null; save(); render(); toast(t("post.hidden")); break;
     case "delpost": S.posts = S.posts.filter((p) => p.id !== arg); S.ach = S.ach.filter((a) => a !== postById(arg)?.ach); MENU = null; save(); render(); toast(t("post.deleted")); break;
     case "report": MENU = null; MODAL = { kind: "report", id: arg }; render(); break;
-    case "doreport": S.hidden.push(arg); MODAL = null; save(); render(); toast(t("report.done")); break;
+    case "doreport": S.hidden.push(arg); S.reported.push(arg); MODAL = null; save(); render(); toast(t("report.done")); break;
     case "join": {
       const cm = comm(arg);
       if (S.joined.includes(arg)) { S.joined = S.joined.filter((j) => j !== arg); save(); render(); }
@@ -1127,21 +1714,23 @@ document.addEventListener("submit", (e) => {
     AUTH.loading = true; render();
     setTimeout(() => { S.sid = id; enter(); }, 750);
   }
-  if (kind === "compose") publish();
+  if (kind === "compose") guard(`${COMP.text} ${COMP.title} ${COMP.org}`, publish);
   if (kind === "comment") {
-    const input = f.querySelector("input"), text = input.value.trim();
+    const input = f.querySelector("input"), text = input.value.trim(), pid = f.dataset.arg;
     if (!text) { input.focus(); return; }
-    (S.comments[f.dataset.arg] ??= []).push({ id: "uc" + Date.now(), by: myId(), ts: Date.now(), text });
-    save(); render();
-    if (S.role === "prof" && parse().v === "prof") toast(t("prof.answered"));
-    document.getElementById("cf-" + f.dataset.arg)?.focus();
+    guard(text, () => {
+      (S.comments[pid] ??= []).push({ id: "uc" + Date.now(), by: myId(), ts: Date.now(), text });
+      markDay(); save(); render();
+      if (S.role === "prof" && parse().v === "prof") toast(t("prof.answered"));
+      document.getElementById("cf-" + pid)?.focus();
+    });
   }
   if (kind === "dm") {
-    const ta = f.querySelector("textarea"), text = ta.value.trim();
+    const ta = f.querySelector("textarea"), text = ta.value.trim(), cid = f.dataset.arg;
     if (!text) return;
-    (S.dms[f.dataset.arg] ??= []).push({ by: ME, ts: Date.now(), text });
-    save(); render(); document.getElementById("dm-in")?.focus();
+    guard(text, () => { (S.dms[cid] ??= []).push({ by: ME, ts: Date.now(), text }); DMDRAFT[cid] = ""; save(); render(); document.getElementById("dm-in")?.focus(); });
   }
+  form2(kind, f);
   if (kind === "profile") {
     const fd = new FormData(f), name = String(fd.get("name") || "").trim();
     if (!name) return;
@@ -1155,23 +1744,38 @@ document.addEventListener("input", (e) => {
   if (el.id === "q") { SQ = el.value; const r = document.getElementById("results"); r.innerHTML = searchResults(); window.lucide?.createIcons?.(); }
   if (el.id === "mq") { MSGQ = el.value; render(); const n = document.getElementById("mq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
   if (el.dataset.comp && COMP) { COMP[el.dataset.comp] = el.value; COMP.err = null; }
-  if (el.id === "composer" || el.id === "dm-in") { if (el.id === "composer") { const c = parse().code; if (c) DRAFT[c] = el.value; } el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 140) + "px"; }
+  if (el.id === "cmd-q") { CMDQ = el.value; CMDI = 0; const l = document.getElementById("cmd-list"); l.innerHTML = cmdList(); window.lucide?.createIcons?.(); }
+  if (el.id === "dm-in") { const cid = parse().id; if (cid) DMDRAFT[cid] = el.value; }
+  if (el.id === "composer" || el.id === "dm-in" || el.id === "rm-in") { if (el.id === "composer") { const c = parse().code; if (c) DRAFT[c] = el.value; } el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 140) + "px"; }
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
   if (el.id === "cp-file") { readPhoto(el.files[0]); return; }
   if (el.dataset.comp && COMP) { COMP[el.dataset.comp] = el.value; if (el.dataset.comp === "course" && el.value) { COMP.comm = lc(el.value); render(); } return; }
   if (el.dataset.priv) { const k = el.dataset.priv; S.privacy[k] = el.type === "checkbox" ? el.checked : el.value; save(); toast(t("priv.saved")); return; }
+  if (el.dataset.onb) { const set = new Set(S.done[S.spec]); el.checked ? set.add(el.dataset.onb) : set.delete(el.dataset.onb); S.done[S.spec] = [...set]; save(); render(); return; }
+  if (el.dataset.exam) { const [c, i] = el.dataset.exam.split("|"), ex = S.exam[c]; ex.chs = el.checked ? [...new Set([...ex.chs, +i])] : ex.chs.filter((q) => q !== +i); markDay(); save(); render(); return; }
+  if (el.dataset.path) { PATH.skip = el.value; render(); return; }
+  if (el.dataset.pt) { S.partner.course = el.value; save(); render(); return; }
   const k = el.dataset.set; if (!k) return;
+  if (k === "accent") { S.accent = el.value; save(); render(); }
+  if (k === "fsize") { S.fontSize = el.value; save(); render(); }
+  if (k === "focus") { S.focus = el.checked; save(); render(); }
   if (k === "lang") lang(el.value);
   if (k === "ailang") { S.aiLang = el.value; save(); toast(t("set.saved")); }
   if (k === "theme") { S.theme = el.value; save(); render(); }
-  if (k === "role") { S.role = el.value; save(); location.hash = S.role === "prof" ? "prof" : "home"; render(); }
+  if (k === "role") { S.role = el.value; if (S.role !== "student") S.focus = false; save(); location.hash = homeRoute(); render(); }
   if (k === "notif") { S.notif[el.dataset.arg] = el.checked; save(); toast(t("set.saved")); }
 });
 document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && S.entered && (S.onboarded || S.role !== "student")) { e.preventDefault(); if (MODAL?.kind === "cmd") { MODAL = null; render(); } else openCmd(); return; }
+  if (MODAL?.kind === "cmd" && e.target.id === "cmd-q") {
+    const n = cmdItems().length;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); CMDI = n ? (CMDI + (e.key === "ArrowDown" ? 1 : n - 1)) % n : 0; document.getElementById("cmd-list").innerHTML = cmdList(); window.lucide?.createIcons?.(); document.querySelector(".cmd-it.on")?.scrollIntoView({ block: "nearest" }); return; }
+    if (e.key === "Enter") { e.preventDefault(); document.querySelector(".cmd-it.on")?.click(); return; }
+  }
   if (e.key === "Escape") { if (MODAL) { MODAL = null; COMP = null; } else if (DRAWER) DRAWER = null; else if (MENU) MENU = null; else if (NOTIF) NOTIF = false; else return; render(); }
-  if (e.key === "Enter" && !e.shiftKey && (e.target.id === "composer" || e.target.id === "dm-in")) { e.preventDefault(); e.target.form.requestSubmit(); }
+  if (e.key === "Enter" && !e.shiftKey && (e.target.id === "composer" || e.target.id === "dm-in" || e.target.id === "rm-in")) { e.preventDefault(); e.target.form.requestSubmit(); }
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (S.theme === "system") render(); });
 
@@ -1241,5 +1845,6 @@ function start(d) {
   window.claude?.hot?.snapshot?.(() => S);
   render();
 }
+try { if ("serviceWorker" in navigator && window.top === window && /^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }

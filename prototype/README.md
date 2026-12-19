@@ -1,4 +1,4 @@
-# UNYDE prototype (v2)
+# UNYDE prototype (v3)
 
 A clickable, front-end-only version of UNYDE, so you can see and try the product before the backend is connected. It is separate from the production app in `src/` and changes nothing there.
 
@@ -8,28 +8,83 @@ A clickable, front-end-only version of UNYDE, so you can see and try the product
 | --- | --- |
 | `data.js` | **Demo academic data only**: university, faculty, two specializations, 31 courses with prerequisites, chapters, sample practice questions and notifications. |
 | `data-social.js` | **Fictional social content only**: demo people (students and professors), posts, communities, conversations, a demo timetable and anonymous topic counts. No real person, account or conversation. "Demo University B" stands in for any other university. |
-| `i18n.js`, `i18n2.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
-| `app.js` | Screens, routing, the degree map, feed, communities, messages, profile, professor view, privacy, simulated tutor and practice. |
-| `styles.css` | Design direction C (soft light blue, royal blue `#2F5BF5`, cyan `#52D6FC`), light and dark themes, motion. |
+| `data-campus.js` | **Fictional campus content only**: study rooms, free times for partner matching, marketplace listings, events, a project board, faculty activity totals and one poll. Dates are relative to today. |
+| `i18n.js`, `i18n2.js`, `i18n3.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
+| `app.js` | Screens, routing and all interactions. |
+| `styles.css` | Design direction C (soft light blue, royal blue `#2F5BF5`, cyan `#52D6FC`), four accent colours, light and dark themes, motion, print styles for the CV. |
+| `manifest.json`, `sw.js`, `icon.svg` | Install-to-home-screen support and an offline copy of the demo's own files. |
 
-Routes: `#home`, `#community`, `#c-<id>`, `#messages`, `#m-<id>`, `#courses`, `#course-<code>` (opens the course tutor), `#course-<code>-community|materials|practice|about`, `#plan`, `#search`, `#profile`, `#u-<id>`, `#privacy`, `#prefs`, `#prof` (professor view).
+Routes:
 
-What is real and what is simulated:
+- **Main:** `#home`, `#community`, `#c-<id>`, `#messages`, `#m-<id>`, `#search`, `#more`.
+- **Study:**
+  - `#courses`, `#course-<code>` (opens the course tutor) and `#course-<code>-community|materials|practice|exam|about`;
+  - `#plan`, `#path`, `#cards`, `#rooms`, `#r-<id>`, `#partners`, `#projects`.
+- **Campus:** `#events`, `#market`.
+- **You:** `#profile`, `#u-<id>`, `#cv`, `#privacy`, `#prefs`.
+- **Roles:** `#prof` (professor view) and `#uni` (university dashboard), chosen in Settings.
 
-- **Works in the browser on demo data:**
-  - sign-in screen with validation (any ID of 4–12 digits and any password enter the demo; nothing is checked or stored, except the ID shown on the profile);
-  - posting questions, achievements, photos and announcements; comments and answers; accepting an answer; "helpful"; saving, hiding, reporting and deleting posts;
-  - joining and leaving communities, including the confirmation before joining one open to all universities;
-  - sending messages, and accepting or declining message requests;
-  - editing the profile, adding achievements, and "view as others see it", which follows the privacy settings;
-  - all privacy settings, and downloading your demo data as JSON;
-  - the professor view: answering questions, posting announcements, and anonymous topic counts that are hidden below 5;
-  - everything from v1: degree map, materials, practice, search, notifications, Arabic and English, light and dark mode.
+## New in v3
+
+1. **Graduation path:** suggests next semester's courses within 12/15/18 credit hours, avoiding timetable clashes and preferring courses that unlock others. It estimates the semesters left and answers "what if I postpone this course?".
+2. **Exam night**, a tab on every course: countdown to a demo exam date, chapter checklist, summaries, 10-question practice, review cards, and the most-asked questions.
+3. **Review cards** with spaced repetition (Again / Hard / Good / Easy). Questions you get wrong in practice become cards automatically.
+4. **Smarter tutor:**
+   - it cites a lecture and slide;
+   - it suggests practice when you ask about the same chapter three times;
+   - it says plainly when the files don't cover a question, and offers to ask the course community with the question filled in.
+5. **CV**, made from the profile, with "Download PDF" through the browser's print window. Achievements are labelled self-reported.
+6. **Study rooms** with a shared 25/5 focus timer and room chat. Voice is shown as unavailable in the demo.
+7. **Study partners**, off until you turn it on. Matches show only the free times you share.
+8. **Marketplace** for books, your own notes and tools. Notes require confirming they are your own. You contact the seller by message, and payment happens outside the app.
+9. **Events**: "I'm going", reminders that appear in notifications, and a real `.ics` file to add to your calendar.
+10. **Project boards** with a team, files and a three-column task board (add, move, delete).
+11. **Private daily streak.** No public ranking.
+12. **Three-step onboarding**: specialization and year, completed courses, communities. It can be skipped.
+13. **Command palette** (Ctrl/⌘ K or the search button): jump to any page, course, person or community, or "ask \<question\>" to send it to a course tutor.
+14. **Appearance:**
+    - four accent colours and a larger text size;
+    - "dark at night" (7 pm–6 am);
+    - a note that a university theme needs the university's official approval.
+15. **Phone gestures:**
+    - swipe a post sideways to save it;
+    - swipe from the screen edge to go back;
+    - press and hold a course for quick actions.
+16. **Loading skeleton** on entry and friendlier empty states.
+17. **Install as an app** (PWA), with an offline banner and a notification-permission button that reports honestly when it isn't available.
+18. **Professors turn answered questions into a course FAQ**, shown in the course community.
+19. **Anonymous polls**: professors create them and students vote. Results show only percentages.
+20. **University dashboard** (role "University"): aggregated numbers only, no individual students, and no group smaller than 5.
+21. **Trust labels**: Official, Professor, Student, AI, Not verified, Sample data and Self-reported, explained on the privacy page.
+22. **Focus mode**: hides feeds, messages, campus pages and notification badges; keeps courses, tutor and reviews.
+23. **Moderation before posting**:
+    - a phone number or email triggers a warning, with "Edit" or "Post anyway";
+    - text that looks like an exam leak is blocked.
+
+    This applies to posts, comments, messages, room chat, listings and polls.
+
+## What is real and what is simulated
+
+- **Works in the browser on demo data:** everything listed above and everything from v2:
+  - sign-in validation;
+  - posts, comments and answers;
+  - communities, including the cross-university confirmation;
+  - messages and message requests;
+  - profile and "view as";
+  - privacy settings and the data export;
+  - the professor view;
+  - the degree map, materials, practice, search, Arabic and English, and light and dark mode.
 - **Simulated:**
-  - tutor answers, which are labelled as simulated;
+  - tutor answers, labelled as simulated;
   - placeholder materials;
-  - messages and posts, which are never sent and stay only on this device;
+  - messages, posts, listings, rooms and projects, which are never sent and stay only on this device;
   - photos you add, which are kept only until the page reloads;
   - reports, which only hide the post for you;
-  - notifications, which are never delivered.
-- State is kept in this browser only (`localStorage`, key `unyde-demo-v2`).
+  - notifications and reminders, which are never delivered outside this page;
+  - voice in study rooms, which is not available;
+  - payments, which UNYDE never handles;
+  - the university dashboard's numbers, which are demo totals;
+  - exam dates, which are demo dates;
+  - the graduation estimate, which uses the sample plan rather than real course offerings.
+- **Not in this demo:** verified achievements (these need a real agreement with the university) and push notifications from a server.
+- State is kept in this browser only (`localStorage`, key `unyde-demo-v2`, kept so earlier demo data carries over).

@@ -92,3 +92,55 @@ The founder asked to "do what is recommended and suitable". The recommended opti
 | Order of work | Design system and redesign in the prototype first (done in prototype v2), then the production app. |
 
 What prototype v2 adds, all on fictional demo content and all working in the browser only: sign-in screen, social feed (questions, achievements, photos, announcements; newest first, never ranked by reactions), communities (university, faculty, major, course, interest, cross-university), private and group messages with message requests, a LinkedIn-style profile with self-reported achievements and "view as others see it", a tutor chat that opens first when a course is tapped, a professor view with unanswered questions and anonymous topic counts (threshold of 5), a privacy center, reporting, light and dark mode, and motion that respects reduced-motion settings.
+
+## 9. Prototype v3 (19 Dec 2026)
+
+The founder asked to add all 23 suggested features. Prototype v3 adds them, again on demo content and in the browser only.
+
+**Study**
+
+- Graduation path planner with "what if I postpone" and timetable clashes.
+- Exam-night tab on every course.
+- Spaced-repetition review cards; wrong practice answers become cards.
+- A tutor that cites a lecture and slide, suggests practice on repeated questions, and says plainly when the files don't cover something.
+- Study rooms with a shared focus timer.
+- Opt-in study partners that share only overlapping free times.
+- Project boards.
+- A printable CV.
+
+**Campus**
+
+- Marketplace: payment outside the app; notes must be the seller's own.
+- Events with reminders and calendar files.
+- Anonymous polls.
+- Professor FAQ built from answered questions.
+- A university dashboard with aggregates only and no group smaller than 5.
+
+**Experience**
+
+- Onboarding.
+- Command palette (Ctrl/⌘ K).
+- Accent colours and text size.
+- Dark at night.
+- Phone gestures.
+- Loading skeletons.
+- Install as an app, with an offline copy.
+- Private daily streak with no public ranking.
+- Focus mode.
+
+**Trust and safety**
+
+- Trust labels on every source of information.
+- A warning before posting a phone number or email.
+- Blocking of text that looks like an exam leak.
+
+Still deliberately absent: professor ratings, public student rankings, targeted ads and showing GPA.
+
+Still needing real infrastructure:
+
+- verified achievements, which need an agreement with the university;
+- voice in rooms;
+- delivered notifications;
+- real exam dates and course offerings.
+
+See `prototype/README.md` for the full list of what is real and what is simulated.
