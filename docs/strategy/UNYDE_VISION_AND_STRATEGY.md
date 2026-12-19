@@ -1,0 +1,80 @@
+# UNYDE vision and strategy (first draft for founder review)
+
+**Status:** proposal. The decisions marked **Founder decision** are open. Nothing here is validated with users or universities yet.
+
+## 1. Vision in one sentence
+
+UNYDE is the place a student opens every day to understand their degree, learn their courses and get help from the people studying the same thing, with every piece of information showing whether it is official, verified, student-made or AI-generated.
+
+## 2. What makes UNYDE different
+
+| Most platforms | UNYDE |
+| --- | --- |
+| Generic social feed | **Course-anchored** community: every post, question and group can belong to a real course in a real plan |
+| AI that answers anything | AI that answers **from the course's approved files**, shows the source, and says when it doesn't know |
+| Course lists | The **whole degree as a live map**: what is done, what is open, and what each course unlocks |
+| Anonymous or unverified authors | Clear **trust labels**: official university, verified professor, student, AI, unverified |
+
+The trust labels connect the three pillars. They are also hard to copy, because they depend on verification work and moderation that UNYDE already does.
+
+## 3. Product pillars (one product, one navigation)
+
+1. **My degree:** plan map, semester planner, progress, requirements.
+2. **My courses:** materials, AI tutor, practice, and the course community (questions, discussions, announcements).
+3. **Community:** a feed filtered by course, specialization, faculty and university; groups; Q&A; achievements.
+4. **My day (new):** timetable, deadlines, exams, tasks.
+5. **Opportunities (later):** verified internships and projects.
+
+The community is not a separate app. It appears inside each course, and the feed gathers it all in one place.
+
+## 4. First prioritization (preliminary)
+
+Scores are 1 (low) to 5 (high). Complexity and risk are scored so that higher means harder or riskier. **Assumptions:** a single pilot university; about 500 active students in the first semester; a small team.
+
+| Feature | Tier | User value | Retention | Growth | Revenue | Complexity | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Unified design system and redesign | 1 | 3 | 2 | 3 | 1 | 2 | 1 |
+| Course Q&A with accepted answers | 1 | 5 | 4 | 4 | 2 | 3 | 3 |
+| Course announcements from professors | 1 | 4 | 4 | 3 | 2 | 2 | 1 |
+| Timetable, deadlines and exam dates | 1 | 5 | 5 | 2 | 2 | 3 | 1 |
+| Semester planner on the degree map | 1 | 4 | 3 | 2 | 2 | 3 | 2 |
+| Feed with academic filters | 2 | 3 | 4 | 4 | 2 | 4 | 4 |
+| Communities and groups | 2 | 3 | 4 | 5 | 2 | 4 | 4 |
+| Study groups (find and join) | 2 | 4 | 4 | 4 | 1 | 3 | 3 |
+| Achievements | 2 | 2 | 3 | 3 | 1 | 2 | 3 |
+| Flashcards from course files | 3 | 4 | 4 | 2 | 3 | 3 | 2 |
+| Professor FAQ from aggregated questions | 3 | 4 | 3 | 3 | 3 | 3 | 3 |
+| Verified university pages | 3 | 3 | 2 | 3 | 4 | 3 | 3 |
+| Student premium (more AI) | 4 | 3 | 2 | 1 | 4 | 3 | 3 |
+| University licence and dashboards | 4 | 3 | 2 | 2 | 5 | 4 | 4 |
+| Verified internships | 4 | 4 | 3 | 3 | 4 | 4 | 5 |
+| Cross-university research collaboration | 5 | 3 | 2 | 3 | 2 | 4 | 4 |
+
+The full RICE table, with reach estimates, goes into `UNYDE_PRODUCT_ROADMAP.md` once the founder decisions below are made, because they change the reach and the scope.
+
+## 5. What we will deliberately **not** build early
+
+- Likes as a ranking signal for the whole feed, or follower counts on student profiles. These create popularity contests, which the master brief warns against.
+- Professor ratings by students.
+- Advertising.
+- Cross-university messaging between strangers, until moderation is proven at one university.
+- Any claim of a university partnership before a signed agreement exists.
+
+## 6. Proposed execution
+
+| Phase | Contents | Output |
+| --- | --- | --- |
+| **A. Design system and redesign** | Choose the visual direction; one set of tokens and components shared by the prototype and the app; a new landing page and entry screen; restyle every prototype screen | A redesigned prototype; `UNYDE_DESIGN_SYSTEM.md` |
+| **B. Prototype on the real stack** | Rebuild the prototype in React, Tailwind and the app's components (static build, still demo data), so it becomes production UI | The same experience, with no throwaway code |
+| **C. Community pillar (prototype)** | Course Q&A, feed with filters, groups, a post composer, reporting, blocking, trust labels, all on demo data | `UNYDE_SOCIAL_COMMUNITY_SPEC.md` and clickable screens |
+| **D. Professor and day layers (prototype)** | Professor workspace, announcements, timetable and deadlines | `UNYDE_PROFESSOR_EXPERIENCE.md`, `UNYDE_STUDENT_EXPERIENCE.md` |
+| **E. Strategy documents** | The remaining documents: 50 ideas, monetization, go-to-market (with real competitor research), architecture, privacy and trust, university platform, roadmap | Each needs the decisions below, and go-to-market needs research, not assumptions |
+| **F. Production** | Port validated screens to the production app, add tenant scoping, then a real pilot | Tested, deployed features |
+
+## 7. Founder decisions needed now
+
+1. **Visual direction.** Your reference image (soft light-blue surfaces, royal blue, soft depth) and the landing-page brief (minimal, cyan `#52D6FC`, "no heavy shadows") conflict. See the design preview with options A, B and C.
+2. **Landing page sections that need real facts.** The brief asks for 5 customer logos, 3 named testimonials and 3 priced plans. UNYDE has no customers, testimonials or prices yet, and inventing them would mislead students and universities.
+3. **Sign-in methods.** Today it is university ID or email plus password. The reference image shows social sign-in buttons. Adding Google or Microsoft sign-in changes the privacy policy and the data UNYDE receives.
+4. **Community reach at launch.** Own university only, or all universities from day one.
+5. **Order of work.** The proposal above starts with A → B → C.

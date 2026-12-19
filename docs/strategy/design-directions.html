@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNYDE design directions</title>
+<meta name="claude:search" content="Three visual directions for the UNYDE student app shown side by side on phone mockups: a soft light-blue style with gentle depth, a minimal white style with a cyan accent, and a recommended blend. Each shows the sign-in screen and the student home screen, with notes on contrast and trade-offs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F4F6FB;color:#111827;font:16px/1.6 "IBM Plex Sans Arabic",Inter,system-ui,sans-serif;overflow-x:clip}
+header.top{padding:40px max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.2;margin:0}
+.lead{color:#4B5563;max-width:62ch;margin-top:10px}
+section.dir{max-width:1240px;margin:28px auto;padding:0 max(5vw,16px)}
+.dir-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;margin-bottom:6px}
+.dir-h h2{margin:0;font-size:24px}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:#E5E7EB;color:#374151}
+.tag.rec{background:#DCFCE7;color:#166534}
+.why{color:#4B5563;margin:0 0 16px;max-width:75ch}
+.pair{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.notes{flex:1 1 260px;font-size:15px;color:#374151}
+.notes ul{margin:0;padding-inline-start:18px}.notes li{margin-bottom:6px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.sw span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-family:Inter,sans-serif;direction:ltr}
+.sw i{width:22px;height:22px;border-radius:6px;border:1px solid rgb(0 0 0/.08)}
+
+/* phone */
+.phone{width:300px;height:620px;border-radius:40px;padding:10px;background:#0E1222;flex:none;box-shadow:0 20px 50px rgb(15 23 42/.18)}
+.scr{position:relative;width:100%;height:100%;border-radius:31px;overflow:hidden;background:var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column}
+.u{font-family:Inter,sans-serif;font-weight:800;letter-spacing:.18em;direction:ltr}
+.moon{position:absolute;top:16px;left:16px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surf);box-shadow:var(--sh);border:var(--bd)}
+.moon svg{width:18px;height:18px}
+.signin{padding:56px 20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;flex:1;position:relative}
+.tile{width:96px;height:96px;border-radius:var(--rt);display:grid;place-items:center;background:var(--surf);box-shadow:var(--sh);border:var(--bd);margin-bottom:6px}
+.tile svg{width:54px;height:54px}
+.signin h3{margin:0;font-size:22px;line-height:1.25}
+.signin .sub{color:var(--mut);margin-top:-4px}
+.fld{width:100%;height:46px;border-radius:var(--rf);background:var(--field);box-shadow:var(--shi);border:var(--bd);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mut);text-align:start}
+.fld svg{width:17px;height:17px;flex:none}
+.fld span{flex:1}
+.row2{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.chk{display:inline-flex;align-items:center;gap:6px}
+.chk i{width:16px;height:16px;border-radius:5px;background:var(--pri);display:grid;place-items:center}
+.lnk{color:var(--link);font-weight:600}
+.cta{width:100%;height:48px;border-radius:var(--rb);background:var(--priG);color:var(--onpri);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shb);border:0}
+.cta b{width:28px;height:28px;border-radius:50%;background:rgb(255 255 255/.22);display:grid;place-items:center;font-size:14px}
+.or{display:flex;align-items:center;gap:10px;width:100%;color:var(--mut);font-size:11.5px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.ghost{width:100%;height:46px;border-radius:var(--rb);background:var(--surf);border:var(--bd2);box-shadow:var(--sh);font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.blob{position:absolute;border-radius:50%;background:var(--blob);pointer-events:none}
+
+.home{flex:1;padding:16px 14px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.hbar{display:flex;align-items:center;justify-content:space-between}
+.av{width:32px;height:32px;border-radius:50%;background:var(--priG);color:var(--onpri);display:grid;place-items:center;font-size:11px;font-weight:700;font-family:Inter,sans-serif}
+.card{background:var(--surf);border-radius:var(--rc);box-shadow:var(--sh);border:var(--bd);padding:12px}
+.hero{background:var(--heroBg);color:var(--heroInk);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px}
+.hero small{display:block;opacity:.8}
+.ring{width:70px;height:70px;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:Inter,sans-serif;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats .card{padding:9px;text-align:center}
+.stats b{display:block;font-size:18px;font-family:Inter,sans-serif}
+.stats small{color:var(--mut);font-size:11px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:4px}
+.lst{display:flex;flex-direction:column;gap:7px}
+.it{display:flex;align-items:center;gap:9px;padding:9px}
+.it i{width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--pri);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+.it small{display:block;color:var(--mut);font-size:11px}
+.nav{margin-top:auto;display:flex;justify-content:space-around;padding:8px 6px 14px;background:var(--navBg);border-top:var(--bd);box-shadow:var(--navSh)}
+.nav span{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mut);gap:2px}
+.nav span.on{color:var(--pri);font-weight:700}
+.nav span i{width:30px;height:20px;border-radius:8px;display:grid;place-items:center}
+.nav span.on i{background:var(--soft)}
+.nav svg{width:16px;height:16px}
+
+/* A — soft, like the reference image */
+.A{--bg:radial-gradient(120% 70% at 100% 0%,#DCE5FF 0,#EEF2FD 45%,#E6ECFB 100%);--surf:#F1F4FD;--field:#EBF0FC;--ink:#0E1530;--mut:#5C6787;--pri:#2D5BFF;--priG:linear-gradient(90deg,#3B6CFF,#1E3FD8);--onpri:#fff;--link:#1E46E8;--line:#B9C6EA;
+  --sh:7px 7px 18px #C7D2EE,-7px -7px 18px #FFFFFF;--shi:inset 3px 3px 7px #CFD8F0,inset -3px -3px 7px #FFFFFF;--shb:0 10px 24px rgb(45 91 255/.38);--bd:0;--bd2:0;
+  --rt:28px;--rf:16px;--rb:24px;--rc:20px;--blob:radial-gradient(circle at 30% 30%,#E9EEFE,#C9D6FB);--heroBg:linear-gradient(135deg,#3B6CFF,#1E3FD8);--heroInk:#fff;--soft:#DCE4FF;--navBg:#EEF2FD;--navSh:0 -6px 16px #D5DDF3}
+/* B — minimal with cyan accent */
+.B{--bg:#FFFFFF;--surf:#FFFFFF;--field:#FFFFFF;--ink:#0B1224;--mut:#5B6475;--pri:#0E7490;--priG:#52D6FC;--onpri:#0B1224;--link:#0E7490;--line:#E5E7EB;
+  --sh:none;--shi:none;--shb:none;--bd:1px solid #E5E7EB;--bd2:1px solid #D1D5DB;
+  --rt:12px;--rf:10px;--rb:10px;--rc:12px;--blob:transparent;--heroBg:#F0FBFF;--heroInk:#0B1224;--soft:#E6F8FE;--navBg:#FFFFFF;--navSh:none}
+/* C — recommended blend */
+.C{--bg:linear-gradient(180deg,#EAF0FD 0,#F5F7FD 60%);--surf:#FFFFFF;--field:#F5F8FE;--ink:#0E1530;--mut:#59647F;--pri:#2F5BF5;--priG:linear-gradient(90deg,#3767FF,#2547E0);--onpri:#fff;--link:#2547E0;--line:#D8E0F3;
+  --sh:0 1px 2px rgb(30 60 160/.06),0 6px 18px rgb(30 60 160/.07);--shi:inset 0 1px 2px rgb(30 60 160/.06);--shb:0 8px 20px rgb(47 91 245/.28);--bd:1px solid #E1E7F6;--bd2:1px solid #D8E0F3;
+  --rt:24px;--rf:14px;--rb:16px;--rc:18px;--blob:radial-gradient(circle at 30% 30%,#F1F5FF,#D3DEFB);--heroBg:linear-gradient(135deg,#2F5BF5,#1E3FC4);--heroInk:#fff;--soft:#E7EDFF;--navBg:#FFFFFF;--navSh:none}
+.C .ring circle.v,.C .hl{stroke:#52D6FC}
+.C .hl-bg{background:#52D6FC}
+footer{max-width:1240px;margin:30px auto 50px;padding:0 max(5vw,16px);color:#6B7280;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>ثلاثة اتجاهات لتصميم UNYDE</h1>
+  <p class="lead">كل اتجاه معروض على شاشتين: شاشة الدخول الأولى، والصفحة الرئيسية للطالب من داخل التطبيق. الاتجاه الذي تختاره سيُطبَّق على كل الشاشات بنفس الألوان والأسلوب.</p>
+</header>
+<main id="dirs"></main>
+<footer>معاينة تصميم فقط، والبيانات المعروضة نموذجية. شعار UNYDE هنا مؤقت ولم يُنسخ من الصورة المرجعية.</footer>
+<script>
+{
+const LOGO = (c1, c2) => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g${c1.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M18 14v18a14 14 0 0 0 28 0V14" fill="none" stroke="url(#g${c1.slice(1)})" stroke-width="9" stroke-linecap="round"/><path d="M50 4l2.2 5 5 2.2-5 2.2L50 18.4l-2.2-5-5-2.2 5-2.2z" fill="${c2}" opacity=".7"/></svg>`;
+const I = {
+  moon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>',
+  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v1a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9M12 12v3"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/></svg>',
+  com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4A8 8 0 1 1 21 12z"/></svg>',
+  me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'
+};
+const dirs = [
+  { k: "A", name: "أ. ناعم مثل صورتك", tag: "", logo: ["#5B86FF", "#1E3FD8"],
+    why: "سطوح زرقاء فاتحة، وعمق ناعم بظلال فاتحة وداكنة، وأزرار زرقاء ملكية بتدرّج، وزوايا دائرية كبيرة. هذا أقرب اتجاه للصورة التي أرسلتها.",
+    sw: [["#E9EEFB", "Surface"], ["#2D5BFF", "Primary"], ["#1E3FD8", "Deep"], ["#0E1530", "Ink"]],
+    notes: ["جميل جداً في شاشة الدخول وفي الشاشات الهادئة.", "ضعفه: الظلال المزدوجة تجعل الحقول والبطاقات أقل وضوحاً، خصوصاً لضعاف النظر وفي الشمس، والتباين بين البطاقة والخلفية منخفض.", "يصعب تطبيقه على الوضع الليلي وعلى الشاشات الكثيفة مثل خريطة الخطة والمنشورات."] },
+  { k: "B", name: "ب. بسيط مع اللون السماوي", tag: "", logo: ["#52D6FC", "#0E7490"],
+    why: "خلفية بيضاء وحدود رفيعة بسمك 1px، بدون ظلال، ولون سماوي واحد #52D6FC للإجراء الرئيسي. هذا ما يطلبه وصف صفحة الهبوط.",
+    sw: [["#FFFFFF", "Surface"], ["#52D6FC", "Accent"], ["#0E7490", "Link"], ["#0B1224", "Ink"]],
+    notes: ["واضح جداً وسريع ويناسب الشاشات الكثيفة.", "ضعفه: السماوي فاتح، فلا يصلح لنص أبيض ولا لنص على خلفية بيضاء (التباين نحو 1.7:1 فقط، والمطلوب 4.5:1). لذلك الزر بنص داكن، والروابط بلون أغمق.", "أقل دفئاً وتميزاً، وبعيد عن الصورة التي أعجبتك."] },
+  { k: "C", name: "ج. المزج بينهما", tag: "موصى به", logo: ["#52D6FC", "#2547E0"],
+    why: "يأخذ من صورتك الخلفية الزرقاء الفاتحة والأزرق الملكي والزوايا الناعمة، ويأخذ من الوصف الوضوح: حدود رفيعة وظل خفيف واحد بدل الظلال المزدوجة. ويُستخدم السماوي للمسات المميزة فقط، مثل حلقة التقدم والشارات.",
+    sw: [["#EEF2FC", "Surface"], ["#2F5BF5", "Primary"], ["#52D6FC", "Highlight"], ["#0E1530", "Ink"]],
+    notes: ["يحافظ على إحساس صورتك، ويبقى مقروءاً في الشاشات الكثيفة وفي الوضع الليلي.", "النص الأبيض على الأزرق #2F5BF5 تباينه 5.2:1، وهذا يتجاوز معيار WCAG AA.", "أسهل اتجاه للتطبيق بشكل موحد على التطبيق الحقيقي وعلى النسخة التجريبية."] }
+];
+const ring = (pct, col) => { const r = 28, c = 2 * Math.PI * r; return `<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="${r}" fill="none" stroke="rgb(255 255 255/.25)" stroke-width="8"/><circle class="v" cx="35" cy="35" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}"/></svg>`; };
+const signin = (d) => `<div class="phone"><div class="scr ${d.k}">
+  ${d.k === "B" ? "" : '<span class="blob" style="width:150px;height:150px;top:-60px;right:-60px"></span><span class="blob" style="width:120px;height:120px;bottom:-50px;left:-40px"></span>'}
+  <span class="moon" aria-hidden="true">${I.moon}</span>
+  <div class="signin"><div class="tile">${LOGO(...d.logo)}</div>
+    <span class="u" style="font-size:13px;color:var(--mut)">UNYDE</span>
+    <h3>أهلاً بك من جديد</h3><p class="sub">سجّل دخولك للمتابعة</p>
+    <div class="fld">${I.user}<span>الرقم الجامعي أو البريد</span></div>
+    <div class="fld">${I.lock}<span>كلمة المرور</span>${I.eye}</div>
+    <div class="row2"><span class="chk"><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="${d.k === "B" ? "#0B1224" : "#fff"}" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></i>تذكرني</span><span class="lnk">نسيت كلمة المرور؟</span></div>
+    <button class="cta" type="button">تسجيل الدخول <b>←</b></button>
+    <div class="or">أو</div>
+    <button class="ghost" type="button">الدخول كطالب تجريبي</button>
+  </div></div></div>`;
+const home = (d) => `<div class="phone"><div class="scr ${d.k}"><div class="home">
+  <div class="hbar"><div><b style="font-size:15px">أهلاً، Demo Student</b><div style="color:var(--mut);font-size:11.5px">إدارة الفنادق · السنة الثالثة</div></div><span class="av">DS</span></div>
+  <div class="card hero"><div><small>التقدم في الخطة</small><b style="font-size:15px">39 من 66 ساعة</b><small style="margin-top:4px">متبقٍ 27 ساعة معتمدة</small></div><div class="ring">${ring(59, d.k === "A" ? "#fff" : d.k === "B" ? "#0E7490" : "#52D6FC")}<b>59%</b></div></div>
+  <div class="stats"><div class="card"><b>13</b><small><span class="dot" style="background:#159B70"></span>مكتملة</small></div><div class="card"><b>6</b><small><span class="dot" style="background:var(--pri)"></span>متاحة</small></div><div class="card"><b>3</b><small><span class="dot" style="background:#98A2B3"></span>مقفلة</small></div></div>
+  <b style="margin-top:2px">مواد مقترحة</b>
+  <div class="lst"><div class="card it"><i>H</i><div>إدارة الإيرادات الفندقية<small>HM302 · تفتح مادتين</small></div></div><div class="card it"><i>H</i><div>تسويق الضيافة<small>HM301 · تفتح مادة واحدة</small></div></div></div>
+  <b style="margin-top:2px">من مجتمع المادة</b>
+  <div class="card it"><i>؟</i><div>كيف أحسب RevPAR إذا تغيّر عدد الغرف؟<small>سؤال · 3 إجابات · إجابة من مدرّس موثّق</small></div></div>
+</div>
+<nav class="nav"><span class="on"><i>${I.home}</i>الرئيسية</span><span><i>${I.plan}</i>الخطة</span><span><i>${I.book}</i>المواد</span><span><i>${I.com}</i>المجتمع</span><span><i>${I.me}</i>حسابي</span></nav>
+</div></div>`;
+document.getElementById("dirs").innerHTML = dirs.map((d) => `<section class="dir" aria-labelledby="h-${d.k}">
+  <div class="dir-h"><h2 id="h-${d.k}">${d.name}</h2>${d.tag ? `<span class="tag rec">${d.tag}</span>` : ""}</div>
+  <p class="why">${d.why}</p>
+  <div class="pair">${signin(d)}${home(d)}<div class="notes"><div class="sw">${d.sw.map(([c, n]) => `<span><i style="background:${c}"></i>${n} ${c}</span>`).join("")}</div><ul>${d.notes.map((n) => `<li>${n}</li>`).join("")}</ul></div></div>
+</section>`).join("");
+}
+</script>
+</body>
+</html>
