@@ -1,4 +1,4 @@
-# UNYDE prototype (v5)
+# UNYDE prototype (v6)
 
 A clickable, front-end-only version of UNYDE, so you can see and try the product before the backend is connected. It is separate from the production app in `src/` and changes nothing there.
 
@@ -9,10 +9,11 @@ A clickable, front-end-only version of UNYDE, so you can see and try the product
 | `data.js` | **Demo academic data only**: university, faculty, two specializations, 31 courses with prerequisites, chapters, sample practice questions and notifications. |
 | `data-social.js` | **Fictional social content only**: demo people (students and professors), posts, communities, conversations, a demo timetable and anonymous topic counts. No real person, account or conversation. "Demo University B" stands in for any other university. |
 | `data-campus.js` | **Fictional campus content only**: study rooms, free times for partner matching, marketplace listings, events, a project board, faculty activity totals and one poll. Dates are relative to today. |
-| `i18n.js` … `i18n5.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
+| `i18n.js` … `i18n6.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
 | `app.js` | Screens, routing and all interactions. |
-| `styles.css`, `depth.css` | The palette of eight colours: `#02060A` `#0B1521` `#13263B` `#24428F` `#3A5C8C` `#63A7D4` `#E3F1F8` `#FFFFFF`. No other colour is used. `depth.css` holds the 3D layer and the v5 feature styles. Light and dark themes, print styles for the CV. |
+| `styles.css`, `depth.css` | The palette of eight colours: `#02060A` `#0B1521` `#13263B` `#24428F` `#3A5C8C` `#63A7D4` `#E3F1F8` `#FFFFFF`. No other colour is used. `depth.css` holds the 3D layer and the v5 feature styles; `flow.css` holds the v6 page flow and feature styles. Light and dark themes, print styles for the CV. |
 | `data-v5.js` | **Fictional** mentors (two older students, two graduates) and course tips. |
+| `data-v6.js` | General study terms for the word of the day, written for the demo. |
 | `manifest.json`, `sw.js`, `icon.svg` | Install-to-home-screen support and an offline copy of the demo's own files. |
 
 Routes:
@@ -24,6 +25,38 @@ Routes:
 - **Campus:** `#events`, `#market`.
 - **You:** `#profile`, `#u-<id>`, `#cv`, `#privacy`, `#prefs`.
 - **Roles:** `#prof` (professor view) and `#uni` (university dashboard), chosen in Settings.
+
+## New in v6: smoother page flow and more study tools
+
+**Page flow**
+- Only the page content moves between pages. The sidebar, top bar and bottom bar stay still, and the active menu item glides to its new place.
+- The direction follows the navigation: going deeper slides forward, going back slides back (mirrored in Arabic), and course tabs use a shorter, lighter slide.
+- The page you return to keeps its scroll position. The old 3D page entrance no longer plays on top of the transition, so nothing animates twice.
+- On a phone you can swipe between the bottom bar tabs. Posts keep their own swipe to save, and the screen edges keep swipe back.
+- Browsers without view transitions get a light fade-in. All motion stops when the device asks for reduced motion.
+
+**Practical**
+- A floating focus timer (Pomodoro) that keeps running on every page, with pause, plus 5 minutes, a small mode and a break. Press `f` to start or pause it.
+- What if?: on the graduation path, turn on summer semesters and see the estimated finish term change.
+- Cards from my notes: paste lines such as `term - meaning` and they become review cards. Simple line splitting, no AI.
+- My week: the sample timetable plus classes you type in from your registration slip. Reading a photo of a timetable is not in the demo.
+- Smart reminders: bigger tasks say to start earlier (exams 5 days before, quizzes and projects 3, assignments 2).
+- Before the lecture: within an hour of a class, home shows the last chapter, the summary and a 3-minute warm-up.
+
+**Creative**
+- Semester journey: the 16 weeks as a tilted 3D map. A week lights up when you studied in it.
+- A letter to future you, sealed until the end of the semester (you can open it early).
+- A group challenge on the study rooms page: one total for the group, no ranking and no names.
+- A silent study hall: join and the focus timer starts. The count of others is sample data and says so.
+- Word of the day from your field, with three choices.
+
+**Look and design**
+- Colours follow the time of day (dawn, day, dusk, night), using the same eight colours.
+- A colour for each major, used on page titles and the active menu item.
+- A small 3D cube character in empty states, a turning 3D cube on each course page, and a splash logo that builds itself in layers.
+- Avatar frames unlocked by study badges only. They can't be bought.
+- Home widgets can be dragged into a new order in the layout sheet and set to small, medium or large.
+- New settings card, "Motion and feel", for the time-of-day colours, the major colour, swipe and soft sounds.
 
 ## New in v5: one blue palette, 3D motion and everyday helpers
 
@@ -157,6 +190,9 @@ A university colour theme is not included: it would need the university's writte
     This applies to posts, comments, messages, room chat, listings and polls.
 
 ## What is real and what is simulated
+
+v6 notes: the silent study count and the group challenge total (apart from your own part) are sample numbers. Semester dates, the journey weeks and "last chapter" are demo estimates. The letter, timer, frames and word results are saved only on this device.
+
 
 - **Works in the browser on demo data:** everything listed above and everything from v2:
   - sign-in validation;

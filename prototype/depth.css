@@ -49,10 +49,6 @@ html[dir=rtl] .nav[aria-current=page]{background:linear-gradient(270deg,rgb(99 1
 /* ── 3D page, modal and toast transitions ──────────────────────────────── */
 @keyframes pageIn{from{opacity:0;transform:perspective(1400px) rotateX(7deg) translateY(22px) translateZ(-60px)}}
 .page.enter{transform-origin:50% 0;animation:pageIn .5s var(--ease)}
-::view-transition-old(root){animation:vt-out .42s var(--ease) both}
-::view-transition-new(root){animation:vt-in .48s var(--ease) both}
-@keyframes vt-out{to{opacity:0;transform:perspective(1600px) rotateY(var(--vty,9deg)) translateZ(-180px)}}
-@keyframes vt-in{from{opacity:0;transform:perspective(1600px) rotateY(var(--vtn,-9deg)) translateZ(-180px)}}
 html[dir=rtl]{--vty:-9deg;--vtn:9deg}
 ::view-transition-group(course-hero){animation-duration:.55s}
 .modal.in .sheet{animation:sheet3d .45s var(--spring);transform-origin:50% 100%}

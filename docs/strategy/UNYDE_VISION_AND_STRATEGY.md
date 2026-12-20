@@ -185,3 +185,21 @@ v5 also adds every earlier suggestion that needs no outside approval:
 - a trust centre.
 
 Still waiting for approval or partners: a link to the university's systems, verified achievements, an employer internship board, a native app widget and any paid plan.
+
+## 12. Prototype v6: smoother flow and study habits
+
+v6 makes moving around the app feel calm: only the content moves, the menu stays still, the direction matches where you are going, and back returns you to where you were.
+
+It also adds tools that support a study habit without social pressure:
+- a focus timer that follows you between pages;
+- smart reminders sized to each task;
+- a warm-up before each lecture;
+- a what-if view for summer semesters;
+- cards made from your own notes;
+- a semester journey map;
+- a sealed letter to your future self;
+- a group challenge with no ranking.
+
+Everything stays in the eight-colour palette. Anything that would need real data from others (live counts, group totals) is labelled as sample data in the demo.
+
+Still waiting for approval: phone push notifications, calendar sync with outside accounts, direct sharing to social networks and any paid notes marketplace.

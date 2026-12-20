@@ -1,5 +1,5 @@
 /*
- * UNYDE interactive prototype v5. Plain script, no build step.
+ * UNYDE interactive prototype v6. Plain script, no build step.
  * Reads demo data from window.UNYDE_DATA and text from window.UNYDE_I18N.
  * All state stays in this browser (localStorage); nothing is sent anywhere.
  */
@@ -24,14 +24,15 @@ function fresh(lang) {
     rooms: [], roomMsgs: {}, partner: { on: false, course: "", slots: [] }, listings: [], sold: {}, removedL: [],
     going: {}, remind: {}, localNotifs: [], projects: [], projTasks: {}, faq: [], votes: {}, reported: [],
     // v4 design
-    v: 5, accent: "blue", season: "none", digits: "latn", contrast: false, spacing: false, sound: false, haptics: true, act: {}, cover: 0, react: {},
-    home: { order: ["continue", "today", "stories", "tools", "progress", "week", "day", "comms"], hide: [] },
+    v: 6, accent: "blue", season: "none", digits: "latn", contrast: false, spacing: false, sound: false, haptics: true, act: {}, cover: 0, react: {},
+    home: { order: ["continue", "today", "stories", "tools", "lecture", "progress", "week", "word", "day", "comms"], hide: [], size: {} },
     // v5
     last: null, voice: false, digest: false, quiet: { on: false, from: "22:00", to: "07:00" }, offline: [], readable: false, icon: "grad",
-    cnt: {}, todayPlan: null, goal: 5, goalMet: {}, examDismiss: {}, helped: {}, tips: [], mentor: { want: false, give: false }, mreq: {}, badges: {}
+    cnt: {}, todayPlan: null, goal: 5, goalMet: {}, examDismiss: {}, helped: {}, tips: [], mentor: { want: false, give: false }, mreq: {}, badges: {},
+    pomo: null, pomoMin: false, myCards: [], mySched: [], kday: {}, word: null, letter: null, frame: "none", tod: true, specTint: true, swipe: true
   };
 }
-function mergeHome(h, def) { if (!h?.order) return def; const order = [...def.order.filter((k) => !h.order.includes(k) && ["continue", "today"].includes(k)), ...h.order.filter((k) => def.order.includes(k))]; for (const k of def.order) if (!order.includes(k)) order.push(k); return { order, hide: (h.hide || []).filter((k) => def.order.includes(k)) }; }
+function mergeHome(h, def) { if (!h?.order) return def; const order = [...def.order.filter((k) => !h.order.includes(k) && ["continue", "today"].includes(k)), ...h.order.filter((k) => def.order.includes(k))]; for (const k of def.order) if (!order.includes(k)) order.push(k); return { order, hide: (h.hide || []).filter((k) => def.order.includes(k)), size: { ...(h.size || {}) } }; }
 let S = fresh();
 const load = (s) => { const f = fresh(); return { ...f, ...s, privacy: { ...f.privacy, ...(s.privacy || {}) }, notif: { ...f.notif, ...(s.notif || {}) }, partner: { ...f.partner, ...(s.partner || {}) }, home: mergeHome(s.home, f.home), quiet: { ...f.quiet, ...(s.quiet || {}) }, mentor: { ...f.mentor, ...(s.mentor || {}) }, cnt: { ...(s.cnt || {}) }, ...(s.v >= 5 ? {} : { v: 5, accent: "blue", theme: "dark" }) }; };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done) S = load(s); } catch {}
@@ -121,7 +122,7 @@ function person(id) {
   return { id, ...D.people[id] };
 }
 const pname = (id) => L(person(id).name);
-const av = (id, cls = "") => { const p = person(id), n = hashN(id + "av"); return `<span class="av ${cls}" style="--h:${(p.hue + (n % 70)) % 360};--x:${20 + (n % 60)}%;--y:${15 + ((n >> 3) % 60)}%;--r:${n % 360}deg;${avCols(id)}" aria-hidden="true">${esc(initials(pname(id)))}</span>`; };
+const av = (id, cls = "") => { const p = person(id), n = hashN(id + "av"); return `<span class="av ${cls}${id === myId() && S.frame && S.frame !== "none" && frameOn(S.frame) ? " fr-" + S.frame : ""}" style="--h:${(p.hue + (n % 70)) % 360};--x:${20 + (n % 60)}%;--y:${15 + ((n >> 3) % 60)}%;--r:${n % 360}deg;${avCols(id)}" aria-hidden="true">${esc(initials(pname(id)))}</span>`; };
 function roleBadge(id) {
   const p = person(id);
   let b = p.role === "prof" ? `<span class="badge b-prof">${ic("graduation-cap")}${t("role.prof")}</span>` : "";
@@ -261,7 +262,7 @@ function parse() {
   if ((m = h.match(/^r-([a-z0-9]+)$/)) && roomsAll().some((r) => r.id === m[1])) return { v: "room", id: m[1] };
   if (S.role === "uni" && !["community", "search", "privacy", "prefs", "comm", "trust"].includes(h)) return { v: "uni" };
   if (["home", "plan", "courses", "search", "profile", "prefs", "community", "messages", "privacy", "more", "events", "market", "cv", "trust"].includes(h)) return { v: h };
-  if (S.role === "student" && ["path", "cards", "rooms", "partners", "projects", "recap", "badges", "skills", "mentors", "offline"].includes(h)) return { v: h };
+  if (S.role === "student" && ["path", "cards", "rooms", "partners", "projects", "recap", "badges", "skills", "mentors", "offline", "timetable", "journey"].includes(h)) return { v: h };
   return { v: homeRoute() };
 }
 const homeRoute = () => (S.role === "prof" ? "prof" : S.role === "uni" ? "uni" : "home");
@@ -308,7 +309,7 @@ function navGroups() {
   const g = (k, items) => ({ k, items });
   if (S.role === "uni") return [g("main", [["uni", "landmark"], ["community", "users-round"], ["search", "search"]]), g("me", me)];
   if (S.role === "prof") return [g("main", [["prof", "presentation"], ...social, ["search", "search"]]), g("campus", campus), g("me", [["profile", "user-round"], ...me])].filter((x) => x.items.length);
-  return [g("main", [["home", "house"], ...social]), g("study", [["courses", "book-open"], ["plan", "git-fork"], ["path", "route"], ["cards", "layers"], ["rooms", "timer"], ["partners", "users-round"], ["projects", "kanban-square"]]), g("growth", [["skills", "compass"], ["badges", "award"], ["mentors", "hand-helping"]]), g("campus", campus), g("me", [["profile", "user-round"], ["cv", "file-user"], ...me])].filter((x) => x.items.length);
+  return [g("main", [["home", "house"], ...social]), g("study", [["courses", "book-open"], ["plan", "git-fork"], ["timetable", "calendar-range"], ["path", "route"], ["cards", "layers"], ["rooms", "timer"], ["partners", "users-round"], ["projects", "kanban-square"]]), g("growth", [["journey", "map"], ["skills", "compass"], ["badges", "award"], ["mentors", "hand-helping"]]), g("campus", campus), g("me", [["profile", "user-round"], ["cv", "file-user"], ...me])].filter((x) => x.items.length);
 }
 const navItems = () => navGroups().flatMap((x) => x.items);
 const navKey = (k) => (k === "prefs" ? "settings" : k);
@@ -316,7 +317,7 @@ const unreadMsgs = () => convos().filter((c) => c.kind !== "request" && !S.convR
 function shell(r) {
   const cur = r.v === "course" ? "courses" : r.v === "comm" ? "community" : r.v === "user" ? "community" : r.v === "room" ? "rooms" : r.v;
   const unread = S.focus ? 0 : allNotifs().filter((n) => !S.read.includes(n.id)).length, um = S.focus ? 0 : unreadMsgs();
-  const pop = (k) => (cur === k && LASTV !== location.hash ? " navpop" : "");
+  const pop = (k) => (cur === k && LASTV !== location.hash && !VTING ? " navpop" : "");
   const link = ([k, i]) => `<a class="nav${pop(k)}" href="#${k}" ${cur === k ? 'aria-current="page"' : ""}>${ic(i)}<span>${t("nav." + navKey(k))}</span>${k === "messages" && um ? `<b class="cnt">${um}</b>` : ""}${k === "cards" && cardQueue("all").queue.length ? `<b class="cnt soft">${cardQueue("all").queue.length}</b>` : ""}</a>`;
   const side = navGroups().map((g) => `<p class="navg">${t("navg." + g.k)}</p>${g.items.map(link).join("")}`).join("");
   const moreOn = !["courses", "messages", "home", "prof", "community", "uni"].includes(cur);
@@ -343,7 +344,7 @@ function shell(r) {
         <a class="top-av" href="#profile" aria-label="${esc(t("nav.profile"))}">${av(myId())}</a></header>
       ${navigator.onLine === false ? `<p class="offline" role="status">${ic("wifi-off")}${t("pwa.offline")}</p>` : ""}
       ${S.focus ? `<p class="focusbar" role="status">${ic("focus")}<span><b>${t("focus.on")}</b> · ${t("focus.onB")}</span><button class="btn sm" data-act="focus">${t("focus.off")}</button></p>` : ""}
-      <main class="page ${LASTV !== location.hash ? "enter" : ""}" id="main">${view(r)}</main>
+      <main class="page ${LASTV !== location.hash && !VTING ? "enter" : ""}" id="main">${view(r)}</main>
     </div>
     <nav class="bottom" aria-label="UNYDE">${bottom}</nav>
     ${DRAWER ? drawer(DRAWER) : ""}${MODAL ? modal() : ""}
@@ -388,6 +389,8 @@ function view(r) {
     case "skills": return skillsView();
     case "mentors": return mentorsView();
     case "offline": return offlineView();
+    case "timetable": return timetableView();
+    case "journey": return journeyView();
     default: return homeView();
   }
 }
@@ -402,7 +405,7 @@ function storyStrip() {
 function dayCard(compact) {
   const cs = current(), now = new Date(), wd = now.getDay();
   const day = wd <= 4 ? wd : 0, weekend = wd > 4;
-  const items = D.schedule.filter((s) => cs.includes(s.code) && s.days.includes(day)).sort((a, b) => a.at.localeCompare(b.at));
+  const items = sched().filter((s) => (cs.includes(s.code) || s.mine) && s.days.includes(day)).sort((a, b) => a.at.localeCompare(b.at));
   const mins = now.getHours() * 60 + now.getMinutes(), toM = (x) => +x.slice(0, 2) * 60 + +x.slice(3);
   const dl = D.deadlines.filter((d) => cs.includes(d.code)).sort((a, b) => a.inDays - b.inDays).slice(0, 3);
   if (compact) return `<section class="card day compact"><div class="card-h"><h2>${t("day.title")}</h2><span class="muted small">${weekend ? t("day.next") : t("day.today")}</span></div>
@@ -410,7 +413,7 @@ function dayCard(compact) {
   return `<section class="card day"><div class="card-h"><h2>${t("day.title")}</h2><span class="badge b-plain">${t("day.sample")}</span></div>
     <p class="muted small" style="margin-bottom:10px">${weekend ? t("day.weekend") : t("day.today")}</p>
     ${items.length ? `<ol class="tl">${items.map((s) => { const live = !weekend && mins >= toM(s.at) && mins < toM(s.end); return `<li class="${live ? "live" : ""}"><span class="tl-t ltr">${s.at}</span><a href="#course-${lc(s.code)}" class="tl-c"><b>${esc(cname(s.code))}</b><small>${t("day.room", { r: s.room })} · <span class="ltr">${s.at}–${s.end}</span></small></a>${live ? `<span class="tag live">${t("day.now")}</span>` : ""}</li>`; }).join("")}</ol>` : `<p class="muted">${t("day.none")}</p>`}
-    ${dl.length ? `<h3 class="sub-h">${t("day.deadlines")}</h3><div class="dl-list">${dl.map((d) => `<a href="#course-${lc(d.code)}" class="dl-it"><span class="dl-d"><b>${d.inDays}</b><small>${t("ago.d", { n: "" }).trim()}</small></span><span><b>${esc(L(d))}</b><small>${esc(cname(d.code))}</small></span></a>`).join("")}</div>` : ""}
+    ${dl.length ? `<h3 class="sub-h">${t("day.deadlines")}</h3><div class="dl-list">${dl.map((d) => `<a href="#course-${lc(d.code)}" class="dl-it"><span class="dl-d"><b>${d.inDays}</b><small>${t("ago.d", { n: "" }).trim()}</small></span><span><b>${esc(L(d))}</b><small>${esc(cname(d.code))} · <b class="startby">${startBy(d)}</b></small></span></a>`).join("")}</div>` : ""}
   </section>`;
 }
 function progressCard() {
@@ -429,10 +432,10 @@ function homeView() {
   const chips = [["all", "feed.all"], ["question", "feed.questions"], ["achievement", "feed.achievements"], ["photo", "feed.photos"], ["poll", "post.type.poll"], ["mycourses", "feed.mycourses"], ["saved", "feed.saved"]]
     .map(([k, l]) => `<button class="chip" data-act="feedf" data-arg="${k}" aria-pressed="${FEEDF === k}">${t(l)}</button>`).join("");
   const sk = streak(), due = cardQueue("all").queue.length;
-  const tools = `<div class="home-chips"><a class="hchip streak" href="#cards" title="${esc(t("home.streakB"))}">${ic("flame")}<span>${sk ? t("home.streak", { n: sk }) : t("home.streak0")}</span></a>${due ? `<a class="hchip" href="#cards">${ic("layers")}<span>${t("home.due", { n: due })}</span></a>` : ""}<a class="hchip" href="#path">${ic("route")}<span>${t("nav.path")}</span></a><a class="hchip" href="#rooms">${ic("timer")}<span>${t("nav.rooms")}</span></a></div>`;
-  const W = { continue: continueCard, today: () => (S.focus ? "" : todayCard()), stories: storyStrip, tools: () => tools, progress: progressCard, week: weekCard, day: () => `<div class="home-aside-d">${dayCard()}</div>`, comms: () => (S.focus ? "" : suggestComms()) };
-  const topW = S.home.order.filter((k) => ["continue", "today", "stories", "tools"].includes(k) && shown(k)).map((k) => W[k]()).join("");
-  const asideW = S.home.order.filter((k) => !["continue", "today", "stories", "tools"].includes(k) && shown(k)).map((k) => W[k]()).join("");
+  const tools = `<div class="home-chips"><button class="hchip" data-act="pomostart" data-arg="25">${ic("timer-reset")}<span>${t("pomo.chip")}</span></button><a class="hchip streak" href="#cards" title="${esc(t("home.streakB"))}">${ic("flame")}<span>${sk ? t("home.streak", { n: sk }) : t("home.streak0")}</span></a>${due ? `<a class="hchip" href="#cards">${ic("layers")}<span>${t("home.due", { n: due })}</span></a>` : ""}<a class="hchip" href="#path">${ic("route")}<span>${t("nav.path")}</span></a><a class="hchip" href="#rooms">${ic("timer")}<span>${t("nav.rooms")}</span></a></div>`;
+  const W = { lecture: () => (S.focus ? "" : lectureWidget()), word: () => (S.focus ? "" : wordCard()), continue: continueCard, today: () => (S.focus ? "" : todayCard()), stories: storyStrip, tools: () => tools, progress: progressCard, week: weekCard, day: () => `<div class="home-aside-d">${dayCard()}</div>`, comms: () => (S.focus ? "" : suggestComms()) };
+  const topW = S.home.order.filter((k) => ["continue", "today", "stories", "tools", "lecture"].includes(k) && shown(k)).map((k) => hw(k, W[k]())).join("");
+  const asideW = S.home.order.filter((k) => !["continue", "today", "stories", "tools", "lecture"].includes(k) && shown(k)).map((k) => hw(k, W[k]())).join("");
   if (S.focus) return `<div class="home"><div class="home-main">
       ${helloBand(t("focus.onB"))}
       ${examSoon()}${topW}${shown("day") || shown("week") ? `<div class="home-aside-m">${shown("day") ? dayCard(true) : ""}${shown("week") ? weekCard() : ""}</div>` : ""}
@@ -565,6 +568,7 @@ function profileView(id) {
       <label for="pf-spec">${t("profile.spec")}<select class="input" id="pf-spec" name="spec">${Object.keys(D.specs).map((k) => `<option value="${k}" ${k === S.spec ? "selected" : ""}>${esc(specName(k))}</option>`).join("")}</select></label>
       <label for="pf-year">${t("profile.level")}<select class="input" id="pf-year" name="year">${[1, 2, 3, 4].map((y) => `<option value="${y}" ${y === S.year ? "selected" : ""}>${t("yearOrdinal")[y - 1]}</option>`).join("")}</select></label>
       <fieldset class="full covers"><legend>${t("me.cover")}</legend>${[0, 1, 2, 3, 4, 5].map((n) => `<label class="cvp cv-${n}" for="cvr-${n}"><input type="radio" id="cvr-${n}" name="cover" value="${n}" ${S.cover === n ? "checked" : ""}><span class="sr">${t("me.cover")} ${n + 1}</span></label>`).join("")}</fieldset>
+      ${framesField()}
       <label for="pf-bio" class="full">${t("me.bio")}<textarea class="input" id="pf-bio" name="bio" rows="3" maxlength="280">${esc(S.bio)}</textarea></label>
     </div><p class="note" style="margin:12px 0">${ic("info")}${t("profile.specChange")}</p>
     <div class="row-btns"><button class="btn primary" type="submit">${t("profile.save")}</button><button class="btn" type="button" data-act="editoff">${t("profile.cancel")}</button></div></form>` : "";
@@ -753,7 +757,7 @@ function courseView(c, tab) {
         <h3 style="margin-bottom:10px">${t("course.chapters")}</h3>${chaptersList(c)}</section>
       <section class="card" style="display:flex;flex-direction:column;gap:18px">${prereqBlock(c, ds)}${toggleBlock(c, ds)}</section></div>${tipsBlock(c)}`;
   return `<a class="crumb" href="#courses">${ic(ar() ? "arrow-right" : "arrow-left")}${t("nav.courses")}</a>
-    <div class="chead" style="--cc:${courseCol(c)}">${courseArt(c)}<div class="chead-ic" style="--ch:${courseHue(c)};--cc:${courseCol(c)};view-transition-name:course-hero">${ic(courseIcon(c))}</div><div class="grow"><div class="m" style="margin:0 0 6px"><span class="badge b-plain ltr">${c}</span>${badge(x)}<span class="muted small">${t("credits", { n: C[c].cr })}</span>${trust("demo")}</div><h1>${esc(cname(c))}</h1></div></div>
+    <div class="chead" style="--cc:${courseCol(c)}">${courseArt(c)}${shape3d(c)}<div class="chead-ic" style="--ch:${courseHue(c)};--cc:${courseCol(c)};view-transition-name:course-hero">${ic(courseIcon(c))}</div><div class="grow"><div class="m" style="margin:0 0 6px"><span class="badge b-plain ltr">${c}</span>${badge(x)}<span class="muted small">${t("credits", { n: C[c].cr })}</span>${trust("demo")}</div><h1>${esc(cname(c))}</h1></div></div>
     <nav class="tabs" aria-label="${esc(cname(c))}">${tabs}</nav>${body}`;
 }
 
@@ -1058,6 +1062,7 @@ function prefsView() {
         <h2 style="margin-top:24px">${t("gest.title")}</h2><p class="muted small" style="margin-top:8px">${t("gest.b")}</p>
         <h2 style="margin-top:24px">${t("focus.toggle")}</h2><div class="switch"><label for="st-focus">${t("focus.onB")}</label><input class="tog" type="checkbox" id="st-focus" data-set="focus" ${S.focus ? "checked" : ""}></div></section>
       ${easeCard()}
+      ${flowCard()}
       <section class="card"><h2>${t("set.about")}</h2><p class="muted" style="margin-top:8px">${t("set.aboutB")}</p><p class="muted" style="margin-top:8px">${t("feed.demoNote")}</p></section>
       <section class="card"><h2>${t("set.reset")}</h2><p class="muted" style="margin:8px 0 14px">${t("set.resetB")}</p><button class="btn" data-act="reset">${ic("rotate-ccw")}${t("set.reset")}</button></section>
     </div>`;
@@ -1073,7 +1078,7 @@ const courseHue = (c) => CHUES[hashN(c) % CHUES.length];
 
 /* line illustrations in the brand colours */
 function illo(kind) {
-  const base = `class="illo" viewBox="0 0 200 130" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const base = `class="illo" data-k="${kind}" viewBox="0 0 200 130" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   const glow = `<circle cx="100" cy="68" r="52" fill="var(--accentSoft)" stroke="none"/>`;
   const spark = (x, y) => `<path d="M${x} ${y - 7}v14M${x - 7} ${y}h14" stroke="var(--cyan)" stroke-width="3"/>`;
   const art = {
@@ -1094,7 +1099,7 @@ function sound(kind) {
   if (!S.sound) return;
   try {
     AC ??= new (window.AudioContext || window.webkitAudioContext)();
-    const notes = kind === "win" ? [523, 659, 784] : kind === "bell" ? [880, 660] : [660];
+    const notes = kind === "win" ? [523, 659, 784] : kind === "bell" ? [880, 660] : kind === "tick" ? [988, 1319] : [660];
     notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + i * 0.12;
       o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
       o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + 0.4); });
@@ -1169,13 +1174,14 @@ async function shareAch(a) {
 }
 
 /* home layout settings */
-const HOMEW = ["continue", "today", "stories", "tools", "progress", "week", "day", "comms"];
+const HOMEW = ["continue", "today", "stories", "tools", "lecture", "progress", "week", "word", "day", "comms"];
 function homeCfgModal() {
-  const order = S.home.order, row = (k, i) => `<div class="hcfg"><span class="grow">${ic({ continue: "history", today: "list-checks", stories: "circle-dot", tools: "sparkle", progress: "pie-chart", week: "bar-chart-3", day: "calendar-clock", comms: "users-round" }[k])}${t("homecfg.w." + k)}</span>
+  const order = S.home.order, row = (k, i) => `<div class="hcfg" draggable="true" data-hk="${k}"><span class="hgrip" aria-hidden="true">${ic("grip-vertical")}</span><span class="grow">${ic({ lecture: "presentation", word: "book-a", continue: "history", today: "list-checks", stories: "circle-dot", tools: "sparkle", progress: "pie-chart", week: "bar-chart-3", day: "calendar-clock", comms: "users-round" }[k])}${t("homecfg.w." + k)}</span>
       <button class="btn icon sm ghost" data-act="hmove" data-arg="${k}|-1" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("homecfg.up"))}">${ic("arrow-up")}</button><button class="btn icon sm ghost" data-act="hmove" data-arg="${k}|1" ${i === order.length - 1 ? "disabled" : ""} aria-label="${esc(t("homecfg.down"))}">${ic("arrow-down")}</button>
+      <span class="hsz" role="group" aria-label="${esc(t("homecfg.size"))}">${["s", "m", "l"].map((z) => `<button class="chip xs" data-act="hsize" data-arg="${k}|${z}" aria-pressed="${(S.home.size?.[k] || "m") === z}" aria-label="${esc(t("homecfg.sz." + z))}">${z.toUpperCase()}</button>`).join("")}</span>
       <input class="tog" type="checkbox" data-hshow="${k}" ${S.home.hide.includes(k) ? "" : "checked"} aria-label="${esc(t("homecfg.show", { w: t("homecfg.w." + k) }))}"></div>`;
   return `<div class="modal" data-act="closemodal"><div class="sheet md" role="dialog" aria-modal="true" aria-labelledby="hc-t" data-stop="1"><div class="sheet-h"><div class="grow"><b id="hc-t">${t("homecfg.title")}</b><small>${t("homecfg.sub")}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
-    <div class="sheet-b plain">${order.map(row).join("")}</div><div class="sheet-f end"><button class="btn" data-act="hreset">${t("homecfg.reset")}</button><button class="btn primary" data-act="closemodal">${t("homecfg.done")}</button></div></div></div>`;
+    <div class="sheet-b plain"><p class="muted small" style="margin-bottom:8px">${t("homecfg.drag")}</p>${order.map(row).join("")}</div><div class="sheet-f end"><button class="btn" data-act="hreset">${t("homecfg.reset")}</button><button class="btn primary" data-act="closemodal">${t("homecfg.done")}</button></div></div></div>`;
 }
 const shown = (k) => !S.home.hide.includes(k);
 
@@ -1192,7 +1198,7 @@ function splash() {
   let seen = false; try { seen = !!sessionStorage.getItem("unyde-splash"); sessionStorage.setItem("unyde-splash", "1"); } catch {}
   if (seen || reduced()) return;
   const el = document.createElement("div"); el.className = "splash"; el.setAttribute("aria-hidden", "true");
-  el.innerHTML = `${orb()}<div class="sp-in"><span class="sp-logo">${LOGO_()}</span><b>${"UNYDE".split("").map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("")}</b><svg viewBox="0 0 240 30" class="sp-path"><path d="M4 22C60 22 70 6 120 6s70 16 116 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>`;
+  el.innerHTML = `${orb()}<div class="sp-in"><span class="sp-logo build">${[0, 1, 2, 3, 4].map((i) => `<span class="lay" style="--l:${i}">${LOGO_()}</span>`).join("")}</span><b>${"UNYDE".split("").map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("")}</b><svg viewBox="0 0 240 30" class="sp-path"><path d="M4 22C60 22 70 6 120 6s70 16 116 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>`;
   document.body.appendChild(el); setTimeout(() => el.classList.add("out"), 950); setTimeout(() => el.remove(), 1500);
 }
 
@@ -1200,7 +1206,7 @@ function act3(a, arg, c, x) {
   switch (a) {
     case "homecfg": MODAL = { kind: "homecfg" }; render(); return true;
     case "hmove": { const o = S.home.order, i = o.indexOf(c), j = i + +x; if (j >= 0 && j < o.length) [o[i], o[j]] = [o[j], o[i]]; save(); render(); return true; }
-    case "hreset": S.home = { order: [...HOMEW], hide: [] }; save(); render(); return true;
+    case "hreset": S.home = { order: [...HOMEW], hide: [], size: {} }; save(); render(); return true;
     case "shareach": { const a2 = c === "p" ? postById(x)?.ach : S.ach[+x]; if (a2) shareAch(a2); return true; }
     case "rxpick": RXP = RXP === arg ? null : arg; render(); return true;
     case "rx": if (S.react[c] === x) delete S.react[c]; else { S.react[c] = x; haptic(); } RXP = null; save(); render(); return true;
@@ -1234,7 +1240,7 @@ document.addEventListener("pointerleave", () => { if (TEL) { TEL.classList.remov
 /* activity: every real action is counted by kind, for the week chart, badges and the recap */
 function markDay(kind) {
   const k = dayKey(); S.act[k] = (S.act[k] || 0) + 1; if (!S.days.includes(k)) S.days.push(k);
-  if (kind) S.cnt[kind] = (S.cnt[kind] || 0) + 1;
+  if (kind) { S.cnt[kind] = (S.cnt[kind] || 0) + 1; const kd = (S.kday ??= {}); (kd[k] ??= {})[kind] = (kd[k][kind] || 0) + 1; for (const d of Object.keys(kd)) if (Date.now() - new Date(d).getTime() > 60 * 864e5) delete kd[d]; }
   save(); setTimeout(newBadges, 0);
 }
 
@@ -1372,7 +1378,7 @@ const FONT_RUQAA = "https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700
 
 /* keyboard shortcuts */
 let GPEND = 0;
-const KEYS = [["?", "keys.help"], ["/", "keys.search"], ["n", "keys.new"], ["g h", "keys.home"], ["g c", "keys.courses"], ["g p", "keys.plan"], ["g m", "keys.msgs"], ["g t", "keys.today"], ["Ctrl K", "keys.cmd"], ["Esc", "keys.close"]];
+const KEYS = [["?", "keys.help"], ["/", "keys.search"], ["n", "keys.new"], ["g h", "keys.home"], ["g c", "keys.courses"], ["g p", "keys.plan"], ["g m", "keys.msgs"], ["g t", "keys.today"], ["f", "keys.timer"], ["Ctrl K", "keys.cmd"], ["Esc", "keys.close"]];
 const keysModal = () => dialog("ky", t("keys.title"), `<dl class="keys">${KEYS.map(([k, l]) => `<div><dt>${k.split(" ").map((x) => `<kbd>${x}</kbd>`).join(" ")}</dt><dd>${t(l)}</dd></div>`).join("")}</dl>`, `<button class="btn primary" data-act="closemodal">${t("course.close")}</button>`);
 document.addEventListener("keydown", (e) => {
   if (!S.entered || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable]") || (MODAL && MODAL.kind !== "keys")) return;
@@ -1381,6 +1387,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "g") { GPEND = Date.now(); return; }
   if (e.key === "?") { e.preventDefault(); MODAL = MODAL?.kind === "keys" ? null : { kind: "keys" }; render(); return; }
   if (k === "/") { e.preventDefault(); go("search"); setTimeout(() => document.getElementById("q")?.focus(), 60); return; }
+  if (k === "f" && S.role === "student") { e.preventDefault(); if (S.pomo && S.pomo.mode !== "done") pomoAct(S.pomo.paused != null ? "resume" : "pause"); else pomoStart(25); return; }
   if (k === "n" && S.role !== "uni") { e.preventDefault(); openCompose(S.role === "prof" ? "announcement" : "post", "", ""); }
 });
 
@@ -1586,7 +1593,7 @@ function checkGoal() {
 }
 function change5(el) {
   if (el.dataset.today) {
-    const id = el.dataset.today, p = todayPlan(); p.done = el.checked ? [...new Set([...p.done, id])] : p.done.filter((q) => q !== id); save(); render();
+    const id = el.dataset.today, p = todayPlan(); p.done = el.checked ? [...new Set([...p.done, id])] : p.done.filter((q) => q !== id); save(); render(); if (el.checked) sound("tick");
     if (el.checked && p.done.length === p.ids.length) { markDay("today"); celebrate(t("today.done")); }
     return true;
   }
@@ -1618,6 +1625,375 @@ function easeCard() {
     <h3 class="sub-h">${t("ease.icon")}</h3><div class="radios">${["grad", "mono", "light"].map((v) => radio("icon", v, t("ease.icons." + v), S.icon, 'data-set="icon"')).join("")}</div>
     <p class="note" style="margin-top:8px">${ic("info")}<span>${t("ease.iconNote")}</span></p>
     <div class="row-btns" style="margin-top:14px"><button class="btn" data-act="keys">${ic("keyboard")}${t("keys.title")}</button><a class="btn" href="#trust">${ic("badge-check")}${t("nav.trust")}</a></div></section>`;
+}
+
+/* ── v6: smoother page flow, study tools, creative and design additions ── */
+
+/* page flow: only the page content moves. The sidebar, top bar and bottom bar stay still,
+   and the active menu item glides to its new place. Direction follows the navigation. */
+let VTING = false;
+const SCROLL = {};
+let NAVSTACK = (() => { try { return JSON.parse(sessionStorage.getItem("unyde-stack")) || []; } catch { return []; } })();
+const CTABS = ["ai", "community", "materials", "practice", "exam", "about"];
+function navDir(from, to) {
+  from = (from || "").replace(/^#/, ""); to = (to || "").replace(/^#/, "");
+  const top = navItems().map(([k]) => k).concat(["more"]), cm = (h) => h.match(/^course-([a-z]+\d+)(?:-(\w+))?$/);
+  let out;
+  const a = cm(from), b = cm(to);
+  if (a && b && a[1] === b[1]) out = { t: "tab", d: Math.sign(CTABS.indexOf(b[2] || "ai") - CTABS.indexOf(a[2] || "ai")) || 1 };
+  else if (NAVSTACK.length > 1 && NAVSTACK[NAVSTACK.length - 2] === to) { NAVSTACK.pop(); out = { t: "back", d: -1 }; }
+  else if (top.includes(from) && top.includes(to)) { NAVSTACK = [to]; out = { t: "tab", d: Math.sign(top.indexOf(to) - top.indexOf(from)) || 1 }; }
+  else { NAVSTACK.push(to); NAVSTACK = NAVSTACK.slice(-30); out = { t: "fwd", d: 1 }; }
+  if (out.t === "tab" && a && b) { NAVSTACK[NAVSTACK.length - 1] = to; }
+  try { sessionStorage.setItem("unyde-stack", JSON.stringify(NAVSTACK)); } catch {}
+  return out;
+}
+function flowTo(fn, kind) {
+  if (!document.startViewTransition || reduced() || !S.entered) { fn(); return; }
+  const root = document.documentElement;
+  root.dataset.nav = kind?.t || "fwd"; root.style.setProperty("--nd", (kind?.d || 1) * (ar() ? -1 : 1));
+  VTING = true;
+  try {
+    const tr = document.startViewTransition(() => { fn(); });
+    tr.finished.finally(() => { VTING = false; delete root.dataset.nav; });
+  } catch { VTING = false; fn(); }
+}
+
+/* swipe between the bottom bar tabs on a phone */
+let SWP = null;
+const hScroll = (el) => { for (let n = el; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (/(auto|scroll)/.test(s.overflowX) && n.scrollWidth > n.clientWidth + 2) return true; } return false; };
+document.addEventListener("touchstart", (e) => {
+  SWP = null;
+  if (!S.entered || !S.swipe || MODAL || DRAWER || e.touches.length !== 1) return;
+  const x0 = e.touches[0].clientX;
+  // posts keep their own swipe to save, and the screen edges keep swipe back
+  if (e.target.closest("input, textarea, select, [data-noswipe], .pomo, .sheet, #vp, .post, [data-lp]") || hScroll(e.target) || x0 < 22 || x0 > innerWidth - 22) return;
+  SWP = { x: e.touches[0].clientX, y: e.touches[0].clientY, ts: Date.now() };
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (!SWP) return;
+  const p = e.changedTouches[0], dx = p.clientX - SWP.x, dy = p.clientY - SWP.y, dt = Date.now() - SWP.ts; SWP = null;
+  const bar = document.querySelector(".bottom");
+  if (Math.abs(dx) < 70 || Math.abs(dy) > 50 || dt > 650 || !bar || getComputedStyle(bar).display === "none") return;
+  const tabs = [...bar.querySelectorAll("a[href]")], i = tabs.findIndex((a) => a.hasAttribute("aria-current"));
+  if (i < 0) return;
+  const next = tabs[i + ((ar() ? dx > 0 : dx < 0) ? 1 : -1)];
+  if (next) { haptic(8); location.hash = next.getAttribute("href").slice(1); }
+}, { passive: true });
+
+/* time of day tint and a colour for each major */
+const tod = () => { const h = new Date().getHours(); return h >= 5 && h < 8 ? "dawn" : h >= 8 && h < 17 ? "day" : h >= 17 && h < 20 ? "dusk" : "night"; };
+
+/* a friendly 3D cube for empty states */
+const MOOD = { empty: "look", done: "happy", calm: "sleep", chat: "wave", path: "flag" };
+function mascot(kind) {
+  const m = MOOD[kind] || "look";
+  return `<div class="masc m-${m}" aria-hidden="true"><div class="m-cube"><i class="f fr"><span class="eyes"><b></b><b></b></span><span class="mouth"></span></i><i class="f bk"></i><i class="f tp"></i><i class="f bt"></i><i class="f lf"></i><i class="f rt"></i></div>${m === "sleep" ? '<span class="zz">z<span>z</span></span>' : ""}${m === "wave" ? '<span class="hand"></span>' : ""}${m === "flag" ? '<span class="flag"></span>' : ""}<span class="m-sh"></span></div>`;
+}
+function mascotize() { document.querySelectorAll(".card.empty > svg.illo[data-k]").forEach((s) => { s.outerHTML = mascot(s.dataset.k); }); }
+
+/* a slowly turning 3D cube on each course page */
+function shape3d(c) {
+  const [p, n] = [c.replace(/\d+/, ""), c.replace(/^[A-Z]+/, "")];
+  const faces = [p, n, "✦", p, n, "◆"];
+  return `<div class="shape3d" style="--cc:${courseCol(c)};--sp:${14 + (hashN(c) % 9)}s" aria-hidden="true"><div class="s3">${["fr", "bk", "tp", "bt", "lf", "rt"].map((f, i) => `<i class="f ${f}">${faces[i]}</i>`).join("")}</div></div>`;
+}
+
+/* avatar frames, unlocked by badges only (never bought) */
+const FRAMES = [["none", null], ["tide", "tutor1"], ["orbit", "cards10"], ["aurora", "room1"], ["focus", "pomo1"], ["lexicon", "word5"], ["halo", "streak7"]];
+const frameOn = (f) => { const x = FRAMES.find(([k]) => k === f); return !!x && (!x[1] || !!S.badges[x[1]]); };
+function framesField() {
+  return `<fieldset class="full frames"><legend>${t("frame.title")}</legend>${FRAMES.map(([k, b]) => { const ok = frameOn(k); return `<label class="frp ${ok ? "" : "locked"}" for="fr-${k}"><input type="radio" id="fr-${k}" name="frame" value="${k}" data-set="frame" ${S.frame === k ? "checked" : ""} ${ok ? "" : "disabled"}><span class="av md fr-${k}" style="${avCols(myId())}">${esc(initials(pname(myId())))}</span><small>${t("frame.n." + k)}</small>${ok ? "" : `<small class="muted">${ic("lock")}${t("badge.n." + b)}</small>`}</label>`; }).join("")}</fieldset><p class="note">${ic("info")}<span>${t("frame.note")}</span></p>`;
+}
+
+/* floating focus timer (Pomodoro). It lives outside the page, so it keeps running between pages. */
+function pomoStart(min = 25, mode = "focus", silent = false) {
+  S.pomo = { mode, len: min, end: Date.now() + min * 6e4, silent }; S.pomoMin = false; save(); pomoTick();
+  toast(mode === "focus" ? t("pomo.started", { n: min }) : t("pomo.breakOn", { n: min }));
+}
+function pomoLeft() { const p = S.pomo; return !p ? 0 : p.paused != null ? p.paused : Math.max(0, p.end - Date.now()); }
+function pomoHTML() {
+  const p = S.pomo, left = pomoLeft(), mm = String(Math.floor(left / 6e4)).padStart(2, "0"), ss = String(Math.floor((left % 6e4) / 1e3)).padStart(2, "0");
+  if (p.mode === "done") return `<div class="pomo-in"><span class="pomo-ic">${ic("party-popper")}</span><div class="grow"><b>${t(p.next === "break" ? "pomo.doneFocus" : "pomo.doneBreak")}</b><small>${t("pomo.private")}</small></div>
+    <button class="btn sm primary" data-act="pomo" data-arg="${p.next === "break" ? "break" : "start"}">${p.next === "break" ? t("pomo.takeBreak") : t("pomo.again")}</button><button class="btn icon sm ghost" data-act="pomo" data-arg="stop" aria-label="${esc(t("pomo.close"))}">${ic("x")}</button></div>`;
+  const pct = 100 - Math.round((left / (p.len * 6e4)) * 100);
+  if (S.pomoMin) return `<button class="pomo-pill" data-act="pomo" data-arg="max" aria-label="${esc(t("pomo.open"))}" style="--p:${pct}"><span class="pr"></span><b class="ltr">${mm}:${ss}</b></button>`;
+  return `<div class="pomo-in"><span class="pomo-ring" style="--p:${pct}"><b class="ltr">${mm}:${ss}</b></span><div class="grow"><b>${t(p.mode === "focus" ? "pomo.focus" : "pomo.break")}</b><small>${p.silent ? t("silent.with") : t("pomo.keep")}</small></div>
+    <button class="btn icon sm ghost" data-act="pomo" data-arg="${p.paused != null ? "resume" : "pause"}" aria-label="${esc(t(p.paused != null ? "pomo.resume" : "pomo.pause"))}">${ic(p.paused != null ? "play" : "pause")}</button>
+    <button class="btn icon sm ghost" data-act="pomo" data-arg="plus" aria-label="${esc(t("pomo.plus"))}">${ic("plus")}</button>
+    <button class="btn icon sm ghost" data-act="pomo" data-arg="min" aria-label="${esc(t("pomo.min"))}">${ic("minimize-2")}</button>
+    <button class="btn icon sm ghost" data-act="pomo" data-arg="stop" aria-label="${esc(t("pomo.stop"))}">${ic("square")}</button></div>`;
+}
+let POMOK = "";
+function pomoTick() {
+  let el = document.getElementById("pomo");
+  if (!S.entered || !S.pomo || S.role !== "student") { if (el) el.remove(); POMOK = ""; return; }
+  const p = S.pomo;
+  if (p.mode !== "done" && p.paused == null && Date.now() >= p.end) {
+    const wasFocus = p.mode === "focus";
+    if (wasFocus) markDay("pomo");
+    S.pomo = { mode: "done", next: wasFocus ? "break" : "focus", silent: p.silent }; save();
+    sound("bell"); haptic(40); if (wasFocus) celebrate(t("pomo.doneFocus"));
+  }
+  if (!el) { el = document.createElement("div"); el.id = "pomo"; el.setAttribute("role", "timer"); el.setAttribute("aria-label", t("pomo.title")); document.body.appendChild(el); }
+  el.className = `pomo ${S.pomoMin ? "min" : ""} ${S.pomo.mode}`;
+  const html = pomoHTML(); if (html !== POMOK) { el.innerHTML = html; POMOK = html; window.lucide?.createIcons?.({ root: el }); }
+}
+setInterval(pomoTick, 1000);
+function pomoAct(arg) {
+  const p = S.pomo;
+  if (arg === "start") pomoStart(25, "focus", !!p?.silent);
+  else if (arg === "break") pomoStart(5, "break", !!p?.silent);
+  else if (!p) return;
+  else if (arg === "pause") { p.paused = Math.max(0, p.end - Date.now()); }
+  else if (arg === "resume") { p.end = Date.now() + p.paused; delete p.paused; }
+  else if (arg === "plus") { if (p.paused != null) p.paused += 5 * 6e4; else p.end += 5 * 6e4; p.len += 5; }
+  else if (arg === "min") S.pomoMin = true;
+  else if (arg === "max") S.pomoMin = false;
+  else if (arg === "stop") S.pomo = null;
+  save(); POMOK = ""; pomoTick();
+}
+
+/* what if: summer semesters on the graduation path */
+const TERMS = ["spring", "summer", "fall"];
+function termList(n, summer) {
+  const now = new Date(); let y = now.getFullYear(), i = now.getMonth() >= 9 ? 0 : now.getMonth() >= 5 ? 2 : now.getMonth() >= 1 ? 1 : 0;
+  if (now.getMonth() >= 9) y += 1;
+  const out = [];
+  while (out.length < n) { const k = TERMS[i]; if (summer || k !== "summer") out.push({ k, y }); i++; if (i > 2) { i = 0; y++; } }
+  return out;
+}
+function simulateSummer(max) {
+  const ds = doneSet(), seq = []; let g = 0, regular = true;
+  const terms = termList(40, true); let ti = 0;
+  while (spec().courses.some((c) => !ds.has(c)) && g++ < 30) {
+    const term = terms[ti++], cap = term.k === "summer" ? 9 : max;
+    const { out } = pickSem(ds, cap, [], false);
+    if (!out.length && term.k !== "summer") break;
+    out.forEach((c) => ds.add(c)); seq.push({ ...term, out });
+    regular = !regular;
+  }
+  return seq.filter((s, i) => s.out.length || i < seq.length - 1);
+}
+function whatIfCard() {
+  const base = simulate(PATH.max), last = termList(base.length, false)[base.length - 1];
+  const sm = PATH.summer ? simulateSummer(PATH.max) : null, sl = sm && sm[sm.length - 1];
+  const lbl = (x) => x ? `${t("wi.term." + x.k)} ${x.y}` : "—";
+  const gain = sm ? termList(60, true).findIndex((x) => x.k === last.k && x.y === last.y) - termList(60, true).findIndex((x) => x.k === sl.k && x.y === sl.y) : 0;
+  return `<section class="card whatif"><div class="card-h"><h2>${ic("split")}${t("wi.title")}</h2>${trust("demo", t("wi.estimate"))}</div>
+    <p class="muted small">${t("wi.sub")}</p>
+    <div class="switch"><label for="wi-summer">${t("wi.summer")}</label><input class="tog" type="checkbox" id="wi-summer" data-whatif="summer" ${PATH.summer ? "checked" : ""}></div>
+    <div class="wi-cmp"><div class="wi-b"><small>${t("wi.now")}</small><b>${lbl(last)}</b><span class="muted small">${t("path.sems", { n: base.length })}</span></div>
+      <span class="wi-arr">${ic(ar() ? "arrow-left" : "arrow-right")}</span>
+      <div class="wi-b ${sm ? "on" : ""}"><small>${t("wi.with")}</small><b>${sm ? lbl(sl) : t("wi.turnOn")}</b>${sm ? `<span class="muted small">${t("wi.summers", { n: sm.filter((x) => x.k === "summer" && x.out.length).length })}</span>` : ""}</div></div>
+    ${sm ? `<p class="callout ${gain > 0 ? "info" : ""}" style="margin-top:12px">${ic(gain > 0 ? "rocket" : "info")}<span>${gain > 0 ? t("wi.gain", { n: gain }) : t("wi.noGain")}</span></p>` : ""}
+    <p class="note" style="margin-top:10px">${ic("info")}<span>${t("wi.note")}</span></p></section>`;
+}
+
+/* notes to review cards: simple line splitting, no AI */
+let N2C = { text: "", code: "" };
+function parseNotes(text) {
+  const out = [];
+  for (const raw of String(text).split(/\n+/)) {
+    const line = raw.trim().replace(/^[-*•\d.)\s]+/, ""); if (line.length < 3) continue;
+    let m = line.match(/^(.{2,140}?)\s*(?:\s[-–—]\s|:|=|؟|\?)\s*(.{2,300})$/);
+    if (m) { const q = /[?؟]/.test(line.slice(m[1].length, m[1].length + 3)) ? m[1] + (ar() ? "؟" : "?") : m[1]; out.push({ f: q.trim(), b: m[2].trim() }); }
+  }
+  return out.slice(0, 40);
+}
+function notesModal() {
+  const list = parseNotes(N2C.text), cs = current().length ? current() : spec().courses;
+  const code = N2C.code || cs[0];
+  return `<div class="modal" data-act="closemodal"><form class="sheet md" role="dialog" aria-modal="true" aria-labelledby="n2c-t" data-stop="1" data-form="n2c"><div class="sheet-h"><span class="chead-ic sm">${ic("wand-2")}</span><div class="grow"><b id="n2c-t">${t("n2c.title")}</b><small>${t("n2c.sub")}</small></div><button type="button" class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
+    <div class="sheet-b plain comp"><div class="form">
+      <label for="n2c-c">${t("comp.course")}<select class="input" id="n2c-c" name="code" data-n2c="code">${cs.map((c) => `<option value="${c}" ${c === code ? "selected" : ""}>${c} · ${esc(cname(c))}</option>`).join("")}</select></label>
+      <label class="full" for="n2c-text">${t("n2c.paste")}<textarea class="input" id="n2c-text" name="text" rows="6" maxlength="6000" data-n2c="text" placeholder="${esc(t("n2c.ph"))}">${esc(N2C.text)}</textarea></label></div>
+      <p class="note">${ic("info")}<span>${t("n2c.how")}</span></p>
+      <div id="n2c-prev">${n2cPreview(list)}</div></div>
+    <div class="sheet-f end"><button type="button" class="btn" data-act="closemodal">${t("comp.cancel")}</button><button class="btn primary" type="submit" ${list.length ? "" : "disabled"}>${ic("layers")}${t("n2c.save", { n: list.length })}</button></div></form></div>`;
+}
+const n2cPreview = (list) => list.length ? `<p class="lab">${t("n2c.found", { n: list.length })}</p><div class="n2c-list">${list.slice(0, 6).map((x) => `<div class="n2c-it"><b>${esc(x.f)}</b><span>${esc(x.b)}</span></div>`).join("")}${list.length > 6 ? `<small class="muted">+${list.length - 6}</small>` : ""}</div>` : `<p class="muted small">${t("n2c.none")}</p>`;
+
+/* my week: the sample timetable plus classes the student types in */
+const WD = () => t("tt.days");
+const sched = () => [...D.schedule, ...(S.mySched || [])];
+function leadDays(d) { const s = d.en; return /final|midterm|exam/i.test(s) ? 5 : /quiz/i.test(s) ? 3 : /project|case|report|brief/i.test(s) ? 3 : 2; }
+function startBy(d) { const n = d.inDays - leadDays(d); return n <= 0 ? t("rem.today") : n === 1 ? t("rem.tomorrow") : t("rem.inDays", { n }); }
+function timetableView() {
+  const days = [0, 1, 2, 3, 4], cs = current(), list = sched().filter((s) => cs.includes(s.code) || s.mine);
+  const nx = nextLecture(true);
+  return `<div class="page-h"><div><h1>${t("tt.title")}</h1><p>${t("tt.sub")}</p></div>${trust("demo", t("tt.sample"))}</div>
+    <div class="ttgrid">${days.map((d) => { const it = list.filter((s) => s.days.includes(d)).sort((a, b) => a.at.localeCompare(b.at)); return `<section class="card ttday"><h3>${WD()[d]}</h3>${it.length ? it.map((s) => `<div class="ttc ${s.mine ? "mine" : ""}" style="--cc:${courseCol(s.code)}"><b class="ltr">${s.at}–${s.end}</b><a href="#course-${lc(s.code)}">${esc(cname(s.code))}</a><small>${t("day.room", { r: esc(s.room || "—") })}${s.mine ? ` · ${t("tt.mine")}` : ""}</small>${s.mine ? `<button class="btn icon sm ghost" data-act="ttdel" data-arg="${s.id}" aria-label="${esc(t("tt.del"))}">${ic("trash-2")}</button>` : ""}</div>`).join("") : `<p class="muted small">${t("tt.free")}</p>`}</section>`; }).join("")}</div>
+    <div class="grid g-2" style="margin-top:16px">
+      <form class="card" data-form="tt"><h2 class="mb">${ic("plus")}${t("tt.add")}</h2><p class="muted small" style="margin-bottom:10px">${t("tt.guide")}</p><div class="form">
+        <label for="tt-c">${t("comp.course")}<select class="input" id="tt-c" name="code">${spec().courses.filter((c) => !doneSet().has(c)).map((c) => `<option value="${c}">${c} · ${esc(cname(c))}</option>`).join("")}</select></label>
+        <label for="tt-r">${t("tt.room")}<input class="input ltr" id="tt-r" name="room" maxlength="12" placeholder="B-210"></label>
+        <fieldset class="full ttdays"><legend>${t("tt.which")}</legend>${days.map((d) => `<label class="chip" for="ttd-${d}"><input type="checkbox" id="ttd-${d}" name="d${d}">${WD()[d]}</label>`).join("")}</fieldset>
+        <label for="tt-a">${t("tt.from")}<input class="input ltr" type="time" id="tt-a" name="at" value="09:00" required></label>
+        <label for="tt-e">${t("tt.to")}<input class="input ltr" type="time" id="tt-e" name="end" value="10:30" required></label></div>
+        ${TTERR ? `<p class="ferr" role="alert">${ic("alert-circle")}${TTERR}</p>` : ""}
+        <div class="row-btns" style="margin-top:12px"><button class="btn primary" type="submit">${ic("calendar-plus")}${t("tt.save")}</button></div>
+        <p class="note" style="margin-top:10px">${ic("camera-off")}<span>${t("tt.noScan")}</span></p></form>
+      <section class="card"><h2 class="mb">${ic("bell-ring")}${t("rem.title")}</h2><p class="muted small" style="margin-bottom:10px">${t("rem.sub")}</p>
+        <div class="dl-list">${D.deadlines.filter((d) => cs.includes(d.code)).sort((a, b) => a.inDays - b.inDays).map((d) => `<a href="#course-${lc(d.code)}" class="dl-it"><span class="dl-d"><b>${d.inDays}</b><small>${t("ago.d", { n: "" }).trim()}</small></span><span><b>${esc(L(d))}</b><small>${esc(cname(d.code))} · <b class="startby">${startBy(d)}</b></small></span></a>`).join("")}</div>
+        ${nx ? `<h3 class="sub-h">${t("lec.preview")}</h3>${lectureCard(nx, true)}` : ""}</section></div>`;
+}
+let TTERR = "";
+
+/* before the lecture: a short warm-up for the next class */
+function semWeek() { const n = new Date(), y = n.getFullYear(), starts = [new Date(y, 8, 14), new Date(y, 1, 8), new Date(y - 1, 8, 14)].filter((d) => d <= n).sort((a, b) => b - a); return Math.max(1, Math.min(16, Math.floor((n - starts[0]) / (7 * 864e5)) + 1)); }
+function lastChapter(code) { const n = C[code].ch.length; return Math.max(0, Math.min(n - 1, Math.floor(((semWeek() - 1) * n) / 16) - 1)); }
+function nextLecture(any) {
+  const cs = current(), now = new Date(), wd = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
+  const today = wd <= 4 ? sched().filter((s) => (cs.includes(s.code) || s.mine) && s.days.includes(wd)).sort((a, b) => a.at.localeCompare(b.at)) : [];
+  const soon = today.find((s) => toMin(s.at) - mins >= 0 && toMin(s.at) - mins <= 60);
+  if (soon || !any) return soon ? { ...soon, inMin: toMin(soon.at) - mins } : null;
+  const later = today.find((s) => toMin(s.at) > mins); if (later) return { ...later, inMin: toMin(later.at) - mins };
+  for (let k = 1; k <= 7; k++) { const d = (wd + k) % 7; if (d > 4) continue; const it = sched().filter((s) => (cs.includes(s.code) || s.mine) && s.days.includes(d)).sort((a, b) => a.at.localeCompare(b.at))[0]; if (it) return { ...it, inDays: k }; }
+  return null;
+}
+function lectureCard(s, preview) {
+  if (!s || !C[s.code]) return "";
+  const i = lastChapter(s.code), when = s.inDays ? (s.inDays === 1 ? t("lec.tomorrow") : t("lec.inDays", { n: s.inDays })) : t("lec.inMin", { n: s.inMin });
+  return `<section class="card lecture ${preview ? "pv" : ""}" style="--cc:${courseCol(s.code)}"><div class="card-h"><h2>${ic("presentation")}${t("lec.title")}</h2><span class="tag ltr">${s.at}</span></div>
+    <p><b>${esc(cname(s.code))}</b> · ${when} · ${t("day.room", { r: esc(s.room || "—") })}</p>
+    <p class="muted small" style="margin:6px 0 10px">${t("lec.last")}: <b>${esc(chname(s.code, i))}</b></p>
+    <div class="row-btns"><a class="btn sm" href="#course-${lc(s.code)}-materials">${ic("file-text")}${t("lec.summary")}</a><button class="btn sm primary" data-act="warm" data-arg="${s.code}">${ic("layers")}${t("lec.warm")}</button></div>
+    <p class="note" style="margin-top:10px">${ic("info")}<span>${t("lec.note")}</span></p></section>`;
+}
+const lectureWidget = () => lectureCard(nextLecture(false));
+
+/* semester journey: each week is a stop on a 3D map */
+function weekOf(dk) { const d = new Date(dk), n = new Date(), y = n.getFullYear(), st = [new Date(y, 8, 14), new Date(y, 1, 8), new Date(y - 1, 8, 14)].filter((x) => x <= n).sort((a, b) => b - a)[0]; return Math.floor((d - st) / (7 * 864e5)) + 1; }
+function journeyView() {
+  const cur = semWeek(), act = new Set((S.days || []).map(weekOf).filter((w) => w >= 1 && w <= 16));
+  const order = Array.from({ length: 16 }, (_, i) => (i < 8 ? { x: 48 + i * 78, y: 88 + Math.cos(i * 1.3) * 18 } : { x: 48 + (15 - i) * 78, y: 232 + Math.sin(i * 1.3) * 18 }));
+  const curve = `M${order[0].x} ${order[0].y}` + order.slice(1).map((p, i) => { const a = order[i]; return i === 7 ? ` C${a.x + 70} ${a.y} ${p.x + 70} ${p.y} ${p.x} ${p.y}` : ` S${(a.x + p.x) / 2} ${(a.y + p.y) / 2 + (i % 2 ? 18 : -18)} ${p.x} ${p.y}`; }).join("");
+  const st = order.map((p, i) => { const w = i + 1, k = w === cur ? "now" : w > cur ? "fut" : act.has(w) ? "lit" : "quiet"; return `<g class="stn ${k}" transform="translate(${p.x} ${p.y})"><circle r="${w === 8 || w === 16 ? 15 : 11}"/>${w === 8 ? `<path d="M-3 -24v-16l14 6-14 6" class="flg"/>` : ""}${w === 16 ? `<path d="M-8 -22h16l-3 10h-10z" class="flg"/>` : ""}<text y="4">${w}</text></g>`; }).join("");
+  const lit = [...act].filter((w) => w <= cur).length;
+  return `<div class="page-h"><div><h1>${t("jr.title")}</h1><p>${t("jr.sub", { w: cur })}</p></div>${trust("self", t("week.private"))}</div>
+    <section class="card jcard"><div class="jmap"><svg viewBox="0 0 640 320" class="jsvg" role="img" aria-label="${esc(t("jr.aria", { w: cur, n: lit }))}"><defs><linearGradient id="jr-g" x1="0" x2="1"><stop offset="0" stop-color="#3A5C8C"/><stop offset="1" stop-color="#63A7D4"/></linearGradient></defs><path d="${curve}" class="jroad"/><path d="${curve}" class="jroad2"/>${st}</svg></div>
+      <div class="jleg"><span><i class="lg lit"></i>${t("jr.lit")}</span><span><i class="lg quiet"></i>${t("jr.quiet")}</span><span><i class="lg now"></i>${t("jr.now")}</span><span>${ic("flag")}${t("jr.mid")}</span><span>${ic("trophy")}${t("jr.end")}</span></div>
+      <p class="note">${ic("info")}<span>${t("jr.note")}</span></p></section>
+    ${letterCard()}`;
+}
+
+/* a letter to yourself, sealed until the end of the semester */
+function semEnd() { const n = new Date(), y = n.getFullYear(), m = n.getMonth(); return m >= 8 || m === 0 ? new Date(m === 0 ? y : y + 1, 0, 25) : new Date(y, 5, 10); }
+function letterCard() {
+  const l = S.letter, end = semEnd(), open = l && (l.opened || Date.now() >= end.getTime());
+  if (!l) return `<form class="card letter" data-form="letter"><h2 class="mb">${ic("mail")}${t("letter.title")}</h2><p class="muted small" style="margin-bottom:10px">${t("letter.sub", { d: fmtDate(end, { day: "numeric", month: "long", year: "numeric" }) })}</p>
+    <label class="sr" for="lt-text">${t("letter.title")}</label><textarea class="input" id="lt-text" name="text" rows="5" maxlength="2000" placeholder="${esc(t("letter.ph"))}"></textarea>
+    <div class="row-btns" style="margin-top:12px"><button class="btn primary" type="submit">${ic("lock")}${t("letter.seal")}</button></div><p class="note" style="margin-top:10px">${ic("shield-check")}<span>${t("letter.private")}</span></p></form>`;
+  if (!open) return `<section class="card letter sealed"><div class="env" aria-hidden="true"><span class="flap"></span><span class="seal">U</span></div><div><h2>${t("letter.sealed")}</h2><p class="muted">${t("letter.opens", { d: fmtDate(end, { day: "numeric", month: "long", year: "numeric" }) })}</p>
+    <div class="row-btns" style="margin-top:12px"><button class="btn sm" data-act="letter" data-arg="early">${ic("mail-open")}${t("letter.early")}</button><button class="btn sm ghost" data-act="letter" data-arg="del">${ic("trash-2")}${t("letter.del")}</button></div></div></section>`;
+  return `<section class="card letter opened"><h2 class="mb">${ic("mail-open")}${t("letter.from", { d: fmtDate(new Date(l.ts), { day: "numeric", month: "long" }) })}</h2><p class="lt-body">${esc(l.text).replace(/\n/g, "<br>")}</p><div class="row-btns" style="margin-top:12px"><button class="btn sm ghost" data-act="letter" data-arg="del">${ic("trash-2")}${t("letter.del")}</button></div></section>`;
+}
+
+/* group challenge and silent study, both on the study rooms page */
+const wkKey = () => dayKey(new Date(Date.now() - new Date().getDay() * 864e5));
+function myWeek(kind) { let n = 0; for (let i = 0; i < 7; i++) n += (S.kday?.[dayKey(new Date(Date.now() - i * 864e5))] || {})[kind] || 0; return n; }
+function groupChallenge() {
+  const goal = 300, others = 120 + (hashN(wkKey() + S.spec) % 90), mine = myWeek("cards"), sum = Math.min(goal, others + mine), pct = Math.round((sum / goal) * 100);
+  return `<section class="card grpch"><div class="card-h"><h2>${ic("users-round")}${t("grp.title")}</h2>${trust("demo", t("grp.sample"))}</div>
+    <p class="muted small">${t("grp.sub", { n: goal })}</p>
+    <div class="gbar big"><i style="width:${pct}%"></i></div>
+    <p class="grp-n"><b>${sum}</b> / ${goal} · ${t("grp.mine", { n: mine })}</p>
+    <div class="row-btns"><a class="btn sm primary" href="#cards">${ic("layers")}${t("grp.go")}</a></div>
+    <p class="note" style="margin-top:10px">${ic("shield-check")}<span>${t("grp.noRank")}</span></p></section>`;
+}
+function silentHall() {
+  const n = 9 + (hashN(dayKey() + String(new Date().getHours())) % 14), on = !!S.pomo?.silent && S.pomo.mode !== "done";
+  return `<section class="card silent ${on ? "on" : ""}"><div class="card-h"><h2>${ic("volume-x")}${t("silent.title")}</h2>${trust("demo", t("silent.sample"))}</div>
+    <div class="sdots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>
+    <p class="muted small">${t("silent.sub", { n })}</p>
+    <div class="row-btns" style="margin-top:10px">${on ? `<button class="btn sm" data-act="pomo" data-arg="stop">${ic("log-out")}${t("silent.leave")}</button>` : `<button class="btn sm primary" data-act="silent">${ic("timer")}${t("silent.join")}</button>`}</div>
+    <p class="note" style="margin-top:10px">${ic("eye-off")}<span>${t("silent.note")}</span></p></section>`;
+}
+
+/* word of the day from your field */
+function wordToday() {
+  const list = D.words.filter((w) => w.spec === "all" || w.spec === S.spec), n = hashN(dayKey() + "w"), w = list[n % list.length];
+  const others = list.filter((x) => x !== w), o1 = others[(n >>> 3) % others.length], o2 = others.filter((x) => x !== o1)[(n >>> 6) % (others.length - 1)];
+  const opts = [w, o1, o2].sort((a, b) => hashN(a.t + dayKey()) - hashN(b.t + dayKey()));
+  return { w, opts };
+}
+function wordCard() {
+  const { w, opts } = wordToday(), got = S.word?.d === dayKey() ? S.word : null, def = (x) => (S.lang === "ar" ? x.d : x.en);
+  return `<section class="card wordc"><div class="card-h"><h2>${ic("book-a")}${t("word.title")}</h2><span class="muted small">${t("word.streak", { n: S.cnt.word || 0 })}</span></div>
+    <p class="word-t"><b class="ltr">${esc(w.t)}</b><small>${esc(w.ar)}</small></p><p class="muted small">${t("word.q")}</p>
+    <div class="word-o">${opts.map((x) => { const st = got ? (x === w ? "ok" : got.pick === x.t ? "no" : "") : ""; return `<button class="wopt ${st}" data-act="word" data-arg="${esc(x.t)}" ${got ? "disabled" : ""}>${st === "ok" ? ic("check") : st === "no" ? ic("x") : ""}<span>${esc(def(x))}</span></button>`; }).join("")}</div>
+    ${got ? `<p class="small" style="margin-top:8px">${got.ok ? t("word.right") : t("word.wrong")}</p>` : ""}</section>`;
+}
+
+/* badges added in v6 */
+BADGES.push(["pomo1", "timer-reset", () => S.cnt.pomo >= 1], ["word5", "book-a", () => S.cnt.word >= 5]);
+
+/* settings: motion and feel */
+function flowCard() {
+  const sw = (id, k, label) => `<div class="switch"><label for="${id}">${label}</label><input class="tog" type="checkbox" id="${id}" data-set="${k}" ${S[k] ? "checked" : ""}></div>`;
+  return `<section class="card"><h2>${t("flow.title")}</h2>
+    ${sw("st-tod", "tod", t("flow.tod"))}${sw("st-spec", "specTint", t("flow.spec"))}${sw("st-swipe", "swipe", t("flow.swipe"))}${sw("st-sound", "sound", t("flow.sound"))}
+    <p class="note">${ic("info")}<span>${t("flow.note")}</span></p></section>`;
+}
+
+/* home widget sizes, and drag to reorder in the layout sheet */
+const hw = (k, html) => (html ? `<div class="hw hw-${S.home.size?.[k] || "m"}" data-w="${k}">${html}</div>` : "");
+let HDRAG = null;
+document.addEventListener("dragstart", (e) => { const r = e.target.closest?.(".hcfg[data-hk]"); if (!r) return; HDRAG = r.dataset.hk; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", HDRAG); } catch {} r.classList.add("drag"); });
+document.addEventListener("dragover", (e) => { const r = e.target.closest?.(".hcfg[data-hk]"); if (!r || !HDRAG) return; e.preventDefault(); document.querySelectorAll(".hcfg.over").forEach((x) => x.classList.remove("over")); r.classList.add("over"); });
+document.addEventListener("dragend", () => { HDRAG = null; document.querySelectorAll(".hcfg.drag, .hcfg.over").forEach((x) => x.classList.remove("drag", "over")); });
+document.addEventListener("drop", (e) => {
+  const r = e.target.closest?.(".hcfg[data-hk]"); if (!r || !HDRAG) return; e.preventDefault();
+  const o = S.home.order, from = o.indexOf(HDRAG), to = o.indexOf(r.dataset.hk); HDRAG = null;
+  if (from < 0 || to < 0 || from === to) return; o.splice(to, 0, o.splice(from, 1)[0]); save(); render();
+});
+
+function act6(a, arg, c, x) {
+  switch (a) {
+    case "pomo": pomoAct(arg); if (["stop", "start", "break"].includes(arg) && ["rooms"].includes(parse().v)) render(); return true;
+    case "pomostart": pomoStart(+arg || 25); MODAL = null; render(); return true;
+    case "silent": pomoStart(25, "focus", true); render(); return true;
+    case "notes": N2C = { text: "", code: "" }; MODAL = { kind: "n2c" }; render(); setTimeout(() => document.getElementById("n2c-text")?.focus(), 30); return true;
+    case "ttdel": S.mySched = S.mySched.filter((s) => s.id !== arg); save(); render(); toast(t("tt.deleted")); return true;
+    case "warm": CARDF = arg; go("cards"); return true;
+    case "letter":
+      if (arg === "early") { S.letter.opened = true; save(); render(); }
+      if (arg === "del") { S.letter = null; save(); render(); toast(t("letter.deleted")); }
+      return true;
+    case "word": { if (S.word?.d === dayKey()) return true; const { w } = wordToday(), ok = arg === w.t; S.word = { d: dayKey(), pick: arg, ok }; if (ok) { S.cnt.word = (S.cnt.word || 0) + 1; sound("tick"); } markDay("wordtry"); save(); render(); return true; }
+    case "hsize": S.home.size = { ...(S.home.size || {}), [c]: x }; save(); render(); return true;
+  }
+  return false;
+}
+function change6(el) {
+  if (el.dataset.whatif) { PATH.summer = el.checked; render(); return true; }
+  if (el.dataset.n2c) { N2C[el.dataset.n2c] = el.value; if (el.dataset.n2c === "code") render(); return true; }
+  const k = el.dataset.set;
+  if (["tod", "specTint", "swipe", "sound"].includes(k)) { S[k] = el.checked; save(); render(); if (k === "sound" && el.checked) sound("tick"); return true; }
+  if (k === "frame") { if (frameOn(el.value)) { S.frame = el.value; save(); render(); toast(t("frame.saved")); } return true; }
+  return false;
+}
+function input6(el) {
+  if (el.id === "n2c-text") { N2C.text = el.value; const list = parseNotes(el.value), p = document.getElementById("n2c-prev"); if (p) p.innerHTML = n2cPreview(list); const b = el.closest("form")?.querySelector("[type=submit]"); if (b) { b.disabled = !list.length; b.lastChild.textContent = t("n2c.save", { n: list.length }); } return true; }
+  return false;
+}
+function form6(kind, f) {
+  const fd = new FormData(f);
+  if (kind === "n2c") {
+    const list = parseNotes(String(fd.get("text") || "")), code = String(fd.get("code") || "");
+    if (!list.length || !C[code]) return true;
+    S.myCards = [...(S.myCards || []), ...list.map((x, i) => ({ id: Date.now().toString(36) + i, c: code, f: x.f.slice(0, 200), b: x.b.slice(0, 400) }))]; save();
+    MODAL = null; CARDF = code; render(); toast(t("n2c.saved", { n: list.length })); return true;
+  }
+  if (kind === "tt") {
+    const days = [0, 1, 2, 3, 4].filter((d) => fd.get("d" + d)), at = String(fd.get("at") || ""), end = String(fd.get("end") || ""), code = String(fd.get("code") || "");
+    TTERR = !days.length ? t("tt.errDays") : !(at < end) ? t("tt.errTime") : "";
+    if (!TTERR && C[code]) { S.mySched = [...(S.mySched || []), { id: "my" + Date.now().toString(36), code, days, at, end, room: String(fd.get("room") || "").trim().slice(0, 12), mine: true }]; save(); toast(t("tt.saved")); }
+    render(); return true;
+  }
+  if (kind === "letter") { const text = String(fd.get("text") || "").trim(); if (!text) return true; S.letter = { text: text.slice(0, 2000), ts: Date.now() }; save(); render(); toast(t("letter.sealedT")); return true; }
+  return false;
 }
 
 /* ── v3: shared helpers ─────────────────────────────────────────────────── */
@@ -1662,6 +2038,7 @@ function cmdItems() {
   for (const c of D.communities) add("comm", c.icon, L(c.name), t("comm.kind." + c.kind), `href="#c-${c.id}"`);
   add("act", "circle-help", t("feed.q"), t("cmd.actions"), `data-act="compose" data-arg="question||"`);
   add("act", isDark() ? "sun" : "moon", t("theme.toggle"), t("cmd.actions"), `data-act="theme"`);
+  if (S.role === "student") { add("act", "timer-reset", t("pomo.chip"), t("cmd.actions"), `data-act="pomostart" data-arg="25"`); add("act", "wand-2", t("n2c.btn"), t("cmd.actions"), `data-act="notes"`); }
   add("act", "focus", t("focus.toggle"), t("cmd.actions"), `data-act="focus"`);
   if (S.role === "student") for (const [k, i] of [["recap", "film"], ["offline", "cloud-download"]]) add("nav", i, t("nav." + k), t("cmd.go"), `href="#${k}"`);
   add("act", "keyboard", t("keys.title"), t("cmd.actions"), `data-act="keys"`);
@@ -1708,7 +2085,7 @@ function onboarding() {
 }
 
 /* ── graduation path ───────────────────────────────────────────────────── */
-let PATH = { max: 15, skip: "" };
+let PATH = { max: 15, skip: "", summer: false };
 const toMin = (x) => +x.slice(0, 2) * 60 + +x.slice(3, 5);
 function clash(a, b) {
   const A = D.schedule.find((s) => s.code === a), B = D.schedule.find((s) => s.code === b);
@@ -1754,6 +2131,7 @@ function pathView() {
         ${PATH.skip ? `<div class="callout ${delay > 0 ? "" : "info"}" style="margin-top:12px">${ic(delay > 0 ? "alert-triangle" : "check-circle-2")}<span>${delay > 0 ? t("path.delay", { c: esc(cname(PATH.skip)), n: delay }) : t("path.noDelay", { c: esc(cname(PATH.skip)) })}</span></div>` : ""}
         <p class="note" style="margin-top:12px">${ic("info")}<span>${t("path.note")}</span></p></section>
     </div>
+    ${whatIfCard()}
     <h2 style="margin:22px 0 12px">${t("path.timeline")}</h2>
     <div class="semline">${sems.map((s, i) => `<section class="card sem"><div class="card-h"><h3>${t("path.sem", { n: i + 1 })}</h3><span class="muted small">${t("path.cr", { n: s.reduce((a, c) => a + C[c].cr, 0) })}</span></div>${s.map((c) => `<a class="tag code" href="#course-${lc(c)}-about"><span class="ltr">${c}</span></a>`).join(" ")}<p class="small muted" style="margin-top:8px">${s.map((c) => esc(cname(c))).join(" · ")}</p></section>`).join("")}</div>`;
 }
@@ -1782,8 +2160,8 @@ function examTab(c) {
 /* ── review cards (spaced repetition) ──────────────────────────────────── */
 let CARDF = "all", FLIP = false;
 const INTERVAL = [0, 1, 3, 7, 16, 35], NEWPERDAY = 15;
-function cardPool() { const out = []; for (const c of Object.keys(D.questions)) if (inPlan(c)) D.questions[c].forEach((q, i) => out.push({ id: c + "~" + i, c, i })); return out; }
-function cardFace(x) { const q = D.questions[x.c][x.i], tx = q[S.lang]; return { front: tx.q, back: q.type === "tf" ? (q.a ? t("pr.trueL") : t("pr.falseL")) : tx.o[q.a], expl: tx.e }; }
+function cardPool() { const out = (S.myCards || []).filter((m) => C[m.c] && inPlan(m.c)).map((m) => ({ id: "my~" + m.id, c: m.c, my: m })); for (const c of Object.keys(D.questions)) if (inPlan(c)) D.questions[c].forEach((q, i) => out.push({ id: c + "~" + i, c, i })); return out; }
+function cardFace(x) { if (x.my) return { front: x.my.f, back: x.my.b, expl: t("n2c.mine") }; const q = D.questions[x.c][x.i], tx = q[S.lang]; return { front: tx.q, back: q.type === "tf" ? (q.a ? t("pr.trueL") : t("pr.falseL")) : tx.o[q.a], expl: tx.e }; }
 function cardQueue(f = CARDF) {
   const now = Date.now(), pool = cardPool().filter((x) => f === "all" || x.c === f);
   const due = pool.filter((x) => S.cards[x.id] && S.cards[x.id].due <= now), fresh = pool.filter((x) => !S.cards[x.id]);
@@ -1802,7 +2180,7 @@ function cardsView() {
   const q = cardQueue(), cur = q.queue[0];
   const chips = [["all", t("cards.all")], ...courses.map((c) => [c, c])].map(([k, l]) => `<button class="chip" data-act="cardf" data-arg="${k}" aria-pressed="${CARDF === k}"><span class="ltr">${esc(l)}</span></button>`).join("");
   const face = cur && cardFace(cur);
-  return `<div class="page-h"><div><h1>${t("cards.title")}</h1><p>${t("cards.sub")}</p></div><span class="streak">${ic("flame")}${streak() ? t("home.streak", { n: streak() }) : t("home.streak0")}</span></div>
+  return `<div class="page-h"><div><h1>${t("cards.title")}</h1><p>${t("cards.sub")}</p></div><div class="row-btns"><button class="btn" data-act="notes">${ic("wand-2")}${t("n2c.btn")}</button><span class="streak">${ic("flame")}${streak() ? t("home.streak", { n: streak() }) : t("home.streak0")}</span></div></div>
     <div class="filters scroll" role="group" style="margin-bottom:14px">${chips}</div>
     <div class="grid g-stats3" style="margin-bottom:16px">${[["due", q.due.length, "clock"], ["fresh", q.fresh.length, "sparkle"], ["learned", q.learned.length, "check-circle-2"]].map(([k, v, i]) => `<div class="card stat"><span class="stat-ic">${ic(i)}</span><b>${v}</b><span class="lab">${t("cards." + k)}</span></div>`).join("")}</div>
     ${cur ? `<div class="flash-wrap"><button class="flash ${FLIP ? "flip" : ""}" data-act="flip" aria-label="${esc(t("cards.flip"))}" aria-pressed="${FLIP}">
@@ -1849,6 +2227,7 @@ function roomsView() {
   const list = roomsAll();
   return `<div class="page-h"><div><h1>${t("rooms.title")}</h1><p>${t("rooms.sub")}</p></div><button class="btn primary" data-act="newroom">${ic("plus")}${t("rooms.create")}</button></div>
     <p class="note" style="margin-bottom:14px">${ic("info")}<span>${t("feed.demoNote")}</span></p>
+    <div class="grid g-2" style="margin-bottom:16px">${groupChallenge()}${silentHall()}</div>
     ${list.length ? `<div class="cgrid">${list.map((r) => `<a class="card room" href="#r-${r.id}"><div class="card-h"><span class="tag code ltr">${r.course}</span>${r.live ? `<span class="tag live">${ic("radio")}${t("rooms.live")}</span>` : `<span class="muted small">${t("rooms.at", { t: r.at })}</span>`}</div><b>${esc(roomTitle(r))}</b><small class="muted">${esc(cname(r.course))}</small>
       <div class="stack">${r.members.slice(0, 4).map((m) => av(m, "sm")).join("")}<span class="muted small">${t("rooms.members", { n: r.members.length })}</span></div></a>`).join("")}</div>` : `<div class="card empty">${illo("chat")}<p>${t("rooms.empty")}</p></div>`}`;
 }
@@ -1962,12 +2341,12 @@ function uniView() {
 
 /* ── more hub & home tools ─────────────────────────────────────────────── */
 function toolTiles(keys) {
-  const meta = { recap: ["film", "recap.tile"], badges: ["award", "badge.tile"], skills: ["compass", "skills.tile"], mentors: ["hand-helping", "mentor.tile"], offline: ["cloud-download", "off.tile"], trust: ["badge-check", "trustc.tile"], path: ["route", "path.sub"], cards: ["layers", "cards.sub"], rooms: ["timer", "rooms.sub"], partners: ["users-round", "partners.sub"], projects: ["kanban-square", "projects.sub"], events: ["calendar-days", "events.sub"], market: ["shopping-bag", "market.sub"], cv: ["file-user", "cv.sub"], community: ["users-round", "comm.sub"], plan: ["git-fork", "plan.sample"], privacy: ["shield-check", "priv.sub"], prefs: ["settings", "set.roleB"] };
+  const meta = { timetable: ["calendar-range", "tt.tile"], journey: ["map", "jr.tile"], recap: ["film", "recap.tile"], badges: ["award", "badge.tile"], skills: ["compass", "skills.tile"], mentors: ["hand-helping", "mentor.tile"], offline: ["cloud-download", "off.tile"], trust: ["badge-check", "trustc.tile"], path: ["route", "path.sub"], cards: ["layers", "cards.sub"], rooms: ["timer", "rooms.sub"], partners: ["users-round", "partners.sub"], projects: ["kanban-square", "projects.sub"], events: ["calendar-days", "events.sub"], market: ["shopping-bag", "market.sub"], cv: ["file-user", "cv.sub"], community: ["users-round", "comm.sub"], plan: ["git-fork", "plan.sample"], privacy: ["shield-check", "priv.sub"], prefs: ["settings", "set.roleB"] };
   const live = { cards: () => cardQueue("all").queue.length, rooms: () => roomsAll().filter((r) => r.live).length, events: () => D.events.filter((e) => e.inDays <= 3).length };
   return keys.map((k) => `<a class="tool" href="#${k}"><span class="tool-ic">${ic(meta[k][0])}</span><b>${t("nav." + navKey(k))}</b><small>${t(meta[k][1])}</small>${live[k] && live[k]() ? `<span class="cnt">${live[k]()}</span>` : ""}</a>`).join("");
 }
 function moreView() {
-  const study = ["path", "cards", "rooms", "partners", "projects", "cv", "offline"], growth = ["recap", "badges", "skills", "mentors"], campus = S.focus ? [] : ["community", "events", "market"], me = ["privacy", "trust", "prefs"];
+  const study = ["timetable", "path", "cards", "rooms", "partners", "projects", "cv", "offline"], growth = ["journey", "recap", "badges", "skills", "mentors"], campus = S.focus ? [] : ["community", "events", "market"], me = ["privacy", "trust", "prefs"];
   return `<div class="page-h"><div><h1>${t("more.title")}</h1><p>${t("more.sub")}</p></div></div>
     <h2 class="mb">${t("navg.study")}</h2><div class="tools">${toolTiles(study)}</div>
     <h2 class="mb" style="margin-top:20px">${t("navg.growth")}</h2><div class="tools">${toolTiles(growth)}</div>
@@ -1985,6 +2364,7 @@ function extraModal(k) {
   if (k === "cmd") return cmdModal();
   if (k === "homecfg") return homeCfgModal();
   if (k === "keys") return keysModal();
+  if (k === "n2c") return notesModal();
   if (k === "quick") {
     const c = MODAL.code;
     return `<div class="modal" data-act="closemodal"><div class="sheet sm" role="dialog" aria-modal="true" aria-labelledby="qk-t" data-stop="1"><div class="sheet-h"><span class="chead-ic sm">${ic("book-open")}</span><div class="grow"><b id="qk-t">${esc(cname(c))}</b><small class="ltr">${c}</small></div><button class="btn icon ghost" data-act="closemodal" aria-label="${esc(t("course.close"))}">${ic("x")}</button></div>
@@ -2025,7 +2405,7 @@ let DEFERRED = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); DEFERRED = e; });
 addEventListener("online", () => render()); addEventListener("offline", () => render());
 function act2(a, arg, c, x, y, e) {
-  if (act5(a, arg, c, x) || act3(a, arg, c, x)) return;
+  if (act6(a, arg, c, x) || act5(a, arg, c, x) || act3(a, arg, c, x)) return;
   switch (a) {
     case "onbspec": S.spec = arg; Z.key = ""; save(); render(); break;
     case "onbyear": S.year = +arg; save(); render(); break;
@@ -2161,6 +2541,8 @@ function render() {
   root.lang = S.lang; root.dir = I[S.lang].dir; applyTheme();
   root.dataset.accent = S.accent; root.dataset.size = S.fontSize; root.dataset.season = S.season;
   root.dataset.contrast = S.contrast; root.dataset.spacing = S.spacing; root.dataset.readable = S.readable;
+  if (S.tod) root.dataset.tod = tod(); else delete root.dataset.tod;
+  if (S.specTint) root.dataset.spec = S.spec; else delete root.dataset.spec;
   if (S.readable) lazyFont("f-read", FONT_READ);
   trackLast(r);
   if (S.entered && r.v === "course" && S.recent[0] !== r.code) { S.recent = [r.code, ...S.recent.filter((x) => x !== r.code)].slice(0, 5); save(); }
@@ -2172,6 +2554,7 @@ function render() {
   if (!MODAL) SEEN = null;
   app.innerHTML = !S.entered ? signin() : onb ? onboarding() : shell(r);
   LASTV = location.hash;
+  mascotize();
   window.lucide?.createIcons?.();
   applyDigits(); setFavicon();
   const m = document.getElementById("msgs"); if (m) m.scrollTop = m.scrollHeight;
@@ -2179,6 +2562,7 @@ function render() {
   if (document.getElementById("vp")) setupMap();
   if (MODAL?.kind === "cmd") { const q = document.getElementById("cmd-q"); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
   if (POP) setTimeout(() => (POP = null), 400);
+  POMOK = ""; pomoTick();
 }
 
 function lang(next) {
@@ -2194,7 +2578,10 @@ function enter() {
   render();
 }
 
-addEventListener("hashchange", () => { DRAWER = null; NOTIF = false; MODAL = null; EDIT = false; MENU = null; RXP = null; if (!location.hash.startsWith("#profile")) VIEWAS = false; vt(() => { render(); scrollTo(0, 0); }); });
+addEventListener("hashchange", (e) => { DRAWER = null; NOTIF = false; MODAL = null; EDIT = false; MENU = null; RXP = null; if (!location.hash.startsWith("#profile")) VIEWAS = false;
+  const from = (() => { try { return new URL(e.oldURL).hash; } catch { return LASTV; } })(); SCROLL[from] = scrollY;
+  const kind = navDir(from, location.hash), y = kind.t === "back" ? SCROLL[location.hash] || 0 : 0;
+  flowTo(() => { render(); scrollTo({ top: y, behavior: "instant" }); }, kind); });
 
 let blockClick = false;
 document.addEventListener("click", (e) => {
@@ -2329,6 +2716,7 @@ document.addEventListener("submit", (e) => {
     if (!text) return;
     guard(text, () => { (S.dms[cid] ??= []).push({ by: ME, ts: Date.now(), text }); DMDRAFT[cid] = ""; save(); render(); document.getElementById("dm-in")?.focus(); });
   }
+  if (form6(kind, f)) return;
   form2(kind, f);
   if (kind === "profile") {
     const fd = new FormData(f), name = String(fd.get("name") || "").trim();
@@ -2340,6 +2728,7 @@ document.addEventListener("submit", (e) => {
 });
 document.addEventListener("input", (e) => {
   const el = e.target;
+  if (input6(el)) return;
   if (el.id === "q") { SQ = el.value; const r = document.getElementById("results"); r.innerHTML = searchResults(); window.lucide?.createIcons?.(); applyDigits(r); }
   if (el.id === "mq") { MSGQ = el.value; render(); const n = document.getElementById("mq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
   if (el.dataset.comp && COMP) { COMP[el.dataset.comp] = el.value; COMP.err = null; }
@@ -2350,7 +2739,7 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
-  if (change5(el)) return;
+  if (change6(el) || change5(el)) return;
   if (el.id === "cp-file") { readPhoto(el.files[0]); return; }
   if (el.dataset.comp && COMP) { COMP[el.dataset.comp] = el.value; if (el.dataset.comp === "course" && el.value) { COMP.comm = lc(el.value); render(); } return; }
   if (el.dataset.priv) { const k = el.dataset.priv; S.privacy[k] = el.type === "checkbox" ? el.checked : el.value; save(); toast(t("priv.saved")); return; }
