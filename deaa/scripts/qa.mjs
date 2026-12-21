@@ -698,7 +698,7 @@ for (const lang of ["en", "ar"]) {
               return r.width && (r.right > vw + 1 || r.left < -1);
             })
             // The portrait and the ticker are deliberately wider than their frames, which clip them.
-            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .films, .bcard-stage"));
+            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .films, .bcard-stage, .burn"));
           return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
         });
         if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px ${path || "/"}: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);
@@ -774,7 +774,7 @@ await test("work: four films play only while on screen, posters lead to their pa
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   assert((await p.locator(".films video").count()) === 4, "four films");
   assert((await p.locator(".poster").count()) === 4, "four posters");
-  assert(await p.getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").isVisible(), "brand note");
+  assert(await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").isVisible(), "brand note");
   const state = () => p.evaluate(() => [...document.querySelectorAll(".films video")].map((v) => !v.paused));
   assert((await state()).every((x) => !x), "films play before they are on screen");
   await p.locator(".films").scrollIntoViewIfNeeded();
@@ -815,9 +815,74 @@ await test("project pages: the full film has controls and sound, brands are labe
   assert(!(await p.locator("main").textContent()).includes("العلامات التجارية"), "brand note on a poster");
   await ctx.close();
 });
-await test("reduced motion: the films stay still", async () => {
+await test("film burn: plays on arriving at Work and at a film, never blocks clicks, and is gone after", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
+  await p.locator('.dock a[href="/en/work"]').click();
+  await p.locator(".burn").waitFor({ state: "attached", timeout: 3000 });
+  assert((await p.locator(".burn").evaluate((el) => getComputedStyle(el).pointerEvents)) === "none", "the burn takes clicks");
+  assert((await p.locator(".burn canvas").count()) === 1, "no flame layer");
+  await p.locator(".burn").waitFor({ state: "detached", timeout: 3000 });
+  await p.locator(".poster").first().click();
+  await p.waitForURL("**/en/work/zoo");
+  await p.locator(".burn").waitFor({ state: "attached", timeout: 3000 });
+  // A poster page tints the page in the poster's colour.
+  assert(await p.evaluate(() => document.documentElement.hasAttribute("data-amb")), "no page light on a poster page");
+  await ctx.close();
+});
+await test("film light: a film under the mouse lights the page in its colour, and lets go", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  await p.locator(".films").scrollIntoViewIfNeeded();
+  await p.locator(".films__card").nth(2).hover();
+  const amb = await p.evaluate(() => [document.documentElement.hasAttribute("data-amb"), document.documentElement.style.getPropertyValue("--amb")]);
+  assert(amb[0] && amb[1] === "96 232 64", `AMG light: ${amb}`);
+  await p.mouse.move(5, 5);
+  assert(!(await p.evaluate(() => document.documentElement.hasAttribute("data-amb"))), "light stays after leaving");
+  await ctx.close();
+});
+await test("cinema mode: opens from the card with sound, scenes jump, the light follows the film, Escape returns to the card", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  const card = p.getByRole("button", { name: /Mercedes-AMG/ });
+  await card.focus();
+  await p.keyboard.press("Enter");
+  const dialog = p.getByRole("dialog", { name: "Mercedes-AMG — 3D" });
+  await dialog.waitFor();
+  await p.waitForFunction(() => { const v = document.querySelector("#cinema-amg video"); return !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 });
+  assert(!(await p.evaluate(() => document.querySelector("#cinema-amg video").muted)), "the film should play with sound");
+  await p.waitForTimeout(600);
+  assert(await p.evaluate(() => document.documentElement.hasAttribute("data-amb")), "the page takes no light from the film");
+  assert(await p.evaluate(() => document.querySelector("#cinema-amg .cinema__glow").hasAttribute("data-lit")), "the glow draws no frame");
+  await dialog.getByRole("button", { name: /^03/ }).click();
+  await p.waitForFunction(() => document.querySelector("#cinema-amg video").currentTime >= 20.4, null, { timeout: 4000 });
+  await p.waitForTimeout(400);
+  assert((await dialog.locator("[data-at][data-on]").count()) === 1, "the playing scene is not marked");
+  assert(await dialog.getByRole("link", { name: /Project page/ }).isVisible(), "no project link");
+  await p.addScriptTag({ content: axeSource });
+  const v = await p.evaluate(async () => (await window.axe.run(document.querySelector("#cinema-amg"), { runOnly: ["wcag2a", "wcag2aa"] })).violations.map((x) => x.id));
+  assert(v.length === 0, `axe in cinema: ${v}`);
+  await p.keyboard.press("Escape");
+  await p.waitForFunction(() => !document.querySelector("#cinema-amg").open, null, { timeout: 3000 });
+  assert(await p.evaluate(() => document.querySelector("#cinema-amg video").paused), "the film keeps playing after closing");
+  assert(await p.evaluate(() => document.activeElement?.closest(".films__card") !== null), "focus did not return to the card");
+  assert(!(await p.evaluate(() => document.documentElement.hasAttribute("data-amb"))), "the light stays after closing");
+  // The close button works too.
+  await card.click();
+  await dialog.waitFor();
+  await dialog.getByRole("button", { name: "Close the film" }).click();
+  await p.waitForFunction(() => !document.querySelector("#cinema-amg").open, null, { timeout: 3000 });
+  await ctx.close();
+});
+await test("reduced motion: the films stay still and nothing burns", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
-  await p.goto(`${BASE}/en/work`, { waitUntil: "load" });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
+  await p.locator('.dock a[href="/en/work"]').click();
+  await p.waitForURL("**/en/work");
+  await p.waitForTimeout(800);
+  assert((await p.locator(".burn").count()) === 0, "a burn with reduced motion");
   await p.locator(".films").scrollIntoViewIfNeeded();
   await p.waitForTimeout(1200);
   assert(await p.evaluate(() => [...document.querySelectorAll(".films video")].every((v) => v.paused)), "a film played");

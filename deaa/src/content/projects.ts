@@ -54,7 +54,17 @@ export interface Project {
    * full film (with its sound) for the project page, `thumb` a small first
    * frame for the loop. Vertical, 9:16.
    */
-  video?: { loop: string; src: string; thumb: string; width: number; height: number };
+  video?: {
+    loop: string;
+    src: string;
+    thumb: string;
+    width: number;
+    height: number;
+    /** When each gallery still happens in the film, in seconds (cinema mode's scenes). */
+    scenes: number[];
+  };
+  /** The work's own light, as RGB: film burns and the page's ambient glow take it. */
+  tint: [number, number, number];
   /** Shows real brands or products: labelled as personal work, not affiliated. */
   brands?: boolean;
   cover: ProjectImage;
@@ -80,7 +90,8 @@ const still = (slug: string, n: number, en: string, ar: string): ProjectImage =>
   alt: { en, ar },
 });
 
-const film = (slug: string) => ({
+const film = (slug: string, scenes: number[]) => ({
+  scenes,
   loop: `/assets/projects/${slug}/loop.mp4`,
   src: `/assets/projects/${slug}/film.mp4`,
   thumb: `/assets/projects/${slug}/poster-sm.jpg`,
@@ -111,13 +122,14 @@ const filmCover = (slug: string, en: string, ar: string): ProjectImage => ({
 export const projects: Project[] = [
   {
     slug: "supra",
+    tint: [226, 228, 232],
     title: { en: "Toyota Supra — 3D", ar: "تويوتا سوبرا — 3D" },
     category: "3d-motion",
     summary: {
       en: "A 3D film of a widebody Toyota Supra in a white studio: the wheels, the wing and the details, shot by shot.",
       ar: "فيلم ثلاثي الأبعاد لسيارة تويوتا سوبرا بهيكل عريض في استوديو أبيض: العجلات والجناح والتفاصيل، لقطة بعد لقطة.",
     },
-    video: film("supra"),
+    video: film("supra", [18.5, 37.5, 43.5]),
     cover: filmCover("supra", "Close-up of the Supra's wheel in a white studio.", "لقطة قريبة لعجلة السوبرا في استوديو أبيض."),
     gallery: [
       still("supra", 1, "The front wheel and its tyre lettering.", "العجلة الأمامية وكتابة الإطار."),
@@ -131,13 +143,14 @@ export const projects: Project[] = [
   },
   {
     slug: "mustang",
+    tint: [200, 34, 44],
     title: { en: "Ford Mustang — 3D", ar: "فورد موستانج — 3D" },
     category: "3d-motion",
     summary: {
       en: "A 3D film of a classic Mustang in red and black, coming out of the dark: headlights, the running horse, the stripes.",
       ar: "فيلم ثلاثي الأبعاد لموستانج كلاسيكية بالأحمر والأسود تخرج من العتمة: الأضواء، والحصان الراكض، والخطوط.",
     },
-    video: film("mustang"),
+    video: film("mustang", [4.5, 8.5, 21.5]),
     cover: filmCover("mustang", "A classic Mustang lit in the dark.", "موستانج كلاسيكية تضيء في العتمة."),
     gallery: [
       still("mustang", 1, "The front of the car with its lights on.", "مقدمة السيارة وأضواؤها مشتعلة."),
@@ -151,13 +164,14 @@ export const projects: Project[] = [
   },
   {
     slug: "amg",
+    tint: [96, 232, 64],
     title: { en: "Mercedes-AMG — 3D", ar: "مرسيدس AMG — 3D" },
     category: "3d-motion",
     summary: {
       en: "A night-time 3D film of a Mercedes-AMG in silver and green light: brakes, grille, badge and cabin.",
       ar: "فيلم ليلي ثلاثي الأبعاد لمرسيدس AMG بالفضي والضوء الأخضر: المكابح، والشبك، والشعار، والمقصورة.",
     },
-    video: film("amg"),
+    video: film("amg", [2.5, 10.5, 20.5]),
     cover: filmCover("amg", "The car on a dark road in green light.", "السيارة على طريق مظلم بضوء أخضر."),
     gallery: [
       still("amg", 1, "The wheel and the green brake caliper.", "العجلة ومكبح أخضر."),
@@ -171,13 +185,14 @@ export const projects: Project[] = [
   },
   {
     slug: "red-bull",
+    tint: [214, 52, 70],
     title: { en: "Red Bull — concept ad", ar: "ريد بُل — إعلان تجريبي" },
     category: "advertising",
     summary: {
       en: "A 3D concept ad: a can with white wings rises from a field of red and white flowers. “بيعطيك جوانح”.",
       ar: "إعلان تجريبي ثلاثي الأبعاد: علبة بجناحين أبيضين ترتفع من حقل ورود حمراء وبيضاء. «بيعطيك جوانح».",
     },
-    video: film("red-bull"),
+    video: film("red-bull", [5.5, 8.5]),
     cover: filmCover("red-bull", "A can with white wings above red and white flowers.", "علبة بجناحين أبيضين فوق ورود حمراء وبيضاء."),
     gallery: [
       still("red-bull", 1, "The wings open around the can.", "الجناحان ينفتحان حول العلبة."),
@@ -190,6 +205,7 @@ export const projects: Project[] = [
   },
   {
     slug: "zoo",
+    tint: [120, 176, 184],
     title: { en: "ZOO", ar: "ZOO" },
     category: "posters",
     year: "2023",
@@ -204,6 +220,7 @@ export const projects: Project[] = [
   },
   {
     slug: "horns",
+    tint: [220, 30, 28],
     title: { en: "魔鬼妓女", ar: "魔鬼妓女" },
     category: "posters",
     summary: {
@@ -217,6 +234,7 @@ export const projects: Project[] = [
   },
   {
     slug: "masked",
+    tint: [110, 150, 160],
     title: { en: "蒙面的", ar: "蒙面的" },
     category: "posters",
     summary: {
@@ -230,6 +248,7 @@ export const projects: Project[] = [
   },
   {
     slug: "overthinking",
+    tint: [190, 190, 192],
     title: { en: "過度思考", ar: "過度思考" },
     category: "posters",
     summary: {

@@ -118,6 +118,7 @@ export const ar: Dictionary = {
     film: "فيلم",
     watch: "شاهد الفيلم",
     brandNote: "عمل شخصي ثلاثي الأبعاد، ليس بتكليف من العلامات التجارية الظاهرة ولا يتبع لها.",
+    cinema: { play: "شغّل", close: "أغلق الفيلم", scenes: "المشاهد", page: "صفحة العمل" },
     progress: {
       tag: "قيد العمل",
       title: "تطبيقي",

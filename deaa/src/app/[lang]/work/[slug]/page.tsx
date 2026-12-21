@@ -2,7 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/arrow";
+import { FilmBurnOnArrival, PageLight } from "@/components/film-burn";
 import { Gallery } from "@/components/gallery";
+import { ProjectFilm } from "@/components/project-film";
+import { Scenes } from "@/components/scenes";
 import { PageShell } from "@/components/page-shell";
 import { ImageReveal, Reveal } from "@/components/reveal";
 import { getNeighbours, getProject, projects } from "@/content/projects";
@@ -38,7 +41,9 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
 
   return (
     <PageShell>
-      <article className="panel glass" data-fx>
+      <FilmBurnOnArrival key={slug} tint={project.tint} />
+      {!project.video && <PageLight key={`l${slug}`} tint={project.tint} />}
+      <article className="panel glass" data-fx data-tint={project.tint.join(" ")} data-film={project.video ? "" : undefined}>
         <header className="project__head">
           <Link href={`${base}/work`} className="backlink">
             <Arrow size={14} className="flip-ltr" />
@@ -54,18 +59,18 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
         </header>
 
         {project.video ? (
-          <Reveal className="pfilm">
-            <video
+          <Reveal>
+            <ProjectFilm
               src={project.video.src}
               poster={project.cover.src}
               width={project.video.width}
               height={project.video.height}
-              controls
-              playsInline
-              preload="metadata"
-              aria-label={`${t.watch}: ${project.title[lang]}`}
-            />
-            {project.brands && <p className="block__note">{t.brandNote}</p>}
+              label={`${t.watch}: ${project.title[lang]}`}
+              tint={project.tint}
+            >
+              <Scenes project={project} locale={lang} title={t.cinema.scenes} />
+              {project.brands && <p className="block__note">{t.brandNote}</p>}
+            </ProjectFilm>
           </Reveal>
         ) : (
           <ImageReveal className="project__cover">

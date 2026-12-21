@@ -124,6 +124,7 @@ export const en = {
     film: "Film",
     watch: "Watch the film",
     brandNote: "Personal 3D work, not commissioned by or affiliated with the brands shown.",
+    cinema: { play: "Play", close: "Close the film", scenes: "Scenes", page: "Project page" },
     progress: {
       tag: "In progress",
       title: "My app",

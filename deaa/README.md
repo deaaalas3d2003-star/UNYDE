@@ -261,6 +261,27 @@ choice is remembered.
   - Work: the Showreel plays each silent loop only while it is on screen
     (never with reduced motion) and scrolls sideways on phones; the posters
     are framed prints that lean towards the mouse and catch the light.
+- **Film.** Three effects, written as plain DOM code in `src/lib/` so the
+  static preview runs the same code:
+  - **Film burn** (`film-burn.ts`). On arriving at Work and at each project,
+    and when a film opens, the screen catches light and burns through: a
+    ragged burn front (fractal noise thresholded over time on a 112 px
+    canvas, scaled up and softened, so no two burns are the same), a rim in
+    the work's own colour, scorched edges, light leaks, an exposure flicker
+    and grain. About 1.2 s, never blocks clicks, never over the intro, off
+    with reduced motion. The video files are untouched.
+  - **The film's light** (`ambient.ts`). While a film plays, its picture is
+    drawn into a tiny canvas behind it, blown up and blurred, so it glows
+    around the frame; and the page takes the film's colour (the average of
+    its lit, coloured pixels: green for the AMG, red for the Mustang). A
+    film under the mouse lights the page the same way; poster pages take the
+    poster's colour.
+  - **Cinema mode** (`cinema.ts`). A film card opens the full film, with
+    sound, in a dark theatre (a native `<dialog>`): it grows out of its card,
+    burns in, glows, and lists its scenes (the stills, with their times) that
+    jump to each moment; the playing scene is marked. Escape, the close
+    button or a click outside shrink it back into its card and return focus
+    to it. Project pages show the same scenes under the film.
   - Work shows the app as "In progress", without inventing any detail about it.
 - **Analytics.** `@vercel/analytics` counts visits without cookies. It is only
   added when the site runs on Vercel (`VERCEL=1`); turn on Web Analytics in
@@ -307,6 +328,11 @@ errors.
   the real details in both languages; Arabic headings load Reem Kufi; the
   DEAA® sign-off; the "deaa" secret on an Arabic keyboard layout; and, on a
   phone, the tap vibration, the tilt and the title rising on scroll;
+- film burn (appears on arrival, takes no clicks, removes itself; none with
+  reduced motion), the film's light (hover sets and clears it), cinema mode
+  (opens from the keyboard, plays with sound, scenes jump and are marked,
+  glow drawn, axe clean inside, Escape and the close button, focus back on
+  the card);
 - Work: four films that play muted only while on screen and pause off screen
   (and stay still with reduced motion), four posters that open their pages,
   the brand note; every project page answers in both languages; the full film
