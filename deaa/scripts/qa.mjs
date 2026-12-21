@@ -417,7 +417,7 @@ await test("bar indicator slides to the new page; page numbers, ticker and grain
   // Frame counts depend on the machine (this one renders without a GPU), so
   // either several in-between frames or the running transition will do.
   assert(sliding || between.size >= 5, `no slide seen: ${[...new Set(xs.map(Math.round))].join(",")}`);
-  assert((await p.locator(".pindex").textContent()) === "03 / 04", "page number");
+  assert((await p.locator(".pindex .rollnum").getAttribute("data-value")) === "03" && (await p.locator(".pindex").textContent()).endsWith(" / 04"), "page number");
   assert((await p.locator(".marquee__item").count()) >= 2, "ticker missing");
   const anim = await p.evaluate(() => getComputedStyle(document.querySelector(".marquee__track")).animationName);
   assert(anim === "marquee", `ticker animation ${anim}`);
@@ -705,7 +705,7 @@ for (const lang of ["en", "ar"]) {
               return r.width && (r.right > vw + 1 || r.left < -1);
             })
             // The portrait and the ticker are deliberately wider than their frames, which clip them.
-            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .reels, .hscroll, .bcard-stage"));
+            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .reels, .hscroll, .bcard-stage, .cursor"));
           return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
         });
         if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px ${path || "/"}: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);
@@ -1144,6 +1144,90 @@ await test("reduced motion: no reel starts by itself, the posters stay a grid, a
   assert((await p.locator(".burn").count()) === 0, "a burn with reduced motion");
   await p.getByRole("button", { name: "Play: Toyota Supra — 3D" }).click();
   await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
+  await ctx.close();
+});
+
+await test("details: lens over prints, stretch at the ends, page numbers roll, rules draw themselves, prints glow, the card turns by hand", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  // The background drifts against the mouse.
+  await p.mouse.move(200, 200);
+  await p.mouse.move(1300, 800, { steps: 6 });
+  await p.waitForTimeout(300);
+  assert(Number(await p.evaluate(() => document.querySelector(".backdrop").style.getPropertyValue("--gx"))) > 0.5, "the background does not follow the mouse");
+  // At the top the page stretches a little, then springs back.
+  await p.mouse.wheel(0, -200);
+  await p.waitForTimeout(60);
+  assert(/px/.test(await p.evaluate(() => document.getElementById("main").style.translate)), "no stretch at the top");
+  await p.waitForTimeout(1300);
+  assert((await p.evaluate(() => document.getElementById("main").style.translate)) === "", "did not spring back");
+  // Home is page 01; Work rolls its number over from 01 to 02.
+  await p.locator(".dock").getByRole("link", { name: "Work", exact: true }).click();
+  await p.waitForURL("**/en/work");
+  await p.waitForTimeout(100);
+  const ones = () => p.evaluate(() => { const s = document.querySelectorAll(".pindex .rollnum__strip")[1]; return Math.round(-new DOMMatrix(getComputedStyle(s).transform).m42 / (s.offsetHeight / 10)); });
+  const early = await ones();
+  await p.waitForTimeout(1800);
+  assert(early < 2 && (await ones()) === 2, `the page number did not roll: ${early} → ${await ones()}`);
+  // Over a print the ring becomes a lens and the print glows in its colour.
+  await p.evaluate(() => scrollTo({ top: document.querySelector(".hscroll").getBoundingClientRect().top + scrollY, behavior: "instant" }));
+  await p.waitForTimeout(600);
+  const fr = await p.locator(".poster__frame").first().boundingBox();
+  await p.mouse.move(fr.x + fr.width / 2, fr.y + fr.height / 2, { steps: 6 });
+  await p.waitForTimeout(800);
+  assert(await p.evaluate(() => document.querySelector(".cursor").hasAttribute("data-lens")), "no lens over a print");
+  const lit = await p.evaluate(() => { const c = document.querySelector(".cursor__lens"); const d = c.getContext("2d").getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[3]; });
+  assert(lit > 0, "the lens is empty");
+  assert((await p.evaluate(() => getComputedStyle(document.querySelector(".poster"), "::before").opacity)) === "1", "the print does not glow");
+  // The rules on About draw themselves as they come into view.
+  await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
+  const last = ".path__item:last-child";
+  assert((await p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundSize, last)) === "0px 1px", "the rule is already drawn");
+  await p.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center", behavior: "instant" }), last);
+  await p.waitForTimeout(1800);
+  assert((await p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundSize, last)) === "100% 1px", "the rule did not draw");
+  // The card follows a drag in 3D and lands on its back; a press turns it again.
+  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
+  await p.locator(".bcard-stage").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(400);
+  const c = await p.locator(".bcard--main").boundingBox();
+  const m11 = () => p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".bcard__spin")).transform).m11);
+  await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(c.x + c.width / 2 + 120, c.y + c.height / 2 + 30, { steps: 8 });
+  const during = await m11();
+  assert(during < 0.8 && during > -0.8, `the card does not follow the drag: ${during}`);
+  await p.mouse.move(c.x + c.width / 2 + 260, c.y + c.height / 2 + 30, { steps: 4 });
+  await p.mouse.up();
+  await p.waitForTimeout(1800);
+  assert((await p.locator(".bcard--main").getAttribute("aria-pressed")) === "true" && (await m11()) < -0.95, "the drag did not land on the back");
+  await p.locator(".bcard--main").click({ force: true });
+  await p.waitForTimeout(1800);
+  assert((await p.locator(".bcard--main").getAttribute("aria-pressed")) === "false" && (await m11()) > 0.95, "a press after the drag did not turn it back");
+  await ctx.close();
+});
+await test("phone: a sideways swipe turns the card over; the next tap still turns it", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/ar/contact`, { waitUntil: "networkidle" });
+  await p.locator(".bcard-stage").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(400);
+  const c = await p.locator(".bcard--main").boundingBox();
+  const cdp = await ctx.newCDPSession(p);
+  const x0 = c.x + c.width / 2;
+  const y0 = c.y + c.height / 2;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y0 }] });
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 - i * 22, y: y0 }] });
+    await new Promise((r) => setTimeout(r, 16));
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await p.waitForTimeout(1800);
+  assert((await p.locator(".bcard--main").getAttribute("aria-pressed")) === "true", "a swipe did not turn the card");
+  await p.locator(".bcard--main").tap({ force: true });
+  await p.waitForTimeout(1800);
+  assert((await p.locator(".bcard--main").getAttribute("aria-pressed")) === "false", "the tap after a swipe was lost");
   await ctx.close();
 });
 

@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { RollNum } from "./roll-num";
 
 /**
  * The content of a page. The background and the navigation live in the
@@ -53,7 +54,7 @@ export function PageHead({
         </p>
         {index && (
           <span className="pindex latin" aria-hidden="true">
-            {String(index).padStart(2, "0")} / 04
+            <RollNum value={index} /> / 04
           </span>
         )}
       </div>

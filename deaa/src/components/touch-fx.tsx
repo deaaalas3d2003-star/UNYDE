@@ -11,7 +11,8 @@ type OrientationPermission = { requestPermission?: () => Promise<"granted" | "de
  * browser allows it (Android browsers; iPhones do not let websites vibrate).
  *
  * Tilt: the home portrait and title lean as the phone tilts, through the
- * same --px / --py the mouse sets on desktop. Android sends the sensor
+ * same --px / --py the mouse sets on desktop, and the background drifts
+ * against them (--gx / --gy), so the layers part like depth. Android sends the sensor
  * events straight away; on iPhone the browser asks permission the first
  * time the portrait panel is tapped, and if the visitor declines nothing
  * changes.
@@ -34,9 +35,9 @@ export function TouchFx() {
     let gy = 0;
     function apply() {
       frame = 0;
-      document.querySelectorAll<HTMLElement>(".home[data-fx]").forEach((el) => {
-        el.style.setProperty("--px", gx.toFixed(3));
-        el.style.setProperty("--py", gy.toFixed(3));
+      document.querySelectorAll<HTMLElement>(".home[data-fx], .backdrop").forEach((el) => {
+        el.style.setProperty(el.classList.contains("backdrop") ? "--gx" : "--px", gx.toFixed(3));
+        el.style.setProperty(el.classList.contains("backdrop") ? "--gy" : "--py", gy.toFixed(3));
       });
     }
     function onTilt(e: DeviceOrientationEvent) {

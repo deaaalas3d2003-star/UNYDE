@@ -5,6 +5,7 @@ import { Backdrop } from "@/components/backdrop";
 import { DeaaMark } from "@/components/deaa-mark";
 import { MotionProvider } from "@/components/motion-provider";
 import { EasterEgg } from "@/components/easter-egg";
+import { Lines } from "@/components/lines";
 import { PointerFx } from "@/components/pointer-fx";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { TouchFx } from "@/components/touch-fx";
@@ -79,6 +80,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <div className="scrollline" aria-hidden="true" />
         <PointerFx />
         <SmoothScroll />
+        <Lines />
         <TouchFx />
         <EasterEgg message={dict.fx.egg} />
         {/* Visit counts (no cookies). Only on Vercel, where the endpoint exists. */}

@@ -245,6 +245,24 @@ choice is remembered.
     browser's own scrolling; off with reduced motion.
   - Titles (the films', the next work's) rise word by word from behind a
     mask (`rise.tsx`); Arabic words stay whole.
+  - At the top or bottom of a page the mouse wheel stretches it a little,
+    like a rubber band, and it springs back (`smooth-scroll.ts`).
+  - Over a film or a print the cursor ring becomes a round glass lens that
+    magnifies what is under it, drawn from the same video or image
+    (`pointer-fx.tsx`).
+  - Page numbers ("02 / 04") roll over like the age when moving between
+    pages (`roll-num.tsx`).
+  - The thin rules between rows (the path, Now, facts, disciplines, the
+    contact links) draw themselves from the start of the line to its end,
+    right to left in Arabic, as they come into view (`lines.ts`).
+  - Depth on the home page: the background drifts against the mouse or the
+    phone's tilt, a soft light sits behind the portrait, the portrait is
+    nearest; the photo itself is untouched. The light on the metal of
+    DEAA® follows the mouse or the tilt.
+  - The background breathes: soft light drifts across it over about a
+    minute.
+  - Each print glows in its own colour under the mouse, with Tab, and on
+    phones while it is in the middle of the row.
   - The colour of the work on screen runs through the details: the dots, the
     bar marker, the cursor ring, text selection, and a hairline along the
     top that shows how far down the page you are.
@@ -276,8 +294,11 @@ choice is remembered.
     at an angle over its soft shadow and leans towards the mouse; a band of
     light slides across it as it tilts (slowly on its own on touch screens)
     and the logo looks pressed into the board. A click (or Enter / Space)
-    turns it over smoothly to the back, where there is only the QR code. No
-    Save contact, no Share.
+    turns it over smoothly to the back, where there is only the QR code. It
+    also turns by hand (`card-turn.ts`): drag it with the mouse any way, or
+    swipe it sideways with a finger (up and down still scrolls the page),
+    and it follows in 3D, then lands on the nearer face, carried by the
+    speed of the throw. No Save contact, no Share.
   - About has "Now" and "Path": Food & Beverage at a four-star hotel
     (1.5 years), Hotel Management at The Hashemite University (Bachelor's,
     year 3), 3D and graphic design, AI automation, and the app in progress.
@@ -341,7 +362,7 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **61 of 61 passed**. Covered:
+`npm run test:e2e`: **63 of 63 passed**. Covered:
 
 - routing in both languages, remembered language, localized 404s, a title and
   canonical on every page, sitemap (all seven projects), icons, no vCard;
@@ -359,6 +380,12 @@ errors.
   of the title and centred, bar 790 × 58 px (with the logo) and 24 px from the bottom, no scrolling) and
   at 390 px (two panels 8 px apart, 16 px margins, portrait centred, bar 358 × 60 px and 44 px
   from the bottom, the last line not hidden behind it);
+- the newest details: the background follows the mouse; the page stretches
+  at the top and springs back; Work's page number rolls from 01 to 02; the
+  lens over a print shows the print; the print glows; the path's rules draw
+  as they come into view; dragging the card turns it in 3D and lands on the
+  back, a press turns it back; on a phone a sideways swipe turns it and the
+  next tap still works;
 - the age counter (counts up, ends on 23, at once with reduced motion), the
   Amman clock (compared with the real time in Jordan), WhatsApp on the home page, the pointer light, depth and letter weight (and
   none of them on a touch screen), the gliding bar marker, page numbers,

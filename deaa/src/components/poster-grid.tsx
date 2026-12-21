@@ -54,6 +54,7 @@ export function PosterGrid({ projects, locale, t }: { projects: Project[]; local
               <Link
                 href={`/${locale}/work/${p.slug}`}
                 className="poster"
+                style={{ "--tint": p.tint.join(" ") } as React.CSSProperties}
                 data-cursor={t.view}
                 onPointerMove={tilt}
                 onPointerLeave={untilt}

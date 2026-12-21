@@ -1,6 +1,8 @@
 /**
  * Smooth scrolling for the mouse wheel: the page glides to where the wheel
- * sends it and eases to a stop, instead of jumping a notch at a time.
+ * sends it and eases to a stop, instead of jumping a notch at a time. At
+ * the top or the bottom the page stretches a little further, like a
+ * rubber band, and springs back.
  * Among the reels a turn of the wheel (or a swipe of the trackpad, however
  * long it coasts) or one arrow, Page or space key moves exactly one film,
  * as a swipe does on a phone.
@@ -73,6 +75,25 @@ export function smoothScroll() {
       }
     });
     if (best !== null) go(best);
+  }
+
+  /* ---- The ends: a little stretch, then a spring back ---- */
+  let over = 0;
+  let spring = 0;
+  const STRETCH = 90;
+  function stretch(d: number) {
+    const main = document.getElementById("main");
+    if (!main) return;
+    // Harder to pull the further it has gone.
+    over = Math.max(-STRETCH, Math.min(STRETCH, over + d * 0.3 * (1 - Math.abs(over) / STRETCH)));
+    main.style.transition = "translate 0.12s linear";
+    main.style.translate = `0 ${(-over).toFixed(1)}px`;
+    clearTimeout(spring);
+    spring = window.setTimeout(() => {
+      over = 0;
+      main.style.transition = "translate 0.9s cubic-bezier(0.22, 1.4, 0.36, 1)";
+      main.style.translate = "";
+    }, 140);
   }
 
   /* ---- Among the reels: one film at a time ---- */
@@ -156,6 +177,7 @@ export function smoothScroll() {
       if (page(Math.sign(e.deltaY))) return hold();
     }
     const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    if (!raf && ((d < 0 && scrollY <= 0) || (d > 0 && scrollY >= max() - 1))) return stretch(d);
     go((raf ? target : scrollY) + d);
     clearTimeout(settle);
     settle = window.setTimeout(rest, SETTLE_MS);
@@ -191,6 +213,8 @@ export function smoothScroll() {
       removeEventListener("keydown", onKey);
       cancelAnimationFrame(tween);
       clearTimeout(quiet);
+      clearTimeout(spring);
+      document.getElementById("main")?.style.removeProperty("translate");
       removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
       clearTimeout(settle);

@@ -44,7 +44,7 @@ export function AgeCounter({ age, label, srLabel }: { age: number; label: string
   const reduce = useReducedMotion() ?? false;
   const ref = useRef<HTMLSpanElement>(null);
   const num = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.8 });
+  const inView = useInView(ref, { once: true, amount: 0.5 });
   const mounted = useRef(0);
   const value = useMotionValue(0);
 
