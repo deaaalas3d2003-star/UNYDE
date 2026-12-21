@@ -1,17 +1,21 @@
-# UNYDE prototype (v6)
+# UNYDE prototype (v7)
 
 A clickable, front-end-only version of UNYDE, so you can see and try the product before the backend is connected. It is separate from the production app in `src/` and changes nothing there.
 
-**Open it:** the hosted copy is on claude.ai. To run it locally from this folder, run `python3 -m http.server 8090` and open <http://localhost:8090>.
+**Open it:** the hosted copy is on claude.ai. To run it locally from this folder, run `node tests/serve.cjs 8090` (or `python3 -m http.server 8090`) and open <http://localhost:8090>.
 
 | File | What it holds |
 | --- | --- |
 | `data.js` | **Demo academic data only**: university, faculty, two specializations, 31 courses with prerequisites, chapters, sample practice questions and notifications. |
 | `data-social.js` | **Fictional social content only**: demo people (students and professors), posts, communities, conversations, a demo timetable and anonymous topic counts. No real person, account or conversation. "Demo University B" stands in for any other university. |
 | `data-campus.js` | **Fictional campus content only**: study rooms, free times for partner matching, marketplace listings, events, a project board, faculty activity totals and one poll. Dates are relative to today. |
-| `i18n.js` … `i18n6.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
-| `app.js` | Screens, routing and all interactions. |
-| `styles.css`, `depth.css` | The palette of eight colours: `#02060A` `#0B1521` `#13263B` `#24428F` `#3A5C8C` `#63A7D4` `#E3F1F8` `#FFFFFF`. No other colour is used. `depth.css` holds the 3D layer and the v5 feature styles; `flow.css` holds the v6 page flow and feature styles. Light and dark themes, print styles for the CV. |
+| `i18n.js` … `i18n7.js` | All interface text in Arabic and English. The name UNYDE is never translated. |
+| `app-core.js` … `app-main.js` | Screens, routing and all interactions, in six plain scripts that share one scope and load in order: `app-core` (state, helpers, routing, sign-in), `app-views` (shell and main pages), `app-design` (v4 and v5 layers), `app-flow` (v6 flow and v7 quality), `app-tools` (v3 tools and gestures), `app-main` (render, events, boot). |
+| `icons.js` | The interface icons as inline SVG, generated from [Lucide](https://lucide.dev) 0.460 (ISC licence). Only the icons the app uses, so nothing is loaded from a CDN. |
+| `icons-u.js` | UNYDE's own two-tone versions of the 27 most visible icons, drawn for the brand. Settings → Motion and feel can switch back to the plain set. |
+| `polish.css` | v7 type scale, press feedback, star field, presentation mode, crash page and accessibility fixes. |
+| `tests/` | Browser tests (Playwright): end-to-end, features, accessibility, visual comparison and performance. See `tests/README.md`. |
+| `styles.css`, `depth.css` | The palette of eight colours: `#02060A` `#0B1521` `#13263B` `#24428F` `#3A5C8C` `#63A7D4` `#E3F1F8` `#FFFFFF`. No other colour is used. `depth.css` holds the 3D layer and the v5 feature styles; `flow.css` holds the v6 page flow and feature styles; `polish.css` holds the v7 additions. Light and dark themes, print styles for the CV. |
 | `data-v5.js` | **Fictional** mentors (two older students, two graduates) and course tips. |
 | `data-v6.js` | General study terms for the word of the day, written for the demo. |
 | `manifest.json`, `sw.js`, `icon.svg` | Install-to-home-screen support and an offline copy of the demo's own files. |
@@ -25,6 +29,33 @@ Routes:
 - **Campus:** `#events`, `#market`.
 - **You:** `#profile`, `#u-<id>`, `#cv`, `#privacy`, `#prefs`.
 - **Roles:** `#prof` (professor view) and `#uni` (university dashboard), chosen in Settings.
+
+## New in v7: design polish and quality
+
+**Design**
+- UNYDE's own icon set: 27 two-tone icons (soft fill plus outline) for the menus, home and course pages, in the same eight colours. The rest come from Lucide, now built into the app instead of loaded from the internet.
+- One type scale for the whole app, with taller line height for Arabic and balanced line breaks in headings.
+- Buttons and cards press in and bounce back when tapped, with a short vibration on phones that support it (only after you have touched the page).
+- Numbers count up when a page opens (stats, totals, badges). They show the final value at once when the device asks for reduced motion.
+- A slow star field behind the dark theme. It can be turned off in Settings → Motion and feel, and it stops for reduced motion and in presentation mode.
+- One share-image template for badges and achievements: a PNG made on the device, with the UNYDE name on it. The semester recap image now uses the same fonts.
+- Presentation mode (the screen button in the top bar, or the command palette): the page alone, larger and full screen, for a projector in a study group. Esc leaves it.
+
+**Quality**
+- Same-page updates now change only what changed (a small DOM morph) instead of redrawing the whole page, so typed text, focus and scroll stay put when you like a post or tick a task.
+- Arabic numbers agree with the noun: "بعد يومين", "3 أيام", "11 يوماً"; English says "1 day", not "1 days".
+- Saved data is checked when the app opens. A field of the wrong type is reset to its default (you see a short note), and data that can't be read is kept aside under a separate key before the demo starts fresh.
+- If a page fails to draw, a friendly error page offers go back, home and reload instead of a blank screen. Resetting the demo from there keeps a backup copy first. Open `#crash-test` to see it.
+- If the browser's storage is full, you are told once that changes can't be saved.
+- "What works offline": the offline bar links to a short list of what works without internet and what doesn't.
+- Accessibility: an axe-core audit (WCAG 2.1 A and AA) on 33 pages, in Arabic and English, light and dark, desktop and phone, now passes. Fixes: names of links and buttons match their visible text, low-contrast text in dark mode, the language button on small screens, and card faces hidden from screen readers until flipped.
+- Speed: scripts load with `defer` and the web fonts no longer block the first paint. Date formatters are reused. Lighthouse on a simulated phone: first paint went from 6.0 s to 1.1 s and the layout no longer jumps when the sign-in page appears (see `tests/README.md` for the numbers and what they mean).
+- The 2,700-line `app.js` is now six files by area, with no change in behaviour (all test suites pass before and after).
+
+**Limits, said plainly**
+- The DOM morph is a small hand-written one, not a framework. Moving to Next.js (the production app) replaces it.
+- Without internet the brand fonts fall back to the device's fonts. Voice input needs the internet. On touch screens the home layout is reordered with the arrow buttons rather than by dragging.
+- Error reporting and usage analytics (for example Sentry) and testing with real students need approval first, so they are not in the demo.
 
 ## New in v6: smoother page flow and more study tools
 

@@ -1,0 +1,62 @@
+/* UNYDE prototype v7: type scale, UNYDE icons, press feedback, stars, presentation mode and the error page.
+   Same eight colours only. */
+
+/* ── one type scale for both languages ── */
+:root{--fs-xs:12px;--fs-s:13.5px;--fs-b:15.5px;--fs-l:17px;--fs-h3:17px;--fs-h2:clamp(18px,1.2vw + 12px,21px);--fs-h1:clamp(26px,2.2vw + 14px,34px);--lh-b:1.55;--lh-h:1.2}
+:root[lang=ar]{--lh-b:1.75;--lh-h:1.35;--fs-b:16px}
+body{font-size:var(--fs-b);line-height:var(--lh-b)}
+h1,.page-h h1{font-size:var(--fs-h1);line-height:var(--lh-h);text-wrap:balance}
+h2{font-size:var(--fs-h2);line-height:var(--lh-h);text-wrap:balance}
+h3{font-size:var(--fs-h3);line-height:var(--lh-h)}
+p,li,.muted{text-wrap:pretty}
+.small,small{font-size:var(--fs-s)}
+:root[lang=ar] h1,:root[lang=ar] h2,:root[lang=ar] h3{letter-spacing:0}
+.ltr,kbd,code{font-variant-numeric:tabular-nums}
+
+/* ── UNYDE icons: soft body, solid accents and a highlight from the top left ── */
+svg.uic .d{fill:currentColor;fill-opacity:.2}
+svg.uic .dd{fill-opacity:.34}
+svg.uic .s{fill:currentColor;stroke:none}
+svg.uic .s2{stroke-width:2.6}
+svg.uic .h{stroke:#FFFFFF;stroke-opacity:.6;stroke-width:1.5}
+:root[data-theme=light] svg.uic .h{stroke:#FFFFFF;stroke-opacity:.9}
+.tool-ic svg.uic .d,.chead-ic svg.uic .d,.stat-ic svg.uic .d,.bn-create svg.uic .d{fill-opacity:.32}
+
+/* ── press in, bounce back ── */
+.pressed{animation:press .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes press{0%{transform:scale(1)}30%{transform:scale(.94)}100%{transform:scale(1)}}
+
+/* ── stars behind the dark theme ── */
+#stars{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;opacity:.9}
+
+/* ── presentation mode ── */
+.top-present{display:none}
+@media (min-width:961px){.top-present{display:inline-flex}}
+:root[data-present] .side,:root[data-present] .top,:root[data-present] .bottom,:root[data-present] .pomo,:root[data-present] .focusbar,:root[data-present] .offline{display:none!important}
+:root[data-present] .shell{display:block}
+:root[data-present] .main{margin:0;padding:0}
+:root[data-present] .page{max-width:1280px;margin:0 auto;padding:40px 48px;zoom:1.16}
+.present-exit{position:fixed;top:14px;inset-inline-end:14px;z-index:70;background:#13263B;color:#FFFFFF;border:1px solid rgb(99 167 212/.4)}
+
+/* ── offline help and the error page ── */
+.offline .link{margin-inline-start:8px;color:inherit;text-decoration:underline}
+.offl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.offl li{display:flex;gap:8px;align-items:flex-start}
+.offl li svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--muted)}
+.offl li.ok svg{color:var(--accent)}
+.crash .auth-card{text-align:center;max-width:520px}
+.crash details{text-align:start}
+
+/* ── shared badges ── */
+.bdg-c .btn{margin-top:8px}
+
+@media (prefers-reduced-motion:reduce){.pressed{animation:none}#stars{display:none}}
+
+/* v7 a11y: contrast fixes found by axe in dark mode */
+:root[data-theme=dark] .tag.soft, :root[data-theme=dark] .cnt.soft { color: #E3F1F8; }
+.cv-paper .trust { background: #E3F1F8; color: #24428F; }
+/* v7 perf: the static loading splash and the sign-in page share one height, so swapping them does not shift the layout */
+.auth { min-height: 100vh; min-height: 100dvh; }
+/* screen-reader-only text sits at its container's corner, so it can never widen a scrolling row */
+.sr { top: 0; inset-inline-start: 0; }
+.story { position: relative; }

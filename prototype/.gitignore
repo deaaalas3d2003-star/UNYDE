@@ -1,0 +1,5 @@
+# visual-test screenshots are machine-specific: keep them local
+tests/baseline/
+tests/diff/
+tests/out/
+node_modules/

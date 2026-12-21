@@ -203,3 +203,27 @@ It also adds tools that support a study habit without social pressure:
 Everything stays in the eight-colour palette. Anything that would need real data from others (live counts, group totals) is labelled as sample data in the demo.
 
 Still waiting for approval: phone push notifications, calendar sync with outside accounts, direct sharing to social networks and any paid notes marketplace.
+
+## 13. Prototype v7: polish and quality
+
+v7 is about finish rather than new features.
+
+Design work:
+- UNYDE's own two-tone icon set;
+- one type scale, with taller line height for Arabic;
+- press-and-bounce feedback;
+- numbers that count up;
+- a quiet star field behind the dark theme;
+- one share-image template;
+- a presentation mode for study groups.
+
+Quality work, which the production app should keep:
+- updates that change only what changed, so typing and focus are never lost;
+- Arabic number agreement and English singulars;
+- stored data that is checked and repaired, never silently lost;
+- a friendly error page instead of a blank screen;
+- an automated accessibility audit (WCAG 2.1 AA) that now passes on every main page;
+- performance measured before and after, with honest limits;
+- end-to-end, feature, visual and accessibility tests kept in `prototype/tests/`.
+
+Still waiting for approval: error reporting and usage analytics (for example Sentry), and testing with real students.
