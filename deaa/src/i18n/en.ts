@@ -25,10 +25,10 @@ export const en = {
   },
   nav: { home: "Home", work: "Work", about: "About", contact: "Contact" },
   home: {
-    title: "PORTFOLIO",
+    title: "I’m DEAA",
     statement: "Creative Mind. Digital Vision. Endless Possibilities.",
     intro: "I’m passionate about creativity, technology, digital design and artificial intelligence.",
-    descriptor: "Digital Design & AI Creativity",
+    descriptor: "Hotel Management student at The Hashemite University",
     micro: "Independent Creative Portfolio",
   },
   about: {
@@ -36,6 +36,7 @@ export const en = {
     title: "Beyond the ordinary.",
     greeting: "Hi, I’m DEAA.",
     paragraphs: [
+      "I’m a Hotel Management student at The Hashemite University.",
       "I’m passionate about creativity, technology, digital design and artificial intelligence.",
       "I enjoy exploring new ideas, developing creative concepts, and transforming inspiration into meaningful digital experiences.",
       "My journey is driven by curiosity, continuous learning, creative thinking, and the ambition to build something distinctive.",

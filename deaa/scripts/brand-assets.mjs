@@ -62,19 +62,19 @@ body{width:1200px;height:630px;color:#fff;font-family:Inter;overflow:hidden;posi
 .scrim{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(8,8,8,.18),rgba(8,8,8,.5)),rgba(8,8,8,.22)}
 .panel{position:absolute;inset:40px 64px;border:1px solid rgba(255,255,255,.29);border-radius:8px;background:rgba(255,255,255,.05);backdrop-filter:blur(16px);overflow:hidden}
 .micro{position:absolute;left:28px;top:20px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)}
-.title{position:absolute;left:0;right:0;top:52px;text-align:center;font-family:Display;font-size:180px;line-height:.8;white-space:nowrap}
+.title{position:absolute;left:0;right:0;top:52px;text-align:center;font-family:Display;font-size:220px;line-height:.8;white-space:nowrap}
 .portrait{position:absolute;left:0;right:0;margin:auto;width:520px;height:520px;bottom:-68px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 72%,transparent 88%)}
 .portrait img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .st{position:absolute;left:28px;bottom:28px;font-size:26px;line-height:1.2;max-width:300px}
-.mark{position:absolute;right:28px;bottom:58px;font-family:Display;font-size:58px;line-height:1}
+.mark{position:absolute;right:28px;bottom:84px;font-family:Display;font-size:58px;line-height:1}
 .mark sup{font-size:.36em;vertical-align:1.45em;line-height:0}
-.desc{position:absolute;right:28px;bottom:28px;font-size:18px;color:#d6d6d6}
+.desc{position:absolute;right:28px;bottom:28px;font-size:18px;line-height:1.3;color:#d6d6d6;text-align:right}
 </style></head><body><div class="scrim"></div>
 <div class="panel"><div class="micro">DEAA® — Independent Creative Portfolio</div>
-<div class="title">PORTFOLIO</div>
+<div class="title">I’m DEAA</div>
 <div class="portrait"><img src="${portrait}"></div>
 <p class="st">Creative Mind. Digital Vision. Endless Possibilities.</p>
-<p class="mark">DEAA<sup>®</sup></p><p class="desc">Digital Design &amp; AI Creativity</p></div>
+<p class="mark">DEAA<sup>®</sup></p><p class="desc">Hotel Management student<br>at The Hashemite University</p></div>
 </body></html>`;
 await shot(og, 1200, 630, "public/og-image.jpg", "jpeg");
 

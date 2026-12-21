@@ -3,7 +3,7 @@
 Creative Mind. Digital Vision. Endless Possibilities.
 
 The personal portfolio of DEAA, in English and Arabic: a full-screen editorial
-home page (PORTFOLIO set large behind the portrait, glass panels on a metallic
+home page (“I’m DEAA” set large behind the portrait, glass panels on a metallic
 background), plus Work, About and Contact pages. The domain root is the QR
 code target for the printed business card.
 
@@ -29,15 +29,16 @@ The brief names **Cravelo DEMO** for display type and **Neue Montreal** for
 text. Neither can be used here: Cravelo DEMO is a demo font without a licence
 for a public website, and Neue Montreal is a paid font. The site uses:
 
-- **Bodoni Moda** (SIL Open Font License) for PORTFOLIO, DEAA® and headings:
+- **Bodoni Moda** (SIL Open Font License) for the home title, DEAA® and headings:
   the closest free high-contrast editorial display face.
 - **Inter** (SIL Open Font License) for text, a neutral grotesque close to
   Neue Montreal.
 
 To switch to the licensed originals later, put the `.woff2` files in
 `src/fonts/` and change the two `localFont` calls in `src/lib/fonts.ts`. Then
-check the `5.62` in `.home__title` (`globals.css`): it is the width of
-"PORTFOLIO" in ems for Bodoni Moda, and keeps the word filling the panel.
+check `--title-em` at the top of `globals.css`: it is the width of the home
+title ("I’m DEAA") in ems of the display face, and keeps it filling the panel.
+Change it too if you change the title text in `src/i18n/en.ts`.
 
 ### Assets
 
@@ -181,9 +182,9 @@ choice is remembered.
   redirect hop: saved choice first, then `Accept-Language`, then English.
 - **Layout.** Margins are 16 px on phones, 44 px from 810 px, and up to
   160 px on wide screens (the home panel is 1120 px wide at 1440 px). The home
-  composition sizes PORTFOLIO and the portrait with container query units, so
-  the word always fills the panel and the portrait always overlaps its middle.
-- **Motion.** PORTFOLIO appears letter by letter (from low opacity, 10 px blur
+  composition sizes the title and the portrait with container query units, so
+  the title always fills the panel and the portrait always overlaps its middle.
+- **Motion.** The home title appears letter by letter (from low opacity, 10 px blur
   and 10 px down, 1.2 s each); the portrait scales from 0.9 to 1 over 2 s; the
   statement, introduction and DEAA® appear word by word; Instagram, Email and
   the location follow one after another. With `prefers-reduced-motion` the
@@ -214,8 +215,8 @@ errors.
   switch (same page, RTL, remembered);
 - the home composition measured at 1440 × 900 (panel 1120 px wide and 80 px
   from the top, glass values, portrait in front of and overlapping the middle
-  of PORTFOLIO, bar 697 × 58 px and 24 px from the bottom, no scrolling) and
-  at 390 px (two panels 8 px apart, 16 px margins, bar 358 × 60 px and 44 px
+  of the title and centred, bar 697 × 58 px and 24 px from the bottom, no scrolling) and
+  at 390 px (two panels 8 px apart, 16 px margins, portrait centred, bar 358 × 60 px and 44 px
   from the bottom, the last line not hidden behind it);
 - form validation in the browser and on the server, honeypot, timing trap,
   origin check, size cap;

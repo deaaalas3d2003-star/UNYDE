@@ -64,7 +64,7 @@ await test("QR landing / answers 200 with the home composition, English by defau
   const html = await res.text();
   assert(res.status === 200, `status ${res.status}`);
   assert(html.includes('lang="en"') && html.includes('dir="ltr"'), "not English/LTR");
-  assert(html.includes("PORTFOLIO") && html.includes("Creative Mind. Digital Vision. Endless Possibilities."), "home text missing from server HTML");
+  assert(html.includes("I’m DEAA") && html.includes("Creative Mind. Digital Vision. Endless Possibilities."), "home text missing from server HTML");
 });
 await test("/ follows Arabic browsers (rewrite, no redirect hop)", async () => {
   const res = await fetch(`${BASE}/`, { headers: { "accept-language": "ar-JO,ar;q=0.9" }, redirect: "manual" });
@@ -271,6 +271,7 @@ await test("1440×900: one 1120 px glass panel, 80 px from the top, nothing to s
   assert(m.portrait.y < m.title.y + m.title.height && m.portrait.y > m.title.y, "portrait does not overlap the middle of the title");
   assert(Number(m.zPortrait) > Number(m.zTitle), "portrait is not in front of the title");
   assert(m.titleSize > 160, `title only ${m.titleSize}px`);
+  assert(Math.abs(m.portrait.x + m.portrait.width / 2 - (m.panel.x + m.panel.width / 2)) < 2, "portrait not centred in the panel");
   assert(Math.round(m.dock.width) === 697 && Math.round(m.dock.height) === 58, `dock ${m.dock.width}×${m.dock.height}`);
   assert(Math.round(900 - m.dock.bottom) === 24, `dock ${900 - m.dock.bottom}px from the bottom`);
   console.log(`      title ${m.titleSize.toFixed(0)}px, panel ${m.panel.width}×${m.panel.height.toFixed(0)}`);
@@ -282,8 +283,10 @@ await test("390 px: two glass panels, 16 px margins, 358×60 nav 44 px from the 
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   const m = await p.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
-    return { a: r(".home__visual"), b: r(".home__info"), bar: r(".mnav__bar") };
+    return { a: r(".home__visual"), b: r(".home__info"), bar: r(".mnav__bar"), pt: r(".home__portrait") };
   });
+  const off = m.pt.x + m.pt.width / 2 - (m.a.x + m.a.width / 2);
+  assert(Math.abs(off) < 2, `portrait ${off.toFixed(1)}px off the panel centre`);
   assert(Math.round(m.a.x) === 16 && Math.round(m.a.width) === 358, `panel 1 ${m.a.x}+${m.a.width}`);
   assert(Math.round(m.b.y - m.a.bottom) === 8, `gap ${m.b.y - m.a.bottom}`);
   assert(Math.round(m.bar.width) === 358 && Math.round(m.bar.height) === 60, `bar ${m.bar.width}×${m.bar.height}`);

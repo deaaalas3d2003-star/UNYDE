@@ -54,6 +54,7 @@ export function personJsonLd() {
     url: siteUrl(),
     image: `${siteUrl()}${site.portrait.src}`,
     email: `mailto:${site.email}`,
+    affiliation: { "@type": "CollegeOrUniversity", name: "The Hashemite University" },
     knowsAbout: ["Digital design", "Artificial intelligence", "Graphic design", "Brand identity", "3D design"],
     sameAs: activeSocials.filter((s) => s.id !== "email" && s.id !== "whatsapp").map((s) => s.url),
   };
