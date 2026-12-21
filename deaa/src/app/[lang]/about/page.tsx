@@ -52,6 +52,42 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
         <Marquee items={t.interests.flatMap((g) => g.items)} />
 
+        <section className="block now" aria-labelledby="now-title">
+          <h2 id="now-title" className="eyebrow">
+            <span className="now__pulse" aria-hidden="true" />
+            {t.now.title}
+          </h2>
+          <ul className="now__list">
+            {t.now.items.map((item, i) => (
+              <Reveal as="li" key={item.label} delay={i * 0.1} className="now__item">
+                <span className="now__label">{item.label}</span>
+                <p>{item.body}</p>
+              </Reveal>
+            ))}
+          </ul>
+        </section>
+
+        <section className="block path" aria-labelledby="path-title">
+          <h2 id="path-title" className="eyebrow">
+            <span className="eyebrow__dot" aria-hidden="true" />
+            {t.path.title}
+          </h2>
+          <ol className="path__list">
+            {t.path.items.map((item, i) => (
+              <Reveal as="li" key={item.title} delay={i * 0.08} className="path__item">
+                <span className="path__num latin" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.place}</p>
+                </div>
+                <span className="path__meta">{item.meta}</span>
+              </Reveal>
+            ))}
+          </ol>
+        </section>
+
         <section className="block" aria-labelledby="principles-title">
           <h2 id="principles-title" className="eyebrow">
             <span className="eyebrow__dot" aria-hidden="true" />

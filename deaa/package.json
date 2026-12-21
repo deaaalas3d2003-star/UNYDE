@@ -23,6 +23,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@fontsource-variable/reem-kufi": "^5.3.1",
     "@types/node": "^22.20.8",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",

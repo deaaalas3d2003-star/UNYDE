@@ -19,7 +19,7 @@ export function ShareButton({ label, copied, className }: { label: string; copie
     if (await copyText(url)) toast(copied);
   }
   return (
-    <button type="button" className={className} onClick={onShare}>
+    <button type="button" className={className} onClick={onShare} data-magnet>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
       </svg>

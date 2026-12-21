@@ -38,6 +38,7 @@ export function SplitText({
       <m.span
         key={i}
         className="split__part"
+        style={{ "--i": index } as React.CSSProperties}
         initial={reduce ? false : { opacity: 0.05, filter: "blur(10px)", y: 10 }}
         animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
         transition={{ delay: delay + index * step, duration, ease: EASE }}

@@ -17,7 +17,7 @@ repository root (its own `package.json`, config and build).
 | Framework | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript |
 | Styling | One hand-written design system: `src/app/globals.css` (CSS variables, container queries, logical properties for RTL) |
 | Motion | `motion` (Framer Motion) with `LazyMotion` |
-| Fonts | Bodoni Moda (display), Inter (text), IBM Plex Sans Arabic; self-hosted with `next/font/local` |
+| Fonts | Bodoni Moda (display), Inter (text), IBM Plex Sans Arabic (Arabic text), Reem Kufi (Arabic headings); self-hosted with `next/font/local` |
 | Icons | Official brand marks from Simple Icons (CC0), inlined as SVG |
 | Images | `next/image` (AVIF / WebP, responsive sizes) |
 | Contact delivery | Resend HTTP API (no SDK) |
@@ -33,6 +33,8 @@ for a public website, and Neue Montreal is a paid font. The site uses:
   the closest free high-contrast editorial display face.
 - **Inter** (SIL Open Font License) for text, a neutral grotesque close to
   Neue Montreal.
+- **Reem Kufi** (SIL Open Font License) for Arabic headings, a modern Kufi
+  that pairs with Bodoni Moda; Arabic text stays in IBM Plex Sans Arabic.
 
 To switch to the licensed originals later, put the `.woff2` files in
 `src/fonts/` and change the two `localFont` calls in `src/lib/fonts.ts`. Then
@@ -205,6 +207,31 @@ choice is remembered.
   cross-fade with React `<ViewTransition>`, and the About page has a slow
   ticker of interests. Page numbers (01 / 04 …) mark each page. Touch
   screens get none of the pointer effects; reduced motion stops all of it.
+- **More motion.**
+  - A short DEAA® intro plays once per browser session: the letters rise,
+    a line draws, and the curtain lifts. It never blocks clicks.
+  - Pages change with a soft wipe from the bottom.
+  - The age rolls like an odometer.
+  - A glint runs across DEAA® once, and again under the mouse. A band of
+    light crosses the glass when a page opens.
+  - With a mouse: a ring follows the pointer and grows over links (with
+    "Open", "View" or "Flip" where useful), the home buttons lean towards it
+    (magnetic), and link text decodes on hover.
+  - On phones, scrolling past the first panel lifts the title and settles the
+    portrait. Taps give a short vibration where the browser allows it
+    (Android). The portrait follows the tilt of the phone; on iPhone, after
+    one tap on the photo and the visitor's permission.
+  - Inner pages end with a large DEAA® that fills in as it scrolls into view.
+  - Typing "deaa" on the keyboard sends a burst of stars.
+- **Light mode.** The sun / moon button in the bar switches to a light theme
+  that grows from the button. It is saved in the browser and applied before
+  the first paint.
+- **Hospitality touches.**
+  - The contact page has a hotel key card that turns over (keyboard too).
+  - About has "Now" and "Path": Food & Beverage at a four-star hotel
+    (1.5 years), Hotel Management at The Hashemite University, design, and
+    the app in progress.
+  - Work shows the app as "In progress", without inventing any detail about it.
 - **Analytics.** `@vercel/analytics` counts visits without cookies. It is only
   added when the site runs on Vercel (`VERCEL=1`); turn on Web Analytics in
   the Vercel project to see the numbers.
@@ -219,7 +246,7 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **37 of 37 passed**. Covered:
+`npm run test:e2e`: **51 of 51 passed**. Covered:
 
 - routing in both languages, remembered language, localized 404s, a title and
   canonical on every page, sitemap, icons, vCard;
@@ -242,17 +269,26 @@ errors.
   and Share on the home page, the pointer light, depth and letter weight (and
   none of them on a touch screen), the gliding bar marker, page numbers,
   ticker, grain, and no analytics script off Vercel;
+- the newer details: the odometer rests on 2 and 3; the intro plays once per
+  session and lifts away; the theme toggle switches, is restored before the
+  first paint and switches back; the cursor ring, its labels and the magnetic
+  lean (and no ring on touch screens); scrambled text settles on the exact
+  email; the key card turns over by mouse and keyboard; About and Work show
+  the real details in both languages; Arabic headings load Reem Kufi; the
+  DEAA® sign-off; the "deaa" secret on an Arabic keyboard layout; and, on a
+  phone, the tap vibration, the tilt and the title rising on scroll;
 - form validation in the browser and on the server, honeypot, timing trap,
   origin check, size cap;
 - no horizontal overflow on any page at 1440, 1280, 1024, 810, 390, 375 and
   320 px in both languages; touch targets; reduced motion;
-- axe-core WCAG 2.1 AA: zero violations on every page, both languages, at
-  1440 and 390 px.
+- axe-core WCAG 2.1 AA: zero violations on every page, both languages, both
+  themes (dark and light), at 1440 and 390 px.
 
 Screenshots were reviewed at 1440, 1280, 1024, 810, 390 and 375 px.
 
 Lighthouse 12, `/en`: mobile Performance 91, Accessibility, Best Practices and
-SEO 100 (LCP 3.3 s on simulated slow 4G, CLS 0); desktop 100 in all four.
+SEO 100 (LCP 3.4 s on simulated slow 4G, CLS 0, TBT 110 ms); desktop
+Performance 99 and 100 in the other three.
 
 Page transitions were checked in Chromium (the `page-out` and `page-in`
 animations run on navigation). Safari and Firefox support them in recent
@@ -260,7 +296,8 @@ versions; elsewhere pages simply change without the animation.
 
 **Not yet tested:** a real phone scanning the printed QR code, a real Resend
 delivery (both need the deployed domain and the Resend key), and Safari on a
-real iPhone (glass blur, safe areas).
+real iPhone (glass blur, safe areas, the tilt permission prompt), and
+vibration on a real Android phone (the tests use a stand-in).
 
 ## What is still needed from you
 
@@ -273,3 +310,6 @@ real iPhone (glass blur, safe areas).
    or send your own.
 4. **Content**: real portfolio projects, and a check of the About page text.
    The LinkedIn and Telegram URLs too, when they exist.
+5. **Optional extras**: a photo of your signature (it can be drawn on the
+   page as an animation), and the app's name or a short description when you
+   want it public. The site says only that it is in progress.

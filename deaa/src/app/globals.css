@@ -6,16 +6,21 @@
    ========================================================================== */
 
 :root {
-  --white: #ffffff;
-  --ink: #080808;
+  /* Theme channels (dark is the default). --white is the text colour and
+     --ink the page colour: in the light theme they swap. */
+  --fg: 255 255 255;
+  --bg: 8 8 8;
+  --bg-2: 18 18 18;
+  --white: rgb(var(--fg));
+  --ink: rgb(var(--bg));
   --ink-2: #111111;
   --silver: #d6d6d6;
   --grey: #a6a6a6;
-  --line: rgb(255 255 255 / 0.16);
-  --line-strong: rgb(255 255 255 / 0.29);
+  --line: rgb(var(--fg) / 0.16);
+  --line-strong: rgb(var(--fg) / 0.29);
 
-  --glass-bg: rgb(255 255 255 / 0.05);
-  --glass-border: rgb(255 255 255 / 0.29);
+  --glass-bg: rgb(var(--fg) / 0.05);
+  --glass-border: rgb(var(--fg) / 0.29);
   --glass-blur: 16px;
   --nav-blur: 54px;
   --radius: 8px;
@@ -33,8 +38,10 @@
      or the font changes. */
   --title-em: 4.55;
 
-  --display: var(--font-display), "Bodoni 72", "Didot", Georgia, serif;
+  --display: var(--font-display), var(--font-arabic-display), "Bodoni 72", "Didot", Georgia, serif;
   --sans: var(--font-inter), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  /* Arabic headings: Reem Kufi, then the Arabic text face. */
+  --display-ar: var(--font-arabic-display), var(--font-arabic), ui-sans-serif, sans-serif;
 
   color-scheme: dark;
 }
@@ -235,8 +242,8 @@ html[lang="en"] [lang="ar"] .sr-only {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(120% 90% at 50% 40%, rgb(8 8 8 / 0.18), rgb(8 8 8 / 0.5)),
-    rgb(8 8 8 / 0.22);
+    radial-gradient(120% 90% at 50% 40%, rgb(var(--bg) / 0.18), rgb(var(--bg) / 0.5)),
+    rgb(var(--bg) / 0.22);
 }
 
 .glass {
@@ -248,7 +255,7 @@ html[lang="en"] [lang="ar"] .sr-only {
 }
 
 .glass--nav {
-  background: rgb(18 18 18 / 0.32);
+  background: rgb(var(--bg-2) / 0.32);
   -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(1.1);
   backdrop-filter: blur(var(--nav-blur)) saturate(1.1);
 }
@@ -312,7 +319,7 @@ html[lang="en"] [lang="ar"] .sr-only {
   font-size: 13px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.72);
+  color: rgb(var(--fg) / 0.72);
   transition:
     color 0.3s,
     background-color 0.3s;
@@ -326,7 +333,7 @@ html[lang="ar"] .dock__link {
 .dock__link:hover,
 .navlang:hover {
   color: var(--white);
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(var(--fg) / 0.06);
 }
 
 .dock__link[aria-current="page"] {
@@ -431,14 +438,14 @@ html[lang="ar"] .dock__link {
   font-size: 30px;
   line-height: 1.1;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.7);
+  color: rgb(var(--fg) / 0.7);
   transition:
     color 0.3s,
     background-color 0.3s;
 }
 
 html[lang="ar"] .mnav__link {
-  font-family: var(--sans);
+  font-family: var(--display-ar);
   font-size: 24px;
   text-transform: none;
 }
@@ -446,7 +453,7 @@ html[lang="ar"] .mnav__link {
 .mnav__link:hover,
 .mnav__link[aria-current="page"] {
   color: var(--white);
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(var(--fg) / 0.06);
 }
 
 .mnav__num {
@@ -509,7 +516,7 @@ html[lang="ar"] .mnav__link {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.78);
+  color: rgb(var(--fg) / 0.78);
 }
 
 html[lang="ar"] .home__micro {
@@ -823,8 +830,8 @@ html[lang="ar"] .eyebrow {
 }
 
 html[lang="ar"] .phead__title {
-  font-family: var(--sans);
-  font-weight: 700;
+  font-family: var(--display-ar);
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0;
   font-size: clamp(36px, 6.4vw, 80px);
@@ -870,8 +877,8 @@ html[lang="ar"] .phead__title {
 }
 
 .btn:hover {
-  background: rgb(255 255 255 / 0.1);
-  border-color: rgb(255 255 255 / 0.5);
+  background: rgb(var(--fg) / 0.1);
+  border-color: rgb(var(--fg) / 0.5);
 }
 
 .btn--solid,
@@ -922,7 +929,7 @@ html[lang="ar"] .phead__title {
   font-family: var(--display);
   font-size: clamp(72px, 12vw, 150px);
   line-height: 0.8;
-  color: rgb(255 255 255 / 0.62);
+  color: rgb(var(--fg) / 0.62);
 }
 
 .empty__title {
@@ -933,8 +940,8 @@ html[lang="ar"] .phead__title {
 }
 
 html[lang="ar"] .empty__title {
-  font-family: var(--sans);
-  font-weight: 700;
+  font-family: var(--display-ar);
+  font-weight: 600;
   line-height: 1.4;
 }
 
@@ -1054,7 +1061,7 @@ html[lang="ar"] .empty__title {
   bottom: 14px;
   padding: 6px 12px;
   border-radius: 6px;
-  background: rgb(8 8 8 / 0.6);
+  background: rgb(var(--bg) / 0.6);
   font-size: 13px;
   opacity: 0;
   transition: opacity 0.4s;
@@ -1196,7 +1203,7 @@ html[lang="ar"] .empty__title {
 }
 
 .pager a:hover {
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(var(--fg) / 0.06);
 }
 
 .pager small {
@@ -1226,8 +1233,8 @@ html[lang="ar"] .empty__title {
 }
 
 html[lang="ar"] .about__greeting {
-  font-family: var(--sans);
-  font-weight: 700;
+  font-family: var(--display-ar);
+  font-weight: 600;
 }
 
 .about__p {
@@ -1287,7 +1294,7 @@ html[lang="ar"] .about__greeting {
   font-family: var(--display);
   font-size: 40px;
   line-height: 1;
-  color: rgb(255 255 255 / 0.4);
+  color: rgb(var(--fg) / 0.4);
 }
 
 .interests {
@@ -1409,8 +1416,8 @@ html[lang="ar"] .facts dt {
 }
 
 html[lang="ar"] .contact__formtitle {
-  font-family: var(--sans);
-  font-weight: 700;
+  font-family: var(--display-ar);
+  font-weight: 600;
   font-size: 26px;
 }
 
@@ -1455,7 +1462,7 @@ html[lang="ar"] .contact__formtitle {
   padding: 12px 14px;
   border-radius: 6px;
   border: 1px solid var(--line-strong);
-  background: rgb(8 8 8 / 0.35);
+  background: rgb(var(--bg) / 0.35);
   font-size: 16px;
   transition:
     border-color 0.25s,
@@ -1471,7 +1478,7 @@ html[lang="ar"] .contact__formtitle {
 .field textarea:focus {
   outline: none;
   border-color: var(--white);
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18);
+  box-shadow: 0 0 0 3px rgb(var(--fg) / 0.18);
 }
 
 .field input:disabled,
@@ -1501,7 +1508,7 @@ html[lang="ar"] .contact__formtitle {
   padding: 12px 14px;
   border-radius: 6px;
   border: 1px solid var(--line);
-  background: rgb(8 8 8 / 0.35);
+  background: rgb(var(--bg) / 0.35);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -1634,7 +1641,7 @@ html[lang="ar"] .contact__formtitle {
 }
 
 .icon-btn:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(var(--fg) / 0.08);
 }
 
 /* 404 */
@@ -1650,7 +1657,7 @@ html[lang="ar"] .contact__formtitle {
   font-family: var(--display);
   font-size: clamp(96px, 18vw, 220px);
   line-height: 0.8;
-  color: rgb(255 255 255 / 0.25);
+  color: rgb(var(--fg) / 0.25);
 }
 
 /* Toast */
@@ -1692,7 +1699,7 @@ html[lang="ar"] .contact__formtitle {
   .home__visual,
   .home__info,
   .home {
-    background-color: rgb(20 20 20 / 0.92);
+    background-color: rgb(var(--bg-2) / 0.92);
   }
 }
 
@@ -1740,7 +1747,7 @@ html[lang="ar"] .contact__formtitle {
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.16), transparent 62%);
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--fg) / 0.16), transparent 62%);
   opacity: 0;
   transition: opacity 0.6s var(--ease);
 }
@@ -1852,7 +1859,7 @@ html[lang="ar"] .contact__formtitle {
   top: 14px;
   font-size: 11px;
   letter-spacing: 0.12em;
-  color: rgb(255 255 255 / 0.78);
+  color: rgb(var(--fg) / 0.78);
   display: none;
 }
 
@@ -2041,8 +2048,8 @@ html[lang="ar"] .stat__label {
 }
 
 html[lang="ar"] .marquee__item {
-  font-family: var(--sans);
-  font-weight: 700;
+  font-family: var(--display-ar);
+  font-weight: 600;
 }
 
 .marquee__star {
@@ -2109,5 +2116,1002 @@ html[lang="ar"] .marquee__item {
   .home__links .chip {
     padding-inline: 9px;
     font-size: 13.5px;
+  }
+}
+
+/* ==========================================================================
+   Light theme. The theme channels swap (text dark, page light), the glass
+   turns into frosted white and the haze over the metal brightens so dark
+   text keeps its contrast. Set by the toggle in the bar (saved locally).
+   ========================================================================== */
+
+html[data-theme="light"] {
+  --fg: 14 14 14;
+  --bg: 236 236 236;
+  --bg-2: 246 246 246;
+  --silver: #2f2f2f;
+  --grey: #4a4a4a;
+  --glass-bg: rgb(255 255 255 / 0.34);
+  --glass-border: rgb(255 255 255 / 0.72);
+  color-scheme: light;
+}
+
+html[data-theme="light"] .backdrop__scrim {
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgb(240 240 240 / 0.42), rgb(240 240 240 / 0.7)),
+    rgb(240 240 240 / 0.28);
+}
+
+html[data-theme="light"] [data-fx]::before {
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.6), transparent 62%);
+}
+
+html[data-theme="light"] .grain {
+  opacity: 0.05;
+}
+
+/* Theme switch: the new theme grows in a circle from the button. */
+html[data-theming] {
+  view-transition-name: root;
+}
+
+html[data-theming]::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-theming]::view-transition-new(root) {
+  animation: theme-in 0.9s var(--ease) both;
+}
+
+@keyframes theme-in {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+.navtheme {
+  inline-size: 44px;
+}
+
+.mnav__foot {
+  gap: 4px;
+}
+
+/* ==========================================================================
+   Intro: once per browser session, DEAA® rises letter by letter, a line
+   draws under it, and the curtain lifts off the page. It never blocks
+   clicks and is skipped with reduced motion.
+   ========================================================================== */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: rgb(var(--bg));
+  pointer-events: none;
+  animation: intro-out 0.75s cubic-bezier(0.76, 0, 0.24, 1) 0.7s forwards;
+}
+
+html[data-intro="seen"] .intro {
+  display: none;
+}
+
+.intro__mark {
+  display: flex;
+  direction: ltr;
+  font-family: var(--display);
+  font-size: clamp(64px, 13vw, 150px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.intro__mark > span {
+  display: inline-block;
+  animation: intro-letter 0.7s var(--ease) calc(var(--i) * 0.06s) both;
+}
+
+.intro__mark sup {
+  font-size: 0.34em;
+  line-height: 1;
+  margin-inline-start: 0.04em;
+  animation: intro-letter 0.7s var(--ease) 0.26s both;
+}
+
+.intro__line {
+  inline-size: 120px;
+  block-size: 1px;
+  background: rgb(var(--fg) / 0.55);
+  transform-origin: 0 50%;
+  animation: intro-line 0.7s var(--ease) 0.15s both;
+}
+
+@keyframes intro-letter {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+    filter: blur(8px);
+  }
+}
+
+@keyframes intro-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes intro-out {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+/* Page change: the old page lifts and blurs away, the new one is wiped in
+   from the bottom behind a soft edge. */
+::view-transition-new(.page-in) {
+  animation: 0.75s var(--ease) 0.1s both page-in;
+  -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 60%);
+  mask-image: linear-gradient(to top, #000 40%, transparent 60%);
+  -webkit-mask-size: 100% 250%;
+  mask-size: 100% 250%;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0.4;
+    filter: blur(6px);
+    transform: translateY(20px);
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* ==========================================================================
+   Cursor ring (fine pointers only; the system cursor stays visible)
+   ========================================================================== */
+
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cursor[data-on] {
+  opacity: 1;
+}
+
+.cursor::before {
+  content: "";
+  position: absolute;
+  inline-size: 30px;
+  block-size: 30px;
+  translate: -50% -50%;
+  border: 1px solid rgb(var(--fg) / 0.55);
+  border-radius: 50%;
+  transition:
+    inline-size 0.4s var(--ease),
+    block-size 0.4s var(--ease),
+    background-color 0.4s,
+    border-color 0.4s,
+    scale 0.2s;
+}
+
+.cursor[data-hover]::before {
+  inline-size: 56px;
+  block-size: 56px;
+  background: rgb(var(--fg) / 0.07);
+  border-color: rgb(var(--fg) / 0.3);
+}
+
+.cursor[data-down]::before {
+  scale: 0.82;
+}
+
+.cursor__label {
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(var(--fg));
+  color: rgb(var(--bg));
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.7;
+  transform-origin: 0 0;
+  transition:
+    opacity 0.25s,
+    scale 0.35s var(--ease);
+}
+
+html[lang="ar"] .cursor__label {
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+.cursor[data-label] .cursor__label {
+  opacity: 1;
+  scale: 1;
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* Magnetic buttons lean towards the mouse. */
+[data-magnet] {
+  translate: var(--tx, 0) var(--ty, 0);
+  transition:
+    translate 0.6s var(--ease),
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+
+/* Text that decodes on hover keeps its width while it scrambles. */
+.scramble {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* ==========================================================================
+   Age odometer
+   ========================================================================== */
+
+.stat__num {
+  display: inline-flex;
+  --cell: 1.08em;
+}
+
+.reel {
+  display: inline-block;
+  block-size: var(--cell);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+
+.reel__strip {
+  display: flex;
+  flex-direction: column;
+}
+
+.reel__digit {
+  display: block;
+  block-size: var(--cell);
+  line-height: var(--cell);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Metallic sheen: a glint runs across DEAA® every few seconds, and a band
+   of light crosses the glass once when a page opens.
+   ========================================================================== */
+
+.home__mark--sheen .split__part {
+  background: linear-gradient(
+      105deg,
+      var(--white) 0 38%,
+      rgb(var(--fg) / 0.35) 45%,
+      var(--white) 50%,
+      rgb(var(--fg) / 0.35) 55%,
+      var(--white) 62% 100%
+    )
+    no-repeat;
+  background-size: 400% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 1.6s ease-in-out calc(2.1s + var(--i, 0) * 0.07s);
+}
+
+/* It catches the light again under the mouse (a second name restarts the animation). */
+.home__brand:hover .home__mark--sheen .split__part {
+  animation: sheen-again 1.4s ease-in-out calc(var(--i, 0) * 0.07s);
+}
+
+/* The ® sits on a zero line height, so a clipped background has no box to fill: keep it plain. */
+.home__mark--sheen sup .split__part {
+  background: none;
+  color: var(--white);
+  animation: none;
+}
+
+@keyframes sheen {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes sheen-again {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-fx]::after,
+  .home__visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        105deg,
+        transparent 30%,
+        rgb(255 255 255 / 0.07) 44%,
+        rgb(255 255 255 / 0.14) 50%,
+        rgb(255 255 255 / 0.07) 56%,
+        transparent 70%
+      )
+      no-repeat;
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    animation: glass-sweep 2.4s var(--ease) 0.5s both;
+  }
+}
+
+@keyframes glass-sweep {
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ==========================================================================
+   Phones and tablets: scrolling past the first panel, the title rises
+   faster than the page and the portrait settles back (scroll-driven).
+   ========================================================================== */
+
+@supports (animation-timeline: view()) {
+  @media ((max-width: 1199px) or (max-height: 639px)) and (prefers-reduced-motion: no-preference) {
+    .home__visual {
+      view-timeline: --hero block;
+    }
+
+    .home__title {
+      animation: hero-title linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .home__portrait-inner {
+      animation: hero-portrait linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes hero-title {
+  to {
+    transform: translateY(-22cqi);
+    opacity: 0.25;
+  }
+}
+
+@keyframes hero-portrait {
+  to {
+    scale: 0.88;
+    opacity: 0.5;
+  }
+}
+
+/* ==========================================================================
+   DEAA® sign-off at the end of every inner page: an outline that fills in
+   from the bottom as it scrolls into view.
+   ========================================================================== */
+
+.bigmark {
+  max-inline-size: 1120px;
+  margin: clamp(32px, 6vw, 72px) auto 0;
+  container-type: inline-size;
+  overflow: hidden;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bigmark__text {
+  display: inline-block;
+  font-family: var(--display);
+  font-size: calc(100cqi / var(--bigmark-em, 3.4));
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: rgb(var(--fg) / 0.88);
+}
+
+.bigmark__text sup {
+  font-size: 0.3em;
+  line-height: 0;
+  vertical-align: 1.7em;
+  margin-inline-start: 0.03em;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bigmark__text {
+      color: transparent;
+      -webkit-text-stroke: 1px rgb(var(--fg) / 0.42);
+      background: linear-gradient(to top, rgb(var(--fg) / 0.88) 50%, transparent 50%) no-repeat;
+      background-size: 100% 200%;
+      background-position: 0 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: bigmark-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 60%;
+    }
+  }
+}
+
+@keyframes bigmark-fill {
+  from {
+    background-position: 0 0;
+    translate: 0 22%;
+  }
+
+  to {
+    background-position: 0 100%;
+    translate: 0 0;
+  }
+}
+
+/* ==========================================================================
+   Hotel key card (contact page)
+   ========================================================================== */
+
+.contact__card {
+  margin-block: 28px 4px;
+  max-inline-size: 360px;
+  perspective: 1200px;
+}
+
+.keycard {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 85.6 / 54;
+  border-radius: 14px;
+  text-align: start;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--ky, 0) * -9deg)) rotateY(calc(var(--kx, 0) * 11deg));
+  transition: transform 0.7s var(--ease);
+}
+
+.keycard:focus-visible {
+  border-radius: 14px;
+}
+
+.keycard__body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.keycard__body[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.keycard__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: 14px;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 0% 0%, #3a3a3a, transparent 55%),
+    linear-gradient(135deg, #262626, #0c0c0c 55%, #1d1d1d);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow: 0 34px 60px -32px rgb(0 0 0 / 0.75);
+}
+
+/* Light catches the card as it tilts. */
+.keycard__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.16) 47%, transparent 62%) no-repeat;
+  background-size: 260% 100%;
+  background-position: calc(50% + var(--kx, 0) * 40%) 0;
+  transition: background-position 0.7s var(--ease);
+}
+
+.keycard__back {
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+  gap: 14px;
+  padding-block-start: 0;
+}
+
+.keycard__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.keycard__top .wordmark {
+  font-size: 24px;
+}
+
+.keycard__kicker {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.7);
+}
+
+html[lang="ar"] .keycard__kicker {
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+/* The contact chip of a smart card, in silver. */
+.keycard__chip {
+  inline-size: 44px;
+  block-size: 33px;
+  border-radius: 7px;
+  background:
+    linear-gradient(90deg, transparent 32%, rgb(0 0 0 / 0.28) 32% 34%, transparent 34% 66%, rgb(0 0 0 / 0.28) 66% 68%, transparent 68%),
+    linear-gradient(0deg, transparent 30%, rgb(0 0 0 / 0.28) 30% 33%, transparent 33% 67%, rgb(0 0 0 / 0.28) 67% 70%, transparent 70%),
+    linear-gradient(135deg, #f0f0f0, #9c9c9c 55%, #d4d4d4);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+
+.keycard__bottom {
+  display: grid;
+  gap: 2px;
+}
+
+.keycard__name {
+  font-family: var(--display);
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.keycard__role {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.keycard__hint {
+  position: absolute;
+  inset-inline-end: 18px;
+  bottom: 16px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+html[lang="ar"] .keycard__hint {
+  letter-spacing: 0;
+  font-size: 11px;
+}
+
+.keycard__stripe {
+  block-size: 24%;
+  margin-inline: -20px;
+  margin-block-start: 16px;
+  background: linear-gradient(180deg, #050505, #1a1a1a 50%, #050505);
+}
+
+.keycard__thanks {
+  font-family: var(--display);
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+html[lang="ar"] .keycard__thanks {
+  font-family: var(--display-ar);
+  font-size: 22px;
+}
+
+.keycard__lines {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.75);
+  text-align: start;
+}
+
+.keycard__seal {
+  position: absolute;
+  inset-inline-end: 18px;
+  bottom: 14px;
+  font-family: var(--display);
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.55);
+}
+
+@media (max-width: 380px) {
+  .keycard__face {
+    padding: 14px 16px;
+  }
+
+  .keycard__name {
+    font-size: 24px;
+  }
+
+  .keycard__thanks {
+    font-size: 20px;
+  }
+}
+
+/* ==========================================================================
+   About: Now, and the path so far
+   ========================================================================== */
+
+.now__pulse {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 4px rgb(var(--fg) / 0.12);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.now__list {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.now__item {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 16px;
+  align-items: baseline;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.now__label {
+  font-family: var(--display);
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+html[lang="ar"] .now__label {
+  font-family: var(--display-ar);
+  font-weight: 600;
+  font-size: 21px;
+}
+
+.now__item p {
+  font-size: 17px;
+  color: var(--silver);
+}
+
+@media (max-width: 640px) {
+  .now__item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+.path__list {
+  position: relative;
+  margin-top: 20px;
+  padding-inline-start: 30px;
+}
+
+.path__list::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 4px;
+  top: 30px;
+  bottom: 30px;
+  inline-size: 1px;
+  background: var(--line-strong);
+  transform-origin: 50% 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .path__list::before {
+      animation: path-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 55%;
+    }
+  }
+}
+
+@keyframes path-draw {
+  from {
+    scale: 1 0;
+  }
+}
+
+.path__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: baseline;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.path__item::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -30px;
+  top: 28px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: rgb(var(--bg));
+  border: 1px solid var(--white);
+}
+
+.path__item:last-child::before {
+  background: var(--white);
+  box-shadow: 0 0 0 4px rgb(var(--fg) / 0.12);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.path__num {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--grey);
+}
+
+.path__item h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.1;
+}
+
+html[lang="ar"] .path__item h3 {
+  font-family: var(--display-ar);
+  font-weight: 600;
+}
+
+.path__item p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--silver);
+}
+
+.path__meta {
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--silver);
+}
+
+html[lang="ar"] .path__meta {
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .path__item {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .path__num {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Work: the app in progress
+   ========================================================================== */
+
+.progress {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin-top: clamp(28px, 4vw, 48px);
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: rgb(var(--fg) / 0.03);
+}
+
+.progress__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.progress__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--silver);
+}
+
+html[lang="ar"] .progress__tag {
+  letter-spacing: 0;
+  font-size: 14px;
+}
+
+.progress__dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 4px rgb(var(--fg) / 0.12);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.progress__num {
+  font-family: var(--display);
+  font-size: 36px;
+  line-height: 1;
+  color: var(--grey);
+}
+
+.progress__title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(34px, 5vw, 60px);
+  line-height: 1;
+}
+
+html[lang="ar"] .progress__title {
+  font-family: var(--display-ar);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.progress__body {
+  max-inline-size: 560px;
+  color: var(--silver);
+}
+
+/* No percentage: the work is in progress, so the bar only shows motion. */
+.progress__bar {
+  display: block;
+  block-size: 2px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress__bar span {
+  display: block;
+  inline-size: 36%;
+  block-size: 100%;
+  background: linear-gradient(90deg, transparent, var(--white), transparent);
+  animation: progress-run 2.6s var(--ease) infinite;
+}
+
+@keyframes progress-run {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 280% 0;
+  }
+}
+
+[dir="rtl"] .progress__bar span {
+  animation-name: progress-run-rtl;
+}
+
+@keyframes progress-run-rtl {
+  from {
+    translate: 100% 0;
+  }
+
+  to {
+    translate: -280% 0;
+  }
+}
+
+/* ==========================================================================
+   Easter egg ("deaa" on the keyboard)
+   ========================================================================== */
+
+.egg {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.egg__star {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 22px;
+  color: var(--white);
+  text-shadow: 0 0 12px rgb(var(--fg) / 0.6);
+}
+
+html[data-egg] .home__title .split__part,
+html[data-egg] .home__mark .split__part {
+  animation: wave 0.9s var(--ease) calc(var(--i, 0) * 0.07s);
+}
+
+@keyframes wave {
+  40% {
+    translate: 0 -16%;
+  }
+}
+
+/* ==========================================================================
+   Reduced motion: everything above rests
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .cursor {
+    display: none;
+  }
+
+  .home__mark--sheen .split__part,
+  .now__pulse,
+  .path__item:last-child::before,
+  .progress__dot,
+  .progress__bar span {
+    animation: none !important;
+  }
+
+  .progress__bar span {
+    inline-size: 100%;
+    opacity: 0.35;
+  }
+
+  [data-magnet] {
+    translate: none;
   }
 }

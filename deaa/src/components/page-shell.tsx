@@ -16,6 +16,14 @@ export function PageShell({
     <ViewTransition enter="page-in" exit="page-out" default="none">
       <main id="main" tabIndex={-1} className={`shell shell--${variant}`}>
         {children}
+        {variant === "page" && (
+          // Signs off every inner page: fills in as it scrolls into view.
+          <div className="bigmark" aria-hidden="true">
+            <span className="bigmark__text latin" translate="no">
+              DEAA<sup>®</sup>
+            </span>
+          </div>
+        )}
       </main>
     </ViewTransition>
   );

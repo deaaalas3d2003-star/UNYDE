@@ -35,3 +35,16 @@ export const display = localFont({
   display: "swap",
   preload: true,
 });
+
+/**
+ * Arabic display face for headings on Arabic pages: Reem Kufi, a modern
+ * Kufi (SIL Open Font License), variable weight 400–700. Arabic letters only.
+ */
+export const arabicDisplay = localFont({
+  src: "../fonts/reem-kufi-arabic.woff2",
+  variable: "--font-arabic-display",
+  weight: "400 700",
+  display: "swap",
+  declarations: [{ prop: "unicode-range", value: "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E" }],
+  preload: false,
+});

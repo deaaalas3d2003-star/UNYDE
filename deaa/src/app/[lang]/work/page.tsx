@@ -28,6 +28,23 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
       <div className="panel glass" data-fx>
         <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.intro} index={2} />
 
+        <Reveal className="progress">
+          <div className="progress__head">
+            <span className="progress__tag">
+              <span className="progress__dot" aria-hidden="true" />
+              {t.progress.tag}
+            </span>
+            <span className="progress__num latin" aria-hidden="true">
+              01
+            </span>
+          </div>
+          <h2 className="progress__title">{t.progress.title}</h2>
+          <p className="progress__body">{t.progress.body}</p>
+          <span className="progress__bar" aria-hidden="true">
+            <span />
+          </span>
+        </Reveal>
+
         {projects.length > 0 ? (
           <WorkGrid projects={projects} used={usedCategories()} locale={lang} t={t} />
         ) : (

@@ -3,16 +3,25 @@ import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import { Backdrop } from "@/components/backdrop";
 import { MotionProvider } from "@/components/motion-provider";
+import { EasterEgg } from "@/components/easter-egg";
 import { PointerFx } from "@/components/pointer-fx";
+import { TouchFx } from "@/components/touch-fx";
 import { SiteNav } from "@/components/site-nav";
 import { Toaster } from "@/components/toaster";
 import { dirOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
-import { arabic, display, inter } from "@/lib/fonts";
+import { arabic, arabicDisplay, display, inter } from "@/lib/fonts";
 import { buildMetadata, personJsonLd } from "@/lib/metadata";
 import "../globals.css";
 
 export const dynamicParams = false;
+
+/**
+ * Runs before the first paint: applies the saved theme (no flash of the
+ * wrong one) and marks whether the short DEAA® intro was already shown in
+ * this browser session (it plays once per session).
+ */
+const BOOT = `try{var d=document.documentElement,t=localStorage.getItem("deaa-theme");if(t==="light"||t==="dark")d.dataset.theme=t;if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content","#e9e9e9")}if(sessionStorage.getItem("deaa-intro"))d.dataset.intro="seen";else sessionStorage.setItem("deaa-intro","1")}catch(e){}`;
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -38,8 +47,26 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = getDictionary(lang);
 
   return (
-    <html lang={lang} dir={dirOf(lang)} className={`${inter.variable} ${arabic.variable} ${display.variable}`}>
+    <html
+      lang={lang}
+      dir={dirOf(lang)}
+      className={`${inter.variable} ${arabic.variable} ${arabicDisplay.variable} ${display.variable}`}
+      // The boot script sets data-theme and data-intro before React hydrates.
+      suppressHydrationWarning
+    >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+        <div className="intro" aria-hidden="true">
+          <span className="intro__mark">
+            {[..."DEAA"].map((c, i) => (
+              <span key={i} style={{ "--i": i } as React.CSSProperties}>
+                {c}
+              </span>
+            ))}
+            <sup>®</sup>
+          </span>
+          <span className="intro__line" />
+        </div>
         <a href="#main" className="skip-link">
           {dict.a11y.skip}
         </a>
@@ -51,6 +78,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </MotionProvider>
         <div className="grain" aria-hidden="true" />
         <PointerFx />
+        <TouchFx />
+        <EasterEgg message={dict.fx.egg} />
         {/* Visit counts (no cookies). Only on Vercel, where the endpoint exists. */}
         {process.env.VERCEL === "1" && <Analytics />}
         <script

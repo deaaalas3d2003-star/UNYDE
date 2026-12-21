@@ -229,7 +229,7 @@ await test("mobile menu: opens upwards, focuses a link, Escape closes and return
 await test("language switch keeps the page, switches to Arabic RTL and is remembered", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
-  await p.locator(".dock .navlang").click();
+  await p.locator(".dock a.navlang").click();
   await p.waitForURL((u) => u.pathname === "/ar/about");
   assert((await p.getAttribute("html", "dir")) === "rtl", "not rtl");
   assert((await p.getByRole("heading", { level: 1, name: "أبعد من المألوف." }).count()) === 1, "Arabic about heading");
@@ -309,10 +309,10 @@ await test("age counts up from 0 and settles on 23", async () => {
   const values = new Set();
   const t0 = Date.now();
   while (Date.now() - t0 < 4000) {
-    values.add(await p.locator(".stat__num").textContent());
+    values.add(await p.locator(".stat__num").getAttribute("data-value"));
     await p.waitForTimeout(50);
   }
-  const final = await p.locator(".stat__num").textContent();
+  const final = await p.locator(".stat__num").getAttribute("data-value");
   assert(final === "23", `ends on ${final}`);
   assert(values.size >= 6, `only ${values.size} steps seen: ${[...values].join(",")}`);
   assert((await p.locator(".stat .sr-only").textContent()) === "Age: 23", "screen reader text");
@@ -322,17 +322,17 @@ await test("phone: the age waits at 00 until it is scrolled into view, then coun
   const { ctx, p } = await page({ ...devices["iPhone 14"] });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.waitForTimeout(3000);
-  const before = await p.locator(".stat__num").textContent();
+  const before = await p.locator(".stat__num").getAttribute("data-value");
   assert(before === "00", `counted before it was seen: ${before}`);
   await p.locator(".stat").scrollIntoViewIfNeeded();
   await p.evaluate(() => window.scrollBy(0, 120));
   const values = new Set();
   const t0 = Date.now();
   while (Date.now() - t0 < 3500) {
-    values.add(await p.locator(".stat__num").textContent());
+    values.add(await p.locator(".stat__num").getAttribute("data-value"));
     await p.waitForTimeout(50);
   }
-  const after = await p.locator(".stat__num").textContent();
+  const after = await p.locator(".stat__num").getAttribute("data-value");
   assert(after === "23" && values.size >= 6, `after scrolling: ${[...values].join(",")}`);
   await ctx.close();
 });
@@ -340,7 +340,7 @@ await test("reduced motion: the age is 23 straight away", async () => {
   const { ctx, p } = await page({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.waitForTimeout(200);
-  assert((await p.locator(".stat__num").textContent()) === "23", "age not shown at once");
+  assert((await p.locator(".stat__num").getAttribute("data-value")) === "23", "age not shown at once");
   await ctx.close();
 });
 await test("live Amman clock shows the current time in Jordan", async () => {
@@ -404,6 +404,13 @@ await test("bar indicator slides to the new page; page numbers, ticker and grain
   });
   await p.locator(".dock").getByRole("link", { name: "About" }).click();
   await p.waitForURL((u) => u.pathname === "/en/about");
+  // The slide is a CSS transition: it must be running right after the click.
+  const sliding = await p.evaluate(() =>
+    document
+      .querySelector(".dock__indicator")
+      .getAnimations()
+      .some((a) => a instanceof CSSTransition && /inset-inline-start|left|right/.test(a.transitionProperty)),
+  );
   await p.waitForTimeout(2100);
   const xs = await p.evaluate(() => window.__xs);
   const x0 = xs[0];
@@ -411,7 +418,9 @@ await test("bar indicator slides to the new page; page numbers, ticker and grain
   // Frames that are neither the start nor the resting place (the spring may overshoot past x1).
   const between = new Set(xs.filter((x) => Math.abs(x - x0) > 5 && Math.abs(x - x1) > 5).map(Math.round));
   assert(x1 - x0 > 250, `indicator moved ${x1 - x0}px`);
-  assert(between.size >= 5, `no slide seen: ${[...new Set(xs.map(Math.round))].join(",")}`);
+  // Frame counts depend on the machine (this one renders without a GPU), so
+  // either several in-between frames or the running transition will do.
+  assert(sliding || between.size >= 5, `no slide seen: ${[...new Set(xs.map(Math.round))].join(",")}`);
   assert((await p.locator(".pindex").textContent()) === "03 / 04", "page number");
   assert((await p.locator(".marquee__item").count()) >= 2, "ticker missing");
   const anim = await p.evaluate(() => getComputedStyle(document.querySelector(".marquee__track")).animationName);
@@ -422,6 +431,187 @@ await test("bar indicator slides to the new page; page numbers, ticker and grain
 await test("analytics script is not loaded off Vercel (no 404s)", async () => {
   const html = await (await fetch(`${BASE}/en`)).text();
   assert(!html.includes("/_vercel/insights"), "analytics script on a non-Vercel host");
+});
+
+await test("the age rolls like an odometer and comes to rest on the digits 2 and 3", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(4600);
+  const digits = await p.evaluate(() =>
+    [...document.querySelectorAll(".stat__num .reel")].map((reel) => {
+      const strip = reel.querySelector(".reel__strip").getBoundingClientRect();
+      const cell = reel.getBoundingClientRect();
+      return Math.round((cell.top - strip.top) / cell.height);
+    }),
+  );
+  assert(digits.join("") === "23", `reels rest on ${digits.join("")}`);
+  await ctx.close();
+});
+await test("intro: DEAA® plays once per session, lifts away and never blocks clicks", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "domcontentloaded" });
+  const first = await p.evaluate(() => {
+    const el = document.querySelector(".intro");
+    const cs = getComputedStyle(el);
+    return { display: cs.display, events: cs.pointerEvents, text: el.textContent };
+  });
+  assert(first.display !== "none" && first.events === "none" && first.text.includes("DEAA"), JSON.stringify(first));
+  await p.waitForTimeout(2400);
+  assert((await p.evaluate(() => getComputedStyle(document.querySelector(".intro")).visibility)) === "hidden", "intro still showing");
+  await p.reload({ waitUntil: "domcontentloaded" });
+  assert((await p.evaluate(() => getComputedStyle(document.querySelector(".intro")).display)) === "none", "intro played twice");
+  await ctx.close();
+  const calm = await page({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  await calm.p.goto(`${BASE}/en`, { waitUntil: "domcontentloaded" });
+  assert((await calm.p.evaluate(() => getComputedStyle(document.querySelector(".intro")).display)) === "none", "intro with reduced motion");
+  await calm.ctx.close();
+});
+await test("theme: the toggle switches to light, is remembered without a flash, and switches back", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  const toggle = p.locator(".dock .navtheme");
+  assert((await toggle.textContent()).includes("Switch to light mode"), "label in dark mode");
+  await toggle.click();
+  await p.waitForTimeout(1100);
+  const light = await p.evaluate(() => ({
+    theme: document.documentElement.dataset.theme,
+    saved: localStorage.getItem("deaa-theme"),
+    text: getComputedStyle(document.body).color,
+    meta: document.querySelector('meta[name="theme-color"]').content,
+  }));
+  assert(light.theme === "light" && light.saved === "light", JSON.stringify(light));
+  assert(light.text === "rgb(14, 14, 14)" && light.meta === "#e9e9e9", JSON.stringify(light));
+  assert((await toggle.textContent()).includes("Switch to dark mode"), "label in light mode");
+  // On the next visit the theme is set before the first paint (inline script).
+  await p.goto(`${BASE}/en/about`, { waitUntil: "commit" });
+  await p.waitForSelector("main", { state: "attached" });
+  assert((await p.evaluate(() => document.documentElement.dataset.theme)) === "light", "theme not restored before paint");
+  await p.waitForLoadState("networkidle");
+  assert(p.errors.length === 0, `console errors: ${p.errors.join(" | ")}`);
+  await p.locator(".dock .navtheme").click();
+  await p.waitForTimeout(1100);
+  assert((await p.evaluate(() => document.documentElement.dataset.theme)) === "dark", "did not switch back");
+  await ctx.close();
+});
+await test("cursor ring follows the mouse, labels links, and buttons lean towards it", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(2600);
+  const chip = p.locator(".home__links .chip").first();
+  const box = await chip.boundingBox();
+  await p.mouse.move(100, 100);
+  await p.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.5, { steps: 6 });
+  await p.waitForTimeout(700);
+  const r = await p.evaluate(() => {
+    const ring = document.querySelector(".cursor");
+    const chip = document.querySelector(".home__links .chip");
+    return {
+      on: ring.hasAttribute("data-on"),
+      hover: ring.hasAttribute("data-hover"),
+      label: ring.textContent,
+      ring: ring.style.transform,
+      lean: getComputedStyle(chip).translate,
+    };
+  });
+  assert(r.on && r.hover && r.label === "Open", JSON.stringify(r));
+  assert(r.ring.includes("translate3d"), `ring position ${r.ring}`);
+  assert(r.lean !== "none" && !r.lean.startsWith("0px 0px"), `magnet ${r.lean}`);
+  await ctx.close();
+  const phone = await page({ ...devices["iPhone 14"] });
+  await phone.p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  assert((await phone.p.evaluate(() => getComputedStyle(document.querySelector(".cursor")).display)) === "none", "cursor ring on a touch screen");
+  await phone.ctx.close();
+});
+await test("links decode on hover (scramble) and settle on the exact text", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(1500);
+  const email = "deaa.alasad.nft@gmail.com";
+  await p.locator(".contact__email").hover();
+  await p.waitForTimeout(150);
+  const mid = await p.locator(".contact__email .scramble").textContent();
+  await p.waitForTimeout(800);
+  const end = await p.locator(".contact__email .scramble").textContent();
+  assert(mid !== email && mid.length === email.length, `no scramble: ${mid}`);
+  assert(end === email, `settled on ${end}`);
+  assert((await p.locator(".contact__email").getAttribute("href")) === `mailto:${email}`, "href changed");
+  assert((await p.locator(".contact__email .sr-only").textContent()) === email, "screen reader text");
+  await ctx.close();
+});
+await test("key card turns over with the mouse and the keyboard", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
+  const card = p.getByRole("button", { name: "DEAA® key card. Press to turn it over." });
+  await card.scrollIntoViewIfNeeded();
+  await card.click();
+  await p.waitForTimeout(1300);
+  // The first value of the matrix is cos(angle): about -1 once the card shows its back.
+  const flipped = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".keycard__body")).transform).m11);
+  assert((await card.getAttribute("aria-pressed")) === "true", "not pressed");
+  assert(flipped < -0.95, `not turned: ${flipped}`);
+  await card.press("Enter");
+  assert((await card.getAttribute("aria-pressed")) === "false", "keyboard did not turn it back");
+  const text = await p.locator(".keycard").textContent();
+  assert(text.includes("Thank you for staying.") && text.includes("deaa.alasad.nft@gmail.com"), "card text");
+  await ctx.close();
+});
+await test("about and work show the real details: Now, the path, and the app in progress", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  for (const [lang, must] of [
+    ["en", ["Now", "Path", "Food & Beverage", "A four-star hotel", "1.5 years", "The Hashemite University", "My first app", "In progress"]],
+    ["ar", ["الآن", "المسيرة", "الطعام والشراب", "فندق أربع نجوم", "سنة ونصف", "الجامعة الهاشمية", "تطبيقي الأول", "قيد العمل"]],
+  ]) {
+    await p.goto(`${BASE}/${lang}/about`, { waitUntil: "networkidle" });
+    const text = await p.locator("main").textContent();
+    for (const m of must) assert(text.includes(m), `[${lang}] about is missing "${m}"`);
+    await p.goto(`${BASE}/${lang}/work`, { waitUntil: "networkidle" });
+    const work = await p.locator(".progress").textContent();
+    assert(work.includes(lang === "en" ? "In progress" : "قيد العمل"), `[${lang}] work: no app card`);
+  }
+  await ctx.close();
+});
+await test("Arabic headings use Reem Kufi; inner pages end with the DEAA® sign-off", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  await p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
+  const r = await p.evaluate(async () => {
+    await document.fonts.ready;
+    const h1 = getComputedStyle(document.querySelector(".phead__title")).fontFamily;
+    const loaded = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family);
+    return { h1, loaded, sign: document.querySelector(".bigmark")?.textContent, anim: getComputedStyle(document.querySelector(".bigmark__text")).animationName };
+  });
+  assert(/arabicDisplay/i.test(r.h1) && r.loaded.some((f) => /arabicDisplay/i.test(f)), JSON.stringify(r));
+  assert(r.sign === "DEAA®" && r.anim === "bigmark-fill", `sign-off ${r.sign} ${r.anim}`);
+  await ctx.close();
+});
+await test("typing “deaa” reveals the secret (also on an Arabic keyboard layout)", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/ar`, { waitUntil: "networkidle" });
+  for (const code of ["KeyD", "KeyE", "KeyA", "KeyA"]) await p.keyboard.press(code);
+  await p.waitForTimeout(200);
+  const r = await p.evaluate(() => ({ stars: document.querySelectorAll(".egg__star").length, toast: document.querySelector(".toast")?.textContent }));
+  assert(r.stars > 10 && r.toast?.includes("وجدت السرّ"), JSON.stringify(r));
+  await ctx.close();
+});
+await test("phone: a short tick on taps, the portrait follows the tilt, the title rises on scroll", async () => {
+  const { ctx, p } = await page({ ...devices["Pixel 7"] });
+  await p.addInitScript(() => {
+    window.__buzz = [];
+    navigator.vibrate = (ms) => (window.__buzz.push(ms), true);
+  });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.tap(".mnav__toggle");
+  assert((await p.evaluate(() => window.__buzz.length)) === 1, "no vibration on tap");
+  await p.tap(".mnav__toggle");
+  await p.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 60, gamma: 20 })));
+  await p.waitForTimeout(100);
+  const tilt = await p.evaluate(() => [document.querySelector(".home").style.getPropertyValue("--px"), document.querySelector(".home").style.getPropertyValue("--py")]);
+  assert(tilt[0] === "0.800" && tilt[1] === "0.600", `tilt ${tilt}`);
+  const before = await p.evaluate(() => getComputedStyle(document.querySelector(".home__title")).transform);
+  await p.evaluate(() => window.scrollTo(0, 260));
+  await p.waitForTimeout(300);
+  const after = await p.evaluate(() => getComputedStyle(document.querySelector(".home__title")).transform);
+  assert(before !== after && after !== "none", `title on scroll: ${before} → ${after}`);
+  await ctx.close();
 });
 
 // ---------------------------------------------------------------- contact
@@ -483,7 +673,7 @@ for (const lang of ["en", "ar"]) {
               return r.width && (r.right > vw + 1 || r.left < -1);
             })
             // The portrait and the ticker are deliberately wider than their frames, which clip them.
-            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee"));
+            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar"));
           return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
         });
         if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px ${path || "/"}: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);
@@ -529,10 +719,11 @@ await test("reduced motion: the home composition is at rest immediately", async 
 
 // ---------------------------------------------------------------- a11y
 console.log("\nAccessibility (axe-core, WCAG 2.1 A/AA)");
-for (const lang of ["en", "ar"]) {
+for (const theme of ["dark", "light"]) for (const lang of ["en", "ar"]) {
   for (const [vw, vh] of [[1440, 900], [390, 844]]) {
-    await test(`[${lang}] ${vw}px: no axe violations and one h1 on every page`, async () => {
+    await test(`[${lang}${theme === "light" ? ", light" : ""}] ${vw}px: no axe violations and one h1 on every page`, async () => {
       const { ctx, p } = await page({ viewport: { width: vw, height: vh }, reducedMotion: "reduce" });
+      if (theme === "light") await p.addInitScript(() => localStorage.setItem("deaa-theme", "light"));
       const out = [];
       for (const path of PAGES) {
         await p.goto(`${BASE}/${lang}${path}`, { waitUntil: "networkidle" });

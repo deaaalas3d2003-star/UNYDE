@@ -22,6 +22,14 @@ export const en = {
     close: "Close",
     previous: "Previous image",
     next: "Next image",
+    toLight: "Switch to light mode",
+    toDark: "Switch to dark mode",
+  },
+  fx: {
+    open: "Open",
+    view: "View",
+    flip: "Flip",
+    egg: "✦ You found the secret. Thanks for looking closely.",
   },
   nav: { home: "Home", work: "Work", about: "About", contact: "Contact" },
   home: {
@@ -43,11 +51,28 @@ export const en = {
     title: "Beyond the ordinary.",
     greeting: "Hi, I’m DEAA.",
     paragraphs: [
-      "I’m a Hotel Management student at The Hashemite University.",
+      "I’m a Hotel Management student at The Hashemite University, and I spent a year and a half working in Food & Beverage at a four-star hotel.",
       "I’m passionate about creativity, technology, digital design and artificial intelligence.",
       "I enjoy exploring new ideas, developing creative concepts, and transforming inspiration into meaningful digital experiences.",
       "My journey is driven by curiosity, continuous learning, creative thinking, and the ambition to build something distinctive.",
     ],
+    now: {
+      title: "Now",
+      items: [
+        { label: "Studying", body: "Hotel Management at The Hashemite University." },
+        { label: "Designing", body: "Following my passion for design, one project at a time." },
+        { label: "Building", body: "My own app, around an idea that hasn’t been built yet. Still in progress." },
+      ],
+    },
+    path: {
+      title: "Path",
+      items: [
+        { title: "Food & Beverage", place: "A four-star hotel", meta: "1.5 years" },
+        { title: "Hotel Management", place: "The Hashemite University", meta: "Studying" },
+        { title: "Design", place: "My own practice", meta: "Now" },
+        { title: "My first app", place: "An original idea", meta: "In progress" },
+      ],
+    },
     principlesTitle: "How I work",
     principles: [
       {
@@ -91,6 +116,11 @@ export const en = {
       "3d-motion": "3D & Motion",
     },
     disciplines: "Disciplines",
+    progress: {
+      tag: "In progress",
+      title: "My app",
+      body: "An app built around an idea that hasn’t been done yet. I’m still working on it; details will follow when it’s ready.",
+    },
     emptyTitle: "The portfolio is being curated.",
     emptyBody: "Selected projects will be published here as they are completed. Work in progress is shared on Instagram.",
     emptyCta: "Follow on Instagram",
@@ -119,6 +149,13 @@ export const en = {
     copied: "Email copied to clipboard",
     copyFailed: "Could not copy. The address is: {email}",
     saveContact: "Save contact",
+    card: {
+      label: "DEAA® key card. Press to turn it over.",
+      kicker: "Key card",
+      role: "Hotel Management · Design",
+      thanks: "Thank you for staying.",
+      hint: "Tap to flip",
+    },
     actions: {
       instagram: "Follow on Instagram",
       whatsapp: "Chat on WhatsApp",

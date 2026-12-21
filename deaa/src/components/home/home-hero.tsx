@@ -6,6 +6,7 @@ import { site, socialById } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { fill } from "@/i18n";
+import { ScrambleText } from "../scramble-text";
 import { ShareButton } from "../share-button";
 import { SocialIcon } from "../social-icon";
 import { AgeCounter } from "./age-counter";
@@ -13,7 +14,7 @@ import { LocalClock } from "./local-clock";
 import { FadeIn, SplitText } from "../split-text";
 
 /**
- * The home composition: PORTFOLIO set large behind the portrait, the
+ * The home composition: "I’m DEAA" set large behind the portrait, the
  * statement and links at the lower start corner, DEAA® at the lower end.
  * On wide screens it is one glass panel; on phones and tablets it becomes
  * two stacked panels (visual, then text).
@@ -80,12 +81,14 @@ export function HomeHero({
                   <a
                     href={s.url}
                     className="chip"
+                    data-magnet
+                    data-cursor={dict.fx.open}
                     {...(s.id === "email"
                       ? {}
                       : { target: "_blank", rel: "noopener noreferrer" })}
                   >
                     <SocialIcon id={s.id} size={14} />
-                    <span className="latin">{s.label}</span>
+                    <ScrambleText text={s.label} className="latin" />
                     {s.id !== "email" && (
                       <span className="sr-only">({dict.a11y.opensNewTab})</span>
                     )}
@@ -95,7 +98,7 @@ export function HomeHero({
             ))}
           </ul>
           <FadeIn delay={1.85} className="home__actions">
-            <a href="/deaa.vcf" download="DEAA.vcf" className="textbtn">
+            <a href="/deaa.vcf" download="DEAA.vcf" className="textbtn" data-magnet>
               <svg
                 width="14"
                 height="14"
@@ -137,7 +140,7 @@ export function HomeHero({
               srLabel={fill(t.ageLabel, { age: site.age })}
             />
             <span className="home__rule" aria-hidden="true" />
-            <p className="home__mark latin" translate="no">
+            <p className="home__mark home__mark--sheen latin" translate="no">
               <SplitText text="DEAA" by="letter" delay={0.6} stagger={0.08} />
               <sup>
                 <SplitText text="®" by="letter" delay={0.95} />

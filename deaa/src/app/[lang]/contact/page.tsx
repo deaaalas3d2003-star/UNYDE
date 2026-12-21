@@ -3,7 +3,9 @@ import { Arrow } from "@/components/arrow";
 import { ConnectTools } from "@/components/connect-tools";
 import { ContactForm } from "@/components/contact-form";
 import { PageHead, PageShell } from "@/components/page-shell";
+import { KeyCard } from "@/components/key-card";
 import { Reveal } from "@/components/reveal";
+import { ScrambleText } from "@/components/scramble-text";
 import { SocialIcon } from "@/components/social-icon";
 import { activeSocials, site } from "@/config/site";
 import { isLocale } from "@/i18n/config";
@@ -32,20 +34,24 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         <div className="contact">
           <div>
             <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.message} index={4} />
-            <a href={`mailto:${site.email}`} className="contact__email latin">
-              {site.email}
+            <a href={`mailto:${site.email}`} className="contact__email latin" data-cursor={dict.fx.open}>
+              <ScrambleText text={site.email} />
             </a>
             <ConnectTools t={t} />
+            <div className="contact__card">
+              <KeyCard t={t.card} cursor={dict.fx.flip} />
+            </div>
             <ul className="direct" aria-label={t.direct}>
               {direct.map((s) => (
                 <li key={s.id}>
                   <a
                     href={s.url}
+                    data-cursor={dict.fx.open}
                     {...(s.id === "email" ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   >
                     <SocialIcon id={s.id} size={18} />
                     <span className="direct__label">{t.actions[s.id]}</span>
-                    <span className="direct__handle latin">{s.handle ?? s.label}</span>
+                    <ScrambleText text={s.handle ?? s.label} className="direct__handle latin" />
                     <Arrow diagonal size={16} className="flip-rtl" />
                     {s.id !== "email" && <span className="sr-only">({dict.a11y.opensNewTab})</span>}
                   </a>

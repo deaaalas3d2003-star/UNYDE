@@ -52,7 +52,7 @@ export function WorkGrid({
       <ul className="projects">
         {shown.map((p) => (
           <li key={p.slug}>
-            <Link href={`/${locale}/work/${p.slug}`} className="project-card" style={{ display: "block" }}>
+            <Link href={`/${locale}/work/${p.slug}`} className="project-card" style={{ display: "block" }} data-cursor={t.view}>
               <ImageReveal className="project-card__media">
                 <Image
                   src={p.cover.src}

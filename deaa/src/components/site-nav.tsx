@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { isLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { LangSwitch } from "./lang-switch";
+import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
 
 type Key = "home" | "work" | "about" | "contact";
@@ -74,6 +75,8 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
     />
   );
 
+  const theme = <ThemeToggle toLight={dict.a11y.toLight} toDark={dict.a11y.toDark} className="navlang navtheme" />;
+
   return (
     <nav className="sitenav" aria-label={dict.a11y.mainNav}>
       {/* Wide screens */}
@@ -98,6 +101,7 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
         </ul>
         <span className="dock__rule" aria-hidden="true" />
         {lang}
+        {theme}
       </div>
 
       {/* Phones */}
@@ -130,7 +134,10 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
                   </li>
                 ))}
               </ul>
-              <div className="mnav__foot">{lang}</div>
+              <div className="mnav__foot">
+                {theme}
+                {lang}
+              </div>
             </m.div>
           )}
         </AnimatePresence>
