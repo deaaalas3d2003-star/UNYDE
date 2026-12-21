@@ -1,15 +1,18 @@
 /**
- * Reels: the films one per screen, down the page. The one in the middle of
- * the screen plays by itself, in full and with its sound; scrolling on
- * moves the sound to the next one. Pressing the picture pauses or plays.
+ * Reels: the films one per screen, down the page, as in a reels app. One
+ * swipe (or one turn of the wheel, or one key) moves exactly one film; the
+ * film in the middle plays by itself, in full and with its sound, and the
+ * one before stops. Pressing the picture pauses or plays.
  *
- * A single <video> element moves from reel to reel. Browsers only let a
- * page play sound after the visitor has touched, clicked or typed on it;
- * one element means one unlock covers every film (iPhones unlock each
- * element separately) and only the film on screen is ever downloaded.
- * Until that first touch a film plays muted, with a "tap for sound" hint.
+ * Every reel has its own <video>, and the films next to the one on screen
+ * are already loading, so the next one starts at once, without a black
+ * frame. Browsers only let a page play sound after the visitor has touched,
+ * clicked or typed on it (and iPhones count that per video): the first
+ * touch unlocks every film at once, silently, so from then on each one
+ * plays with its sound. Until then a film plays muted, with "Tap for sound".
  *
- * Plain DOM, no framework: the static preview reuses it.
+ * The one-film-per-swipe snapping is CSS on touch screens (globals.css)
+ * and smooth-scroll.ts with a mouse. Plain DOM: the static preview reuses it.
  */
 import { ambient, type AmbientHandle, type Rgb } from "./ambient";
 
@@ -30,55 +33,62 @@ function stored(): boolean {
 
 export function reels(root: HTMLElement, labels: ReelsLabels) {
   const items = [...root.querySelectorAll<HTMLElement>(".reel")];
+  const videos = items.map((it) => it.querySelector<HTMLVideoElement>("video.reel__video")!);
+  const screens = items.map((it) => it.querySelector<HTMLElement>(".reel__screen")!);
+  const bars = items.map((it) => it.querySelector<HTMLElement>(".reel__bar span"));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const video = document.createElement("video");
-  video.className = "reel__video";
-  video.playsInline = true;
-  video.setAttribute("playsinline", "");
-  video.loop = true;
-  video.preload = "auto";
-  video.setAttribute("aria-hidden", "true");
-  video.tabIndex = -1;
 
   /** The visitor wants sound (the sound button); until they touch the page, it may still be blocked. */
   let want = stored();
   let active = -1;
-  let candidate = -1;
   let userPaused = false;
   let hiddenPaused = false;
+  let unlocked = false;
+  let primed = false;
   let amb: AmbientHandle | null = null;
   let token = 0;
   let raf = 0;
   let bar = 0;
-  let settle = 0;
 
   const tintOf = (el: HTMLElement) => el.dataset.tint?.split(" ").map(Number) as Rgb | undefined;
+  const current = () => (active >= 0 ? videos[active] : null);
 
   function sync() {
-    root.dataset.sound = !want ? "off" : video.muted ? "tap" : "on";
+    const v = current();
+    root.dataset.sound = !want ? "off" : !v || v.muted ? (unlocked && v ? "on" : "tap") : "on";
     items.forEach((it, i) => {
-      const playing = i === active && !video.paused;
+      const playing = i === active && !videos[i].paused;
       it.toggleAttribute("data-playing", playing);
-      const toggle = it.querySelector<HTMLElement>(".reel__toggle");
-      toggle?.setAttribute("aria-label", `${playing ? labels.pause : labels.play}: ${it.dataset.title ?? ""}`);
+      it.querySelector(".reel__toggle")?.setAttribute("aria-label", `${playing ? labels.pause : labels.play}: ${it.dataset.title ?? ""}`);
       it.querySelector(".reel__sound")?.setAttribute("aria-pressed", String(want));
     });
   }
 
-  async function start() {
+  /** Load the film on screen and its neighbours; leave the others alone. */
+  function prime(i: number, reach = 1) {
+    videos.forEach((v, j) => {
+      const near = Math.abs(j - i) <= reach;
+      if (near && v.preload !== "auto") {
+        v.preload = "auto";
+        if (v.readyState === 0) v.load();
+      }
+    });
+  }
+
+  async function start(v: HTMLVideoElement) {
     const mine = ++token;
-    video.muted = !want;
+    v.muted = !want;
     try {
-      await video.play();
+      await v.play();
     } catch {
       if (mine !== token) return;
       // Sound is not allowed yet: play muted until the first touch.
-      if (!video.muted) {
-        video.muted = true;
+      if (!v.muted) {
+        v.muted = true;
         try {
-          await video.play();
+          await v.play();
         } catch {
-          /* the poster stays */
+          /* the first frame stays */
         }
       }
     }
@@ -87,11 +97,11 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
 
   function progress() {
     bar = 0;
-    const it = items[active];
-    if (!it) return;
-    const d = video.duration;
-    it.style.setProperty("--t", d ? (video.currentTime / d).toFixed(4) : "0");
-    if (!video.paused) bar = requestAnimationFrame(progress);
+    const v = current();
+    if (!v) return;
+    // On the bar itself: a change on the reel would repaint the whole film's glow every frame.
+    bars[active]?.style.setProperty("--t", v.duration ? (v.currentTime / v.duration).toFixed(4) : "0");
+    if (!v.paused) bar = requestAnimationFrame(progress);
   }
 
   function activate(i: number) {
@@ -99,69 +109,95 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     token++;
     amb?.stop();
     amb = null;
-    if (active >= 0) items[active].removeAttribute("data-active");
+    const old = current();
+    if (old) {
+      old.pause();
+      items[active].removeAttribute("data-active");
+      // Coming back to a film starts it again from the top, as in a feed.
+      const o = old;
+      setTimeout(() => {
+        if (o.paused) o.currentTime = 0;
+      }, 400);
+    }
     active = i;
     userPaused = false;
-    if (i < 0) {
-      video.pause();
-      sync();
-      return;
-    }
-    const it = items[i];
-    it.setAttribute("data-active", "");
-    const screen = it.querySelector<HTMLElement>(".reel__screen")!;
-    screen.insertBefore(video, screen.querySelector(".reel__shade"));
-    const src = it.dataset.src!;
-    if (video.getAttribute("src") !== src) {
-      video.poster = it.dataset.poster ?? "";
-      video.src = src;
-    } else video.currentTime = 0;
-    const glow = it.querySelector<HTMLCanvasElement>(".reel__glow");
-    if (glow) amb = ambient(video, glow, tintOf(it), { light: false });
+    if (i < 0) return sync();
+    items[i].setAttribute("data-active", "");
+    prime(i);
+    const v = videos[i];
+    const glow = items[i].querySelector<HTMLCanvasElement>(".reel__glow");
+    if (glow) amb = ambient(v, glow, tintOf(items[i]), { light: false });
     if (reduce) sync();
-    else start();
+    else start(v);
   }
 
-  /** The reel whose picture is nearest the middle of the screen, if one is near enough. */
+  /** The reel nearest the middle of the screen, as soon as it is the nearer of two (mid-swipe). */
   function measure() {
     raf = 0;
     const vh = innerHeight;
     let best = -1;
     let dist = Infinity;
-    items.forEach((it, i) => {
-      const r = it.querySelector(".reel__screen")!.getBoundingClientRect();
+    screens.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
       const off = (r.top + r.height / 2 - vh / 2) / vh;
-      it.style.setProperty("--p", Math.max(-1.5, Math.min(1.5, off)).toFixed(3));
-      if (Math.abs(off) < 0.3 && Math.abs(off) < dist) {
+      items[i].style.setProperty("--p", Math.max(-1.5, Math.min(1.5, off)).toFixed(3));
+      if (Math.abs(off) < 0.42 && Math.abs(off) < dist) {
         dist = Math.abs(off);
         best = i;
       }
     });
-    if (best === candidate) return;
-    candidate = best;
-    // Wait for the scroll to rest a moment, so flicking past a film does not start it.
-    clearTimeout(settle);
-    settle = window.setTimeout(() => activate(candidate), best < 0 ? 0 : 140);
+    const list = root.firstElementChild!.getBoundingClientRect();
+    // Nothing loads until the films come near: then the first one, so it starts at once.
+    if (active < 0 && !primed && list.top < vh * 1.5 && list.bottom > -vh * 0.5) {
+      primed = true;
+      prime(best >= 0 ? best : 0, 0);
+    }
+    // Snap one film per swipe only while the middle of the screen is on the films.
+    document.documentElement.toggleAttribute("data-reelsnap", list.top < vh / 2 && list.bottom > vh / 2);
+    if (heading >= 0) {
+      // On the way to the film a swipe chose: it is already playing.
+      if (best !== heading && performance.now() < headingUntil) return;
+      heading = -1;
+    }
+    activate(best);
   }
   const onScroll = () => {
     if (!raf) raf = requestAnimationFrame(measure);
   };
 
-  function unmute() {
-    if (!want || active < 0 || !video.muted) return;
-    video.muted = false;
-    if (video.paused && !userPaused && !reduce) video.play().catch(() => {});
+  /**
+   * Inside a touch, click or key press: let every film play with sound from
+   * now on. Each is started and stopped at once (no sound comes out), which
+   * is what an iPhone needs to allow it later; the one on screen just gets
+   * its sound.
+   */
+  function unlock(withActive: boolean) {
+    if (!unlocked) {
+      unlocked = true;
+      videos.forEach((v, j) => {
+        if (j === active) return;
+        const was = v.muted;
+        v.muted = false;
+        v.play().catch(() => {});
+        v.pause();
+        v.muted = was;
+      });
+    }
+    const v = current();
+    if (withActive && want && v?.muted) {
+      v.muted = false;
+      if (v.paused && !userPaused && !reduce) v.play().catch(() => {});
+    }
     sync();
   }
 
-  /** The first touch, click or key anywhere gives the film its sound. */
   const onGesture = (e: Event) => {
-    if ((e.target as Element | null)?.closest?.(".reel__toggle, .reel__sound")) return;
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
-    unmute();
+    // The picture and the sound button decide for themselves what a press does to the film on screen.
+    unlock(!(e.target as Element | null)?.closest?.(".reel__toggle, .reel__sound"));
   };
 
-  const onToggle = (e: MouseEvent) => {
+  const onClick = (e: MouseEvent) => {
     const t = e.target as Element;
     const it = t.closest<HTMLElement>(".reel");
     if (!it) return;
@@ -174,56 +210,119 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
         /* private mode */
       }
       if (i !== active) activate(i);
-      video.muted = !want;
-      if (want && video.paused && !userPaused) video.play().catch(() => {});
-      sync();
-      return;
+      const v = current()!;
+      v.muted = !want;
+      if (want && v.paused && !userPaused) v.play().catch(() => {});
+      return sync();
     }
     if (!t.closest(".reel__toggle")) return;
-    clearTimeout(settle);
     if (i !== active) {
       activate(i);
-      if (reduce) start();
+      if (reduce) start(videos[i]);
       return;
     }
+    const v = videos[i];
     // The first press on a muted film gives it its sound rather than pausing it.
-    if (want && video.muted && !video.paused) {
-      unmute();
-      return;
+    if (want && v.muted && !v.paused) {
+      v.muted = false;
+      return sync();
     }
-    if (video.paused) {
+    if (v.paused) {
       userPaused = false;
-      start();
+      start(v);
     } else {
       userPaused = true;
-      video.pause();
+      v.pause();
     }
     it.toggleAttribute("data-flash", false);
     void it.offsetWidth;
     it.toggleAttribute("data-flash", true);
   };
 
-  const onPlay = () => {
+  /*
+   * A swipe: as in a reels app, a short quick flick or a drag past a
+   * fraction of the screen goes on to the next film (or back), whatever the
+   * browser's own snapping would make of it; a slow, short drag goes back.
+   */
+  let heading = -1;
+  let headingUntil = 0;
+  let touchY = 0;
+  let touchAt = -1;
+  let moves: { y: number; t: number }[] = [];
+  const centreOf = (i: number) => {
+    const r = items[i].getBoundingClientRect();
+    return scrollY + r.top + r.height / 2 - innerHeight / 2;
+  };
+  const onTouchStart = (e: TouchEvent) => {
+    if (e.touches.length !== 1 || !document.documentElement.hasAttribute("data-reelsnap")) {
+      touchAt = -1;
+      return;
+    }
+    touchY = e.touches[0].clientY;
+    touchAt = active;
+    moves = [{ y: touchY, t: e.timeStamp }];
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    if (touchAt < 0) return;
+    if (e.touches.length !== 1) touchAt = -1;
+    else moves.push({ y: e.touches[0].clientY, t: e.timeStamp });
+    if (moves.length > 8) moves.shift();
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    if (touchAt < 0 || e.touches.length) return;
+    const from = touchAt;
+    touchAt = -1;
+    const last = moves[moves.length - 1];
+    const dy = touchY - last.y;
+    const ref = moves.find((m) => last.t - m.t <= 90) ?? moves[0];
+    const v = last.t > ref.t ? (ref.y - last.y) / (last.t - ref.t) : 0;
+    const decisive = Math.abs(dy) > innerHeight * 0.14 || (Math.abs(v) > 0.3 && Math.abs(dy) > 24);
+    if (!decisive || Math.sign(v || dy) !== Math.sign(dy)) return;
+    const to = from + Math.sign(dy);
+    if (to < 0 || to >= items.length) {
+      // Out of the films: on to the section below, or back to the heading above
+      // (where the page's own snapping would go after a long fling).
+      const block = root.closest(".block");
+      const edge = to < 0 ? block?.querySelector(".block__head") : block?.nextElementSibling;
+      if (edge) scrollTo({ top: edge.getBoundingClientRect().top + scrollY, behavior: reduce ? "instant" : "smooth" });
+      return;
+    }
+    scrollTo({ top: centreOf(to), behavior: reduce ? "instant" : "smooth" });
+    // Start it now, while the page is still moving, as a reels app does.
+    heading = to;
+    headingUntil = performance.now() + 900;
+    activate(to);
+  };
+
+  const onPlay = (e: Event) => {
+    if (e.target !== current()) return;
     sync();
     if (!bar) bar = requestAnimationFrame(progress);
   };
   const onVisibility = () => {
+    const v = current();
     if (document.hidden) {
-      hiddenPaused = !video.paused;
-      video.pause();
-    } else if (hiddenPaused && active >= 0) {
+      hiddenPaused = !!v && !v.paused;
+      v?.pause();
+    } else if (hiddenPaused && v) {
       hiddenPaused = false;
-      video.play().catch(() => {});
+      v.play().catch(() => {});
     }
   };
 
   const gestures = ["pointerdown", "pointerup", "touchend", "keydown", "click"] as const;
   gestures.forEach((g) => document.addEventListener(g, onGesture, true));
-  root.addEventListener("click", onToggle);
-  video.addEventListener("play", onPlay);
-  video.addEventListener("pause", sync);
-  video.addEventListener("volumechange", sync);
+  root.addEventListener("click", onClick);
+  videos.forEach((v) => {
+    v.addEventListener("play", onPlay);
+    v.addEventListener("pause", sync);
+    v.addEventListener("volumechange", sync);
+  });
   document.addEventListener("visibilitychange", onVisibility);
+  addEventListener("touchstart", onTouchStart, { passive: true });
+  addEventListener("touchmove", onTouchMove, { passive: true });
+  addEventListener("touchend", onTouchEnd, { passive: true });
+  addEventListener("touchcancel", onTouchEnd, { passive: true });
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
   sync();
@@ -232,19 +331,25 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   return {
     stop() {
       gestures.forEach((g) => document.removeEventListener(g, onGesture, true));
-      root.removeEventListener("click", onToggle);
+      root.removeEventListener("click", onClick);
       document.removeEventListener("visibilitychange", onVisibility);
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
+      removeEventListener("touchstart", onTouchStart);
+      removeEventListener("touchmove", onTouchMove);
+      removeEventListener("touchend", onTouchEnd);
+      removeEventListener("touchcancel", onTouchEnd);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(bar);
-      clearTimeout(settle);
+      document.documentElement.removeAttribute("data-reelsnap");
       token++;
       amb?.stop();
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      video.remove();
+      videos.forEach((v) => {
+        v.pause();
+        v.removeEventListener("play", onPlay);
+        v.removeEventListener("pause", sync);
+        v.removeEventListener("volumechange", sync);
+      });
     },
   };
 }

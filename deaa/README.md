@@ -239,9 +239,10 @@ choice is remembered.
   - The "deaa" logo (`deaa-mark.tsx`, the same drawing as on the card) is in
     the bar on every page and on the browser and app icons.
   - **Smooth scrolling** (`smooth-scroll.ts`): with a mouse wheel the page
-    glides and eases to a stop; among the reels it settles on the nearest
-    film. Touch, keys, the scrollbar and links keep the browser's own
-    scrolling; off with reduced motion.
+    glides and eases to a stop. Among the reels, one turn of the wheel (or
+    one trackpad swipe, however long it coasts) or one arrow, Page or space
+    key moves exactly one film. Touch, the scrollbar and links keep the
+    browser's own scrolling; off with reduced motion.
   - Titles (the films', the next work's) rise word by word from behind a
     mask (`rise.tsx`); Arabic words stay whole.
   - The colour of the work on screen runs through the details: the dots, the
@@ -293,9 +294,17 @@ choice is remembered.
     or plays it; the sound button mutes every film (remembered for the
     visit). Browsers let a page play sound only after the visitor has
     touched, clicked or typed on it, so on a first visit the film plays
-    muted with "Tap for sound" until that first touch. One `<video>` moves
-    from reel to reel: one unlock covers every film (iPhones unlock each
-    element separately) and only the film on screen is downloaded. On
+    muted with "Tap for sound" until that first touch. Like a reels app,
+    one swipe moves exactly one film (CSS `scroll-snap-type: y mandatory`
+    with `scroll-snap-stop: always`, only while the films fill the screen):
+    a quick flick or a drag past 14 % of the screen goes on to the next
+    film (or back), a slow short drag stays. The next film starts as the
+    finger lifts, while the page is still moving. Each film has its own
+    `<video>`; nothing is downloaded until the films come near, then the
+    first film, then the one on screen and its two neighbours, so the next
+    one starts without a black frame. The first touch unlocks every film at
+    once (each is started and stopped silently, which iPhones need per
+    video). On
     phones the film fills the screen with its title over the picture; a
     large hollow number drifts behind each film. With reduced motion no
     film starts by itself.
@@ -305,8 +314,11 @@ choice is remembered.
     a mix of both. The posters do the same as they slide past, and the
     light fades out after the work.
   - **The film's light** (`ambient.ts`). While a film plays, its picture is
-    drawn into a tiny canvas behind it, blown up and blurred, so it glows
-    around the frame. On its own page the page also takes the colour of
+    drawn into a tiny canvas behind it, blown up, so it glows around the
+    frame. The softening, edge fade and colour boost are computed on a few
+    hundred pixels, 15 times a second, instead of a CSS blur: with the CSS
+    blur, a playing film dropped the page to 30 frames a second (measured);
+    now it holds 60. On its own page the page also takes the colour of
     what is on screen. Poster pages take the poster's colour.
   - **Morph.** A reel's picture grows into the film on its page, and a
     poster into its page's picture (React `<ViewTransition>` with a shared
@@ -329,7 +341,7 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **60 of 60 passed**. Covered:
+`npm run test:e2e`: **61 of 61 passed**. Covered:
 
 - routing in both languages, remembered language, localized 404s, a title and
   canonical on every page, sitemap (all seven projects), icons, no vCard;
@@ -364,7 +376,7 @@ errors.
 - no film burn anywhere; the scroll colour (each film's colour at the
   middle, a blend between two films, the red poster as it slides past, gone
   after the work);
-- Work: three reels (no Red Bull), one `<video>` that moves between them; the
+- Work: three reels (no Red Bull), one `<video>` each and only one playing; the
   one in the middle plays the full film with sound; with sound blocked until
   a first touch (simulated as browsers do), it plays muted with the hint and
   a click anywhere gives it sound; the next film starts with sound; a press
@@ -374,7 +386,12 @@ errors.
   reduced motion nothing starts by itself;
 - the posters slide sideways while the page holds still (both directions in
   English and Arabic), and a print reached with Tab comes on screen; the
-  mouse wheel glides and settles on a film, PageDown still scrolls; a reel's
+  mouse wheel glides, PageDown still scrolls above the films; among them a
+  trackpad swipe (80 wheel events over 1.3 s), a wheel notch, ArrowDown,
+  PageDown and PageUp each move exactly one film; on a phone (iPhone 13
+  emulation, real touch events) a flick moves one film and the next plays
+  at once with sound, a slow short drag stays, a flick down goes back, and
+  past the last film the page scrolls on; a reel's
   picture morphs into its page's film (the `film-supra` view transition
   group runs); titles rise; the next work card leads to the right page;
 - four posters open their pages, the brand note; every project page answers
@@ -395,14 +412,22 @@ SEO are 100 on every page measured):
 | Page | Mobile Performance | LCP | Desktop Performance |
 | --- | --- | --- | --- |
 | `/en` | 91 | 3.4 s | 99 |
-| `/en/work` | 86 * | 4.3 s * | 99 * |
+| `/en/work` | 86 | 4.1 s | 98 |
 | `/en/contact` | 90 | 3.6 s | |
 | `/en/work/supra` | 87 | 3.8 s | |
 
-\* Measured before the reels; Work has not been measured again since.
+Work was measured again with the reels. The `/en`, Contact and project rows
+are from before them.
 
-CLS is 0 (0.005 on Contact). The reels load only the film on screen; each
-reel shows its 540 px first frame (14 to 52 KB) until then.
+Reels on a phone (`node scripts/measure-reels.mjs`; iPhone 13 emulation in
+Chromium, real touch events, not Safari): before this change a flick never
+moved to the next film (the page snapped back to the same one); now each
+flick lands exactly on the next or previous film, the new film is playing
+30 to 62 ms after the finger lifts, and a slow 60 px drag stays put. A
+playing film used to hold the page at 30 frames a second; now 60.
+
+CLS is 0 (0.005 on Contact). Each reel shows its 540 px first frame (14 to
+52 KB) until its film loads.
 
 Page transitions were checked in Chromium (the `page-out` and `page-in`
 animations run on navigation). Safari and Firefox support them in recent
@@ -411,7 +436,9 @@ versions; elsewhere pages simply change without the animation.
 **Not yet tested:** a real phone scanning the printed QR code, a real Resend
 delivery (both need the deployed domain and the Resend key), and Safari on a
 real iPhone (glass blur, safe areas, the tilt permission prompt, and the
-reels' sound after the first tap: the tests simulate the browser's rule), and
+reels' sound after the first tap, and how a swipe between films feels
+with Safari's own momentum: the tests use Chromium's iPhone emulation and
+simulate the browser's sound rule), and
 vibration on a real Android phone (the tests use a stand-in).
 
 ## What is still needed from you

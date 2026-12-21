@@ -3372,9 +3372,22 @@ html[data-egg] .home__mark .split__part {
   scroll-snap-align: center;
 }
 
-/* Touch screens (and anywhere the smooth scroll is off) settle on a film. */
-html:not([data-smooth]):has(.reels) {
-  scroll-snap-type: y proximity;
+/* Touch screens (and anywhere the smooth scroll is off): among the films,
+   one swipe moves exactly one film, as in a reels app. reels.ts sets
+   data-reelsnap only while the middle of the screen is on the films, so the
+   rest of the page scrolls freely; the heading above and the section below
+   are where a swipe out of the films comes to rest. */
+html[data-reelsnap]:not([data-smooth]) {
+  scroll-snap-type: y mandatory;
+}
+
+html[data-reelsnap] .reel {
+  scroll-snap-stop: always;
+}
+
+html[data-reelsnap] .block:has(.reels) > .block__head,
+html[data-reelsnap] .block:has(.reels) + * {
+  scroll-snap-align: start;
 }
 
 /* The number, huge and hollow behind the film, drifting slower than the page. */
@@ -3415,8 +3428,8 @@ html:not([data-smooth]):has(.reels) {
   transform: scale(0.93);
   opacity: 0.55;
   transition:
-    transform 0.9s var(--ease),
-    opacity 0.9s var(--ease);
+    transform 0.5s var(--ease),
+    opacity 0.5s var(--ease);
 }
 
 .reel[data-active] .reel__screen {
@@ -3684,6 +3697,12 @@ html[lang="ar"] .reel__title {
     inset-inline: 0;
     font-size: clamp(120px, 44vw, 240px);
     text-align: center;
+    transition: opacity 0.5s var(--ease);
+  }
+
+  /* Only the film on screen shows its number: the next one's would peek out under the bar. */
+  .reel:not([data-active]) .reel__bignum {
+    opacity: 0;
   }
 
   .reel__info {
@@ -3939,15 +3958,14 @@ html[lang="ar"] .reel__title {
   border: 1px solid var(--line);
 }
 
-/* The film's own light, blown up and blurred behind it. */
+/* The film's own light, blown up behind it. It is softened in ambient.ts,
+   not with a CSS blur: a phone would redo that blur for every frame. */
 .pfilm__glow,
 .reel__glow {
   position: absolute;
   inset: -12% -22%;
   inline-size: 144%;
   block-size: 124%;
-  border-radius: 40%;
-  filter: blur(42px) saturate(1.9) brightness(1.7);
   mix-blend-mode: screen;
   opacity: 0.8;
   background: radial-gradient(closest-side, rgb(var(--tint, 255 255 255) / 0.5), transparent);
@@ -3961,7 +3979,6 @@ html[lang="ar"] .reel__title {
 
 html[data-theme="light"] .pfilm__glow {
   mix-blend-mode: multiply;
-  filter: blur(42px) saturate(1.9);
   opacity: 0.45;
 }
 

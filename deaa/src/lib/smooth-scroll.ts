@@ -1,8 +1,9 @@
 /**
  * Smooth scrolling for the mouse wheel: the page glides to where the wheel
  * sends it and eases to a stop, instead of jumping a notch at a time.
- * Among the reels it then settles on the nearest film, so one always sits
- * in the middle of the screen.
+ * Among the reels a turn of the wheel (or a swipe of the trackpad, however
+ * long it coasts) or one arrow, Page or space key moves exactly one film,
+ * as a swipe does on a phone.
  *
  * Only with a fine pointer that can hover (a mouse or trackpad), never
  * with reduced motion. Touch screens, keyboards, the scrollbar, links to
@@ -12,6 +13,10 @@
  */
 
 const EASE = 0.11;
+/** One film to the next. */
+const PAGE_MS = 720;
+/** A wheel gesture (with its coasting) is over once the wheel has been still this long. */
+const QUIET_MS = 220;
 const SETTLE_MS = 170;
 /** How far (in screens) a film may be from the middle and still pull the page to it. */
 const PULL = 0.34;
@@ -70,11 +75,86 @@ export function smoothScroll() {
     if (best !== null) go(best);
   }
 
+  /* ---- Among the reels: one film at a time ---- */
+  let tween = 0;
+  let locked = false;
+  let quiet = 0;
+  const inReels = () => root.hasAttribute("data-reelsnap");
+
+  /** Where the page goes for one film up (-1) or down (1), or out of the films past either end. */
+  function pageTarget(dir: number) {
+    const reels = [...document.querySelectorAll<HTMLElement>(".reel")];
+    if (!reels.length) return null;
+    const vh = innerHeight;
+    const centres = reels.map((el) => {
+      const r = el.getBoundingClientRect();
+      return scrollY + r.top + r.height / 2 - vh / 2;
+    });
+    let at = 0;
+    centres.forEach((c, i) => {
+      if (Math.abs(c - scrollY) < Math.abs(centres[at] - scrollY)) at = i;
+    });
+    const next = at + dir;
+    if (next >= 0 && next < reels.length) return centres[next];
+    const edge = reels[dir > 0 ? reels.length - 1 : 0].getBoundingClientRect();
+    return dir > 0 ? scrollY + edge.bottom : scrollY + edge.top - vh * 0.7;
+  }
+
+  function page(dir: number) {
+    const to = pageTarget(dir);
+    if (to === null) return false;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    cancelAnimationFrame(tween);
+    clearTimeout(settle);
+    const from = scrollY;
+    const end = Math.max(0, Math.min(max(), to));
+    let t0 = -1;
+    const step = (now: number) => {
+      if (t0 < 0) t0 = now;
+      const k = Math.min(1, (now - t0) / PAGE_MS);
+      // Quick to leave, slow to land, as a reel does.
+      const e = 1 - Math.pow(1 - k, 4);
+      target = current = from + (end - from) * e;
+      scrollTo({ top: current, behavior: "instant" });
+      tween = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    tween = requestAnimationFrame(step);
+    return true;
+  }
+
+  function hold() {
+    locked = true;
+    clearTimeout(quiet);
+    quiet = window.setTimeout(function release() {
+      if (tween) quiet = window.setTimeout(release, 60);
+      else locked = false;
+    }, QUIET_MS);
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !inReels()) return;
+    if (document.querySelector("dialog[open]")) return;
+    const el = e.target as Element | null;
+    const typing = el?.closest?.("input, textarea, select, [contenteditable]");
+    const button = el?.closest?.("button, a, summary");
+    let dir = 0;
+    if (e.key === "ArrowDown" || e.key === "PageDown") dir = 1;
+    else if (e.key === "ArrowUp" || e.key === "PageUp") dir = -1;
+    else if (e.key === " " && !button) dir = e.shiftKey ? -1 : 1;
+    if (!dir || typing) return;
+    if (page(dir)) e.preventDefault();
+  }
+
   function onWheel(e: WheelEvent) {
     if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (document.querySelector("dialog[open]") || innerScroller(e.target, e.deltaY)) return;
     e.preventDefault();
     wheeled = performance.now();
+    if (locked || tween) return hold();
+    if (inReels() && !raf && Math.abs(e.deltaY) > 1) {
+      if (page(Math.sign(e.deltaY))) return hold();
+    }
     const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
     go((raf ? target : scrollY) + d);
     clearTimeout(settle);
@@ -88,6 +168,7 @@ export function smoothScroll() {
    * let go.
    */
   function onScroll() {
+    if (tween) return;
     const shift = scrollY - current;
     if (Math.abs(shift) <= 2) return;
     if (raf && performance.now() - wheeled < 400 && Math.abs(shift) < innerHeight / 2) {
@@ -103,9 +184,13 @@ export function smoothScroll() {
 
   addEventListener("wheel", onWheel, { passive: false });
   addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("keydown", onKey);
   return {
     stop() {
       removeEventListener("wheel", onWheel);
+      removeEventListener("keydown", onKey);
+      cancelAnimationFrame(tween);
+      clearTimeout(quiet);
       removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
       clearTimeout(settle);

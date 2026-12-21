@@ -794,7 +794,7 @@ const toReel = (p, i) =>
   }, i);
 const reelState = (p) =>
   p.evaluate(() => {
-    const v = document.querySelector(".reel__video");
+    const v = document.querySelector(".reel[data-active] .reel__video");
     return { title: v?.closest(".reel")?.dataset.title, playing: !!v && !v.paused, muted: v?.muted, src: v?.getAttribute("src"), sound: document.querySelector(".reels").dataset.sound };
   });
 
@@ -809,17 +809,18 @@ await test("work: three reels, the one in the middle plays in full with its soun
   const titles = ["Toyota Supra — 3D", "Ford Mustang — 3D", "Mercedes-AMG — 3D"];
   for (let i = 0; i < 3; i++) {
     await toReel(p, i);
-    await p.waitForFunction((t) => { const v = document.querySelector(".reel__video"); return v?.closest(".reel")?.dataset.title === t && !v.paused && v.currentTime > 0.2; }, titles[i], { timeout: 8000 });
+    await p.waitForFunction((t) => { const v = document.querySelector(".reel[data-active] .reel__video"); return v?.closest(".reel")?.dataset.title === t && !v.paused && v.currentTime > 0.2; }, titles[i], { timeout: 8000 });
     const st = await reelState(p);
     assert(st.src.endsWith("/film.mp4") && st.muted === false && st.sound === "on", `reel ${i + 1}: ${JSON.stringify(st)}`);
     assert((await p.locator(".reel[data-active]").count()) === 1, "one reel at a time");
   }
-  // One video element moves from reel to reel.
-  assert((await p.locator(".reels video").count()) === 1, "more than one video");
+  // Each film has its own video, ready to start the moment it is swiped to; only one ever plays.
+  assert((await p.locator(".reels video").count()) === 3, "one video per film");
+  assert((await p.evaluate(() => [...document.querySelectorAll(".reel__video")].filter((v) => !v.paused).length)) === 1, "more than one film plays");
   await p.locator(".hscroll").scrollIntoViewIfNeeded();
   await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await p.waitForTimeout(600);
-  assert((await reelState(p)).playing === false, "the film keeps playing off screen");
+  assert(!(await p.evaluate(() => [...document.querySelectorAll(".reel__video")].some((v) => !v.paused))), "a film keeps playing off screen");
   const href = await p.locator(".poster").first().getAttribute("href");
   await p.evaluate(() => scrollTo({ top: document.querySelector(".hscroll").getBoundingClientRect().top + scrollY, behavior: "instant" }));
   await p.waitForTimeout(300);
@@ -834,7 +835,7 @@ await test("reels: before the first touch a film plays muted with a hint; a touc
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   await toReel(p, 0);
-  await p.waitForFunction(() => { const v = document.querySelector(".reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
+  await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
   let st = await reelState(p);
   assert(st.muted && st.sound === "tap", `before a touch: ${JSON.stringify(st)}`);
   assert(await p.locator(".reel[data-active] .reel__hint").isVisible(), "no tap-for-sound hint");
@@ -845,7 +846,7 @@ await test("reels: before the first touch a film plays muted with a hint; a touc
   assert(st.playing && !st.muted && st.sound === "on", `after a touch: ${JSON.stringify(st)}`);
   // The next film starts with its sound straight away.
   await toReel(p, 1);
-  await p.waitForFunction(() => document.querySelector(".reel__video")?.closest(".reel")?.dataset.title === "Ford Mustang — 3D" && !document.querySelector(".reel__video").paused, null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelector(".reel[data-active] .reel__video")?.closest(".reel")?.dataset.title === "Ford Mustang — 3D" && !document.querySelector(".reel[data-active] .reel__video").paused, null, { timeout: 8000 });
   assert((await reelState(p)).muted === false, "the next film is muted");
   const toggle = p.getByRole("button", { name: "Pause: Ford Mustang — 3D" });
   await toggle.click();
@@ -861,7 +862,7 @@ await test("reels: before the first touch a film plays muted with a hint; a touc
   assert(st.muted && st.playing && st.sound === "off" && (await sound.getAttribute("aria-pressed")) === "false", `mute: ${JSON.stringify(st)}`);
   // The choice holds for the next film.
   await toReel(p, 2);
-  await p.waitForFunction(() => document.querySelector(".reel__video")?.closest(".reel")?.dataset.title === "Mercedes-AMG — 3D", null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelector(".reel[data-active] .reel__video")?.closest(".reel")?.dataset.title === "Mercedes-AMG — 3D", null, { timeout: 8000 });
   await p.waitForTimeout(300);
   assert((await reelState(p)).muted, "sound came back on");
   await p.addScriptTag({ content: axeSource });
@@ -875,7 +876,7 @@ await test("phone: a reel fills the screen with its title over the picture, and 
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/ar/work`, { waitUntil: "networkidle" });
   await toReel(p, 0);
-  await p.waitForFunction(() => { const v = document.querySelector(".reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
+  await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
   const box = await p.evaluate(() => {
     const s = document.querySelector(".reel[data-active] .reel__screen").getBoundingClientRect();
     const t = document.querySelector(".reel[data-active] .reel__title").getBoundingClientRect();
@@ -999,7 +1000,7 @@ await test("posters slide sideways while the page scrolls down; a print reached 
   assert((await x(0.95)) > (await x(0.05)) + 600, "Arabic row does not slide to the right");
   await ctx.close();
 });
-await test("mouse wheel: the page glides, then settles on the nearest film", async () => {
+await test("mouse: the page glides; among the films one turn of the wheel or one key moves exactly one film", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
@@ -1010,18 +1011,84 @@ await test("mouse wheel: the page glides, then settles on the nearest film", asy
   await p.waitForTimeout(120);
   const y2 = await p.evaluate(() => scrollY);
   assert(y1 < 600 && y2 > y1, `no glide: ${y1} → ${y2}`);
-  // A little more and the page comes to rest with a film exactly in the middle.
-  await p.evaluate(() => scrollTo({ top: document.querySelector(".reel__screen").getBoundingClientRect().top + scrollY - 200, behavior: "instant" }));
-  await p.mouse.wheel(0, 120);
-  const offset = () => p.evaluate(() => { const r = document.querySelector(".reel__screen").getBoundingClientRect(); return Math.round(r.top + r.height / 2 - innerHeight / 2); });
-  await p.waitForFunction(() => { const r = document.querySelector(".reel__screen").getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) <= 2; }, null, { timeout: 4000 }).catch(() => {});
-  const off = await offset();
-  assert(Math.abs(off) <= 2, `did not settle on the film: ${off}px off centre`);
-  // Keys still scroll natively.
-  const before = await p.evaluate(() => scrollY);
+  // Above the films, keys scroll natively.
+  await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await p.waitForTimeout(300);
   await p.keyboard.press("PageDown");
   await p.waitForTimeout(800);
-  assert((await p.evaluate(() => scrollY)) > before, "PageDown does not scroll");
+  assert((await p.evaluate(() => scrollY)) > 0, "PageDown does not scroll");
+  const at = () => p.evaluate(() => {
+    const vh = innerHeight;
+    const r = [...document.querySelectorAll(".reel")].map((el) => { const b = el.getBoundingClientRect(); return Math.round(b.top + b.height / 2 - vh / 2); });
+    const i = r.reduce((a, x, j) => (Math.abs(x) < Math.abs(r[a]) ? j : a), 0);
+    return { i, off: r[i], active: document.querySelector(".reel[data-active]")?.dataset.title };
+  });
+  const rest = async (i, what) => {
+    await p.waitForTimeout(1100);
+    const st = await at();
+    assert(st.i === i && Math.abs(st.off) <= 2, `${what}: ${JSON.stringify(st)}`);
+  };
+  await toReel(p, 0);
+  await p.waitForTimeout(400);
+  // A trackpad swipe: a burst of wheel events every 16 ms, coasting for over a second. It moves one film, not three.
+  // (Sent in the page: through Playwright each event here takes ~200 ms, slower than any trackpad.)
+  await p.evaluate(() => new Promise((done) => {
+    let k = 0;
+    const el = document.elementFromPoint(640, 450);
+    const t = setInterval(() => {
+      el.dispatchEvent(new WheelEvent("wheel", { deltaY: Math.max(1, 60 * Math.pow(0.93, k)), bubbles: true, cancelable: true }));
+      if (++k >= 80) { clearInterval(t); done(); }
+    }, 16);
+  }));
+  await rest(1, "a trackpad swipe");
+  await p.mouse.wheel(0, -100);
+  await rest(0, "a notch of the wheel up");
+  await p.keyboard.press("ArrowDown");
+  await rest(1, "ArrowDown");
+  await p.keyboard.press("PageDown");
+  await rest(2, "PageDown");
+  assert((await at()).active === "Mercedes-AMG — 3D", "the film in the middle is not the one playing");
+  await p.keyboard.press("PageUp");
+  await rest(1, "PageUp");
+  await ctx.close();
+});
+await test("phone: one swipe moves exactly one film and the next plays at once; a slow short drag stays", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  const cdp = await ctx.newCDPSession(p);
+  const swipe = async (dist, ms) => {
+    const steps = Math.max(4, Math.round(ms / 16));
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 195, y: 420 }] });
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 195, y: 420 - (dist * i) / steps }] });
+      await new Promise((r) => setTimeout(r, ms / steps));
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const playing = () => p.evaluate(() => [...document.querySelectorAll(".reel__video")].filter((v) => !v.paused).map((v) => v.closest(".reel").dataset.title));
+  const centred = () => p.evaluate(() => { const r = document.querySelector(".reel[data-active]").getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) <= 2; });
+  await toReel(p, 0);
+  await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
+  assert(await p.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType === "y mandatory"), "no snapping among the films");
+  await swipe(120, 100);
+  await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v?.closest(".reel").dataset.title === "Ford Mustang — 3D" && !v.paused; }, null, { timeout: 600 });
+  await p.waitForTimeout(1200);
+  assert(await centred(), "did not come to rest on the next film");
+  assert(JSON.stringify(await playing()) === JSON.stringify(["Ford Mustang — 3D"]), `playing: ${await playing()}`);
+  assert((await reelState(p)).muted === false, "the swipe did not give it sound");
+  await swipe(60, 600);
+  await p.waitForTimeout(1200);
+  assert((await reelState(p)).title === "Ford Mustang — 3D" && (await centred()), "a slow short drag moved on");
+  await swipe(-150, 110);
+  await p.waitForTimeout(1200);
+  assert((await reelState(p)).title === "Toyota Supra — 3D" && (await centred()), "a flick down did not go back");
+  // Past the last film the page scrolls on freely.
+  await toReel(p, 2);
+  await p.waitForTimeout(400);
+  await swipe(200, 120);
+  await p.waitForTimeout(1500);
+  assert(!(await p.evaluate(() => document.documentElement.hasAttribute("data-reelsnap"))), "stuck on the last film");
   await ctx.close();
 });
 await test("a reel grows into its film's page; titles rise; the next work waits at the end in its colour", async () => {
@@ -1076,7 +1143,7 @@ await test("reduced motion: no reel starts by itself, the posters stay a grid, a
   assert(!(await p.evaluate(() => document.querySelector(".hscroll").hasAttribute("data-h"))), "posters slide with reduced motion");
   assert((await p.locator(".burn").count()) === 0, "a burn with reduced motion");
   await p.getByRole("button", { name: "Play: Toyota Supra — 3D" }).click();
-  await p.waitForFunction(() => { const v = document.querySelector(".reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
+  await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
   await ctx.close();
 });
 

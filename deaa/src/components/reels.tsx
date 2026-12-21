@@ -44,8 +44,6 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
             <li
               key={p.slug}
               className="reel"
-              data-src={p.video!.src}
-              data-poster={p.video!.thumb}
               data-tint={p.tint.join(" ")}
               data-title={p.title[locale]}
               style={{ "--tint": p.tint.join(" ") } as React.CSSProperties}
@@ -67,6 +65,17 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
                       loading={i === 0 ? "eager" : "lazy"}
                       decoding="async"
                       style={{ backgroundImage: blurOf(p.video!.thumb) && `url(${blurOf(p.video!.thumb)})` }}
+                    />
+                    <video
+                      className="reel__video"
+                      src={p.video!.src}
+                      poster={p.video!.thumb}
+                      playsInline
+                      loop
+                      muted
+                      preload="none"
+                      aria-hidden="true"
+                      tabIndex={-1}
                     />
                     <span className="reel__shade" aria-hidden="true" />
                     <button
