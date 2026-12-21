@@ -325,7 +325,10 @@ choice is remembered.
     down past the last film, is never pulled back in):
     a quick flick or a drag past 14 % of the screen goes on to the next
     film (or back), a slow short drag stays. A swipe towards the films from
-    just above or below lands on the first (or last) one, never one past it. The next film starts as the
+    just above or below lands on the first (or last) one, never one past it,
+    and so does a long flick from further away: the page's snapping waits
+    until it has landed, because it would otherwise take the flick's speed
+    and go on to the second. The next film starts as the
     finger lifts, while the page is still moving. Each film has its own
     `<video>`; nothing is downloaded until the films come near, then the
     first film, then the one on screen and its two neighbours, so the next

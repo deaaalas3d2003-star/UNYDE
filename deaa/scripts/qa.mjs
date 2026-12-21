@@ -1425,7 +1425,7 @@ await test("phone: on About each swipe moves exactly one step of the path, howev
   await ctx.close();
 });
 
-await test("phone: swiping back up out of the films and the path is never pulled back in", async () => {
+await test("phone: swiping back up out of the films and the path is never pulled back in; swiping back down stops on the first", async () => {
   for (const [path, sel, reel] of [["/en/work", ".reel", true], ["/ar/about", ".path__stop", false]]) {
     const { ctx, p } = await page({ ...devices["iPhone 13"] });
     await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
@@ -1450,6 +1450,19 @@ await test("phone: swiping back up out of the films and the path is never pulled
     }
     // Each swipe up goes further up; none brings the page back to the first film or step.
     assert(ys[0] < first - 20 && ys[1] < ys[0] && ys[2] <= ys[1], `${path}: pulled back (${Math.round(first)} → ${ys.map(Math.round).join(" → ")})`);
+    // And back down: the swipe that reaches them stops on the first, never one past it.
+    const down = [];
+    for (let k = 0; k < 5 && !(down.length && Math.abs(down[down.length - 1] - first) <= 3); k++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 600 }] });
+      for (let i = 1; i <= 8; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: 600 - (320 * i) / 8 }] });
+        await new Promise((r) => setTimeout(r, 11));
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await p.waitForTimeout(1800);
+      down.push(await p.evaluate(() => scrollY));
+    }
+    assert(Math.abs(down[down.length - 1] - first) <= 3 && down.every((y) => y <= first + 3), `${path}: swiping back down missed the first (${down.map(Math.round).join(" → ")})`);
     await ctx.close();
   }
 });

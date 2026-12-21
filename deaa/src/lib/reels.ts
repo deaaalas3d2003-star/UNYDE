@@ -47,6 +47,26 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   let unlocked = false;
   let primed = false;
   let zoned = false;
+  /* A flick from above (or below) that carries the page into the
+     films/steps stops on the first (or last): the page's snapping only
+     starts there, so without this a hard flick could sail past it. */
+  let lastY = scrollY;
+  // While a swipe into the films/steps lands (see entry), the page's own
+  // snapping waits: it would take the flick's speed and go one past.
+  let holdUntil = 0;
+  let fingers = 0;
+  let lifted = -Infinity;
+  const countDown = (e: TouchEvent) => {
+    fingers = e.touches.length;
+    if (!fingers) lifted = performance.now();
+  };
+  function catchAt(a: number, b: number) {
+    const y = scrollY;
+    const fling = !fingers && performance.now() - lifted < 2500;
+    if (fling && lastY < a - 3 && y > a + 3) land(0, 2);
+    else if (fling && lastY > b + 3 && y < b - 3) land(items.length - 1, 2);
+    lastY = scrollY;
+  }
   let amb: AmbientHandle | null = null;
   let token = 0;
   let raf = 0;
@@ -183,9 +203,12 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
       return scrollY + r.top + r.height / 2 - vh / 2;
     };
     const n = items.length - 1;
+    catchAt(centreOf(0), centreOf(n));
     zoned =
       scrollY > Math.min(centreOf(0), mid(screens[0])) - 3 &&
-      scrollY < Math.max(centreOf(n), mid(screens[n])) + 3;
+      scrollY < Math.max(centreOf(n), mid(screens[n])) + 3 &&
+      !(entry && fingers) &&
+      performance.now() > holdUntil;
     document.documentElement.toggleAttribute("data-reelzone", zoned);
     if (heading >= 0) {
       // On the way to the film a swipe chose: it is already playing.
@@ -307,6 +330,21 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     else moves.push({ y: e.touches[0].clientY, t: e.timeStamp });
     if (moves.length > 8) moves.shift();
   };
+  /** Bring the page to rest on a film (the flick's own momentum can drift on after). */
+  function land(i: number, tries: number) {
+    holdUntil = performance.now() + 700;
+    scrollTo({ top: centreOf(i), behavior: reduce ? "instant" : "smooth" });
+    heading = i;
+    headingUntil = performance.now() + 900;
+    activate(i);
+    setTimeout(() => {
+      if (tries > 1 && Math.abs(centreOf(i) - scrollY) > 2) land(i, tries - 1);
+      else {
+        holdUntil = 0;
+        onScroll();
+      }
+    }, 720);
+  }
   const onTouchEnd = (e: TouchEvent) => {
     if (touchAt < 0 || e.touches.length) return;
     const from = touchAt;
@@ -316,13 +354,12 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     const ref = moves.find((m) => last.t - m.t <= 90) ?? moves[0];
     const v = last.t > ref.t ? (ref.y - last.y) / (last.t - ref.t) : 0;
     const decisive = Math.abs(dy) > innerHeight * 0.14 || (Math.abs(v) > 0.3 && Math.abs(dy) > 24);
+    const entry0 = entry;
     if (entry) {
-      if (decisive && Math.sign(dy) === entry && Math.sign(v || dy) === entry) {
-        const to = entry > 0 ? 0 : items.length - 1;
-        scrollTo({ top: centreOf(to), behavior: reduce ? "instant" : "smooth" });
-        heading = to;
-        headingUntil = performance.now() + 900;
-        activate(to);
+      entry = 0;
+      if (decisive && Math.sign(dy) === entry0 && Math.sign(v || dy) === entry0) {
+        const to = entry0 > 0 ? 0 : items.length - 1;
+        land(to, 2);
       }
       return;
     }
@@ -375,6 +412,9 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   });
   document.addEventListener("visibilitychange", onVisibility);
   addEventListener("touchstart", onTouchStart, { passive: true });
+  addEventListener("touchstart", countDown, { passive: true });
+  addEventListener("touchend", countDown, { passive: true });
+  addEventListener("touchcancel", countDown, { passive: true });
   addEventListener("touchmove", onTouchMove, { passive: true });
   addEventListener("touchend", onTouchEnd, { passive: true });
   addEventListener("touchcancel", onTouchEnd, { passive: true });
@@ -391,6 +431,9 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
       removeEventListener("touchstart", onTouchStart);
+      removeEventListener("touchstart", countDown);
+      removeEventListener("touchend", countDown);
+      removeEventListener("touchcancel", countDown);
       removeEventListener("touchmove", onTouchMove);
       removeEventListener("touchend", onTouchEnd);
       removeEventListener("touchcancel", onTouchEnd);

@@ -27,6 +27,26 @@ export function story(section: HTMLElement | null) {
   let raf = 0;
   let on = -1;
   let zoned = false;
+  /* A flick from above (or below) that carries the page into the
+     films/steps stops on the first (or last): the page's snapping only
+     starts there, so without this a hard flick could sail past it. */
+  let lastY = scrollY;
+  // While a swipe into the films/steps lands (see entry), the page's own
+  // snapping waits: it would take the flick's speed and go one past.
+  let holdUntil = 0;
+  let fingers = 0;
+  let lifted = -Infinity;
+  const countDown = (e: TouchEvent) => {
+    fingers = e.touches.length;
+    if (!fingers) lifted = performance.now();
+  };
+  function catchAt(a: number, b: number) {
+    const y = scrollY;
+    const fling = !fingers && performance.now() - lifted < 2500;
+    if (fling && lastY < a - 3 && y > a + 3) land(stops[0], 2);
+    else if (fling && lastY > b + 3 && y < b - 3) land(stops[stops.length - 1], 2);
+    lastY = scrollY;
+  }
   const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
 
   function measure() {
@@ -40,7 +60,11 @@ export function story(section: HTMLElement | null) {
     html.toggleAttribute("data-storysnap", r.top < innerHeight / 2 && r.bottom > innerHeight / 2);
     // The page's own snapping (touch) only between the first step and the
     // last: past either end it lets go, so scrolling back up is never pulled in.
-    zoned = stops.length > 0 && scrollY > top(stops[0]) - 3 && scrollY < top(stops[stops.length - 1]) + 3;
+    if (stops.length) {
+      const a = top(stops[0]), b = top(stops[stops.length - 1]);
+      catchAt(a, b);
+      zoned = scrollY > a - 3 && scrollY < b + 3 && !(entry && fingers) && performance.now() > holdUntil;
+    } else zoned = false;
     html.toggleAttribute("data-storyzone", zoned);
     if (k === on) return;
     on = k;
@@ -89,6 +113,18 @@ export function story(section: HTMLElement | null) {
     else moves.push({ y: e.touches[0].clientY, t: e.timeStamp });
     if (moves.length > 8) moves.shift();
   };
+  /** Bring the page to rest on a step (the flick's own momentum can drift on after). */
+  function land(el: Element, tries: number) {
+    holdUntil = performance.now() + 700;
+    scrollTo({ top: top(el), behavior: "smooth" });
+    setTimeout(() => {
+      if (tries > 1 && Math.abs(top(el) - scrollY) > 2) land(el, tries - 1);
+      else {
+        holdUntil = 0;
+        ask();
+      }
+    }, 720);
+  }
   const onTouchEnd = (e: TouchEvent) => {
     if (from < 0 || e.touches.length) return;
     const at = from;
@@ -100,8 +136,9 @@ export function story(section: HTMLElement | null) {
     const decisive = Math.abs(dy) > innerHeight * 0.14 || (Math.abs(v) > 0.3 && Math.abs(dy) > 24);
     if (entry) {
       if (decisive && Math.sign(dy) === entry && Math.sign(v || dy) === entry) {
-        scrollTo({ top: top(stops[entry > 0 ? 0 : stops.length - 1]), behavior: "smooth" });
+        land(stops[entry > 0 ? 0 : stops.length - 1], 2);
       }
+      entry = 0;
       return;
     }
     // Not decisive: back to the step it was on (the page's snapping would too).
@@ -124,6 +161,9 @@ export function story(section: HTMLElement | null) {
   addEventListener("scroll", ask, { passive: true });
   addEventListener("resize", ask);
   addEventListener("touchstart", onTouchStart, { passive: true });
+  addEventListener("touchstart", countDown, { passive: true });
+  addEventListener("touchend", countDown, { passive: true });
+  addEventListener("touchcancel", countDown, { passive: true });
   addEventListener("touchmove", onTouchMove, { passive: true });
   addEventListener("touchend", onTouchEnd, { passive: true });
   addEventListener("touchcancel", onTouchEnd, { passive: true });
@@ -132,6 +172,9 @@ export function story(section: HTMLElement | null) {
       removeEventListener("scroll", ask);
       removeEventListener("resize", ask);
       removeEventListener("touchstart", onTouchStart);
+      removeEventListener("touchstart", countDown);
+      removeEventListener("touchend", countDown);
+      removeEventListener("touchcancel", countDown);
       removeEventListener("touchmove", onTouchMove);
       removeEventListener("touchend", onTouchEnd);
       removeEventListener("touchcancel", onTouchEnd);
