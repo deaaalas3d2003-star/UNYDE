@@ -1425,6 +1425,35 @@ await test("phone: on About each swipe moves exactly one step of the path, howev
   await ctx.close();
 });
 
+await test("phone: swiping back up out of the films and the path is never pulled back in", async () => {
+  for (const [path, sel, reel] of [["/en/work", ".reel", true], ["/ar/about", ".path__stop", false]]) {
+    const { ctx, p } = await page({ ...devices["iPhone 13"] });
+    await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+    await p.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    const cdp = await ctx.newCDPSession(p);
+    const first = await p.evaluate(([sel, reel]) => {
+      const r = document.querySelector(sel).getBoundingClientRect();
+      return reel ? scrollY + r.top + r.height / 2 - innerHeight / 2 : scrollY + r.top;
+    }, [sel, reel]);
+    await p.evaluate((y) => scrollTo(0, y), first);
+    await p.waitForTimeout(900);
+    const ys = [];
+    for (let k = 0; k < 3; k++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 200 }] });
+      for (let i = 1; i <= 8; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: 200 + (320 * i) / 8 }] });
+        await new Promise((r) => setTimeout(r, 11));
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await p.waitForTimeout(1500);
+      ys.push(await p.evaluate(() => scrollY));
+    }
+    // Each swipe up goes further up; none brings the page back to the first film or step.
+    assert(ys[0] < first - 20 && ys[1] < ys[0] && ys[2] <= ys[1], `${path}: pulled back (${Math.round(first)} → ${ys.map(Math.round).join(" → ")})`);
+    await ctx.close();
+  }
+});
+
 await browser.close();
 console.log(`\n${passed} passed, ${failures.length} failed${failures.length ? ": " + failures.join("; ") : ""}\n`);
 process.exit(failures.length ? 1 : 0);

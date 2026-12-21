@@ -320,9 +320,12 @@ choice is remembered.
     touched, clicked or typed on it, so on a first visit the film plays
     muted with "Tap for sound" until that first touch. Like a reels app,
     one swipe moves exactly one film (CSS `scroll-snap-type: y mandatory`
-    with `scroll-snap-stop: always`, only while the films fill the screen):
+    with `scroll-snap-stop: always`, only while the page is between the
+    first film and the last, so scrolling back up to the heading, or on
+    down past the last film, is never pulled back in):
     a quick flick or a drag past 14 % of the screen goes on to the next
-    film (or back), a slow short drag stays. The next film starts as the
+    film (or back), a slow short drag stays. A swipe towards the films from
+    just above or below lands on the first (or last) one, never one past it. The next film starts as the
     finger lifts, while the page is still moving. Each film has its own
     `<video>`; nothing is downloaded until the films come near, then the
     first film, then the one on screen and its two neighbours, so the next
@@ -344,7 +347,10 @@ choice is remembered.
   - **The film's light** (`ambient.ts`). While a film plays, its picture is
     drawn into a tiny canvas behind it, blown up, so it glows around the
     frame. The softening, edge fade and colour boost are computed on a few
-    hundred pixels, 15 times a second, instead of a CSS blur: with the CSS
+    hundred pixels, 15 times a second (6 on phones: each time copies a frame
+    back from the graphics chip, and on iPhone doing that many times a
+    second for minutes can use up the page's memory, which reloads it),
+    instead of a CSS blur: with the CSS
     blur, a playing film dropped the page to 30 frames a second (measured);
     now it holds 60. On its own page the page also takes the colour of
     what is on screen. Poster pages take the poster's colour.
@@ -379,6 +385,9 @@ choice is remembered.
     grid, because iPhone Safari did not stop on hidden, positioned boxes and
     pulled the page back to the top of the section); one turn of the wheel does the same
     with a mouse. Past the last step the page goes on to the next section.
+    The page snaps only between the first step and the last, so scrolling
+    back up past the first step goes on up freely, and a swipe into the
+    story from just above lands on its first step.
     Screen readers get the same list; reduced motion keeps the plain list.
   - **One motion language.** Every transition uses one of three speeds
     (`--dur-fast` 0.3 s, `--dur-mid` 0.55 s, `--dur-slow` 1 s) and the

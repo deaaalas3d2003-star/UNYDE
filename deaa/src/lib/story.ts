@@ -26,6 +26,8 @@ export function story(section: HTMLElement | null) {
   section.style.setProperty("--n", String(steps.length));
   let raf = 0;
   let on = -1;
+  let zoned = false;
+  const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
 
   function measure() {
     raf = 0;
@@ -36,6 +38,10 @@ export function story(section: HTMLElement | null) {
     section!.style.setProperty("--sp", p.toFixed(4));
     // While the stage holds the screen, the page rests on the steps only.
     html.toggleAttribute("data-storysnap", r.top < innerHeight / 2 && r.bottom > innerHeight / 2);
+    // The page's own snapping (touch) only between the first step and the
+    // last: past either end it lets go, so scrolling back up is never pulled in.
+    zoned = stops.length > 0 && scrollY > top(stops[0]) - 3 && scrollY < top(stops[stops.length - 1]) + 3;
+    html.toggleAttribute("data-storyzone", zoned);
     if (k === on) return;
     on = k;
     steps.forEach((s, i) => {
@@ -49,9 +55,9 @@ export function story(section: HTMLElement | null) {
   };
 
   /* ---- Touch: exactly one step per swipe ---- */
-  const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
   let startY = 0;
   let from = -1;
+  let entry = 0; // 1: just above the first step, -1: just below the last
   let moves: { y: number; t: number }[] = [];
   const nearest = () => {
     let at = 0;
@@ -61,12 +67,20 @@ export function story(section: HTMLElement | null) {
     return at;
   };
   const onTouchStart = (e: TouchEvent) => {
-    if (e.touches.length !== 1 || !html.hasAttribute("data-storysnap") || !stops.length) {
+    entry = 0;
+    if (e.touches.length === 1 && !zoned && stops.length) {
+      // Within a screen of the story: a swipe towards it lands on its first
+      // (or last) step, never one past it, however hard the flick.
+      const a = top(stops[0]), b = top(stops[stops.length - 1]);
+      if (scrollY < a && scrollY > a - innerHeight) entry = 1;
+      else if (scrollY > b && scrollY < b + innerHeight) entry = -1;
+    }
+    if (e.touches.length !== 1 || (!zoned && !entry) || !stops.length) {
       from = -1;
       return;
     }
     startY = e.touches[0].clientY;
-    from = nearest();
+    from = entry ? 0 : nearest();
     moves = [{ y: startY, t: e.timeStamp }];
   };
   const onTouchMove = (e: TouchEvent) => {
@@ -84,9 +98,20 @@ export function story(section: HTMLElement | null) {
     const ref = moves.find((m) => last.t - m.t <= 90) ?? moves[0];
     const v = last.t > ref.t ? (ref.y - last.y) / (last.t - ref.t) : 0;
     const decisive = Math.abs(dy) > innerHeight * 0.14 || (Math.abs(v) > 0.3 && Math.abs(dy) > 24);
+    if (entry) {
+      if (decisive && Math.sign(dy) === entry && Math.sign(v || dy) === entry) {
+        scrollTo({ top: top(stops[entry > 0 ? 0 : stops.length - 1]), behavior: "smooth" });
+      }
+      return;
+    }
     // Not decisive: back to the step it was on (the page's snapping would too).
     const to = decisive && Math.sign(v || dy) === Math.sign(dy) ? at + Math.sign(dy) : at;
     let y: number;
+    if (to < 0 || to >= stops.length) {
+      // Out of the story: let go now, so nothing pulls the page back.
+      zoned = false;
+      html.removeAttribute("data-storyzone");
+    }
     if (to < 0) y = top(section!);
     else if (to >= stops.length) {
       const next = section!.nextElementSibling;
@@ -112,6 +137,7 @@ export function story(section: HTMLElement | null) {
       removeEventListener("touchcancel", onTouchEnd);
       cancelAnimationFrame(raf);
       html.removeAttribute("data-storysnap");
+      html.removeAttribute("data-storyzone");
       section.removeAttribute("data-story");
       steps.forEach((s) => (s.removeAttribute("data-on"), s.removeAttribute("data-past")));
     },

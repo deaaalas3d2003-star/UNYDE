@@ -16,6 +16,13 @@ const SAMPLE_W = 16;
 /** Empty pixels around the picture, so the glow fades out instead of ending in an edge. */
 const PAD = 5;
 const DRAW_MS = 66;
+/* Phones: 6 a second. Each one copies a film frame back from the graphics
+   chip, and on iPhone that, many times a second for minutes, can use up the
+   memory the browser allows a page (it then reloads the page). The glow is
+   blurred and blown up, so the slower rate barely shows. */
+const PHONE_DRAW_MS = 160;
+const drawMs = () =>
+  typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? PHONE_DRAW_MS : DRAW_MS;
 
 /**
  * The glow from a small frame: brighter and more saturated (like CSS
@@ -131,11 +138,12 @@ export function ambient(
   if (current && light) setPageLight(current);
 
   let lastDraw = -Infinity;
+  const every = drawMs();
   const draw = (now: number) => {
     if (stopped || !ctx || !out) return;
     // 15 frames a second of glow look the same as 60, and each one copies a
     // video frame back from the graphics chip.
-    if (now - lastDraw < DRAW_MS && !video.paused) {
+    if (now - lastDraw < every && !video.paused) {
       raf = requestAnimationFrame(draw);
       return;
     }

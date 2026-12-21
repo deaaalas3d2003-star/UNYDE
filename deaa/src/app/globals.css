@@ -3309,19 +3309,16 @@ html[lang="ar"] .path__meta {
   pointer-events: none;
 }
 
-/* Touch screens: the page's own snapping stops on each step, never past one. */
-html[data-storysnap]:not([data-smooth]) {
+/* Touch screens: the page's own snapping stops on each step, never past one.
+   story.ts sets data-storyzone only while the page is between the first
+   step and the last: above or below, nothing pulls the page back in. */
+html[data-storyzone]:not([data-smooth]) {
   scroll-snap-type: y mandatory;
 }
 
 html[data-storysnap] .path__stop {
   scroll-snap-align: start;
   scroll-snap-stop: always;
-}
-
-html[data-storysnap] .path,
-html[data-storysnap] .path + * {
-  scroll-snap-align: start;
 }
 
 .path[data-story] .path__stage {
@@ -3738,20 +3735,15 @@ html[data-egg] .home__mark .split__part {
 
 /* Touch screens (and anywhere the smooth scroll is off): among the films,
    one swipe moves exactly one film, as in a reels app. reels.ts sets
-   data-reelsnap only while the middle of the screen is on the films, so the
-   rest of the page scrolls freely; the heading above and the section below
-   are where a swipe out of the films comes to rest. */
-html[data-reelsnap]:not([data-smooth]) {
+   data-reelzone only while the page is between the first film and the last,
+   so above and below them the page scrolls freely and is never pulled back
+   in (iPhone: scrolling back up to the heading). */
+html[data-reelzone]:not([data-smooth]) {
   scroll-snap-type: y mandatory;
 }
 
 html[data-reelsnap] .reel {
   scroll-snap-stop: always;
-}
-
-html[data-reelsnap] .block:has(.reels) > .block__head,
-html[data-reelsnap] .block:has(.reels) + * {
-  scroll-snap-align: start;
 }
 
 .reel__stage {

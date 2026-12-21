@@ -46,6 +46,7 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   let hiddenPaused = false;
   let unlocked = false;
   let primed = false;
+  let zoned = false;
   let amb: AmbientHandle | null = null;
   let token = 0;
   let raf = 0;
@@ -143,6 +144,11 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     else start(v);
   }
 
+  const centreOf = (i: number) => {
+    const r = items[i].getBoundingClientRect();
+    return scrollY + r.top + r.height / 2 - innerHeight / 2;
+  };
+
   /** The reel nearest the middle of the screen, as soon as it is the nearer of two (mid-swipe). */
   function measure() {
     raf = 0;
@@ -168,6 +174,19 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     }
     // Snap one film per swipe only while the middle of the screen is on the films.
     document.documentElement.toggleAttribute("data-reelsnap", list.top < vh / 2 && list.bottom > vh / 2);
+    // The page's own snapping (touch) only between the first film and the
+    // last: above or below them it lets go, so scrolling back up to the
+    // heading is never pulled back to the first film.
+    // (Either centre counts: the film's own, or its card's, caption and all.)
+    const mid = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return scrollY + r.top + r.height / 2 - vh / 2;
+    };
+    const n = items.length - 1;
+    zoned =
+      scrollY > Math.min(centreOf(0), mid(screens[0])) - 3 &&
+      scrollY < Math.max(centreOf(n), mid(screens[n])) + 3;
+    document.documentElement.toggleAttribute("data-reelzone", zoned);
     if (heading >= 0) {
       // On the way to the film a swipe chose: it is already playing.
       if (best !== heading && performance.now() < headingUntil) return;
@@ -262,19 +281,24 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   let headingUntil = 0;
   let touchY = 0;
   let touchAt = -1;
+  let entry = 0; // 1: just above the first film, -1: just below the last
   let moves: { y: number; t: number }[] = [];
-  const centreOf = (i: number) => {
-    const r = items[i].getBoundingClientRect();
-    return scrollY + r.top + r.height / 2 - innerHeight / 2;
-  };
   const onTouchStart = (e: TouchEvent) => {
     const html = document.documentElement;
-    if (e.touches.length !== 1 || !html.hasAttribute("data-reelsnap") || html.hasAttribute("data-cinema")) {
+    entry = 0;
+    if (e.touches.length === 1 && !zoned && items.length) {
+      // Within a screen of the films: a swipe towards them lands on the
+      // first (or last) film, never one past it.
+      const a = centreOf(0), b = centreOf(items.length - 1);
+      if (scrollY < a && scrollY > a - innerHeight) entry = 1;
+      else if (scrollY > b && scrollY < b + innerHeight) entry = -1;
+    }
+    if (e.touches.length !== 1 || (!zoned && !entry) || html.hasAttribute("data-cinema")) {
       touchAt = -1;
       return;
     }
     touchY = e.touches[0].clientY;
-    touchAt = active;
+    touchAt = entry ? 0 : active;
     moves = [{ y: touchY, t: e.timeStamp }];
   };
   const onTouchMove = (e: TouchEvent) => {
@@ -292,9 +316,25 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     const ref = moves.find((m) => last.t - m.t <= 90) ?? moves[0];
     const v = last.t > ref.t ? (ref.y - last.y) / (last.t - ref.t) : 0;
     const decisive = Math.abs(dy) > innerHeight * 0.14 || (Math.abs(v) > 0.3 && Math.abs(dy) > 24);
-    if (!decisive || Math.sign(v || dy) !== Math.sign(dy)) return;
+    if (entry) {
+      if (decisive && Math.sign(dy) === entry && Math.sign(v || dy) === entry) {
+        const to = entry > 0 ? 0 : items.length - 1;
+        scrollTo({ top: centreOf(to), behavior: reduce ? "instant" : "smooth" });
+        heading = to;
+        headingUntil = performance.now() + 900;
+        activate(to);
+      }
+      return;
+    }
+    if (!decisive || Math.sign(v || dy) !== Math.sign(dy)) {
+      // A short drag: back to the film it was on (the drag may have let go of the snapping).
+      if (from >= 0 && dy) scrollTo({ top: centreOf(from), behavior: reduce ? "instant" : "smooth" });
+      return;
+    }
     const to = from + Math.sign(dy);
     if (to < 0 || to >= items.length) {
+      zoned = false;
+      document.documentElement.removeAttribute("data-reelzone");
       // Out of the films: on to the section below, or back to the heading above
       // (where the page's own snapping would go after a long fling).
       const block = root.closest(".block");
@@ -357,6 +397,7 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(bar);
       document.documentElement.removeAttribute("data-reelsnap");
+      document.documentElement.removeAttribute("data-reelzone");
       token++;
       amb?.stop();
       videos.forEach((v) => {
