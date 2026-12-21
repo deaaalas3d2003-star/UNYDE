@@ -534,15 +534,16 @@ await test("business card: name, tagline and number in front, only a placeholder
   const card = p.getByRole("button", { name: "DEAA® business card. Press to turn it over." });
   await p.locator(".bcard-stage").scrollIntoViewIfNeeded();
   const front = await p.locator(".bcard--main .bcard__front").textContent();
-  assert(front.includes("DEAA") && front.includes("Better Call DEAA") && front.includes("+962 78 120 5234"), `front: ${front}`);
+  assert(front.includes("DEAA") && front.includes("Better Call DEAA") && front.includes("00962781205234"), `front: ${front}`);
   assert(!/@|instagram|snapchat/i.test(front), "front has more than the name, phrase and number");
+  assert((await p.locator(".bcard--main .bcard__front svg.bcard__mark path").count()) >= 4, "no DEAA wordmark");
   const back = p.locator(".bcard--main .bcard__back");
   assert(((await back.textContent()) || "").trim() === "", "back has text besides the QR");
   assert((await back.locator("svg.bcard__qr").count()) === 1, "no QR on the back");
-  assert((await back.locator("svg").getAttribute("data-real")) === "false", "QR should be a placeholder until the site is live");
+  assert((await back.locator("svg.bcard__qr").getAttribute("data-real")) === "false", "QR should be a placeholder until the site is live");
   // The placeholder must not scan as anything: rebuild it from the page's own path data and run jsQR on it,
   // dark-on-light and light-on-dark, at several sizes.
-  const qr = await back.locator("svg").evaluate((svg) => ({ box: svg.viewBox.baseVal.width, d: svg.querySelector("path").getAttribute("d") }));
+  const qr = await back.locator("svg.bcard__qr").evaluate((svg) => ({ box: svg.viewBox.baseVal.width, d: svg.querySelector("path").getAttribute("d") }));
   const cells = new Set([...qr.d.matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map((m) => `${m[1]},${m[2]}`));
   assert(cells.size > 100, `QR path not understood (${cells.size} modules)`);
   const size = Math.round(qr.box) - 4; // the viewBox has a 2-module margin on each side

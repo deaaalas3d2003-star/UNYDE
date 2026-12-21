@@ -2601,58 +2601,62 @@ html[lang="ar"] .cursor__label {
 }
 
 .bcard-stage {
-  --card-w: min(220px, 42vw);
+  --card-w: min(380px, 62vw);
   --dir: 1;
   position: relative;
   display: grid;
   place-items: center;
-  block-size: calc(var(--card-w) * 2);
-  max-inline-size: calc(var(--card-w) * 2.2);
-  perspective: 1400px;
-}
-
-.bcard {
-  --tilt: -24deg;
-  position: absolute;
-  inline-size: var(--card-w);
-  aspect-ratio: 54 / 85.6;
-  border-radius: 6px;
-  transform-style: preserve-3d;
+  block-size: calc(var(--card-w) * 1.22);
+  max-inline-size: calc(var(--card-w) * 1.5);
+  margin-inline: auto;
+  perspective: 1600px;
+  perspective-origin: 50% 20%;
 }
 
 [dir="rtl"] .bcard-stage {
   --dir: -1;
 }
 
-[dir="rtl"] .bcard {
-  --tilt: 24deg;
+@media (max-width: 360px) {
+  .bcard-stage {
+    --card-w: 57vw;
+  }
+}
+
+/* A landscape card lying on the table: turned in its plane, then tipped back. */
+.bcard {
+  --lay: rotateX(26deg) rotateZ(calc(var(--dir) * -12deg));
+  position: absolute;
+  inline-size: var(--card-w);
+  aspect-ratio: 85.6 / 54;
+  border-radius: 7px;
+  transform-style: preserve-3d;
 }
 
 .bcard--behind {
-  transform: translate(calc(var(--dir) * 24%), 8%) rotate(calc(var(--tilt) * 1.15)) translateZ(-60px);
-  filter: brightness(0.62);
+  transform: translate(calc(var(--dir) * 18%), -30%) translateZ(-50px) var(--lay);
+  filter: brightness(0.7);
 }
 
 .bcard--behind .bcard__face {
   transform: none;
-  box-shadow: 0 40px 60px -30px rgb(0 0 0 / 0.9);
 }
 
 .bcard--main {
-  transform: translate(calc(var(--dir) * -8%), -3%) rotate(var(--tilt)) rotateX(calc(var(--ky, 0) * -10deg))
-    rotateY(calc(var(--kx, 0) * 12deg));
+  transform: translate(calc(var(--dir) * -15%), 20%) var(--lay) rotateX(calc(var(--ky, 0) * -9deg))
+    rotateY(calc(var(--kx, 0) * 11deg));
   transition: transform 0.8s var(--ease);
   animation: bcard-float 7s ease-in-out infinite;
 }
 
 .bcard--main:focus-visible {
   outline-offset: 8px;
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
 @keyframes bcard-float {
   50% {
-    translate: 0 -10px;
+    translate: 0 -9px;
   }
 }
 
@@ -2674,13 +2678,13 @@ html[lang="ar"] .cursor__label {
 
 @keyframes bcard-lift-a {
   40% {
-    transform: translateZ(90px) scale(1.04);
+    transform: translateZ(110px) scale(1.04);
   }
 }
 
 @keyframes bcard-lift-b {
   40% {
-    transform: translateZ(90px) scale(1.04);
+    transform: translateZ(110px) scale(1.04);
   }
 }
 
@@ -2700,70 +2704,109 @@ html[lang="ar"] .cursor__label {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 7px;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  color: #e9e6df;
-  /* Black board with the grain of cotton paper. */
+  color: #e9e9e7;
+  /* Black board with a deep cotton grain. */
   background:
-    radial-gradient(130% 90% at calc(30% + var(--kx, 0) * 30%) 10%, rgb(255 255 255 / 0.1), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
-    linear-gradient(160deg, #2a2a2a, #161616 55%, #1e1e1e);
-  background-blend-mode: normal, soft-light, normal;
+    radial-gradient(120% 110% at calc(30% + var(--kx, 0) * 30%) 0%, rgb(255 255 255 / 0.07), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #1b1b1b, #0e0e0e 60%, #151515);
+  background-size: auto, 260px 260px, auto;
+  background-blend-mode: normal, multiply, normal;
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 50px 70px -36px rgb(0 0 0 / 0.95),
-    0 12px 24px -12px rgb(0 0 0 / 0.6);
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    0 40px 60px -28px rgb(0 0 0 / 0.95),
+    0 10px 20px -10px rgb(0 0 0 / 0.7);
 }
 
 .bcard__back {
   transform: rotateY(180deg);
   display: grid;
-  place-items: center;
+  align-items: center;
+  justify-items: end;
+  padding-inline-end: 20%;
 }
 
-/* The name, set along the long edge like the reference, pressed into the board. */
-.bcard__name {
+.bcard__bevels {
   position: absolute;
-  inset-inline-start: 13%;
-  bottom: 7%;
-  writing-mode: vertical-rl;
-  font-family: var(--font-card), var(--sans);
-  font-size: calc(var(--card-w) * 0.27);
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: #e6e3dc;
-  text-shadow:
-    0 -1px 0 rgb(0 0 0 / 0.55),
-    0 1px 0 rgb(255 255 255 / 0.22),
-    0 0 14px rgb(255 255 255 / 0.06);
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.bcard__cut {
+  fill: rgb(0 0 0 / 0.42);
+}
+
+.bcard__edge {
+  fill: none;
+  stroke: #d9d9d6;
+  stroke-opacity: 0.75;
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Front: the wordmark, the line between two rules, the number. */
+.bcard__brand {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--card-w) * 0.028);
   direction: ltr;
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.7)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.14))
+    drop-shadow(0 3px 3px rgb(0 0 0 / 0.65));
 }
 
-/* Tagline and number, small, along the top edge. */
-.bcard__lines {
-  position: absolute;
-  inset-inline-end: 12%;
-  top: 9%;
+.bcard__mark {
+  inline-size: calc(var(--card-w) * 0.56);
+  block-size: auto;
+  overflow: visible;
+}
+
+.bcard__tagline {
   display: flex;
-  gap: 6px;
-  writing-mode: vertical-rl;
-  font-family: var(--font-card), var(--sans);
-  font-size: calc(var(--card-w) * 0.042);
-  letter-spacing: 0.08em;
-  color: rgb(233 230 223 / 0.8);
-  direction: ltr;
+  align-items: center;
+  gap: 0.9em;
+  inline-size: calc(var(--card-w) * 0.74);
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: calc(var(--card-w) * 0.033);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
   white-space: nowrap;
+  color: #d4d4d1;
+}
+
+.bcard__tagline::before,
+.bcard__tagline::after {
+  content: "";
+  flex: 1;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, rgb(220 220 216 / 0.7), transparent);
+}
+
+.bcard__number {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: calc(var(--card-w) * 0.05);
+  letter-spacing: 0.09em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #f6f6f4, #a9a9a6 55%, #e2e2df);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .bcard__qr {
-  inline-size: 44%;
-  color: rgb(233 230 223 / 0.82);
-  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.08)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.6));
-}
-
-.bcard--behind .bcard__qr {
-  rotate: 90deg;
+  inline-size: 30%;
+  color: #d6d6d3;
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.7)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.12))
+    drop-shadow(0 2px 2px rgb(0 0 0 / 0.6));
 }
 
 .bcard__hint {

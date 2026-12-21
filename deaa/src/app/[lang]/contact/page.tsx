@@ -11,7 +11,6 @@ import { activeSocials, site } from "@/config/site";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { contactConfigured } from "@/lib/contact-server";
-import { cardFace } from "@/lib/fonts";
 import { qrMatrix } from "@/lib/qr";
 import { buildMetadata } from "@/lib/metadata";
 
@@ -40,7 +39,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               <ScrambleText text={site.email} />
             </a>
             <ConnectTools t={t} />
-            <div className={`contact__card ${cardFace.variable}`}>
+            <div className="contact__card">
               <BusinessCard t={t.card} qr={qrMatrix(site.qrUrl)} cursor={dict.fx.flip} />
             </div>
             <ul className="direct" aria-label={t.direct}>

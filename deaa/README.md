@@ -17,7 +17,7 @@ repository root (its own `package.json`, config and build).
 | Framework | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript |
 | Styling | One hand-written design system: `src/app/globals.css` (CSS variables, container queries, logical properties for RTL) |
 | Motion | `motion` (Framer Motion) with `LazyMotion` |
-| Fonts | Bodoni Moda (display), Inter (text), IBM Plex Sans Arabic (Arabic text), Reem Kufi (Arabic headings), Michroma (the business card); self-hosted with `next/font/local` |
+| Fonts | Bodoni Moda (display), Inter (text), IBM Plex Sans Arabic (Arabic text), Reem Kufi (Arabic headings); self-hosted with `next/font/local` |
 | Icons | Official brand marks from Simple Icons (CC0), inlined as SVG |
 | Images | `next/image` (AVIF / WebP, responsive sizes) |
 | Contact delivery | Resend HTTP API (no SDK) |
@@ -35,9 +35,6 @@ for a public website, and Neue Montreal is a paid font. The site uses:
   Neue Montreal.
 - **Reem Kufi** (SIL Open Font License) for Arabic headings, a modern Kufi
   that pairs with Bodoni Moda; Arabic text stays in IBM Plex Sans Arabic.
-- **Michroma** (SIL Open Font License) only on the business card: a wide,
-  classic extended face close to the lettering of the reference card. It is
-  loaded only on the Contact page.
 
 To switch to the licensed originals later, put the `.woff2` files in
 `src/fonts/` and change the two `localFont` calls in `src/lib/fonts.ts`. Then
@@ -250,10 +247,12 @@ choice is remembered.
   that grows from the button. It is saved in the browser and applied before
   the first paint.
 - **Hospitality touches.**
-  - The contact page has a 3D business card in the style of the reference:
-    black textured board, DEAA set vertically in pressed off-white letters,
-    "Better Call DEAA" and the WhatsApp number along the edge, a second card
-    resting behind it. It floats, leans towards the mouse, and on a click
+  - The contact page has a 3D business card after the reference: a black
+    board with a deep paper grain, the DEAA wordmark in brushed metal (drawn
+    as SVG: the D cut at the corner, the A's open), "Better Call DEAA"
+    between two rules, 00962781205234, and silver bevels in the corners.
+    A second card lies behind it, showing the back. The card lies tipped
+    back like a card on a table. It floats, leans towards the mouse, and on a click
     (or Enter / Space) lifts and spins to the back, where there is only the
     QR code. No Save contact, no Share.
   - About has "Now" and "Path": Food & Beverage at a four-star hotel
