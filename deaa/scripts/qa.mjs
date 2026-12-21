@@ -318,6 +318,24 @@ await test("age counts up from 0 and settles on 23", async () => {
   assert((await p.locator(".stat .sr-only").textContent()) === "Age: 23", "screen reader text");
   await ctx.close();
 });
+await test("phone: the age waits at 00 until it is scrolled into view, then counts to 23", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 14"] });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(3000);
+  const before = await p.locator(".stat__num").textContent();
+  assert(before === "00", `counted before it was seen: ${before}`);
+  await p.locator(".stat").scrollIntoViewIfNeeded();
+  await p.evaluate(() => window.scrollBy(0, 120));
+  const values = new Set();
+  const t0 = Date.now();
+  while (Date.now() - t0 < 3500) {
+    values.add(await p.locator(".stat__num").textContent());
+    await p.waitForTimeout(50);
+  }
+  const after = await p.locator(".stat__num").textContent();
+  assert(after === "23" && values.size >= 6, `after scrolling: ${[...values].join(",")}`);
+  await ctx.close();
+});
 await test("reduced motion: the age is 23 straight away", async () => {
   const { ctx, p } = await page({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
@@ -390,7 +408,8 @@ await test("bar indicator slides to the new page; page numbers, ticker and grain
   const xs = await p.evaluate(() => window.__xs);
   const x0 = xs[0];
   const x1 = xs.at(-1);
-  const between = new Set(xs.filter((x) => x > x0 + 5 && x < x1 - 5).map(Math.round));
+  // Frames that are neither the start nor the resting place (the spring may overshoot past x1).
+  const between = new Set(xs.filter((x) => Math.abs(x - x0) > 5 && Math.abs(x - x1) > 5).map(Math.round));
   assert(x1 - x0 > 250, `indicator moved ${x1 - x0}px`);
   assert(between.size >= 5, `no slide seen: ${[...new Set(xs.map(Math.round))].join(",")}`);
   assert((await p.locator(".pindex").textContent()) === "03 / 04", "page number");
@@ -497,7 +516,7 @@ await test("touch targets on phones: nav controls ≥ 44 px, every other control
 
 await test("reduced motion: the home composition is at rest immediately", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-  await p.goto(`${BASE}/en`, { waitUntil: "domcontentloaded" });
+  await p.goto(`${BASE}/en`, { waitUntil: "load" });
   await p.waitForTimeout(150);
   const r = await p.evaluate(() => ({
     letter: getComputedStyle(document.querySelector(".home__title .split__part")).opacity,

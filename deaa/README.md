@@ -61,7 +61,9 @@ Change it too if you change the title text in `src/i18n/en.ts`.
 | Colours, glass, margins | top of `src/app/globals.css` |
 
 **Age.** The home page shows `age` from `src/config/site.ts` (now 23). It is a
-fixed number, so change it on each birthday.
+fixed number, so change it on each birthday. It counts up from 00 when it
+comes into view: right after the name on wide screens, and on a phone only once
+you scroll down to the second panel.
 
 **About page text.** The three "How I work" notes (Design philosophy,
 Technology & AI, Visual approach) were written for the layout from your brief;
@@ -217,7 +219,7 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **36 of 36 passed**. Covered:
+`npm run test:e2e`: **37 of 37 passed**. Covered:
 
 - routing in both languages, remembered language, localized 404s, a title and
   canonical on every page, sitemap, icons, vCard;
