@@ -51,10 +51,13 @@ export interface Project {
   description?: Bilingual;
   /**
    * A 3D film: `src` is the full film (with its sound), played in the
-   * reels and on the project page; `thumb` a small first frame. Vertical, 9:16.
+   * reels and on the project page on larger screens; `small` the same film
+   * at 540 × 960 for phones (about half the size); `thumb` a small first
+   * frame. Vertical, 9:16.
    */
   video?: {
     src: string;
+    small: string;
     thumb: string;
     width: number;
     height: number;
@@ -91,6 +94,7 @@ const still = (slug: string, n: number, en: string, ar: string): ProjectImage =>
 const film = (slug: string, scenes: number[]) => ({
   scenes,
   src: `/assets/projects/${slug}/film.mp4`,
+  small: `/assets/projects/${slug}/film-sm.mp4`,
   thumb: `/assets/projects/${slug}/poster-sm.jpg`,
   width: 720,
   height: 1280,

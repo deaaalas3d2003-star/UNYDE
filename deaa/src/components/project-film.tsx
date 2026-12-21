@@ -2,6 +2,7 @@
 
 import { ViewTransition, useEffect, useRef } from "react";
 import { blurOf } from "@/content/blur";
+import { FilmSources } from "@/components/film-sources";
 import { ambient } from "@/lib/ambient";
 import type { Rgb } from "@/lib/ambient";
 
@@ -13,6 +14,7 @@ import type { Rgb } from "@/lib/ambient";
 export function ProjectFilm({
   slug,
   src,
+  small,
   poster,
   width,
   height,
@@ -22,6 +24,7 @@ export function ProjectFilm({
 }: {
   slug: string;
   src: string;
+  small: string;
   poster: string;
   width: number;
   height: number;
@@ -65,7 +68,6 @@ export function ProjectFilm({
         {/* The same name as the film's reel on the Work page: one morphs into the other. */}
         <ViewTransition name={`film-${slug}`} share="morph" default="none">
           <video
-            src={src}
             poster={poster}
             width={width}
             height={height}
@@ -74,7 +76,9 @@ export function ProjectFilm({
             preload="metadata"
             aria-label={label}
             style={{ backgroundImage: blurOf(poster) && `url(${blurOf(poster)})` }}
-          />
+          >
+            <FilmSources src={src} small={small} />
+          </video>
         </ViewTransition>
       </div>
       {children}

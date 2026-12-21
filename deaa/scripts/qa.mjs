@@ -798,7 +798,7 @@ const toReel = (p, i) =>
 const reelState = (p) =>
   p.evaluate(() => {
     const v = document.querySelector(".reel[data-active] .reel__video");
-    return { title: v?.closest(".reel")?.dataset.title, playing: !!v && !v.paused, muted: v?.muted, src: v?.getAttribute("src"), sound: document.querySelector(".reels").dataset.sound };
+    return { title: v?.closest(".reel")?.dataset.title, playing: !!v && !v.paused, muted: v?.muted, src: v?.currentSrc, sound: document.querySelector(".reels").dataset.sound };
   });
 
 await test("work: three reels, the one in the middle plays in full with its sound; posters lead to their pages, brands labelled", async () => {
@@ -891,6 +891,9 @@ await test("phone: a reel fills the screen with its title over the picture, and 
   await p.waitForTimeout(300);
   const st = await reelState(p);
   assert(st.playing && !st.muted, `after a tap: ${JSON.stringify(st)}`);
+  // A phone plays the light copy of the film (540 × 960); the original stays for large screens.
+  assert(st.src.endsWith("/film-sm.mp4"), `phone plays ${st.src}`);
+  assert((await p.evaluate(() => document.querySelector(".reel[data-active] .reel__video").videoWidth)) === 540, "not the 540 px copy");
   await ctx.close();
 });
 await test("project pages: the full film has controls and sound, brands are labelled, stills open in the viewer", async () => {
@@ -903,7 +906,7 @@ await test("project pages: the full film has controls and sound, brands are labe
   await p.goto(`${BASE}/en/work/supra`, { waitUntil: "networkidle" });
   const v = p.locator(".pfilm video");
   assert((await v.getAttribute("controls")) !== null, "no controls");
-  assert((await v.getAttribute("src")).endsWith("/film.mp4"), "not the full film");
+  assert((await v.evaluate((el) => el.currentSrc)).endsWith("/film.mp4"), "not the full film on a large screen");
   assert(await p.getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").isVisible(), "brand note");
   await v.evaluate((el) => { el.muted = true; return el.play(); });
   await p.waitForFunction(() => document.querySelector(".pfilm video").currentTime > 0.3, null, { timeout: 8000 });
@@ -1133,7 +1136,7 @@ await test("a reel grows into its film's page; titles rise; the next work waits 
   const nx = p.locator(".nextwork__card");
   assert((await nx.getAttribute("href")) === "/en/work/mustang" && (await nx.textContent()).includes("Ford Mustang"), "next work");
   await nx.scrollIntoViewIfNeeded();
-  await p.waitForTimeout(400);
+  await p.waitForFunction(() => document.querySelectorAll(".nextwork .rise[data-in]").length === 1, null, { timeout: 3000 }).catch(() => {});
   assert((await p.locator(".nextwork .rise[data-in]").count()) === 1, "the next title did not rise");
   // The last word rises last.
   const last = ".nextwork .rise__mask:last-of-type .rise__word";
@@ -1392,6 +1395,33 @@ await test("performance budget: in lite mode the heavy effects (blur glass, grai
     gl: document.querySelector(".logo3d")?.hasAttribute("data-gl"),
   }));
   assert(s.lite === "slow" && (s.blur === "none" || s.blur === "") && !s.gl, `lite ${JSON.stringify(s)}`);
+  await ctx.close();
+});
+
+await test("phone: on About each swipe moves exactly one step of the path, however hard the flick; a slow short drag stays", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
+  const cdp = await ctx.newCDPSession(p);
+  const step = () => p.evaluate(() => [...document.querySelectorAll(".path__item")].findIndex((x) => x.hasAttribute("data-on")));
+  async function swipe(dy, ms) {
+    const y0 = dy > 0 ? 600 : 250;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: y0 }] });
+    for (let i = 1; i <= 8; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: y0 - (dy * i) / 8 }] });
+      await new Promise((r) => setTimeout(r, ms / 8));
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await p.waitForTimeout(1500);
+  }
+  await p.evaluate(() => scrollTo(0, document.querySelector(".path__stop").getBoundingClientRect().top + scrollY));
+  await p.waitForTimeout(800);
+  const seen = [await step()];
+  for (const [dy, ms] of [[300, 90], [420, 80], [150, 110], [-350, 90], [50, 600]]) {
+    await swipe(dy, ms);
+    seen.push(await step());
+  }
+  assert(JSON.stringify(seen) === "[0,1,2,3,2,2]", `steps ${seen}`);
   await ctx.close();
 });
 

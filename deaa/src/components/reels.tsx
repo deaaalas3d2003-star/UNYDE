@@ -10,6 +10,7 @@ import { clock } from "@/components/scenes";
 import type { Project } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
+import { FilmSources } from "@/components/film-sources";
 import { cinema } from "@/lib/cinema";
 import { reels } from "@/lib/reels";
 import { liveOf, scrollLight } from "@/lib/scroll-light";
@@ -71,7 +72,6 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
                     />
                     <video
                       className="reel__video"
-                      src={p.video!.src}
                       poster={p.video!.thumb}
                       playsInline
                       loop
@@ -79,7 +79,9 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
                       preload="none"
                       aria-hidden="true"
                       tabIndex={-1}
-                    />
+                    >
+                      <FilmSources src={p.video!.src} small={p.video!.small} />
+                    </video>
                     <span className="reel__shade" aria-hidden="true" />
                     <button
                       type="button"

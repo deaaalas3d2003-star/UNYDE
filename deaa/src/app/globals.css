@@ -3278,6 +3278,40 @@ html[lang="ar"] .path__meta {
   margin-top: 8px;
 }
 
+/* Where each step rests (story.ts): one screen tall, at the middle of its stretch of scroll. */
+.path__stop {
+  display: none;
+}
+
+.path[data-story] .path__story {
+  position: relative;
+}
+
+.path[data-story] .path__stop {
+  position: absolute;
+  inset-inline: 0;
+  top: calc((var(--k) + 0.5) * 70svh);
+  display: block;
+  block-size: 100svh;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Touch screens: the page's own snapping stops on each step, never past one. */
+html[data-storysnap]:not([data-smooth]) {
+  scroll-snap-type: y mandatory;
+}
+
+html[data-storysnap] .path__stop {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+html[data-storysnap] .path,
+html[data-storysnap] .path + * {
+  scroll-snap-align: start;
+}
+
 .path[data-story] .path__stage {
   position: sticky;
   top: 0;

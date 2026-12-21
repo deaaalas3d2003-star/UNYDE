@@ -64,6 +64,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
           <ProjectFilm
             slug={project.slug}
             src={project.video.src}
+            small={project.video.small}
             poster={project.cover.src}
             width={project.video.width}
             height={project.video.height}

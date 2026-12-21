@@ -75,6 +75,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </h2>
           <Story />
           <div className="path__story">
+            {t.path.items.map((item, k) => (
+              <span key={item.title} className="path__stop" style={{ "--k": k } as React.CSSProperties} aria-hidden="true" />
+            ))}
             <div className="path__stage">
               <ol className="path__list">
                 {t.path.items.map((item, i) => (

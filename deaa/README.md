@@ -100,8 +100,13 @@ the brands.
 
 Media, made from the originals with ffmpeg:
 
-- `film.mp4`: the full film, 720 px wide, with its sound, for the reels and
-  the project page;
+- `film.mp4`: the full film, 720 × 1280, with its sound, for the reels and
+  the project page on screens wider than 640 px (the original, unchanged);
+- `film-sm.mp4`: the same film at 540 × 960 for phones (H.264, CRF 29, AAC
+  80 kbps, fast start), about half the size: Supra 5.3 → 2.8 MB, Mustang
+  2.1 → 1.1 MB, AMG 2.1 → 1.2 MB. The browser picks the copy through
+  `media` on the video's `<source>`s (`film-sources.tsx`); a browser that
+  ignores it takes the original;
 - `poster.jpg` and `still-N.jpg`: frames at 1080 × 1920; `poster-sm.jpg`, 540 px,
   the reel's first frame;
 - posters: 2000 px JPEG.
@@ -368,8 +373,11 @@ choice is remembered.
   - **The path as a story** (`story.ts`). On About the path holds the
     screen while you scroll: each step in turn takes the stage with a
     large number, its title and its own colour of light, and the step
-    before slides away. Screen readers get the same list; reduced motion
-    keeps the plain list.
+    before slides away. One swipe moves exactly one step, however hard the
+    flick (each step has a resting place the page snaps to, and the swipe is
+    read the same way as on the reels); one turn of the wheel does the same
+    with a mouse. Past the last step the page goes on to the next section.
+    Screen readers get the same list; reduced motion keeps the plain list.
   - **One motion language.** Every transition uses one of three speeds
     (`--dur-fast` 0.3 s, `--dur-mid` 0.55 s, `--dur-slow` 1 s) and the
     same curves (`--ease`, `--ease-in-out`); the same values are in
