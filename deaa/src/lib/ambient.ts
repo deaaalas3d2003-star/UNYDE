@@ -53,16 +53,22 @@ export interface AmbientHandle {
 }
 
 /**
- * Glow a canvas from a video. `fallback` is the film's colour, used until
+ * Glow a canvas from a video (and, unless `light` is false, the page
+ * too). `fallback` is the film's colour, used until
  * the first frame is drawn (and when the browser cannot read the frame).
  */
-export function ambient(video: HTMLVideoElement, canvas: HTMLCanvasElement, fallback?: Rgb): AmbientHandle {
+export function ambient(
+  video: HTMLVideoElement,
+  canvas: HTMLCanvasElement,
+  fallback?: Rgb,
+  { light = true }: { light?: boolean } = {},
+): AmbientHandle {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   let raf = 0;
   let lastSample = 0;
   let stopped = false;
   let current: Rgb | null = fallback ?? null;
-  if (current) setPageLight(current);
+  if (current && light) setPageLight(current);
 
   const draw = (now: number) => {
     if (stopped || !ctx) return;
@@ -82,7 +88,7 @@ export function ambient(video: HTMLVideoElement, canvas: HTMLCanvasElement, fall
           const c = litColour(ctx.getImageData(0, 0, SAMPLE_W, h).data);
           if (c) {
             current = c;
-            setPageLight(c);
+            if (light) setPageLight(c);
           }
         }
       } catch {
@@ -110,7 +116,7 @@ export function ambient(video: HTMLVideoElement, canvas: HTMLCanvasElement, fall
       video.removeEventListener("play", onPlay);
       video.removeEventListener("seeked", onSeeked);
       video.removeEventListener("loadeddata", onSeeked);
-      setPageLight(null);
+      if (light) setPageLight(null);
     },
   };
 }

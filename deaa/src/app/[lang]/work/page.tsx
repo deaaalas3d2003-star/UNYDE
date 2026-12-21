@@ -4,7 +4,7 @@ import { Arrow } from "@/components/arrow";
 import { PageHead, PageShell } from "@/components/page-shell";
 import { Reveal } from "@/components/reveal";
 import { PosterGrid } from "@/components/poster-grid";
-import { Showreel } from "@/components/showreel";
+import { Reels } from "@/components/reels";
 import { socialById } from "@/config/site";
 import { categories, projects } from "@/content/projects";
 import { isLocale } from "@/i18n/config";
@@ -60,7 +60,7 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
               </h2>
               <p className="block__intro">{t.reelIntro}</p>
             </div>
-            <Showreel projects={films} locale={lang} t={t} />
+            <Reels projects={films} locale={lang} t={t} />
             <p className="block__note">{t.brandNote}</p>
           </section>
         )}

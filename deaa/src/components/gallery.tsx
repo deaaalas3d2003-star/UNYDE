@@ -2,6 +2,7 @@
 
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
+import { blurOf } from "@/content/blur";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Bilingual, ProjectImage } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
@@ -96,6 +97,8 @@ export function Gallery({
               quality={70}
               sizes="(min-width: 960px) 33vw, 50vw"
               loading="lazy"
+              placeholder={blurOf(img.src) ? "blur" : "empty"}
+              blurDataURL={blurOf(img.src)}
             />
           </button>
         ))}

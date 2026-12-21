@@ -18,12 +18,14 @@ const EXPECTED = {
   email: "mailto:deaa.alasad.nft@gmail.com",
 };
 const PAGES = ["", "/work", "/about", "/contact"];
-const PROJECTS = ["supra", "mustang", "amg", "red-bull", "zoo", "horns", "masked", "overthinking"];
+const PROJECTS = ["supra", "mustang", "amg", "zoo", "horns", "masked", "overthinking"];
 // Text from the reference template that must never appear on this site.
 const FORBIDDEN = [/margot/i, /quinn/i, /new york/i, /twitter/i, /\bx\.com\b/i, /FTC Studio/i];
 
 let passed = 0;
 const failures = [];
+// Browser contexts still open when a test ends (a failed one never reaches its close).
+const open = new Set();
 async function test(name, fn) {
   try {
     await fn();
@@ -33,6 +35,9 @@ async function test(name, fn) {
     failures.push(name);
     console.log(`  ✗ ${name}\n    ${String(err?.message || err).split("\n").join("\n    ")}`);
   }
+  // Close what a failed test left behind, so a film it left playing cannot slow the next tests.
+  for (const ctx of open) await ctx.close().catch(() => {});
+  open.clear();
 }
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
@@ -42,6 +47,7 @@ const browser = await chromium.launch();
 
 async function page(opts = {}) {
   const ctx = await browser.newContext(opts);
+  open.add(ctx);
   const p = await ctx.newPage();
   p.errors = [];
   p.on("console", (m) => m.type() === "error" && p.errors.push(m.text()));
@@ -180,7 +186,7 @@ await test("desktop dock: every link navigates and marks itself as the current p
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   for (const [label, path] of [["Work", "/en/work"], ["About", "/en/about"], ["Contact", "/en/contact"], ["Home", "/en"]]) {
-    await p.locator(".dock").getByRole("link", { name: label }).click();
+    await p.locator(".dock").getByRole("link", { name: label, exact: true }).click();
     await p.waitForURL((u) => u.pathname === path);
     const current = await p.locator('.dock [aria-current="page"]').textContent();
     assert(current === label, `current is ${current}, expected ${label}`);
@@ -266,7 +272,7 @@ await test("1440×900: one 1120 px glass panel, 80 px from the top, nothing to s
   assert(Number(m.zPortrait) > Number(m.zTitle), "portrait is not in front of the title");
   assert(m.titleSize > 160, `title only ${m.titleSize}px`);
   assert(Math.abs(m.portrait.x + m.portrait.width / 2 - (m.panel.x + m.panel.width / 2)) < 2, "portrait not centred in the panel");
-  assert(Math.round(m.dock.width) === 697 && Math.round(m.dock.height) === 58, `dock ${m.dock.width}×${m.dock.height}`);
+  assert(Math.round(m.dock.width) === 790 && Math.round(m.dock.height) === 58, `dock ${m.dock.width}×${m.dock.height}`);
   assert(Math.round(900 - m.dock.bottom) === 24, `dock ${900 - m.dock.bottom}px from the bottom`);
   console.log(`      title ${m.titleSize.toFixed(0)}px, panel ${m.panel.width}×${m.panel.height.toFixed(0)}`);
   await ctx.close();
@@ -392,7 +398,7 @@ await test("bar indicator slides to the new page; page numbers, ticker and grain
       if (performance.now() - t0 < 2000) requestAnimationFrame(loop);
     })();
   });
-  await p.locator(".dock").getByRole("link", { name: "About" }).click();
+  await p.locator(".dock").getByRole("link", { name: "About", exact: true }).click();
   await p.waitForURL((u) => u.pathname === "/en/about");
   // The slide is a CSS transition: it must be running right after the click.
   const sliding = await p.evaluate(() =>
@@ -428,8 +434,8 @@ await test("the age rolls like an odometer and comes to rest on the digits 2 and
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.waitForTimeout(4600);
   const digits = await p.evaluate(() =>
-    [...document.querySelectorAll(".stat__num .reel")].map((reel) => {
-      const strip = reel.querySelector(".reel__strip").getBoundingClientRect();
+    [...document.querySelectorAll(".stat__num .odo")].map((reel) => {
+      const strip = reel.querySelector(".odo__strip").getBoundingClientRect();
       const cell = reel.getBoundingClientRect();
       return Math.round((cell.top - strip.top) / cell.height);
     }),
@@ -437,15 +443,16 @@ await test("the age rolls like an odometer and comes to rest on the digits 2 and
   assert(digits.join("") === "23", `reels rest on ${digits.join("")}`);
   await ctx.close();
 });
-await test("intro: DEAA® plays once per session, lifts away and never blocks clicks", async () => {
+await test("intro: the deaa logo draws itself once per session, lifts away and never blocks clicks", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "domcontentloaded" });
   const first = await p.evaluate(() => {
     const el = document.querySelector(".intro");
     const cs = getComputedStyle(el);
-    return { display: cs.display, events: cs.pointerEvents, text: el.textContent };
+    const ink = [...el.querySelectorAll(".deaa-mark__ink")];
+    return { display: cs.display, events: cs.pointerEvents, letters: ink.length, drawing: ink.map((i) => getComputedStyle(i).animationName) };
   });
-  assert(first.display !== "none" && first.events === "none" && first.text.includes("DEAA"), JSON.stringify(first));
+  assert(first.display !== "none" && first.events === "none" && first.letters === 4 && first.drawing.every((n) => n === "intro-draw"), JSON.stringify(first));
   await p.waitForTimeout(2400);
   assert((await p.evaluate(() => getComputedStyle(document.querySelector(".intro")).visibility)) === "hidden", "intro still showing");
   await p.reload({ waitUntil: "domcontentloaded" });
@@ -698,7 +705,7 @@ for (const lang of ["en", "ar"]) {
               return r.width && (r.right > vw + 1 || r.left < -1);
             })
             // The portrait and the ticker are deliberately wider than their frames, which clip them.
-            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .films, .bcard-stage, .burn"));
+            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .reels, .hscroll, .bcard-stage"));
           return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
         });
         if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px ${path || "/"}: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);
@@ -769,31 +776,117 @@ for (const theme of ["dark", "light"]) for (const lang of ["en", "ar"]) {
 
 // ---------------------------------------------------------------- portfolio
 console.log("\nPortfolio & gallery");
-await test("work: four films play only while on screen, posters lead to their pages, brands labelled", async () => {
+// Plays with sound only after a real press, as browsers do on a first visit.
+const SOUND_LOCK = () => {
+  let ok = false;
+  addEventListener("pointerdown", () => (ok = true), true);
+  addEventListener("keydown", () => (ok = true), true);
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    if (!this.muted && !ok) return Promise.reject(new DOMException("blocked", "NotAllowedError"));
+    return play.call(this);
+  };
+};
+const toReel = (p, i) =>
+  p.evaluate((i) => {
+    const m = document.querySelectorAll(".reel__screen")[i];
+    scrollTo({ top: m.getBoundingClientRect().top + scrollY + m.offsetHeight / 2 - innerHeight / 2, behavior: "instant" });
+  }, i);
+const reelState = (p) =>
+  p.evaluate(() => {
+    const v = document.querySelector(".reel__video");
+    return { title: v?.closest(".reel")?.dataset.title, playing: !!v && !v.paused, muted: v?.muted, src: v?.getAttribute("src"), sound: document.querySelector(".reels").dataset.sound };
+  });
+
+await test("work: three reels, the one in the middle plays in full with its sound; posters lead to their pages, brands labelled", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
-  assert((await p.locator(".films video").count()) === 4, "four films");
+  assert((await p.locator(".reel").count()) === 3, "three reels");
   assert((await p.locator(".poster").count()) === 4, "four posters");
+  assert(!(await p.content()).includes("red-bull"), "the Red Bull film is still there");
   assert(await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").isVisible(), "brand note");
-  const state = () => p.evaluate(() => [...document.querySelectorAll(".films video")].map((v) => !v.paused));
-  assert((await state()).every((x) => !x), "films play before they are on screen");
-  // One film after another: each plays when it comes to the middle.
-  for (let i = 0; i < 4; i++) {
-    await p.evaluate((i) => {
-      const m = document.querySelectorAll(".films__media")[i];
-      scrollTo(0, m.getBoundingClientRect().top + scrollY + m.offsetHeight / 2 - innerHeight / 2);
-    }, i);
-    await p.waitForFunction((i) => { const v = document.querySelectorAll(".films video")[i]; return !v.paused && v.currentTime > 0.2; }, i, { timeout: 8000 });
+  assert((await reelState(p)).playing === false, "a reel plays before any is on screen");
+  const titles = ["Toyota Supra — 3D", "Ford Mustang — 3D", "Mercedes-AMG — 3D"];
+  for (let i = 0; i < 3; i++) {
+    await toReel(p, i);
+    await p.waitForFunction((t) => { const v = document.querySelector(".reel__video"); return v?.closest(".reel")?.dataset.title === t && !v.paused && v.currentTime > 0.2; }, titles[i], { timeout: 8000 });
+    const st = await reelState(p);
+    assert(st.src.endsWith("/film.mp4") && st.muted === false && st.sound === "on", `reel ${i + 1}: ${JSON.stringify(st)}`);
+    assert((await p.locator(".reel[data-active]").count()) === 1, "one reel at a time");
   }
-  assert(await p.evaluate(() => [...document.querySelectorAll(".films video")].every((v) => v.muted)), "loops must be muted");
-  await p.locator(".posters").scrollIntoViewIfNeeded();
-  await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  // One video element moves from reel to reel.
+  assert((await p.locator(".reels video").count()) === 1, "more than one video");
+  await p.locator(".hscroll").scrollIntoViewIfNeeded();
+  await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await p.waitForTimeout(600);
-  assert((await state()).every((x) => !x), "films keep playing off screen");
+  assert((await reelState(p)).playing === false, "the film keeps playing off screen");
   const href = await p.locator(".poster").first().getAttribute("href");
+  await p.evaluate(() => scrollTo({ top: document.querySelector(".hscroll").getBoundingClientRect().top + scrollY, behavior: "instant" }));
+  await p.waitForTimeout(300);
   await p.locator(".poster").first().click();
   await p.waitForURL(`**${href}`);
   assert((await p.locator("h1").count()) === 1, "project h1");
+  await ctx.close();
+});
+await test("reels: before the first touch a film plays muted with a hint; a touch gives it sound; the picture pauses and plays; the sound button mutes", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(SOUND_LOCK);
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  await toReel(p, 0);
+  await p.waitForFunction(() => { const v = document.querySelector(".reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
+  let st = await reelState(p);
+  assert(st.muted && st.sound === "tap", `before a touch: ${JSON.stringify(st)}`);
+  assert(await p.locator(".reel[data-active] .reel__hint").isVisible(), "no tap-for-sound hint");
+  // Any press on the page gives the film its sound (here: on the empty margin).
+  await p.mouse.click(8, 450);
+  await p.waitForTimeout(200);
+  st = await reelState(p);
+  assert(st.playing && !st.muted && st.sound === "on", `after a touch: ${JSON.stringify(st)}`);
+  // The next film starts with its sound straight away.
+  await toReel(p, 1);
+  await p.waitForFunction(() => document.querySelector(".reel__video")?.closest(".reel")?.dataset.title === "Ford Mustang — 3D" && !document.querySelector(".reel__video").paused, null, { timeout: 8000 });
+  assert((await reelState(p)).muted === false, "the next film is muted");
+  const toggle = p.getByRole("button", { name: "Pause: Ford Mustang — 3D" });
+  await toggle.click();
+  await p.waitForTimeout(200);
+  assert((await reelState(p)).playing === false, "a press did not pause");
+  await p.getByRole("button", { name: "Play: Ford Mustang — 3D" }).press("Enter");
+  await p.waitForTimeout(300);
+  assert((await reelState(p)).playing, "Enter did not play");
+  const sound = p.locator(".reel[data-active] .reel__sound");
+  assert((await sound.getAttribute("aria-pressed")) === "true", "sound button not pressed");
+  await sound.click();
+  st = await reelState(p);
+  assert(st.muted && st.playing && st.sound === "off" && (await sound.getAttribute("aria-pressed")) === "false", `mute: ${JSON.stringify(st)}`);
+  // The choice holds for the next film.
+  await toReel(p, 2);
+  await p.waitForFunction(() => document.querySelector(".reel__video")?.closest(".reel")?.dataset.title === "Mercedes-AMG — 3D", null, { timeout: 8000 });
+  await p.waitForTimeout(300);
+  assert((await reelState(p)).muted, "sound came back on");
+  await p.addScriptTag({ content: axeSource });
+  const v = await p.evaluate(async () => (await window.axe.run(document.querySelector(".reels"), { runOnly: ["wcag2a", "wcag2aa"] })).violations.map((x) => x.id));
+  assert(v.length === 0, `axe on the reels: ${v}`);
+  await ctx.close();
+});
+await test("phone: a reel fills the screen with its title over the picture, and a tap gives sound", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(SOUND_LOCK);
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/ar/work`, { waitUntil: "networkidle" });
+  await toReel(p, 0);
+  await p.waitForFunction(() => { const v = document.querySelector(".reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
+  const box = await p.evaluate(() => {
+    const s = document.querySelector(".reel[data-active] .reel__screen").getBoundingClientRect();
+    const t = document.querySelector(".reel[data-active] .reel__title").getBoundingClientRect();
+    return { w: s.width, vw: innerWidth, h: s.height, vh: innerHeight, inside: t.top > s.top && t.bottom < s.bottom };
+  });
+  assert(box.w > box.vw * 0.7 && box.h > box.vh * 0.55 && box.inside, JSON.stringify(box));
+  assert((await reelState(p)).sound === "tap", "sound before a tap");
+  await p.locator(".reel[data-active] .reel__toggle").tap();
+  await p.waitForTimeout(300);
+  const st = await reelState(p);
+  assert(st.playing && !st.muted, `after a tap: ${JSON.stringify(st)}`);
   await ctx.close();
 });
 await test("project pages: the full film has controls and sound, brands are labelled, stills open in the viewer", async () => {
@@ -821,97 +914,169 @@ await test("project pages: the full film has controls and sound, brands are labe
   assert(!(await p.locator("main").textContent()).includes("العلامات التجارية"), "brand note on a poster");
   await ctx.close();
 });
-await test("no fire: nothing burns on arriving at Work, at a film, or opening one", async () => {
+await test("no fire: nothing burns on arriving at Work or at a project", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
   await p.locator('.dock a[href="/en/work"]').click();
   await p.waitForURL("**/en/work");
   await p.waitForTimeout(700);
-  assert((await p.locator(".burn").count()) === 0, "a burn on Work");
-  await p.getByRole("button", { name: /Mercedes-AMG/ }).click();
-  await p.waitForTimeout(500);
-  assert((await p.locator(".burn").count()) === 0, "a burn in cinema mode");
-  await p.keyboard.press("Escape");
-  await p.locator(".poster").first().click();
-  await p.waitForURL("**/en/work/zoo");
-  await p.waitForTimeout(500);
+  assert((await p.locator(".burn, .cinema").count()) === 0, "a burn or the old cinema on Work");
+  await p.goto(`${BASE}/en/work/zoo`, { waitUntil: "networkidle" });
   assert((await p.locator(".burn").count()) === 0, "a burn on a project page");
   // A poster page still takes the poster's colour.
   assert(await p.evaluate(() => document.documentElement.hasAttribute("data-amb")), "no page light on a poster page");
   await ctx.close();
 });
-await test("scroll colour: the page takes each film's colour as it reaches the middle, blends between, and lets go after", async () => {
+await test("scroll colour: the page takes each film's colour, blends between, then each poster's as it slides past", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   const centre = (i) => p.evaluate((i) => {
-    const m = document.querySelectorAll(".films__media")[i];
+    const m = document.querySelectorAll(".reel__screen")[i];
     return m.getBoundingClientRect().top + scrollY + m.offsetHeight / 2 - innerHeight / 2;
   }, i);
   const light = () => p.evaluate(() => [document.documentElement.hasAttribute("data-amb"), document.documentElement.style.getPropertyValue("--amb")]);
   assert(!(await light())[0], "light before the films");
-  const expect = ["226 228 232", "200 34 44", "96 232 64", "214 52 70"];
-  for (let i = 0; i < 4; i++) {
-    await p.evaluate((y) => scrollTo(0, y), await centre(i));
+  const expect = ["226 228 232", "200 34 44", "96 232 64"];
+  for (let i = 0; i < 3; i++) {
+    await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), await centre(i));
     await p.waitForTimeout(150);
     const l = await light();
     assert(l[0] && l[1] === expect[i], `film ${i + 1}: ${l}`);
   }
   // Halfway between the Mustang and the AMG the colour is a mix of both.
-  await p.evaluate((y) => scrollTo(0, y), ((await centre(1)) + (await centre(2))) / 2);
+  await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), ((await centre(1)) + (await centre(2))) / 2);
   await p.waitForTimeout(150);
   const mid = (await light())[1].split(" ").map(Number);
   assert(mid[0] > 96 && mid[0] < 200 && mid[1] > 34 && mid[1] < 232, `no blend: ${mid}`);
-  await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  // The posters: the red one (魔鬼妓女) lights the page red when it is in the middle.
+  const row = await p.evaluate(() => { const r = document.querySelector(".hscroll"); return { top: r.getBoundingClientRect().top + scrollY, h: r.offsetHeight }; });
+  let reddest = 0;
+  for (let f = 0; f <= 1; f += 0.1) {
+    await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), row.top + (row.h - 900) * f);
+    await p.waitForTimeout(120);
+    const [on, c] = await light();
+    if (on) { const [r, g] = c.split(" ").map(Number); reddest = Math.max(reddest, r - g); }
+  }
+  assert(reddest > 120, `the red poster never lit the page: ${reddest}`);
+  await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await p.waitForTimeout(150);
-  assert(!(await light())[0], "light stays after the films");
+  assert(!(await light())[0], "light stays after the work");
   await ctx.close();
 });
-await test("cinema mode: opens from the card with sound, scenes jump, the light follows the film, Escape returns to the card", async () => {
+await test("posters slide sideways while the page scrolls down; a print reached with Tab comes into view", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
-  const card = p.getByRole("button", { name: /Mercedes-AMG/ });
-  await card.focus();
-  await p.keyboard.press("Enter");
-  const dialog = p.getByRole("dialog", { name: "Mercedes-AMG — 3D" });
-  await dialog.waitFor();
-  await p.waitForFunction(() => { const v = document.querySelector("#cinema-amg video"); return !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 });
-  assert(!(await p.evaluate(() => document.querySelector("#cinema-amg video").muted)), "the film should play with sound");
-  await p.waitForTimeout(600);
-  // In the theatre the light comes from the picture itself, not from the film's set colour.
-  const live = await p.evaluate(() => [document.documentElement.hasAttribute("data-amb"), document.documentElement.style.getPropertyValue("--amb")]);
-  assert(live[0] && live[1] !== "96 232 64", `the page takes no light from the film: ${live}`);
-  assert(await p.evaluate(() => document.querySelector("#cinema-amg .cinema__glow").hasAttribute("data-lit")), "the glow draws no frame");
-  await dialog.getByRole("button", { name: /^03/ }).click();
-  await p.waitForFunction(() => document.querySelector("#cinema-amg video").currentTime >= 20.4, null, { timeout: 4000 });
-  await p.waitForTimeout(400);
-  assert((await dialog.locator("[data-at][data-on]").count()) === 1, "the playing scene is not marked");
-  assert(await dialog.getByRole("link", { name: /Project page/ }).isVisible(), "no project link");
-  await p.addScriptTag({ content: axeSource });
-  const v = await p.evaluate(async () => (await window.axe.run(document.querySelector("#cinema-amg"), { runOnly: ["wcag2a", "wcag2aa"] })).violations.map((x) => x.id));
-  assert(v.length === 0, `axe in cinema: ${v}`);
-  await p.keyboard.press("Escape");
-  await p.waitForFunction(() => !document.querySelector("#cinema-amg").open, null, { timeout: 3000 });
-  assert(await p.evaluate(() => document.querySelector("#cinema-amg video").paused), "the film keeps playing after closing");
-  assert(await p.evaluate(() => document.activeElement?.closest(".films__card") !== null), "focus did not return to the card");
-  // The close button works too.
-  await card.click();
-  await dialog.waitFor();
-  await dialog.getByRole("button", { name: "Close the film" }).click();
-  await p.waitForFunction(() => !document.querySelector("#cinema-amg").open, null, { timeout: 3000 });
+  const row = await p.evaluate(() => { const r = document.querySelector(".hscroll"); return { on: r.hasAttribute("data-h"), top: r.getBoundingClientRect().top + scrollY, h: r.offsetHeight }; });
+  assert(row.on && row.h > 900 * 1.5, `not a sideways row: ${JSON.stringify(row)}`);
+  const at = async (f) => {
+    await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), row.top + (row.h - 900) * f);
+    await p.waitForTimeout(150);
+    return p.evaluate(() => {
+      const pin = document.querySelector(".hscroll__pin").getBoundingClientRect();
+      const first = document.querySelector(".hscroll__track > li").getBoundingClientRect();
+      return { pin: Math.round(pin.top), first: Math.round(first.left) };
+    });
+  };
+  const a = await at(0.05);
+  const b = await at(0.95);
+  assert(a.pin === 0 && b.pin === 0, `the row does not hold still: ${JSON.stringify([a, b])}`);
+  assert(b.first < a.first - 600, `the prints did not slide: ${JSON.stringify([a, b])}`);
+  // Keyboard: Tab onto the last print brings it on screen.
+  await p.evaluate(() => scrollTo({ top: document.querySelector(".hscroll").getBoundingClientRect().top + scrollY - 200, behavior: "instant" }));
+  await p.locator(".poster").last().focus();
+  await p.waitForTimeout(300);
+  const r = await p.evaluate(() => { const b = document.activeElement.getBoundingClientRect(); return [b.left, b.right, innerWidth]; });
+  assert(r[0] >= 0 && r[1] <= r[2], `focused print off screen: ${r}`);
+  // Arabic: the row slides the other way.
+  await p.goto(`${BASE}/ar/work`, { waitUntil: "networkidle" });
+  const ar = await p.evaluate(() => { const r = document.querySelector(".hscroll"); return { top: r.getBoundingClientRect().top + scrollY, h: r.offsetHeight }; });
+  const x = async (f) => {
+    await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), ar.top + (ar.h - 900) * f);
+    await p.waitForTimeout(150);
+    return p.evaluate(() => document.querySelector(".hscroll__track > li").getBoundingClientRect().left);
+  };
+  assert((await x(0.95)) > (await x(0.05)) + 600, "Arabic row does not slide to the right");
   await ctx.close();
 });
-await test("reduced motion: the films stay still", async () => {
+await test("mouse wheel: the page glides, then settles on the nearest film", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  assert(await p.evaluate(() => document.documentElement.hasAttribute("data-smooth")), "smooth scroll is off");
+  await p.mouse.move(640, 450);
+  await p.mouse.wheel(0, 600);
+  const y1 = await p.evaluate(() => scrollY);
+  await p.waitForTimeout(120);
+  const y2 = await p.evaluate(() => scrollY);
+  assert(y1 < 600 && y2 > y1, `no glide: ${y1} → ${y2}`);
+  // A little more and the page comes to rest with a film exactly in the middle.
+  await p.evaluate(() => scrollTo({ top: document.querySelector(".reel__screen").getBoundingClientRect().top + scrollY - 200, behavior: "instant" }));
+  await p.mouse.wheel(0, 120);
+  const offset = () => p.evaluate(() => { const r = document.querySelector(".reel__screen").getBoundingClientRect(); return Math.round(r.top + r.height / 2 - innerHeight / 2); });
+  await p.waitForFunction(() => { const r = document.querySelector(".reel__screen").getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) <= 2; }, null, { timeout: 4000 }).catch(() => {});
+  const off = await offset();
+  assert(Math.abs(off) <= 2, `did not settle on the film: ${off}px off centre`);
+  // Keys still scroll natively.
+  const before = await p.evaluate(() => scrollY);
+  await p.keyboard.press("PageDown");
+  await p.waitForTimeout(800);
+  assert((await p.evaluate(() => scrollY)) > before, "PageDown does not scroll");
+  await ctx.close();
+});
+await test("a reel grows into its film's page; titles rise; the next work waits at the end in its colour", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  await toReel(p, 0);
+  await p.waitForTimeout(400);
+  // The film's picture carries its name across the page change and morphs.
+  await p.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (arg) => {
+      const t = start(arg);
+      t.ready.then(() => (window.__morph = [...document.getAnimations()].map((a) => a.effect?.pseudoElement).filter(Boolean).join(" "))).catch(() => {});
+      return t;
+    };
+  });
+  await p.locator(".reel[data-active] .reel__link").click();
+  await p.waitForURL("**/en/work/supra");
+  await p.waitForFunction(() => window.__morph, null, { timeout: 4000 }).catch(() => {});
+  const morph = await p.evaluate(() => window.__morph || "");
+  assert(/view-transition-group\(film-supra\)/.test(morph), `no morph of the film: ${morph}`);
+  const nx = p.locator(".nextwork__card");
+  assert((await nx.getAttribute("href")) === "/en/work/mustang" && (await nx.textContent()).includes("Ford Mustang"), "next work");
+  await nx.scrollIntoViewIfNeeded();
+  await p.waitForTimeout(400);
+  assert((await p.locator(".nextwork .rise[data-in]").count()) === 1, "the next title did not rise");
+  // The last word rises last.
+  const last = ".nextwork .rise__mask:last-of-type .rise__word";
+  await p.waitForFunction((sel) => ["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(getComputedStyle(document.querySelector(sel)).transform), last, { timeout: 4000 }).catch(() => {});
+  const tr = await p.evaluate((sel) => getComputedStyle(document.querySelector(sel)).transform, last);
+  assert(tr === "none" || tr === "matrix(1, 0, 0, 1, 0, 0)", `title still low: ${tr}`);
+  await ctx.close();
+});
+await test("brand: the deaa logo is in the bar and on the browser icon", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  assert((await p.locator(".dock__brand .deaa-mark__ink").count()) === 4, "no logo in the bar");
+  assert((await p.locator(".dock__brand").getAttribute("aria-label")) === "DEAA® — Home", "logo link label");
+  const icon = await (await p.request.get(`${BASE}/en/icon.svg`)).text();
+  assert(icon.includes("M11 72a27 27") && icon.includes("M249 45V99"), "icon is not the deaa logo");
+  await ctx.close();
+});
+await test("reduced motion: no reel starts by itself, the posters stay a grid, a press plays", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
-  await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
-  await p.locator('.dock a[href="/en/work"]').click();
-  await p.waitForURL("**/en/work");
-  await p.waitForTimeout(800);
-  assert((await p.locator(".burn").count()) === 0, "a burn with reduced motion");
-  await p.locator(".films").scrollIntoViewIfNeeded();
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  assert(!(await p.evaluate(() => document.documentElement.hasAttribute("data-smooth"))), "smooth scroll with reduced motion");
+  await toReel(p, 0);
   await p.waitForTimeout(1200);
-  assert(await p.evaluate(() => [...document.querySelectorAll(".films video")].every((v) => v.paused)), "a film played");
+  assert((await reelState(p)).playing === false, "a film played by itself");
+  assert(!(await p.evaluate(() => document.querySelector(".hscroll").hasAttribute("data-h"))), "posters slide with reduced motion");
+  assert((await p.locator(".burn").count()) === 0, "a burn with reduced motion");
+  await p.getByRole("button", { name: "Play: Toyota Supra — 3D" }).click();
+  await p.waitForFunction(() => { const v = document.querySelector(".reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
   await ctx.close();
 });
 

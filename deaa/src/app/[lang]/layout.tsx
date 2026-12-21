@@ -2,9 +2,11 @@ import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import { Backdrop } from "@/components/backdrop";
+import { DeaaMark } from "@/components/deaa-mark";
 import { MotionProvider } from "@/components/motion-provider";
 import { EasterEgg } from "@/components/easter-egg";
 import { PointerFx } from "@/components/pointer-fx";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { TouchFx } from "@/components/touch-fx";
 import { SiteNav } from "@/components/site-nav";
 import { Toaster } from "@/components/toaster";
@@ -58,11 +60,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <div className="intro" aria-hidden="true">
           <span className="intro__mark">
-            {[..."DEAA"].map((c, i) => (
-              <span key={i} style={{ "--i": i } as React.CSSProperties}>
-                {c}
-              </span>
-            ))}
+            <DeaaMark />
             <sup>®</sup>
           </span>
           <span className="intro__line" />
@@ -76,8 +74,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <SiteNav locale={lang} dict={dict} />
           <Toaster />
         </MotionProvider>
+        <div className="vignette" aria-hidden="true" />
         <div className="grain" aria-hidden="true" />
+        <div className="scrollline" aria-hidden="true" />
         <PointerFx />
+        <SmoothScroll />
         <TouchFx />
         <EasterEgg message={dict.fx.egg} />
         {/* Visit counts (no cookies). Only on Vercel, where the endpoint exists. */}

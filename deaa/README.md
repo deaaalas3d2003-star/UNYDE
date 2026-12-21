@@ -79,28 +79,33 @@ please read them and change anything that does not sound like you.
 1. Put the images in `public/assets/projects/<slug>/`.
 2. Add an object to `projects` in `src/content/projects.ts`: title, category,
    summary, cover, gallery, and optionally year, description, a `video`
-   (a short silent `loop.mp4` and the full `film.mp4`), `brands: true` for
+   (the full `film.mp4` and a small first frame), `brands: true` for
    work showing real brands (labelled as personal work, not affiliated), creative
    direction, tools, credits, details and process steps (each text in `en`
    and `ar`). Set `conceptual: true` for concept work; it is then labelled
    "Conceptual work".
 3. Rebuild. The project appears on the Work page, gets `/en/work/<slug>` and
    `/ar/work/<slug>`, joins the sitemap, and is linked to its neighbours.
-   Projects with a video join the Showreel; the others join Posters.
+   Projects with a video join the Showreel (reels); the others join Posters.
+4. After adding or changing pictures, run `npm run blur`: it writes the tiny
+   blurred copies (`src/content/blur.ts`) shown while each picture loads.
 
-The site has eight real projects: four 3D films (Toyota Supra, Ford Mustang,
-Mercedes-AMG, a Red Bull concept ad) and four 3D posters (ZOO, 魔鬼妓女,
-蒙面的, 過度思考). The texts describe only what is visible; no client,
-year or tool is invented (only ZOO shows a year, 2023). The car and Red Bull
+The site has seven real projects: three 3D films (Toyota Supra, Ford
+Mustang, Mercedes-AMG) and four 3D posters (ZOO, 魔鬼妓女, 蒙面的,
+過度思考). The Red Bull concept ad was taken off the site on request (its
+files are in the git history). The texts describe only what is visible; no
+client, year or tool is invented (only ZOO shows a year, 2023). The car
 films are marked as personal 3D work, not commissioned by or affiliated with
 the brands.
 
 Media, made from the originals with ffmpeg:
 
-- `loop.mp4`: a 6 s silent clip, 540 px wide, for the Work page;
-- `film.mp4`: the full film, 720 px wide, with its sound, for the project page;
+- `film.mp4`: the full film, 720 px wide, with its sound, for the reels and
+  the project page;
+- `loop.mp4`: a 6 s silent clip, no longer shown (the reels play the full
+  film); kept until you decide whether to delete it;
 - `poster.jpg` and `still-N.jpg`: frames at 1080 × 1920; `poster-sm.jpg`, 540 px,
-  for the loop;
+  the reel's first frame;
 - posters: 2000 px JPEG.
 
 If no project is listed, the Work page shows an honest "being curated" state.
@@ -110,7 +115,7 @@ If no project is listed, the Work page shows an honest "being curated" state.
 | Path | Content |
 | --- | --- |
 | `/` → `/en` or `/ar` | Home: one glass panel on wide screens (two stacked panels on phones and tablets), floating navigation |
-| `/[lang]/work` | Work: the app in progress, Showreel (4 films), Posters (4), disciplines |
+| `/[lang]/work` | Work: the app in progress, Showreel (3 films as reels), Posters (4, sliding sideways), disciplines |
 | `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
 | `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
 | `/[lang]/contact` | Contact: email, Copy email, the 3D business card, social links, contact form |
@@ -228,15 +233,31 @@ choice is remembered.
   ticker of interests. Page numbers (01 / 04 …) mark each page. Touch
   screens get none of the pointer effects; reduced motion stops all of it.
 - **More motion.**
-  - A short DEAA® intro plays once per browser session: the letters rise,
-    a line draws, and the curtain lifts. It never blocks clicks.
+  - A short intro plays once per browser session: the "deaa" logo draws
+    itself stroke by stroke, a line draws, and the curtain lifts. It never
+    blocks clicks.
+  - The "deaa" logo (`deaa-mark.tsx`, the same drawing as on the card) is in
+    the bar on every page and on the browser and app icons.
+  - **Smooth scrolling** (`smooth-scroll.ts`): with a mouse wheel the page
+    glides and eases to a stop; among the reels it settles on the nearest
+    film. Touch, keys, the scrollbar and links keep the browser's own
+    scrolling; off with reduced motion.
+  - Titles (the films', the next work's) rise word by word from behind a
+    mask (`rise.tsx`); Arabic words stay whole.
+  - The colour of the work on screen runs through the details: the dots, the
+    bar marker, the cursor ring, text selection, and a hairline along the
+    top that shows how far down the page you are.
+  - While a film plays, the grain thickens a little and the edges of the
+    screen darken, like a cinema.
+  - Every project picture shows a tiny blurred copy until it has loaded.
   - Pages change with a soft wipe from the bottom.
   - The age rolls like an odometer.
   - A glint runs across DEAA® once, and again under the mouse. A band of
     light crosses the glass when a page opens.
   - With a mouse: a ring follows the pointer and grows over links (with
-    "Open", "View" or "Flip" where useful), the home buttons lean towards it
-    (magnetic), and link text decodes on hover.
+    "Open", "View" or "Flip" where useful), buttons lean towards it
+    (magnetic: the home buttons, every `.btn`, the back link, the sound
+    button and the next-work arrow), and link text decodes on hover.
   - On phones, scrolling past the first panel lifts the title and settles the
     portrait. Taps give a short vibration where the browser allows it
     (Android). The portrait follows the tilt of the phone; on iPhone, after
@@ -251,32 +272,48 @@ choice is remembered.
     black card with the white lowercase "deaa" logo (drawn as SVG: round
     letters that run into each other, each cut from the one before), and
     "Better Call DEAA" and 00962781205234 in small type under it. It floats
-    at an angle over its soft shadow and leans towards the mouse; a click
-    (or Enter / Space) turns it over smoothly to the back, where there is
-    only the QR code. No Save contact, no Share.
+    at an angle over its soft shadow and leans towards the mouse; a band of
+    light slides across it as it tilts (slowly on its own on touch screens)
+    and the logo looks pressed into the board. A click (or Enter / Space)
+    turns it over smoothly to the back, where there is only the QR code. No
+    Save contact, no Share.
   - About has "Now" and "Path": Food & Beverage at a four-star hotel
     (1.5 years), Hotel Management at The Hashemite University (Bachelor's,
     year 3), 3D and graphic design, AI automation, and the app in progress.
-  - Work: the Showreel plays each silent loop only while it is on screen
-    (never with reduced motion) and scrolls sideways on phones; the posters
-    are framed prints that lean towards the mouse and catch the light.
+  - Work: the posters are framed prints that lean towards the mouse and
+    catch the light; scrolling down, the section holds still and the prints
+    slide past sideways (`hscroll.ts`), each turning a little towards the
+    middle as a streak of light crosses it. A print reached with Tab is
+    brought on screen. With reduced motion they stay a grid.
 - **Film.** Plain DOM code in `src/lib/`, so the static preview runs the same
   code. The video files are untouched.
-  - **Scroll colour** (`scroll-light.ts`). The films come one after another
-    down the Work page. As each reaches the middle of the screen the page's
-    light blends into its colour (white for the Supra, red for the Mustang,
-    green for the AMG, crimson for Red Bull); between two films it is a mix
-    of both, and it fades out past the last one.
-  - **The film's light** (`ambient.ts`). While a film plays in cinema mode or
-    on its page, its picture is drawn into a tiny canvas behind it, blown up
-    and blurred, so it glows around the frame, and the page takes the
-    colour of what is on screen. Poster pages take the poster's colour.
-  - **Cinema mode** (`cinema.ts`). Pressing a film opens it in full, with
-    sound, in a dark theatre (a native `<dialog>`): it grows out of its card,
-    glows, and lists its scenes (the stills, with their times) that jump to
-    each moment; the playing scene is marked. Escape, the close button or a
-    click outside shrink it back into its card and return focus to it.
-    Project pages show the same scenes under the film.
+  - **Reels** (`reels.ts`). The films are one per screen, down the Work
+    page. The one in the middle plays by itself, in full and with its sound;
+    scroll on and the sound moves to the next. Pressing the picture pauses
+    or plays it; the sound button mutes every film (remembered for the
+    visit). Browsers let a page play sound only after the visitor has
+    touched, clicked or typed on it, so on a first visit the film plays
+    muted with "Tap for sound" until that first touch. One `<video>` moves
+    from reel to reel: one unlock covers every film (iPhones unlock each
+    element separately) and only the film on screen is downloaded. On
+    phones the film fills the screen with its title over the picture; a
+    large hollow number drifts behind each film. With reduced motion no
+    film starts by itself.
+  - **Scroll colour** (`scroll-light.ts`). As each film reaches the middle
+    of the screen the page's light blends into its colour (white for the
+    Supra, red for the Mustang, green for the AMG); between two films it is
+    a mix of both. The posters do the same as they slide past, and the
+    light fades out after the work.
+  - **The film's light** (`ambient.ts`). While a film plays, its picture is
+    drawn into a tiny canvas behind it, blown up and blurred, so it glows
+    around the frame. On its own page the page also takes the colour of
+    what is on screen. Poster pages take the poster's colour.
+  - **Morph.** A reel's picture grows into the film on its page, and a
+    poster into its page's picture (React `<ViewTransition>` with a shared
+    name). At the end of each project the next work waits in its own
+    colour, with its picture, and grows into it.
+  - Project pages show the scenes under the film (the stills, with their
+    times) that jump to each moment.
   - Work shows the app as "In progress", without inventing any detail about it.
 - **Analytics.** `@vercel/analytics` counts visits without cookies. It is only
   added when the site runs on Vercel (`VERCEL=1`); turn on Web Analytics in
@@ -292,10 +329,10 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **55 of 55 passed**. Covered:
+`npm run test:e2e`: **60 of 60 passed**. Covered:
 
 - routing in both languages, remembered language, localized 404s, a title and
-  canonical on every page, sitemap (all eight projects), icons, no vCard;
+  canonical on every page, sitemap (all seven projects), icons, no vCard;
 - no "Margot", "Quinn", "New York", "Twitter" or "FTC Studio" text on any page;
 - every link on every page in both languages: the expected URLs only, safe
   `target="_blank"`, accessible names, internal links answering 200, LinkedIn
@@ -307,15 +344,16 @@ errors.
   switch (same page, RTL, remembered);
 - the home composition measured at 1440 × 900 (panel 1120 px wide and 80 px
   from the top, glass values, portrait in front of and overlapping the middle
-  of the title and centred, bar 697 × 58 px and 24 px from the bottom, no scrolling) and
+  of the title and centred, bar 790 × 58 px (with the logo) and 24 px from the bottom, no scrolling) and
   at 390 px (two panels 8 px apart, 16 px margins, portrait centred, bar 358 × 60 px and 44 px
   from the bottom, the last line not hidden behind it);
 - the age counter (counts up, ends on 23, at once with reduced motion), the
   Amman clock (compared with the real time in Jordan), WhatsApp on the home page, the pointer light, depth and letter weight (and
   none of them on a touch screen), the gliding bar marker, page numbers,
   ticker, grain, and no analytics script off Vercel;
-- the newer details: the odometer rests on 2 and 3; the intro plays once per
-  session and lifts away; the theme toggle switches, is restored before the
+- the newer details: the odometer rests on 2 and 3; the intro draws the
+  deaa logo once per session and lifts away; the logo in the bar and on the
+  icon; the theme toggle switches, is restored before the
   first paint and switches back; the cursor ring, its labels and the magnetic
   lean (and no ring on touch screens); scrambled text settles on the exact
   email; the business card shows only DEAA, the phrase and the number in
@@ -324,14 +362,24 @@ errors.
   DEAA® sign-off; the "deaa" secret on an Arabic keyboard layout; and, on a
   phone, the tap vibration, the tilt and the title rising on scroll;
 - no film burn anywhere; the scroll colour (each film's colour at the
-  middle, a blend between two films, gone after the last); cinema mode
-  (opens from the keyboard, plays with sound, scenes jump and are marked,
-  glow drawn, axe clean inside, Escape and the close button, focus back on
-  the card);
-- Work: four films that play muted only while on screen and pause off screen
-  (and stay still with reduced motion), four posters that open their pages,
-  the brand note; every project page answers in both languages; the full film
-  has controls and plays; the stills open in the lightbox;
+  middle, a blend between two films, the red poster as it slides past, gone
+  after the work);
+- Work: three reels (no Red Bull), one `<video>` that moves between them; the
+  one in the middle plays the full film with sound; with sound blocked until
+  a first touch (simulated as browsers do), it plays muted with the hint and
+  a click anywhere gives it sound; the next film starts with sound; a press
+  or Enter pauses and plays; the sound button mutes and the choice holds;
+  axe clean on the reels; off screen the film stops; on a phone the film
+  fills the screen with its title over it and a tap gives sound; with
+  reduced motion nothing starts by itself;
+- the posters slide sideways while the page holds still (both directions in
+  English and Arabic), and a print reached with Tab comes on screen; the
+  mouse wheel glides and settles on a film, PageDown still scrolls; a reel's
+  picture morphs into its page's film (the `film-supra` view transition
+  group runs); titles rise; the next work card leads to the right page;
+- four posters open their pages, the brand note; every project page answers
+  in both languages; the full film has controls and plays; the stills open
+  in the lightbox;
 - form validation in the browser and on the server, honeypot, timing trap,
   origin check, size cap;
 - no horizontal overflow on any page at 1440, 1280, 1024, 810, 390, 375 and
@@ -347,13 +395,14 @@ SEO are 100 on every page measured):
 | Page | Mobile Performance | LCP | Desktop Performance |
 | --- | --- | --- | --- |
 | `/en` | 91 | 3.4 s | 99 |
-| `/en/work` | 86 | 4.3 s | 99 |
+| `/en/work` | 86 * | 4.3 s * | 99 * |
 | `/en/contact` | 90 | 3.6 s | |
 | `/en/work/supra` | 87 | 3.8 s | |
 
-CLS is 0 (0.005 on Contact). On Work the first film's frame is the largest
-element; the films' frames are 540 px (14 to 52 KB) and the loops load only
-when they come into view.
+\* Measured before the reels; Work has not been measured again since.
+
+CLS is 0 (0.005 on Contact). The reels load only the film on screen; each
+reel shows its 540 px first frame (14 to 52 KB) until then.
 
 Page transitions were checked in Chromium (the `page-out` and `page-in`
 animations run on navigation). Safari and Firefox support them in recent
@@ -361,7 +410,8 @@ versions; elsewhere pages simply change without the animation.
 
 **Not yet tested:** a real phone scanning the printed QR code, a real Resend
 delivery (both need the deployed domain and the Resend key), and Safari on a
-real iPhone (glass blur, safe areas, the tilt permission prompt), and
+real iPhone (glass blur, safe areas, the tilt permission prompt, and the
+reels' sound after the first tap: the tests simulate the browser's rule), and
 vibration on a real Android phone (the tests use a stand-in).
 
 ## What is still needed from you

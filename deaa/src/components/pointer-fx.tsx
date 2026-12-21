@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 
 const INTERACTIVE = "a, button, [role='button'], label, summary, input, textarea, select";
+/** What leans towards the mouse: anything marked, and every button-like link. */
+export const MAGNET = "[data-magnet], .btn, .backlink, .reel__sound, .nextwork__go";
 
 /**
  * Mouse-driven light, depth, magnetism and a cursor ring. Only with a fine
@@ -12,7 +14,7 @@ const INTERACTIVE = "a, button, [role='button'], label, summary, input, textarea
  *   --mx / --my  pointer position inside the element, in px (the glass light)
  *   --px / --py  position from the centre, -1 to 1 (the parallax)
  *   data-fx-on   while the pointer is over it
- * Elements marked data-magnet lean towards the pointer when it is near
+ * Elements marked data-magnet (and the buttons in MAGNET) lean towards the pointer when it is near
  * (--tx / --ty). The ring follows the pointer with a little lag, grows over
  * anything clickable and shows the element's data-cursor text, if any.
  * The system cursor stays visible: the ring is decoration only.
@@ -46,7 +48,7 @@ export function PointerFx() {
         el.style.setProperty("--py", py.toFixed(3));
         el.toggleAttribute("data-fx-on", inside);
       });
-      document.querySelectorAll<HTMLElement>("[data-magnet]").forEach((el) => {
+      document.querySelectorAll<HTMLElement>(MAGNET).forEach((el) => {
         // Measure without the current lean, so the element does not chase itself.
         const r = el.getBoundingClientRect();
         const tx = parseFloat(el.style.getPropertyValue("--tx")) || 0;
@@ -104,7 +106,7 @@ export function PointerFx() {
         el.style.setProperty("--px", "0");
         el.style.setProperty("--py", "0");
       });
-      document.querySelectorAll<HTMLElement>("[data-magnet]").forEach((el) => {
+      document.querySelectorAll<HTMLElement>(MAGNET).forEach((el) => {
         el.style.setProperty("--tx", "0px");
         el.style.setProperty("--ty", "0px");
       });

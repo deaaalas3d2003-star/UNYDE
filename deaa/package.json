@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "qr": "node scripts/generate-qr.mjs",
+    "blur": "node scripts/blur.mjs",
     "test:e2e": "node scripts/qa.mjs"
   },
   "dependencies": {

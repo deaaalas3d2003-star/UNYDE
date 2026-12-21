@@ -8,7 +8,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
-import { Wordmark } from "./wordmark";
+import { DeaaMark } from "./deaa-mark";
 
 type Key = "home" | "work" | "about" | "contact";
 const KEYS: Key[] = ["home", "work", "about", "contact"];
@@ -81,6 +81,10 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
     <nav className="sitenav" aria-label={dict.a11y.mainNav}>
       {/* Wide screens */}
       <div className="dock glass glass--nav">
+        <Link href={`/${locale}`} className="dock__brand" aria-label={`DEAA® — ${dict.nav.home}`}>
+          <DeaaMark />
+        </Link>
+        <span className="dock__rule" aria-hidden="true" />
         <ul
           className="dock__links"
           style={{ "--active": active ? KEYS.indexOf(active) : -1 } as React.CSSProperties}
@@ -143,7 +147,7 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
         </AnimatePresence>
         <div className="mnav__bar glass glass--nav">
           <Link href={`/${locale}`} className="mnav__brand" aria-label={`DEAA® — ${dict.nav.home}`}>
-            <Wordmark />
+            <DeaaMark />
           </Link>
           <button
             ref={toggle}

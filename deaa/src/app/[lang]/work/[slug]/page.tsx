@@ -7,7 +7,10 @@ import { Gallery } from "@/components/gallery";
 import { ProjectFilm } from "@/components/project-film";
 import { Scenes } from "@/components/scenes";
 import { PageShell } from "@/components/page-shell";
-import { ImageReveal, Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/reveal";
+import { Rise } from "@/components/rise";
+import { ViewTransition } from "react";
+import { blurOf } from "@/content/blur";
 import { getNeighbours, getProject, projects } from "@/content/projects";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
@@ -58,31 +61,35 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
         </header>
 
         {project.video ? (
-          <Reveal>
-            <ProjectFilm
-              src={project.video.src}
-              poster={project.cover.src}
-              width={project.video.width}
-              height={project.video.height}
-              label={`${t.watch}: ${project.title[lang]}`}
-              tint={project.tint}
-            >
-              <Scenes project={project} locale={lang} title={t.cinema.scenes} />
-              {project.brands && <p className="block__note">{t.brandNote}</p>}
-            </ProjectFilm>
-          </Reveal>
+          <ProjectFilm
+            slug={project.slug}
+            src={project.video.src}
+            poster={project.cover.src}
+            width={project.video.width}
+            height={project.video.height}
+            label={`${t.watch}: ${project.title[lang]}`}
+            tint={project.tint}
+          >
+            <Scenes project={project} locale={lang} title={t.reel.scenes} />
+            {project.brands && <p className="block__note">{t.brandNote}</p>}
+          </ProjectFilm>
         ) : (
-          <ImageReveal className="project__cover">
-            <Image
-              src={project.cover.src}
-              alt={project.cover.alt[lang]}
-              width={project.cover.width}
-              height={project.cover.height}
-              priority
-              quality={80}
-              sizes="(min-width: 1280px) 1040px, 100vw"
-            />
-          </ImageReveal>
+          <div className="project__cover">
+            {/* The same name as the poster on the Work page: one morphs into the other. */}
+            <ViewTransition name={`work-${project.slug}`} share="morph" default="none">
+              <Image
+                src={project.cover.src}
+                alt={project.cover.alt[lang]}
+                width={project.cover.width}
+                height={project.cover.height}
+                priority
+                quality={80}
+                sizes="(min-width: 1280px) 1040px, 100vw"
+                placeholder={blurOf(project.cover.src) ? "blur" : "empty"}
+                blurDataURL={blurOf(project.cover.src)}
+              />
+            </ViewTransition>
+          </div>
         )}
 
         <section className="project__body" aria-label={t.details}>
@@ -166,18 +173,35 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
         )}
 
         {prev && next && (
-          <nav className="pager" aria-label={t.title}>
-            <Link href={`${base}/work/${prev.slug}`}>
-              <small>
-                <Arrow size={14} className="flip-ltr" /> {t.prev}
-              </small>
-              <strong>{prev.title[lang]}</strong>
+          <nav className="nextwork" aria-label={t.title} style={{ "--tint": next.tint.join(" ") } as React.CSSProperties}>
+            <Link href={`${base}/work/${prev.slug}`} className="nextwork__prev">
+              <Arrow size={14} className="flip-ltr" />
+              <span>
+                {t.prev}: {prev.title[lang]}
+              </span>
             </Link>
-            <Link href={`${base}/work/${next.slug}`}>
-              <small>
-                {t.next} <Arrow size={14} className="flip-rtl" />
-              </small>
-              <strong>{next.title[lang]}</strong>
+            <Link href={`${base}/work/${next.slug}`} className="nextwork__card" data-cursor={t.view}>
+              <span className="nextwork__text">
+                <span className="nextwork__label">{t.reel.next}</span>
+                <Rise as="strong" text={next.title[lang]} className="nextwork__title" />
+                <span className="nextwork__go" aria-hidden="true">
+                  <Arrow size={20} className="flip-rtl" />
+                </span>
+              </span>
+              {/* Named like the next work's own picture, so it grows into it. */}
+              <ViewTransition name={`${next.video ? "film" : "work"}-${next.slug}`} share="morph" default="none">
+                <span className="nextwork__media">
+                  <Image
+                    src={next.video ? next.video.thumb : next.cover.src}
+                    alt=""
+                    fill
+                    quality={70}
+                    sizes="(min-width: 860px) 240px, 40vw"
+                    placeholder={blurOf(next.video ? next.video.thumb : next.cover.src) ? "blur" : "empty"}
+                    blurDataURL={blurOf(next.video ? next.video.thumb : next.cover.src)}
+                  />
+                </span>
+              </ViewTransition>
             </Link>
           </nav>
         )}

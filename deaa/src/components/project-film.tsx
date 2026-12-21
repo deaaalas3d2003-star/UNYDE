@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { ViewTransition, useEffect, useRef } from "react";
+import { blurOf } from "@/content/blur";
 import { ambient } from "@/lib/ambient";
 import type { Rgb } from "@/lib/ambient";
 
@@ -10,6 +11,7 @@ import type { Rgb } from "@/lib/ambient";
  * to jump to each moment.
  */
 export function ProjectFilm({
+  slug,
   src,
   poster,
   width,
@@ -18,6 +20,7 @@ export function ProjectFilm({
   tint,
   children,
 }: {
+  slug: string;
   src: string;
   poster: string;
   width: number;
@@ -59,7 +62,20 @@ export function ProjectFilm({
     <div className="pfilm" ref={root} style={{ "--tint": tint.join(" ") } as React.CSSProperties}>
       <div className="pfilm__screen">
         <canvas className="pfilm__glow" aria-hidden="true" />
-        <video src={src} poster={poster} width={width} height={height} controls playsInline preload="metadata" aria-label={label} />
+        {/* The same name as the film's reel on the Work page: one morphs into the other. */}
+        <ViewTransition name={`film-${slug}`} share="morph" default="none">
+          <video
+            src={src}
+            poster={poster}
+            width={width}
+            height={height}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={label}
+            style={{ backgroundImage: blurOf(poster) && `url(${blurOf(poster)})` }}
+          />
+        </ViewTransition>
       </div>
       {children}
     </div>

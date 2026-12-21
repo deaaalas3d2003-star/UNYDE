@@ -21,10 +21,10 @@ const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 function Reel({ pos }: { pos: MotionValue<number> }) {
   const y = useTransform(pos, (p) => `${(-p / DIGITS.length) * 100}%`);
   return (
-    <span className="reel">
-      <m.span className="reel__strip" style={{ y }}>
+    <span className="odo">
+      <m.span className="odo__strip" style={{ y }}>
         {DIGITS.map((d, i) => (
-          <span key={i} className="reel__digit">
+          <span key={i} className="odo__digit">
             {d}
           </span>
         ))}

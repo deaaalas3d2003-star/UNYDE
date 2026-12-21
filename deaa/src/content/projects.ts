@@ -60,10 +60,10 @@ export interface Project {
     thumb: string;
     width: number;
     height: number;
-    /** When each gallery still happens in the film, in seconds (cinema mode's scenes). */
+    /** When each gallery still happens in the film, in seconds (the scene buttons on its page). */
     scenes: number[];
   };
-  /** The work's own light, as RGB: film burns and the page's ambient glow take it. */
+  /** The work's own light, as RGB: the page's light takes it as the work scrolls into view. */
   tint: [number, number, number];
   /** Shows real brands or products: labelled as personal work, not affiliated. */
   brands?: boolean;
@@ -177,26 +177,6 @@ export const projects: Project[] = [
       still("amg", 1, "The wheel and the green brake caliper.", "العجلة ومكبح أخضر."),
       still("amg", 2, "The front of the car over green road lines.", "مقدمة السيارة فوق خطوط طريق خضراء."),
       still("amg", 3, "The AMG badge on the silver body.", "شعار AMG على الهيكل الفضي."),
-    ],
-    details: [],
-    process: [],
-    conceptual: true,
-    brands: true,
-  },
-  {
-    slug: "red-bull",
-    tint: [214, 52, 70],
-    title: { en: "Red Bull — concept ad", ar: "ريد بُل — إعلان تجريبي" },
-    category: "advertising",
-    summary: {
-      en: "A 3D concept ad: a can with white wings rises from a field of red and white flowers. “بيعطيك جوانح”.",
-      ar: "إعلان تجريبي ثلاثي الأبعاد: علبة بجناحين أبيضين ترتفع من حقل ورود حمراء وبيضاء. «بيعطيك جوانح».",
-    },
-    video: film("red-bull", [5.5, 8.5]),
-    cover: filmCover("red-bull", "A can with white wings above red and white flowers.", "علبة بجناحين أبيضين فوق ورود حمراء وبيضاء."),
-    gallery: [
-      still("red-bull", 1, "The wings open around the can.", "الجناحان ينفتحان حول العلبة."),
-      still("red-bull", 2, "The can in flight with the Arabic line.", "العلبة تطير مع العبارة العربية."),
     ],
     details: [],
     process: [],

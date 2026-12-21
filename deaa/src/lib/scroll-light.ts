@@ -1,50 +1,80 @@
 /**
- * Scroll colour: as the page scrolls through the films, its light blends
- * from one film's colour to the next. Each film counts more the closer
- * its picture is to the middle of the screen, so between two films the
- * colour is a mix of both and nothing ever jumps. Away from the films the
- * light fades out. Plain DOM, no framework: the static preview reuses it.
+ * Scroll colour: as the page scrolls through the work, its light blends
+ * from one piece's colour to the next. Each piece counts more the closer
+ * it is to the middle of the screen, so between two the colour is a mix
+ * of both and nothing ever jumps. Away from the work the light fades out.
+ *
+ * Several groups can be lit at once (the films, then the posters, which
+ * slide sideways): one light is worked out from all of them. Plain DOM,
+ * no framework: the static preview reuses it.
  */
 import { pageLight, type Rgb } from "./ambient";
 
-export function scrollLight(items: { el: HTMLElement; tint: Rgb }[]) {
-  let raf = 0;
-  const update = () => {
-    raf = 0;
-    // Cinema mode has its own light, from the film itself.
-    if (document.documentElement.hasAttribute("data-cinema")) return;
-    const vh = innerHeight;
-    let r = 0;
-    let g = 0;
-    let b = 0;
-    let sum = 0;
-    let top = 0;
+interface Item {
+  el: HTMLElement;
+  tint: Rgb;
+}
+interface Group {
+  items: Item[];
+  reach: number;
+  /** Also weigh how near the middle each piece is across the screen (a sideways row). */
+  across: boolean;
+}
+
+const groups = new Set<Group>();
+let raf = 0;
+
+const near = (d: number) => {
+  const k = Math.max(0, 1 - d);
+  return k * k * (3 - 2 * k);
+};
+
+function update() {
+  raf = 0;
+  const vw = innerWidth;
+  const vh = innerHeight;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let sum = 0;
+  let top = 0;
+  for (const { items, reach, across } of groups) {
     for (const { el, tint } of items) {
       const rect = el.getBoundingClientRect();
-      const d = Math.abs(rect.top + rect.height / 2 - vh / 2) / (vh * 0.7);
-      const k0 = Math.max(0, 1 - d);
-      const k = k0 * k0 * (3 - 2 * k0);
+      let k = near(Math.abs(rect.top + rect.height / 2 - vh / 2) / (vh * reach));
+      if (across) k *= near(Math.abs(rect.left + rect.width / 2 - vw / 2) / (vw * 0.6));
       r += tint[0] * k;
       g += tint[1] * k;
       b += tint[2] * k;
       sum += k;
       top = Math.max(top, k);
     }
-    if (sum < 0.01) pageLight(null);
-    else pageLight([r / sum, g / sum, b / sum], top);
-  };
-  const onScroll = () => {
-    if (!raf) raf = requestAnimationFrame(update);
-  };
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
+  }
+  if (sum < 0.01) pageLight(null);
+  else pageLight([r / sum, g / sum, b / sum], top);
+}
+
+const onScroll = () => {
+  if (!raf) raf = requestAnimationFrame(update);
+};
+
+export function scrollLight(items: Item[], { reach = 0.7, across = false } = {}) {
+  const group: Group = { items, reach, across };
+  if (!groups.size) {
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+  }
+  groups.add(group);
   update();
   return {
     update,
     stop() {
+      groups.delete(group);
+      if (groups.size) return update();
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
+      raf = 0;
       pageLight(null);
     },
   };
