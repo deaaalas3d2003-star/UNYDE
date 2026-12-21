@@ -149,7 +149,7 @@ export function PointerFx() {
         ring.current?.toggleAttribute("data-label", !!text);
         if (label.current) label.current.textContent = text;
       }
-      const box = (e.target as Element | null)?.closest?.(LENS) ?? null;
+      const box = document.documentElement.hasAttribute("data-lite") ? null : ((e.target as Element | null)?.closest?.(LENS) ?? null);
       if (box !== lensBox) {
         lensBox = box;
         ring.current?.toggleAttribute("data-lens", !!box);

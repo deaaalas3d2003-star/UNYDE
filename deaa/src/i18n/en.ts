@@ -24,6 +24,7 @@ export const en = {
     next: "Next image",
     toLight: "Switch to light mode",
     toDark: "Switch to dark mode",
+    sounds: "Interface sounds",
   },
   fx: {
     open: "Open",
@@ -132,6 +133,9 @@ export const en = {
       scenes: "Scenes",
       page: "Project page",
       next: "Next project",
+      cinema: "Full screen",
+      close: "Close",
+      seek: "Position in the film",
     },
     progress: {
       tag: "In progress",

@@ -5,7 +5,10 @@ import { Backdrop } from "@/components/backdrop";
 import { DeaaMark } from "@/components/deaa-mark";
 import { MotionProvider } from "@/components/motion-provider";
 import { EasterEgg } from "@/components/easter-egg";
+import { Feel } from "@/components/feel";
+import { Instant } from "@/components/instant";
 import { Lines } from "@/components/lines";
+import { PerfBudget } from "@/components/perf-budget";
 import { PointerFx } from "@/components/pointer-fx";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { TouchFx } from "@/components/touch-fx";
@@ -24,7 +27,7 @@ export const dynamicParams = false;
  * wrong one) and marks whether the short DEAA® intro was already shown in
  * this browser session (it plays once per session).
  */
-const BOOT = `try{var d=document.documentElement,t=localStorage.getItem("deaa-theme");if(t==="light"||t==="dark")d.dataset.theme=t;if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content","#e9e9e9")}if(sessionStorage.getItem("deaa-intro"))d.dataset.intro="seen";else sessionStorage.setItem("deaa-intro","1")}catch(e){}`;
+const BOOT = `try{var d=document.documentElement,t=localStorage.getItem("deaa-theme");if(t==="light"||t==="dark")d.dataset.theme=t;if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content","#e9e9e9")}var l=sessionStorage.getItem("deaa-lite");if(l)d.dataset.lite=l;if(localStorage.getItem("deaa-sound")==="on")d.dataset.uisound="";if(sessionStorage.getItem("deaa-intro"))d.dataset.intro="seen";else sessionStorage.setItem("deaa-intro","1")}catch(e){}`;
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -81,7 +84,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <PointerFx />
         <SmoothScroll />
         <Lines />
+        <PerfBudget />
         <TouchFx />
+        <Feel />
+        <Instant />
         <EasterEgg message={dict.fx.egg} />
         {/* Visit counts (no cookies). Only on Vercel, where the endpoint exists. */}
         {process.env.VERCEL === "1" && <Analytics />}

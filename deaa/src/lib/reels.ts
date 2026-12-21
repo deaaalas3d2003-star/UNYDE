@@ -123,6 +123,8 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     userPaused = false;
     if (i < 0) return sync();
     items[i].setAttribute("data-active", "");
+    // UI sounds (sound.ts) answer with a soft tick when a film changes.
+    if (old) dispatchEvent(new CustomEvent("deaa:reel"));
     prime(i);
     const v = videos[i];
     const glow = items[i].querySelector<HTMLCanvasElement>(".reel__glow");
@@ -134,6 +136,8 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   /** The reel nearest the middle of the screen, as soon as it is the nearer of two (mid-swipe). */
   function measure() {
     raf = 0;
+    // Full screen (cinema.ts): the film on screen stays the one playing.
+    if (document.documentElement.hasAttribute("data-cinema")) return;
     const vh = innerHeight;
     let best = -1;
     let dist = Infinity;
@@ -254,7 +258,8 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     return scrollY + r.top + r.height / 2 - innerHeight / 2;
   };
   const onTouchStart = (e: TouchEvent) => {
-    if (e.touches.length !== 1 || !document.documentElement.hasAttribute("data-reelsnap")) {
+    const html = document.documentElement;
+    if (e.touches.length !== 1 || !html.hasAttribute("data-reelsnap") || html.hasAttribute("data-cinema")) {
       touchAt = -1;
       return;
     }

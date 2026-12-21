@@ -24,6 +24,7 @@ export const ar: Dictionary = {
     next: "الصورة التالية",
     toLight: "التبديل إلى الوضع الفاتح",
     toDark: "التبديل إلى الوضع الداكن",
+    sounds: "أصوات الواجهة",
   },
   fx: {
     open: "افتح",
@@ -126,6 +127,9 @@ export const ar: Dictionary = {
       scenes: "المشاهد",
       page: "صفحة العمل",
       next: "العمل التالي",
+      cinema: "ملء الشاشة",
+      close: "إغلاق",
+      seek: "موضع الفيلم",
     },
     progress: {
       tag: "قيد العمل",

@@ -11,6 +11,7 @@ import { SocialIcon } from "../social-icon";
 import { RollNum } from "../roll-num";
 import { AgeCounter } from "./age-counter";
 import { LocalClock } from "./local-clock";
+import { Logo3D } from "./logo-3d";
 import { FadeIn, SplitText } from "../split-text";
 
 /**
@@ -114,6 +115,7 @@ export function HomeHero({
           </p>
         </div>
         <div className="home__brand">
+          <Logo3D />
           <div className="home__brandrow">
             <AgeCounter
               age={site.age}

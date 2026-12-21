@@ -348,6 +348,51 @@ choice is remembered.
   - Project pages show the scenes under the film (the stills, with their
     times) that jump to each moment.
   - Work shows the app as "In progress", without inventing any detail about it.
+- **Third round of motion** (all off with reduced motion):
+  - **Metal logo** (`logo3d.ts`, `logo-3d.tsx`). On the home page the
+    "deaa" logo is drawn with WebGL as polished metal that reflects a
+    studio and turns with the mouse or the phone's tilt. Scrolling down
+    breaks it into particles; scrolling back puts it together. A tap makes
+    it burst. Where WebGL is not available, or in lite mode, it stays the
+    flat logo.
+  - **Liquid page change.** The new page rises through two soft waves, as
+    if poured over the old one, which sinks and blurs away (view transition
+    masks in `globals.css`). Lite mode uses a simple fade.
+  - **Cinema** (`cinema.ts`). The corner button on a reel opens its film
+    to the whole screen: the page goes dark and the same video, still
+    playing with its sound, grows out of its place. Under it are a bar to
+    move through the film and the scenes with their times. Escape, the
+    close button or a swipe down sends it back.
+  - **The path as a story** (`story.ts`). On About the path holds the
+    screen while you scroll: each step in turn takes the stage with a
+    large number, its title and its own colour of light, and the step
+    before slides away. Screen readers get the same list; reduced motion
+    keeps the plain list.
+  - **One motion language.** Every transition uses one of three speeds
+    (`--dur-fast` 0.3 s, `--dur-mid` 0.55 s, `--dur-slow` 1 s) and the
+    same curves (`--ease`, `--ease-in-out`); the same values are in
+    `src/lib/motion.ts` for the motion components.
+  - **Press feedback** (`press.ts`). Buttons and links sink while held
+    and spring back. On touch screens a ring of light opens where the
+    finger lands.
+  - **Interface sounds** (`sound.ts`). Off by default. The speaker button
+    in the bar (and in the phone menu) turns them on, and the choice is
+    remembered. You hear a soft click on a press, a breath of air on a page
+    change, and a tick when a film changes. All of them are made in code
+    with the Web Audio API: there are no sound files.
+  - **Instant pages** (`instant.tsx`). Once the page is quiet, the four
+    main pages are fetched in the background. Any link starts loading the
+    moment a finger touches it or the mouse rests on it. Measured on an
+    emulated phone with a slowed network, opening a page from the menu went
+    from about 400 ms to 65–130 ms. Data Saver keeps only the touch and
+    hover part.
+  - **Performance budget** (`perf.ts`). Lite mode turns on when the device
+    asks to save data, has 2 GB of memory or less, has 2 cores or less, or
+    when frames take more than 28 ms (a median measured for 2.5 s after
+    load). Lite mode drops blur glass, grain, the film glow, the cursor
+    lens and the metal logo, and keeps everything else. The choice holds for
+    the session. `localStorage["deaa-perf"] = "full"` turns lite mode off for
+    testing.
 - **Analytics.** `@vercel/analytics` counts visits without cookies. It is only
   added when the site runs on Vercel (`VERCEL=1`); turn on Web Analytics in
   the Vercel project to see the numbers.
@@ -362,8 +407,9 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **63 of 63 passed**. Covered:
+`npm run test:e2e`: **69 of 69 passed**. Headless Chromium here draws in software (about 17 frames a second), so the tests pin the full site with `deaa-perf=full`. Covered:
 
+- cinema mode (opens playing, scenes jump, Escape returns the film), the About story steps, motion tokens, press and touch feedback, interface sounds off by default and remembered, pages fetched ahead on a phone, the metal logo or its flat fallback, and lite mode;
 - routing in both languages, remembered language, localized 404s, a title and
   canonical on every page, sitemap (all seven projects), icons, no vCard;
 - no "Margot", "Quinn", "New York", "Twitter" or "FTC Studio" text on any page;

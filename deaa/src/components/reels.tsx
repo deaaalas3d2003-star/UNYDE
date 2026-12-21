@@ -5,9 +5,12 @@ import { ViewTransition, useEffect, useRef } from "react";
 import { Arrow } from "@/components/arrow";
 import { Rise } from "@/components/rise";
 import { blurOf } from "@/content/blur";
+import Image from "next/image";
+import { clock } from "@/components/scenes";
 import type { Project } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
+import { cinema } from "@/lib/cinema";
 import { reels } from "@/lib/reels";
 import { scrollLight } from "@/lib/scroll-light";
 
@@ -24,11 +27,13 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
     const el = root.current;
     if (!el) return;
     const feed = reels(el, { play: t.reel.play, pause: t.reel.pause });
+    const big = cinema(el);
     const light = scrollLight(
       [...el.querySelectorAll<HTMLElement>(".reel__screen")].map((m, i) => ({ el: m, tint: projects[i].tint })),
     );
     return () => {
       feed.stop();
+      big.stop();
       light.stop();
     };
   }, [projects, t.reel.play, t.reel.pause]);
@@ -117,6 +122,11 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
                         />
                       </svg>
                     </button>
+                    <button type="button" className="reel__expand" aria-label={`${t.reel.cinema}: ${p.title[locale]}`} data-cursor={t.reel.cinema}>
+                      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
                     <span className="reel__bar" aria-hidden="true">
                       <span />
                     </span>
@@ -138,6 +148,37 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
           );
         })}
       </ol>
+      <dialog className="cinema" aria-label={t.reel.cinema}>
+        <div className="cinema__stage" />
+        <div className="cinema__bar">
+          <p className="cinema__title" />
+          <label className="cinema__track">
+            <span className="sr-only">{t.reel.seek}</span>
+            <input className="cinema__seek" type="range" min={0} max={1} step={0.1} defaultValue={0} />
+          </label>
+          <span className="cinema__time latin" aria-hidden="true">0:00</span>
+          {projects.map((p, i) => (
+            <div key={p.slug} className="cinema__scenes" data-for={i} hidden>
+              <span className="cinema__label">{t.reel.scenes}</span>
+              <ol>
+                {(p.video?.scenes ?? []).map((at, k) => (
+                  <li key={at}>
+                    <button type="button" data-at={at} aria-label={`${t.reel.scenes} ${k + 1}, ${clock(at)}`}>
+                      {p.gallery[k] && <Image src={p.gallery[k].src} alt="" width={64} height={114} quality={60} sizes="48px" />}
+                      <span className="latin">{clock(at)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+          <button type="button" className="cinema__close" aria-label={t.reel.close}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }

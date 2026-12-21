@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { DUR, EASE } from "@/lib/motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
+import { SoundToggle } from "./sound-toggle";
 import { DeaaMark } from "./deaa-mark";
 
 type Key = "home" | "work" | "about" | "contact";
@@ -76,6 +78,7 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
   );
 
   const theme = <ThemeToggle toLight={dict.a11y.toLight} toDark={dict.a11y.toDark} className="navlang navtheme" />;
+  const sound = <SoundToggle label={dict.a11y.sounds} className="navlang navsound" />;
 
   return (
     <nav className="sitenav" aria-label={dict.a11y.mainNav}>
@@ -106,6 +109,7 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
         <span className="dock__rule" aria-hidden="true" />
         {lang}
         {theme}
+        {sound}
       </div>
 
       {/* Phones */}
@@ -119,7 +123,7 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scaleY: 0.92 }}
               animate={{ opacity: 1, y: 0, scaleY: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scaleY: 0.96 }}
-              transition={{ duration: reduce ? 0.01 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: reduce ? 0.01 : DUR.mid, ease: EASE }}
             >
               <ul className="mnav__links">
                 {KEYS.map((k, i) => (
@@ -140,6 +144,7 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
               </ul>
               <div className="mnav__foot">
                 {theme}
+                {sound}
                 {lang}
               </div>
             </m.div>

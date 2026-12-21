@@ -5,6 +5,7 @@ import { Arrow } from "@/components/arrow";
 import { PageHead, PageShell } from "@/components/page-shell";
 import { Marquee } from "@/components/marquee";
 import { ImageReveal, Reveal } from "@/components/reveal";
+import { Story } from "@/components/story";
 import { site } from "@/config/site";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
@@ -72,20 +73,30 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <span className="eyebrow__dot" aria-hidden="true" />
             {t.path.title}
           </h2>
-          <ol className="path__list">
-            {t.path.items.map((item, i) => (
-              <Reveal as="li" key={item.title} delay={i * 0.08} className="path__item">
-                <span className="path__num latin" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.place}</p>
-                </div>
-                <span className="path__meta">{item.meta}</span>
-              </Reveal>
-            ))}
-          </ol>
+          <Story />
+          <div className="path__story">
+            <div className="path__stage">
+              <ol className="path__list">
+                {t.path.items.map((item, i) => (
+                  <li key={item.title} className="path__item">
+                    <span className="path__num latin" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.place}</p>
+                    </div>
+                    <span className="path__meta">{item.meta}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="path__rail latin" aria-hidden="true">
+                {t.path.items.map((item) => (
+                  <span key={item.title} />
+                ))}
+              </div>
+            </div>
+          </div>
         </section>
 
         <section className="block" aria-labelledby="principles-title">

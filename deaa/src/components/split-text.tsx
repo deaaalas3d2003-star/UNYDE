@@ -1,8 +1,8 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
+import { DUR, EASE } from "@/lib/motion";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Reveals text one letter or one word at a time: from low opacity, a 10px
@@ -75,7 +75,7 @@ export function FadeIn({
       className={className ? `fade-in ${className}` : "fade-in"}
       initial={reduce ? false : { opacity: 0, filter: "blur(6px)", y: 8 }}
       animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-      transition={{ delay, duration: 0.9, ease: EASE }}
+      transition={{ delay, duration: DUR.slow, ease: EASE }}
     >
       {children}
     </m.span>

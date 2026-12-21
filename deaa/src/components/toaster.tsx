@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
+import { DUR } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 
 const EVENT = "deaa:toast";
@@ -37,7 +38,7 @@ export function Toaster() {
             initial={{ opacity: 0, y: 16, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, y: 8, x: "-50%" }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: DUR.mid }}
           >
             {message}
           </m.div>

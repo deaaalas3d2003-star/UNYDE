@@ -1,13 +1,14 @@
 "use client";
 
 import { m, useReducedMotion, type Variants } from "motion/react";
+import { DUR, EASE, EASE_IN_OUT } from "@/lib/motion";
 
 const variants: Variants = {
   hidden: { opacity: 0, y: 28 },
   shown: ({ delay, reduce }: { delay: number; reduce: boolean }) => ({
     opacity: 1,
     y: 0,
-    transition: reduce ? { duration: 0 } : { delay, duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+    transition: reduce ? { duration: 0 } : { delay, duration: DUR.slow, ease: EASE },
   }),
 };
 
@@ -59,7 +60,7 @@ export function ImageReveal({ children, className }: { children: React.ReactNode
           hidden: { clipPath: "inset(100% 0% 0% 0%)" },
           shown: {
             clipPath: "inset(0% 0% 0% 0%)",
-            transition: reduce ? { duration: 0 } : { duration: 1.2, ease: [0.65, 0, 0.35, 1] },
+            transition: reduce ? { duration: 0 } : { duration: 1.2, ease: EASE_IN_OUT },
           },
         }}
       >

@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
+import { DUR } from "@/lib/motion";
 import Image from "next/image";
 import { blurOf } from "@/content/blur";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -115,7 +116,7 @@ export function Gallery({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: DUR.fast }}
             onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
               if (touchX.current === null) return;
@@ -145,7 +146,7 @@ export function Gallery({
                   initial={{ opacity: 0, x: dir * (isRtl ? -60 : 60) }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: dir * (isRtl ? 60 : -60) }}
-                  transition={{ duration: 0.45 }}
+                  transition={{ duration: DUR.mid }}
                   draggable={false}
                 />
               </AnimatePresence>
