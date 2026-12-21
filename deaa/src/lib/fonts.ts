@@ -48,3 +48,16 @@ export const arabicDisplay = localFont({
   declarations: [{ prop: "unicode-range", value: "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E" }],
   preload: false,
 });
+
+/**
+ * Business card face: Michroma (SIL Open Font License), a wide classic in
+ * the spirit of Microgramma, close to the lettering of the reference card.
+ * Latin only, and loaded only where the card is shown.
+ */
+export const cardFace = localFont({
+  src: "../fonts/michroma.woff2",
+  variable: "--font-card",
+  weight: "400",
+  display: "swap",
+  preload: false,
+});

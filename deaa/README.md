@@ -17,7 +17,7 @@ repository root (its own `package.json`, config and build).
 | Framework | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript |
 | Styling | One hand-written design system: `src/app/globals.css` (CSS variables, container queries, logical properties for RTL) |
 | Motion | `motion` (Framer Motion) with `LazyMotion` |
-| Fonts | Bodoni Moda (display), Inter (text), IBM Plex Sans Arabic (Arabic text), Reem Kufi (Arabic headings); self-hosted with `next/font/local` |
+| Fonts | Bodoni Moda (display), Inter (text), IBM Plex Sans Arabic (Arabic text), Reem Kufi (Arabic headings), Michroma (the business card); self-hosted with `next/font/local` |
 | Icons | Official brand marks from Simple Icons (CC0), inlined as SVG |
 | Images | `next/image` (AVIF / WebP, responsive sizes) |
 | Contact delivery | Resend HTTP API (no SDK) |
@@ -35,6 +35,9 @@ for a public website, and Neue Montreal is a paid font. The site uses:
   Neue Montreal.
 - **Reem Kufi** (SIL Open Font License) for Arabic headings, a modern Kufi
   that pairs with Bodoni Moda; Arabic text stays in IBM Plex Sans Arabic.
+- **Michroma** (SIL Open Font License) only on the business card: a wide,
+  classic extended face close to the lettering of the reference card. It is
+  loaded only on the Contact page.
 
 To switch to the licensed originals later, put the `.woff2` files in
 `src/fonts/` and change the two `localFont` calls in `src/lib/fonts.ts`. Then
@@ -78,26 +81,42 @@ please read them and change anything that does not sound like you.
 
 1. Put the images in `public/assets/projects/<slug>/`.
 2. Add an object to `projects` in `src/content/projects.ts`: title, category,
-   year, summary, description, cover, gallery, and optionally creative
+   summary, cover, gallery, and optionally year, description, a `video`
+   (a short silent `loop.mp4` and the full `film.mp4`), `brands: true` for
+   work showing real brands (labelled as personal work, not affiliated), creative
    direction, tools, credits, details and process steps (each text in `en`
    and `ar`). Set `conceptual: true` for concept work; it is then labelled
    "Conceptual work".
 3. Rebuild. The project appears on the Work page, gets `/en/work/<slug>` and
    `/ar/work/<slug>`, joins the sitemap, and is linked to its neighbours.
-   Category filters appear once two or more categories have work.
+   Projects with a video join the Showreel; the others join Posters.
 
-Until there is real work, the Work page shows an honest "being curated" state
-and the list of disciplines. No placeholder projects are shown.
+The site has eight real projects: four 3D films (Toyota Supra, Ford Mustang,
+Mercedes-AMG, a Red Bull concept ad) and four 3D posters (ZOO, 魔鬼妓女,
+蒙面的, 過度思考). The texts describe only what is visible; no client,
+year or tool is invented (only ZOO shows a year, 2023). The car and Red Bull
+films are marked as personal 3D work, not commissioned by or affiliated with
+the brands.
+
+Media, made from the originals with ffmpeg:
+
+- `loop.mp4`: a 6 s silent clip, 540 px wide, for the Work page;
+- `film.mp4`: the full film, 720 px wide, with its sound, for the project page;
+- `poster.jpg` and `still-N.jpg`: frames at 1080 × 1920; `poster-sm.jpg`, 540 px,
+  for the loop;
+- posters: 2000 px JPEG.
+
+If no project is listed, the Work page shows an honest "being curated" state.
 
 ## Pages
 
 | Path | Content |
 | --- | --- |
 | `/` → `/en` or `/ar` | Home: one glass panel on wide screens (two stacked panels on phones and tablets), floating navigation |
-| `/[lang]/work` | Work: projects or the empty state, disciplines |
-| `/[lang]/work/[slug]` | A project: cover, details, tools, credits, creative direction, process, gallery with lightbox |
+| `/[lang]/work` | Work: the app in progress, Showreel (4 films), Posters (4), disciplines |
+| `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
 | `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
-| `/[lang]/contact` | Contact: email, Copy email, Save contact (vCard), social links, contact form |
+| `/[lang]/contact` | Contact: email, Copy email, the 3D business card, social links, contact form |
 
 Navigation: on screens 810 px and wider, a floating glass bar (Home, Work,
 About, Contact, language). On phones, a bar with DEAA® and a menu button whose
@@ -131,7 +150,7 @@ dashboard.
 
 | Variable | Needed for | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | canonical URLs, Open Graph, sitemap, vCard | e.g. `https://deaa.com`. On Vercel it can stay empty: the production domain is detected from `VERCEL_PROJECT_PRODUCTION_URL`. |
+| `NEXT_PUBLIC_SITE_URL` | canonical URLs, Open Graph, sitemap | e.g. `https://deaa.com`. On Vercel it can stay empty: the production domain is detected from `VERCEL_PROJECT_PRODUCTION_URL`. |
 | `RESEND_API_KEY` | the contact form | Without it the form is shown disabled with a clear notice, and visitors are sent to email and WhatsApp. It never pretends to send. |
 | `CONTACT_TO_EMAIL` | the contact form | Defaults to `deaa.alasad.nft@gmail.com`. |
 | `CONTACT_FROM_EMAIL` | the contact form | A sender on a domain verified in Resend, e.g. `DEAA Website <hello@your-domain.com>`. With the default `onboarding@resend.dev`, Resend only delivers to the email that owns the Resend account. |
@@ -159,7 +178,13 @@ Any Node.js host also works: `npm run build && npm start` (Node 20.9+).
 
 ## QR code for the business card
 
-Only after the production URL is live:
+The card on the Contact page has a **placeholder** QR on its back: corner
+squares and noise with no format information, so it scans to nothing (checked
+with `jsqr` at several sizes, inverted too). When the site is live, set
+`qrUrl` in `src/config/site.ts` to the permanent domain and rebuild: the card
+then draws a real code for it.
+
+For print, only after the production URL is live:
 
 ```bash
 cd deaa
@@ -197,9 +222,7 @@ choice is remembered.
   the location follow one after another. With `prefers-reduced-motion` the
   page is at rest from the first paint.
 - **Details.** On the home page the age counts up from 0 to 23 (fast at
-  first, settling softly), a live clock shows the time in Amman, and Save
-  contact and Share (the phone's share sheet, or a copied link) sit under
-  the social buttons. With a mouse, a soft light follows the pointer across
+  first, settling softly) and a live clock shows the time in Amman. With a mouse, a soft light follows the pointer across
   the glass, the title and the portrait drift a little in opposite
   directions, and each letter of the title gains weight under the pointer.
   The background moves very slowly on large screens, a fine grain sits over
@@ -227,10 +250,18 @@ choice is remembered.
   that grows from the button. It is saved in the browser and applied before
   the first paint.
 - **Hospitality touches.**
-  - The contact page has a hotel key card that turns over (keyboard too).
+  - The contact page has a 3D business card in the style of the reference:
+    black textured board, DEAA set vertically in pressed off-white letters,
+    "Better Call DEAA" and the WhatsApp number along the edge, a second card
+    resting behind it. It floats, leans towards the mouse, and on a click
+    (or Enter / Space) lifts and spins to the back, where there is only the
+    QR code. No Save contact, no Share.
   - About has "Now" and "Path": Food & Beverage at a four-star hotel
-    (1.5 years), Hotel Management at The Hashemite University, design, and
-    the app in progress.
+    (1.5 years), Hotel Management at The Hashemite University (Bachelor's,
+    year 3), 3D and graphic design, AI automation, and the app in progress.
+  - Work: the Showreel plays each silent loop only while it is on screen
+    (never with reduced motion) and scrolls sideways on phones; the posters
+    are framed prints that lean towards the mouse and catch the light.
   - Work shows the app as "In progress", without inventing any detail about it.
 - **Analytics.** `@vercel/analytics` counts visits without cookies. It is only
   added when the site runs on Vercel (`VERCEL=1`); turn on Web Analytics in
@@ -246,15 +277,15 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **51 of 51 passed**. Covered:
+`npm run test:e2e`: **52 of 52 passed**. Covered:
 
 - routing in both languages, remembered language, localized 404s, a title and
-  canonical on every page, sitemap, icons, vCard;
+  canonical on every page, sitemap (all eight projects), icons, no vCard;
 - no "Margot", "Quinn", "New York", "Twitter" or "FTC Studio" text on any page;
 - every link on every page in both languages: the expected URLs only, safe
   `target="_blank"`, accessible names, internal links answering 200, LinkedIn
   and Telegram hidden;
-- Copy email (clipboard read back) and Save contact;
+- Copy email (clipboard read back); no Save contact, Share or vCard link on any page;
 - the desktop bar (each link navigates and is marked current, visible
   keyboard focus), the phone menu (opens above the bar, focus moves in,
   Escape closes and returns focus, a link tap navigates) and the language
@@ -265,18 +296,22 @@ errors.
   at 390 px (two panels 8 px apart, 16 px margins, portrait centred, bar 358 × 60 px and 44 px
   from the bottom, the last line not hidden behind it);
 - the age counter (counts up, ends on 23, at once with reduced motion), the
-  Amman clock (compared with the real time in Jordan), WhatsApp, Save contact
-  and Share on the home page, the pointer light, depth and letter weight (and
+  Amman clock (compared with the real time in Jordan), WhatsApp on the home page, the pointer light, depth and letter weight (and
   none of them on a touch screen), the gliding bar marker, page numbers,
   ticker, grain, and no analytics script off Vercel;
 - the newer details: the odometer rests on 2 and 3; the intro plays once per
   session and lifts away; the theme toggle switches, is restored before the
   first paint and switches back; the cursor ring, its labels and the magnetic
   lean (and no ring on touch screens); scrambled text settles on the exact
-  email; the key card turns over by mouse and keyboard; About and Work show
+  email; the business card shows only DEAA, the phrase and the number in
+  front and only a placeholder QR on the back, and spins by mouse and keyboard; About and Work show
   the real details in both languages; Arabic headings load Reem Kufi; the
   DEAA® sign-off; the "deaa" secret on an Arabic keyboard layout; and, on a
   phone, the tap vibration, the tilt and the title rising on scroll;
+- Work: four films that play muted only while on screen and pause off screen
+  (and stay still with reduced motion), four posters that open their pages,
+  the brand note; every project page answers in both languages; the full film
+  has controls and plays; the stills open in the lightbox;
 - form validation in the browser and on the server, honeypot, timing trap,
   origin check, size cap;
 - no horizontal overflow on any page at 1440, 1280, 1024, 810, 390, 375 and
@@ -286,9 +321,19 @@ errors.
 
 Screenshots were reviewed at 1440, 1280, 1024, 810, 390 and 375 px.
 
-Lighthouse 12, `/en`: mobile Performance 91, Accessibility, Best Practices and
-SEO 100 (LCP 3.4 s on simulated slow 4G, CLS 0, TBT 110 ms); desktop
-Performance 99 and 100 in the other three.
+Lighthouse 12 (mobile on simulated slow 4G; Accessibility, Best Practices and
+SEO are 100 on every page measured):
+
+| Page | Mobile Performance | LCP | Desktop Performance |
+| --- | --- | --- | --- |
+| `/en` | 91 | 3.4 s | 99 |
+| `/en/work` | 86 | 4.3 s | 99 |
+| `/en/contact` | 90 | 3.6 s | |
+| `/en/work/supra` | 87 | 3.8 s | |
+
+CLS is 0 (0.005 on Contact). On Work the first film's frame is the largest
+element; the films' frames are 540 px (14 to 52 KB) and the loops load only
+when they come into view.
 
 Page transitions were checked in Chromium (the `page-out` and `page-in`
 animations run on navigation). Safari and Firefox support them in recent
@@ -308,7 +353,8 @@ vibration on a real Android phone (the tests use a stand-in).
    directly.
 3. **Background image rights**: confirm the metallic background may be used,
    or send your own.
-4. **Content**: real portfolio projects, and a check of the About page text.
+4. **Content**: a check of the project and About texts, and the year or tools
+   of each piece if you want them shown.
    The LinkedIn and Telegram URLs too, when they exist.
 5. **Optional extras**: a photo of your signature (it can be drawn on the
    page as an animation), and the app's name or a short description when you

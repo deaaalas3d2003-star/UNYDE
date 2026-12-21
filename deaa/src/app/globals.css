@@ -272,9 +272,10 @@ html[lang="en"] [lang="ar"] .sr-only {
 }
 
 .panel {
+  --panel-pad: clamp(24px, 4.4vw, 64px);
   max-width: 1120px;
   margin-inline: auto;
-  padding: clamp(24px, 4.4vw, 64px);
+  padding: var(--panel-pad);
 }
 
 /* --------------------------------------------------------------------------
@@ -2591,193 +2592,202 @@ html[lang="ar"] .cursor__label {
 }
 
 /* ==========================================================================
-   Hotel key card (contact page)
+   Business card (contact page): black textured board, the name pressed in,
+   a QR code on the back. Floats at an angle; spins half a turn when pressed.
    ========================================================================== */
 
 .contact__card {
-  margin-block: 28px 4px;
-  max-inline-size: 360px;
-  perspective: 1200px;
+  margin-block: 36px 8px;
 }
 
-.keycard {
+.bcard-stage {
+  --card-w: min(220px, 42vw);
+  --dir: 1;
   position: relative;
-  display: block;
-  inline-size: 100%;
-  aspect-ratio: 85.6 / 54;
-  border-radius: 14px;
-  text-align: start;
+  display: grid;
+  place-items: center;
+  block-size: calc(var(--card-w) * 2);
+  max-inline-size: calc(var(--card-w) * 2.2);
+  perspective: 1400px;
+}
+
+.bcard {
+  --tilt: -24deg;
+  position: absolute;
+  inline-size: var(--card-w);
+  aspect-ratio: 54 / 85.6;
+  border-radius: 6px;
   transform-style: preserve-3d;
-  transform: rotateX(calc(var(--ky, 0) * -9deg)) rotateY(calc(var(--kx, 0) * 11deg));
-  transition: transform 0.7s var(--ease);
 }
 
-.keycard:focus-visible {
-  border-radius: 14px;
+[dir="rtl"] .bcard-stage {
+  --dir: -1;
 }
 
-.keycard__body {
+[dir="rtl"] .bcard {
+  --tilt: 24deg;
+}
+
+.bcard--behind {
+  transform: translate(calc(var(--dir) * 24%), 8%) rotate(calc(var(--tilt) * 1.15)) translateZ(-60px);
+  filter: brightness(0.62);
+}
+
+.bcard--behind .bcard__face {
+  transform: none;
+  box-shadow: 0 40px 60px -30px rgb(0 0 0 / 0.9);
+}
+
+.bcard--main {
+  transform: translate(calc(var(--dir) * -8%), -3%) rotate(var(--tilt)) rotateX(calc(var(--ky, 0) * -10deg))
+    rotateY(calc(var(--kx, 0) * 12deg));
+  transition: transform 0.8s var(--ease);
+  animation: bcard-float 7s ease-in-out infinite;
+}
+
+.bcard--main:focus-visible {
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+@keyframes bcard-float {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+/* Lift towards the viewer in the middle of each turn (two names restart it). */
+.bcard__lift {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transition: transform 1s cubic-bezier(0.3, 1.25, 0.4, 1);
+  animation: 1.5s var(--ease) both;
 }
 
-.keycard__body[data-flipped="true"] {
-  transform: rotateY(180deg);
+.bcard__lift[data-lift="0"] {
+  animation-name: bcard-lift-a;
 }
 
-.keycard__face {
+.bcard__lift[data-lift="1"] {
+  animation-name: bcard-lift-b;
+}
+
+@keyframes bcard-lift-a {
+  40% {
+    transform: translateZ(90px) scale(1.04);
+  }
+}
+
+@keyframes bcard-lift-b {
+  40% {
+    transform: translateZ(90px) scale(1.04);
+  }
+}
+
+.bcard__spin {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 18px 20px;
-  border-radius: 14px;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--turn, 0) * 180deg));
+  transition: transform 1.5s cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+[dir="rtl"] .bcard__spin {
+  transform: rotateY(calc(var(--turn, 0) * -180deg));
+}
+
+.bcard__face {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
+  border-radius: 6px;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  color: #fff;
+  color: #e9e6df;
+  /* Black board with the grain of cotton paper. */
   background:
-    radial-gradient(120% 140% at 0% 0%, #3a3a3a, transparent 55%),
-    linear-gradient(135deg, #262626, #0c0c0c 55%, #1d1d1d);
-  border: 1px solid rgb(255 255 255 / 0.2);
-  box-shadow: 0 34px 60px -32px rgb(0 0 0 / 0.75);
+    radial-gradient(130% 90% at calc(30% + var(--kx, 0) * 30%) 10%, rgb(255 255 255 / 0.1), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #2a2a2a, #161616 55%, #1e1e1e);
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 50px 70px -36px rgb(0 0 0 / 0.95),
+    0 12px 24px -12px rgb(0 0 0 / 0.6);
 }
 
-/* Light catches the card as it tilts. */
-.keycard__face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.16) 47%, transparent 62%) no-repeat;
-  background-size: 260% 100%;
-  background-position: calc(50% + var(--kx, 0) * 40%) 0;
-  transition: background-position 0.7s var(--ease);
-}
-
-.keycard__back {
+.bcard__back {
   transform: rotateY(180deg);
-  justify-content: flex-start;
-  gap: 14px;
-  padding-block-start: 0;
-}
-
-.keycard__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.keycard__top .wordmark {
-  font-size: 24px;
-}
-
-.keycard__kicker {
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.7);
-}
-
-html[lang="ar"] .keycard__kicker {
-  letter-spacing: 0;
-  font-size: 12px;
-}
-
-/* The contact chip of a smart card, in silver. */
-.keycard__chip {
-  inline-size: 44px;
-  block-size: 33px;
-  border-radius: 7px;
-  background:
-    linear-gradient(90deg, transparent 32%, rgb(0 0 0 / 0.28) 32% 34%, transparent 34% 66%, rgb(0 0 0 / 0.28) 66% 68%, transparent 68%),
-    linear-gradient(0deg, transparent 30%, rgb(0 0 0 / 0.28) 30% 33%, transparent 33% 67%, rgb(0 0 0 / 0.28) 67% 70%, transparent 70%),
-    linear-gradient(135deg, #f0f0f0, #9c9c9c 55%, #d4d4d4);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
-}
-
-.keycard__bottom {
   display: grid;
-  gap: 2px;
+  place-items: center;
 }
 
-.keycard__name {
-  font-family: var(--display);
-  font-size: 28px;
+/* The name, set along the long edge like the reference, pressed into the board. */
+.bcard__name {
+  position: absolute;
+  inset-inline-start: 13%;
+  bottom: 7%;
+  writing-mode: vertical-rl;
+  font-family: var(--font-card), var(--sans);
+  font-size: calc(var(--card-w) * 0.27);
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  color: #e6e3dc;
+  text-shadow:
+    0 -1px 0 rgb(0 0 0 / 0.55),
+    0 1px 0 rgb(255 255 255 / 0.22),
+    0 0 14px rgb(255 255 255 / 0.06);
+  direction: ltr;
 }
 
-.keycard__role {
-  font-size: 12px;
-  color: rgb(255 255 255 / 0.75);
-}
-
-.keycard__hint {
+/* Tagline and number, small, along the top edge. */
+.bcard__lines {
   position: absolute;
-  inset-inline-end: 18px;
-  bottom: 16px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.55);
+  inset-inline-end: 12%;
+  top: 9%;
+  display: flex;
+  gap: 6px;
+  writing-mode: vertical-rl;
+  font-family: var(--font-card), var(--sans);
+  font-size: calc(var(--card-w) * 0.042);
+  letter-spacing: 0.08em;
+  color: rgb(233 230 223 / 0.8);
+  direction: ltr;
+  white-space: nowrap;
 }
 
-html[lang="ar"] .keycard__hint {
-  letter-spacing: 0;
+.bcard__qr {
+  inline-size: 44%;
+  color: rgb(233 230 223 / 0.82);
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.08)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.6));
+}
+
+.bcard--behind .bcard__qr {
+  rotate: 90deg;
+}
+
+.bcard__hint {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
   font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--grey);
 }
 
-.keycard__stripe {
-  block-size: 24%;
-  margin-inline: -20px;
-  margin-block-start: 16px;
-  background: linear-gradient(180deg, #050505, #1a1a1a 50%, #050505);
+html[lang="ar"] .bcard__hint {
+  letter-spacing: 0;
+  font-size: 13px;
 }
 
-.keycard__thanks {
-  font-family: var(--display);
-  font-size: 24px;
-  line-height: 1.1;
-}
-
-html[lang="ar"] .keycard__thanks {
-  font-family: var(--display-ar);
-  font-size: 22px;
-}
-
-.keycard__lines {
-  display: grid;
-  gap: 2px;
-  font-size: 12px;
-  color: rgb(255 255 255 / 0.75);
-  text-align: start;
-}
-
-.keycard__seal {
-  position: absolute;
-  inset-inline-end: 18px;
-  bottom: 14px;
-  font-family: var(--display);
-  font-size: 14px;
-  color: rgb(255 255 255 / 0.55);
-}
-
-@media (max-width: 380px) {
-  .keycard__face {
-    padding: 14px 16px;
+@media (prefers-reduced-motion: reduce) {
+  .bcard--main {
+    animation: none;
   }
 
-  .keycard__name {
-    font-size: 24px;
-  }
-
-  .keycard__thanks {
-    font-size: 20px;
+  .bcard__lift {
+    animation: none !important;
   }
 }
 
@@ -3113,5 +3123,225 @@ html[data-egg] .home__mark .split__part {
 
   [data-magnet] {
     translate: none;
+  }
+}
+
+/* ---------- Work: showreel of 3D films and the posters ---------- */
+.block__head {
+  display: grid;
+  gap: 12px;
+}
+
+.block__intro {
+  color: var(--silver);
+  max-inline-size: 52ch;
+}
+
+.block__note {
+  font-size: 13px;
+  color: var(--silver);
+  max-inline-size: 60ch;
+}
+
+.films {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+
+.films__card {
+  display: grid;
+  gap: 14px;
+  outline-offset: 6px;
+}
+
+.films__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgb(var(--bg-2));
+  border: 1px solid var(--line);
+  transform: translateZ(0);
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.4s;
+}
+
+.films__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.45));
+  pointer-events: none;
+}
+
+.films__media video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transform: scale(1.02);
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.films__card:hover .films__media,
+.films__card:focus-visible .films__media {
+  transform: translateY(-6px);
+  border-color: var(--line-strong);
+}
+
+.films__card:hover video {
+  transform: scale(1.08);
+}
+
+.films__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.films__num {
+  font-size: 12px;
+  color: var(--silver);
+  font-variant-numeric: tabular-nums;
+}
+
+.films__title {
+  font-size: 16px;
+}
+
+.films__tag {
+  margin-inline-start: auto;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--silver);
+}
+
+@media (max-width: 860px) {
+  .films {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(var(--panel-pad, 20px) * -1);
+    padding-inline: var(--panel-pad, 20px);
+    padding-block-end: 8px;
+    scrollbar-width: none;
+  }
+  .films::-webkit-scrollbar {
+    display: none;
+  }
+  .films__item {
+    flex: 0 0 min(62vw, 260px);
+    scroll-snap-align: center;
+  }
+}
+
+.posters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+}
+
+.poster {
+  --kx: 0;
+  --ky: 0;
+  display: grid;
+  gap: 14px;
+  perspective: 1200px;
+  outline-offset: 6px;
+}
+
+.poster__frame {
+  position: relative;
+  display: block;
+  padding: clamp(8px, 1.2vw, 14px);
+  border-radius: 6px;
+  background: linear-gradient(160deg, rgb(var(--fg) / 0.1), rgb(var(--fg) / 0.03));
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+  transform: rotateX(calc(var(--ky) * -6deg)) rotateY(calc(var(--kx) * 8deg));
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.6s;
+  overflow: hidden;
+}
+
+.poster__frame img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 2px;
+}
+
+/* the light that slides over a print */
+.poster__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(50% + var(--kx) * 50%) calc(50% + var(--ky) * 50%),
+    rgb(255 255 255 / 0.16),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.poster:hover .poster__frame {
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.75);
+}
+
+.poster:hover .poster__frame::after {
+  opacity: 1;
+}
+
+.poster__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.poster__title {
+  font-size: 16px;
+}
+
+.poster__year {
+  font-size: 13px;
+  color: var(--silver);
+}
+
+@media (max-width: 560px) {
+  .posters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* project page: the film and the brand note */
+.pfilm {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.pfilm video {
+  inline-size: min(100%, 420px);
+  aspect-ratio: 9 / 16;
+  block-size: auto;
+  max-block-size: 82svh;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #000;
+  border: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .films__media,
+  .films__media video,
+  .poster__frame {
+    transition: none;
+    transform: none;
   }
 }

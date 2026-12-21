@@ -3,7 +3,7 @@ import { Arrow } from "@/components/arrow";
 import { ConnectTools } from "@/components/connect-tools";
 import { ContactForm } from "@/components/contact-form";
 import { PageHead, PageShell } from "@/components/page-shell";
-import { KeyCard } from "@/components/key-card";
+import { BusinessCard } from "@/components/business-card";
 import { Reveal } from "@/components/reveal";
 import { ScrambleText } from "@/components/scramble-text";
 import { SocialIcon } from "@/components/social-icon";
@@ -11,6 +11,8 @@ import { activeSocials, site } from "@/config/site";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { contactConfigured } from "@/lib/contact-server";
+import { cardFace } from "@/lib/fonts";
+import { qrMatrix } from "@/lib/qr";
 import { buildMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">) {
@@ -38,8 +40,8 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               <ScrambleText text={site.email} />
             </a>
             <ConnectTools t={t} />
-            <div className="contact__card">
-              <KeyCard t={t.card} cursor={dict.fx.flip} />
+            <div className={`contact__card ${cardFace.variable}`}>
+              <BusinessCard t={t.card} qr={qrMatrix(site.qrUrl)} cursor={dict.fx.flip} />
             </div>
             <ul className="direct" aria-label={t.direct}>
               {direct.map((s) => (

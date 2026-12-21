@@ -7,7 +7,6 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { fill } from "@/i18n";
 import { ScrambleText } from "../scramble-text";
-import { ShareButton } from "../share-button";
 import { SocialIcon } from "../social-icon";
 import { AgeCounter } from "./age-counter";
 import { LocalClock } from "./local-clock";
@@ -97,27 +96,6 @@ export function HomeHero({
               </li>
             ))}
           </ul>
-          <FadeIn delay={1.85} className="home__actions">
-            <a href="/deaa.vcf" download="DEAA.vcf" className="textbtn" data-magnet>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
-              </svg>
-              {dict.contact.saveContact}
-            </a>
-            <ShareButton
-              label={t.share}
-              copied={t.shared}
-              className="textbtn"
-            />
-          </FadeIn>
           <p className="home__location">
             <FadeIn delay={2}>
               {site.location[locale]}

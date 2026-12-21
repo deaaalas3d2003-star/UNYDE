@@ -5,7 +5,7 @@ import { fill, type Dictionary } from "@/i18n";
 import { copyText } from "@/lib/clipboard";
 import { toast } from "./toaster";
 
-/** Copy the email address, or download the vCard (/deaa.vcf). */
+/** Copy the email address. */
 export function ConnectTools({ t }: { t: Dictionary["contact"] }) {
   async function onCopy() {
     const ok = await copyText(site.email);
@@ -21,12 +21,6 @@ export function ConnectTools({ t }: { t: Dictionary["contact"] }) {
         </svg>
         {t.copyEmail}
       </button>
-      <a href="/deaa.vcf" download="DEAA.vcf" className="btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
-        </svg>
-        {t.saveContact}
-      </a>
     </div>
   );
 }

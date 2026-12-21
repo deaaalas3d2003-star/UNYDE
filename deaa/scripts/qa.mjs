@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
+const jsQR = require("jsqr");
+const QRCode = require("qrcode");
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const BASE = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 
@@ -16,6 +18,7 @@ const EXPECTED = {
   email: "mailto:deaa.alasad.nft@gmail.com",
 };
 const PAGES = ["", "/work", "/about", "/contact"];
+const PROJECTS = ["supra", "mustang", "amg", "red-bull", "zoo", "horns", "masked", "overthinking"];
 // Text from the reference template that must never appear on this site.
 const FORBIDDEN = [/margot/i, /quinn/i, /new york/i, /twitter/i, /\bx\.com\b/i, /FTC Studio/i];
 
@@ -105,17 +108,15 @@ await test("metadata: description, hreflang, Open Graph, JSON-LD", async () => {
   assert(html.includes('property="og:image"') && html.includes("og-image.jpg"), "og:image");
   assert(html.includes('"@type":"Person"'), "JSON-LD");
 });
-await test("sitemap lists all pages; robots, manifest, icons, OG image and vCard are served", async () => {
+await test("sitemap lists all pages and projects; robots, manifest, icons and OG image are served; no vCard", async () => {
   const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
   for (const path of PAGES) assert(sm.includes(`/en${path}</loc>`), `sitemap misses /en${path}`);
   for (const path of ["/robots.txt", "/manifest.webmanifest", "/favicon.ico", "/og-image.jpg", "/icon-512.png", "/assets/background/metallic.jpg", "/assets/portrait/deaa-cutout.png"]) {
     const res = await fetch(`${BASE}${path}`);
     assert(res.status === 200, `${path} → ${res.status}`);
   }
-  const v = await fetch(`${BASE}/deaa.vcf`);
-  const body = await v.text();
-  assert(v.headers.get("content-type")?.includes("text/vcard"), "vcard content type");
-  assert(body.includes("EMAIL;TYPE=INTERNET:deaa.alasad.nft@gmail.com") && body.includes("TEL;TYPE=CELL:+962781205234"), "vcard data");
+  for (const slug of PROJECTS) assert(sm.includes(`/en/work/${slug}</loc>`) && sm.includes(`hreflang="ar" href="${new URL(sm.match(/<loc>([^<]+)<\/loc>/)[1]).origin}/ar/work/${slug}"`), `sitemap misses ${slug}`);
+  assert((await fetch(`${BASE}/deaa.vcf`)).status === 404, "the vCard file should be gone");
 });
 
 // ---------------------------------------------------------------- links
@@ -172,13 +173,6 @@ await test("Copy email writes the address and confirms", async () => {
   await ctx.close();
 });
 
-await test("Save contact downloads DEAA.vcf", async () => {
-  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
-  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.getByRole("link", { name: "Save contact" }).click()]);
-  assert(dl.suggestedFilename() === "DEAA.vcf", dl.suggestedFilename());
-  await ctx.close();
-});
 
 // ---------------------------------------------------------------- navigation
 console.log("\nNavigation");
@@ -353,19 +347,15 @@ await test("live Amman clock shows the current time in Jordan", async () => {
   assert(Math.abs(toMin(shown) - toMin(expected)) <= 1, `clock ${shown}, Amman is ${expected}`);
   await ctx.close();
 });
-await test("home: WhatsApp, Save contact and Share are there and work", async () => {
-  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, permissions: ["clipboard-read", "clipboard-write"] });
-  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  assert((await p.locator(`.home a[href="${EXPECTED.whatsapp}"]`).count()) === 1, "no WhatsApp on home");
-  await p.waitForTimeout(2200);
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.locator(".home").getByRole("link", { name: "Save contact" }).click()]);
-  assert(dl.suggestedFilename() === "DEAA.vcf", dl.suggestedFilename());
-  // Desktop Chromium has no share sheet here, so Share copies the link.
-  await p.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
-  await p.locator(".home").getByRole("button", { name: "Share" }).click();
-  await p.getByText("Link copied").waitFor({ timeout: 3000 });
-  const clip = await p.evaluate(() => navigator.clipboard.readText());
-  assert(clip.endsWith("/en"), `copied ${clip}`);
+await test("home: WhatsApp is there; Save contact and Share are gone", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  for (const path of PAGES) {
+    await p.goto(`${BASE}/en${path}`, { waitUntil: "networkidle" });
+    if (path === "") assert((await p.locator(`.home a[href="${EXPECTED.whatsapp}"]`).count()) === 1, "no WhatsApp on home");
+    assert((await p.getByRole("link", { name: /save contact/i }).count()) === 0, `Save contact on ${path || "/"}`);
+    assert((await p.getByRole("button", { name: /^share/i }).count()) === 0, `Share on ${path || "/"}`);
+    assert((await p.locator('a[href$=".vcf"]').count()) === 0, `vCard link on ${path || "/"}`);
+  }
   await ctx.close();
 });
 await test("mouse: glass light, title/portrait depth and letter weight react; nothing on touch", async () => {
@@ -538,27 +528,56 @@ await test("links decode on hover (scramble) and settle on the exact text", asyn
   assert((await p.locator(".contact__email .sr-only").textContent()) === email, "screen reader text");
   await ctx.close();
 });
-await test("key card turns over with the mouse and the keyboard", async () => {
+await test("business card: name, tagline and number in front, only a placeholder QR on the back; spins on click and key", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
-  const card = p.getByRole("button", { name: "DEAA® key card. Press to turn it over." });
-  await card.scrollIntoViewIfNeeded();
-  await card.click();
-  await p.waitForTimeout(1300);
-  // The first value of the matrix is cos(angle): about -1 once the card shows its back.
-  const flipped = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".keycard__body")).transform).m11);
+  const card = p.getByRole("button", { name: "DEAA® business card. Press to turn it over." });
+  await p.locator(".bcard-stage").scrollIntoViewIfNeeded();
+  const front = await p.locator(".bcard--main .bcard__front").textContent();
+  assert(front.includes("DEAA") && front.includes("Better Call DEAA") && front.includes("+962 78 120 5234"), `front: ${front}`);
+  assert(!/@|instagram|snapchat/i.test(front), "front has more than the name, phrase and number");
+  const back = p.locator(".bcard--main .bcard__back");
+  assert(((await back.textContent()) || "").trim() === "", "back has text besides the QR");
+  assert((await back.locator("svg.bcard__qr").count()) === 1, "no QR on the back");
+  assert((await back.locator("svg").getAttribute("data-real")) === "false", "QR should be a placeholder until the site is live");
+  // The placeholder must not scan as anything: rebuild it from the page's own path data and run jsQR on it,
+  // dark-on-light and light-on-dark, at several sizes.
+  const qr = await back.locator("svg").evaluate((svg) => ({ box: svg.viewBox.baseVal.width, d: svg.querySelector("path").getAttribute("d") }));
+  const cells = new Set([...qr.d.matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map((m) => `${m[1]},${m[2]}`));
+  assert(cells.size > 100, `QR path not understood (${cells.size} modules)`);
+  const size = Math.round(qr.box) - 4; // the viewBox has a 2-module margin on each side
+  // Positive control: the same rasteriser must read a real code.
+  const real = QRCode.create("https://example.com", { errorCorrectionLevel: "M" }).modules;
+  const raster = (n, has, s, inv) => {
+    const q = 4, W = (n + 2 * q) * s, px = new Uint8ClampedArray(W * W * 4);
+    for (let y = 0; y < W; y++)
+      for (let x = 0; x < W; x++) {
+        const dark = has(Math.floor(x / s) - q, Math.floor(y / s) - q) !== inv;
+        const i = (y * W + x) * 4;
+        px[i] = px[i + 1] = px[i + 2] = dark ? 0 : 255;
+        px[i + 3] = 255;
+      }
+    return jsQR(px, W, W, { inversionAttempts: "attemptBoth" });
+  };
+  const ctrl = raster(real.size, (x, y) => x >= 0 && y >= 0 && x < real.size && y < real.size && !!real.data[y * real.size + x], 8, false);
+  assert(ctrl?.data === "https://example.com", "the decoder check itself does not work");
+  for (const [s, inv] of [[4, false], [8, false], [12, false], [8, true]]) {
+    const hit = raster(size, (x, y) => cells.has(`${x},${y}`), s, inv);
+    assert(!hit, `placeholder QR decoded at ${s}px${inv ? " inverted" : ""}: ${hit?.data}`);
+  }
+  await card.click({ force: true }); // it floats, so it is never "stable"
+  await p.waitForTimeout(1800);
+  const turned = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".bcard--main .bcard__spin")).transform).m11);
   assert((await card.getAttribute("aria-pressed")) === "true", "not pressed");
-  assert(flipped < -0.95, `not turned: ${flipped}`);
+  assert(turned < -0.95, `not turned: ${turned}`);
   await card.press("Enter");
   assert((await card.getAttribute("aria-pressed")) === "false", "keyboard did not turn it back");
-  const text = await p.locator(".keycard").textContent();
-  assert(text.includes("Thank you for staying.") && text.includes("deaa.alasad.nft@gmail.com"), "card text");
   await ctx.close();
 });
 await test("about and work show the real details: Now, the path, and the app in progress", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   for (const [lang, must] of [
-    ["en", ["Now", "Path", "Food & Beverage", "A four-star hotel", "1.5 years", "The Hashemite University", "My first app", "In progress"]],
+    ["en", ["Now", "Path", "Food & Beverage", "four-star hotel", "1.5 years", "The Hashemite University", "Year 3", "My first app", "In progress", "AI Automation", "3D"]],
     ["ar", ["الآن", "المسيرة", "الطعام والشراب", "فندق أربع نجوم", "سنة ونصف", "الجامعة الهاشمية", "تطبيقي الأول", "قيد العمل"]],
   ]) {
     await p.goto(`${BASE}/${lang}/about`, { waitUntil: "networkidle" });
@@ -602,8 +621,13 @@ await test("phone: a short tick on taps, the portrait follows the tilt, the titl
   await p.tap(".mnav__toggle");
   assert((await p.evaluate(() => window.__buzz.length)) === 1, "no vibration on tap");
   await p.tap(".mnav__toggle");
-  await p.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 60, gamma: 20 })));
-  await p.waitForTimeout(100);
+  // The listener is attached after hydration: keep tilting until it answers (at most 3 s).
+  await p
+    .waitForFunction(() => {
+      window.dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 60, gamma: 20 }));
+      return document.querySelector(".home").style.getPropertyValue("--px") !== "";
+    }, null, { timeout: 3000, polling: 100 })
+    .catch(() => {});
   const tilt = await p.evaluate(() => [document.querySelector(".home").style.getPropertyValue("--px"), document.querySelector(".home").style.getPropertyValue("--py")]);
   assert(tilt[0] === "0.800" && tilt[1] === "0.600", `tilt ${tilt}`);
   const before = await p.evaluate(() => getComputedStyle(document.querySelector(".home__title")).transform);
@@ -673,7 +697,7 @@ for (const lang of ["en", "ar"]) {
               return r.width && (r.right > vw + 1 || r.left < -1);
             })
             // The portrait and the ticker are deliberately wider than their frames, which clip them.
-            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar"));
+            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .films, .bcard-stage"));
           return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
         });
         if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px ${path || "/"}: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);
@@ -744,31 +768,58 @@ for (const theme of ["dark", "light"]) for (const lang of ["en", "ar"]) {
 
 // ---------------------------------------------------------------- portfolio
 console.log("\nPortfolio & gallery");
-await test("work page shows real projects or an honest empty state (no fake work)", async () => {
+await test("work: four films play only while on screen, posters lead to their pages, brands labelled", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
-  const cards = await p.locator(".project-card").count();
-  if (cards === 0) {
-    assert(await p.getByText("The portfolio is being curated.").isVisible(), "no empty state");
-    console.log("      (no projects yet: empty state shown)");
-  } else {
-    const first = p.locator(".project-card").first();
-    const href = await first.getAttribute("href");
-    await first.click();
-    await p.waitForURL(`**${href}`);
-    assert((await p.locator("h1").count()) === 1, "project h1");
-    if ((await p.locator(".pager a").count()) === 2) {
-      await p.locator(".pager a").last().click();
-      await p.waitForURL((u) => !u.pathname.endsWith(href));
-    }
-    const items = p.locator(".masonry__item");
-    if ((await items.count()) > 0) {
-      await items.first().click();
-      await p.getByRole("dialog").waitFor();
-      await p.keyboard.press("Escape");
-      await p.getByRole("dialog").waitFor({ state: "detached" });
-    }
+  assert((await p.locator(".films video").count()) === 4, "four films");
+  assert((await p.locator(".poster").count()) === 4, "four posters");
+  assert(await p.getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").isVisible(), "brand note");
+  const state = () => p.evaluate(() => [...document.querySelectorAll(".films video")].map((v) => !v.paused));
+  assert((await state()).every((x) => !x), "films play before they are on screen");
+  await p.locator(".films").scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => [...document.querySelectorAll(".films video")].every((v) => !v.paused && v.currentTime > 0.2), null, { timeout: 8000 });
+  assert(await p.evaluate(() => [...document.querySelectorAll(".films video")].every((v) => v.muted)), "loops must be muted");
+  await p.locator(".posters").scrollIntoViewIfNeeded();
+  await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await p.waitForTimeout(600);
+  assert((await state()).every((x) => !x), "films keep playing off screen");
+  const href = await p.locator(".poster").first().getAttribute("href");
+  await p.locator(".poster").first().click();
+  await p.waitForURL(`**${href}`);
+  assert((await p.locator("h1").count()) === 1, "project h1");
+  await ctx.close();
+});
+await test("project pages: the full film has controls and sound, brands are labelled, stills open in the viewer", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+  for (const slug of PROJECTS) {
+    const res = await p.goto(`${BASE}/en/work/${slug}`, { waitUntil: "networkidle" });
+    assert(res.status() === 200, `${slug} → ${res.status()}`);
+    assert((await p.locator("h1").count()) === 1, `${slug} h1`);
   }
+  await p.goto(`${BASE}/en/work/supra`, { waitUntil: "networkidle" });
+  const v = p.locator(".pfilm video");
+  assert((await v.getAttribute("controls")) !== null, "no controls");
+  assert((await v.getAttribute("src")).endsWith("/film.mp4"), "not the full film");
+  assert(await p.getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").isVisible(), "brand note");
+  await v.evaluate((el) => { el.muted = true; return el.play(); });
+  await p.waitForFunction(() => document.querySelector(".pfilm video").currentTime > 0.3, null, { timeout: 8000 });
+  const items = p.locator(".masonry__item");
+  assert((await items.count()) === 3, "three stills");
+  await items.first().click();
+  await p.getByRole("dialog").waitFor();
+  await p.keyboard.press("Escape");
+  await p.getByRole("dialog").waitFor({ state: "detached" });
+  await p.goto(`${BASE}/ar/work/zoo`, { waitUntil: "networkidle" });
+  assert((await p.locator(".pfilm").count()) === 0 && (await p.locator(".project__cover img").count()) === 1, "poster page shows the image");
+  assert(!(await p.locator("main").textContent()).includes("العلامات التجارية"), "brand note on a poster");
+  await ctx.close();
+});
+await test("reduced motion: the films stay still", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  await p.goto(`${BASE}/en/work`, { waitUntil: "load" });
+  await p.locator(".films").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(1200);
+  assert(await p.evaluate(() => [...document.querySelectorAll(".films video")].every((v) => v.paused)), "a film played");
   await ctx.close();
 });
 

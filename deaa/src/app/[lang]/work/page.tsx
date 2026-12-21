@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import { Arrow } from "@/components/arrow";
 import { PageHead, PageShell } from "@/components/page-shell";
 import { Reveal } from "@/components/reveal";
-import { WorkGrid } from "@/components/work-grid";
+import { PosterGrid } from "@/components/poster-grid";
+import { Showreel } from "@/components/showreel";
 import { socialById } from "@/config/site";
-import { categories, projects, usedCategories } from "@/content/projects";
+import { categories, projects } from "@/content/projects";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { buildMetadata } from "@/lib/metadata";
@@ -22,6 +24,10 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
   const dict = getDictionary(lang);
   const t = dict.work;
   const instagram = socialById("instagram");
+  const films = projects.filter((p) => p.video);
+  const stills = projects.filter((p) => !p.video);
+  // The first film's frame is usually the largest thing on screen: fetch it early.
+  if (films[0]?.video) preload(films[0].video.thumb, { as: "image", fetchPriority: "high" });
 
   return (
     <PageShell>
@@ -45,9 +51,34 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
           </span>
         </Reveal>
 
-        {projects.length > 0 ? (
-          <WorkGrid projects={projects} used={usedCategories()} locale={lang} t={t} />
-        ) : (
+        {films.length > 0 && (
+          <section className="block" aria-labelledby="reel-title">
+            <div className="block__head">
+              <h2 id="reel-title" className="eyebrow">
+                <span className="eyebrow__dot" aria-hidden="true" />
+                {t.reelTitle}
+              </h2>
+              <p className="block__intro">{t.reelIntro}</p>
+            </div>
+            <Showreel projects={films} locale={lang} t={t} />
+            <p className="block__note">{t.brandNote}</p>
+          </section>
+        )}
+
+        {stills.length > 0 && (
+          <section className="block" aria-labelledby="posters-title">
+            <div className="block__head">
+              <h2 id="posters-title" className="eyebrow">
+                <span className="eyebrow__dot" aria-hidden="true" />
+                {t.postersTitle}
+              </h2>
+              <p className="block__intro">{t.postersIntro}</p>
+            </div>
+            <PosterGrid projects={stills} locale={lang} t={t} />
+          </section>
+        )}
+
+        {projects.length > 0 ? null : (
           <Reveal className="empty">
             <span className="empty__mark latin" aria-hidden="true">
               00

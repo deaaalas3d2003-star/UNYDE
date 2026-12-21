@@ -29,6 +29,13 @@ export const site = {
   location: { en: "Based in Jordan", ar: "مقيم في الأردن" },
   /** Shown on the home page. Update it on each birthday. */
   age: 23,
+  /**
+   * Where the QR code on the back of the business card points. null = not
+   * live yet: the card shows a placeholder pattern that scans to nothing.
+   * Set it to the real address (e.g. "https://deaa.com") once the site is
+   * deployed, and the card shows a real, scannable code.
+   */
+  qrUrl: null as string | null,
   /** Time zone of the live clock on the home page. */
   timeZone: "Asia/Amman",
   /** Transparent cutout of the owner's photograph (background removed, face untouched). */

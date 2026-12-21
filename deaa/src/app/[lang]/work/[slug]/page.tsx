@@ -53,17 +53,33 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
           <p className="phead__intro">{project.summary[lang]}</p>
         </header>
 
-        <ImageReveal className="project__cover">
-          <Image
-            src={project.cover.src}
-            alt={project.cover.alt[lang]}
-            width={project.cover.width}
-            height={project.cover.height}
-            priority
-            quality={80}
-            sizes="(min-width: 1280px) 1040px, 100vw"
-          />
-        </ImageReveal>
+        {project.video ? (
+          <Reveal className="pfilm">
+            <video
+              src={project.video.src}
+              poster={project.cover.src}
+              width={project.video.width}
+              height={project.video.height}
+              controls
+              playsInline
+              preload="metadata"
+              aria-label={`${t.watch}: ${project.title[lang]}`}
+            />
+            {project.brands && <p className="block__note">{t.brandNote}</p>}
+          </Reveal>
+        ) : (
+          <ImageReveal className="project__cover">
+            <Image
+              src={project.cover.src}
+              alt={project.cover.alt[lang]}
+              width={project.cover.width}
+              height={project.cover.height}
+              priority
+              quality={80}
+              sizes="(min-width: 1280px) 1040px, 100vw"
+            />
+          </ImageReveal>
+        )}
 
         <section className="project__body" aria-label={t.details}>
           <Reveal>
@@ -72,10 +88,12 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
                 <dt>{t.category}</dt>
                 <dd>{t.categories[project.category]}</dd>
               </div>
-              <div>
-                <dt>{t.year}</dt>
-                <dd className="latin">{project.year}</dd>
-              </div>
+              {project.year && (
+                <div>
+                  <dt>{t.year}</dt>
+                  <dd className="latin">{project.year}</dd>
+                </div>
+              )}
               {project.tools && project.tools.length > 0 && (
                 <div>
                   <dt>{t.tools}</dt>
@@ -97,9 +115,11 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
             </dl>
           </Reveal>
           <div>
-            <Reveal>
-              <p className="project__lead">{project.description[lang]}</p>
-            </Reveal>
+            {project.description && (
+              <Reveal>
+                <p className="project__lead">{project.description[lang]}</p>
+              </Reveal>
+            )}
             {project.creativeDirection && (
               <Reveal className="block block--flush">
                 <h2 className="eyebrow">
