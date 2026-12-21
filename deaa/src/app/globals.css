@@ -5110,3 +5110,65 @@ html[data-lite]::view-transition-old(.page-out) {
     opacity: 0;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Phones: less frame, more picture. The page's glass sits 8px from the
+   screen's edge (was 16) with 18px inside (was 24); the films and the About
+   story run edge to edge of the screen, as in a reels app; the "My app"
+   card is one frame fewer (no border, a slightly lighter ground). Text keeps
+   its 18-20px of air from the edge.
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  :root {
+    --margin: 8px;
+  }
+
+  .panel {
+    --panel-pad: 18px;
+  }
+
+  /* Out of the glass to the screen's edges (the glass is centred, so is this). */
+  .reels {
+    margin-inline: calc(50% - 50vw);
+    overflow-clip-margin: 0px;
+    --screen-h: 100svh;
+    --sw: 100vw;
+  }
+
+  .reel {
+    padding-block: 0;
+  }
+
+  .reel__screen {
+    block-size: 100svh;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: scale(0.94);
+  }
+
+  .reel__info {
+    padding: 20px 20px calc(var(--nav-h) + var(--nav-gap) + 18px);
+  }
+
+  .reel__glow {
+    display: none;
+  }
+
+  .path[data-story] .path__stage {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: 20px;
+    background: rgb(var(--bg) / 0.82);
+  }
+
+  .progress {
+    border-color: transparent;
+    background: rgb(var(--fg) / 0.06);
+  }
+
+  /* The bar lines up with the glass, 8px from each edge. */
+  .mnav {
+    inline-size: min(calc(100vw - 2 * var(--margin)), 100%);
+  }
+}

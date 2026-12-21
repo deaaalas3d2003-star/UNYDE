@@ -62,9 +62,10 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   };
   function catchAt(a: number, b: number) {
     const y = scrollY;
-    const fling = !fingers && performance.now() - lifted < 2500;
-    if (fling && lastY < a - 3 && y > a + 3) land(0, 2);
-    else if (fling && lastY > b + 3 && y < b - 3) land(items.length - 1, 2);
+    // (Not while it is already landing somewhere.)
+    const fling = !fingers && performance.now() - lifted < 5000 && performance.now() > holdUntil;
+    if (fling && lastY < a - 3 && y > a + 3) land(0, 4);
+    else if (fling && lastY > b + 3 && y < b - 3) land(items.length - 1, 4);
     lastY = scrollY;
   }
   let amb: AmbientHandle | null = null;
@@ -333,13 +334,23 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   /** Bring the page to rest on a film (the flick's own momentum can drift on after). */
   function land(i: number, tries: number) {
     holdUntil = performance.now() + 700;
+    // Stop the flick's own momentum first (a moment of no scrolling ends it),
+    // so the page does not drift on once it has landed.
+    const root = document.documentElement;
+    if (tries === 4) {
+      root.style.overflow = "hidden";
+      void root.offsetHeight;
+      root.style.overflow = "";
+    }
     scrollTo({ top: centreOf(i), behavior: reduce ? "instant" : "smooth" });
     heading = i;
     headingUntil = performance.now() + 900;
     activate(i);
     setTimeout(() => {
+      // A long flick's own momentum can carry on after: land again until the page rests.
       if (tries > 1 && Math.abs(centreOf(i) - scrollY) > 2) land(i, tries - 1);
       else {
+        if (Math.abs(centreOf(i) - scrollY) > 2) scrollTo({ top: centreOf(i), behavior: "instant" });
         holdUntil = 0;
         onScroll();
       }
@@ -359,7 +370,7 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
       entry = 0;
       if (decisive && Math.sign(dy) === entry0 && Math.sign(v || dy) === entry0) {
         const to = entry0 > 0 ? 0 : items.length - 1;
-        land(to, 2);
+        land(to, 4);
       }
       return;
     }
@@ -370,6 +381,10 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     }
     const to = from + Math.sign(dy);
     if (to < 0 || to >= items.length) {
+      // Out of the films: let go now, and stay let go while the page moves
+      // away (its first frame is still within a hair of the film).
+      holdUntil = performance.now() + 900;
+      setTimeout(onScroll, 920);
       zoned = false;
       document.documentElement.removeAttribute("data-reelzone");
       // Out of the films: on to the section below, or back to the heading above

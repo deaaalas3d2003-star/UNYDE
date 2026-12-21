@@ -217,8 +217,13 @@ choice is remembered.
 - **Routing.** `/en` and `/ar` pages are static. `src/proxy.ts` rewrites
   locale-less paths (the QR target `/`) to the visitor's language without a
   redirect hop: saved choice first, then `Accept-Language`, then English.
-- **Layout.** Margins are 16 px on phones, 44 px from 810 px, and up to
-  160 px on wide screens (the home panel is 1120 px wide at 1440 px). The home
+- **Layout.** Margins are 8 px on phones (up to 640 px wide; 16 px up to
+  810 px), 44 px from 810 px, and up to 160 px on wide screens (the home
+  panel is 1120 px wide at 1440 px). On phones the glass has 18 px inside
+  (24 px elsewhere), the films and the About story run edge to edge of the
+  screen as in a reels app (the story on a darker ground, so the glass's
+  edges do not show through), and the "My app" card has no border, only a
+  slightly lighter ground: one frame fewer. Text keeps 18-20 px from the edge. The home
   composition sizes the title and the portrait with container query units, so
   the title always fills the panel and the portrait always overlaps its middle.
 - **Motion.** The home title appears letter by letter (from low opacity, 10 px blur
@@ -335,7 +340,8 @@ choice is remembered.
     one starts without a black frame. The first touch unlocks every film at
     once (each is started and stopped silently, which iPhones need per
     video). On
-    phones the film fills the screen with its title over the picture.
+    phones the film fills the whole screen, edge to edge, with its title over
+    the picture.
     There are no numbers between the films, so one passes straight into the
     next. With reduced motion no film starts by itself.
   - **Scroll colour** (`scroll-light.ts`). As each film reaches the middle
@@ -448,7 +454,7 @@ errors.
 - the home composition measured at 1440 × 900 (panel 1120 px wide and 80 px
   from the top, glass values, portrait in front of and overlapping the middle
   of the title and centred, bar 790 × 58 px (with the logo) and 24 px from the bottom, no scrolling) and
-  at 390 px (two panels 8 px apart, 16 px margins, portrait centred, bar 358 × 60 px and 44 px
+  at 390 px (two panels 8 px apart, 8 px margins, portrait centred, bar 374 × 60 px and 44 px
   from the bottom, the last line not hidden behind it);
 - the newest details: the background follows the mouse; the page stretches
   at the top and springs back; Work's page number rolls from 01 to 02; the

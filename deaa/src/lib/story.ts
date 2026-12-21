@@ -42,9 +42,10 @@ export function story(section: HTMLElement | null) {
   };
   function catchAt(a: number, b: number) {
     const y = scrollY;
-    const fling = !fingers && performance.now() - lifted < 2500;
-    if (fling && lastY < a - 3 && y > a + 3) land(stops[0], 2);
-    else if (fling && lastY > b + 3 && y < b - 3) land(stops[stops.length - 1], 2);
+    // (Not while it is already landing somewhere.)
+    const fling = !fingers && performance.now() - lifted < 5000 && performance.now() > holdUntil;
+    if (fling && lastY < a - 3 && y > a + 3) land(stops[0], 4);
+    else if (fling && lastY > b + 3 && y < b - 3) land(stops[stops.length - 1], 4);
     lastY = scrollY;
   }
   const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
@@ -116,10 +117,20 @@ export function story(section: HTMLElement | null) {
   /** Bring the page to rest on a step (the flick's own momentum can drift on after). */
   function land(el: Element, tries: number) {
     holdUntil = performance.now() + 700;
+    // Stop the flick's own momentum first (a moment of no scrolling ends it),
+    // so the page does not drift on once it has landed.
+    const root = document.documentElement;
+    if (tries === 4) {
+      root.style.overflow = "hidden";
+      void root.offsetHeight;
+      root.style.overflow = "";
+    }
     scrollTo({ top: top(el), behavior: "smooth" });
     setTimeout(() => {
+      // A long flick's own momentum can carry on after: land again until the page rests.
       if (tries > 1 && Math.abs(top(el) - scrollY) > 2) land(el, tries - 1);
       else {
+        if (Math.abs(top(el) - scrollY) > 2) scrollTo({ top: top(el), behavior: "instant" });
         holdUntil = 0;
         ask();
       }
@@ -136,7 +147,7 @@ export function story(section: HTMLElement | null) {
     const decisive = Math.abs(dy) > innerHeight * 0.14 || (Math.abs(v) > 0.3 && Math.abs(dy) > 24);
     if (entry) {
       if (decisive && Math.sign(dy) === entry && Math.sign(v || dy) === entry) {
-        land(stops[entry > 0 ? 0 : stops.length - 1], 2);
+        land(stops[entry > 0 ? 0 : stops.length - 1], 4);
       }
       entry = 0;
       return;
@@ -145,7 +156,10 @@ export function story(section: HTMLElement | null) {
     const to = decisive && Math.sign(v || dy) === Math.sign(dy) ? at + Math.sign(dy) : at;
     let y: number;
     if (to < 0 || to >= stops.length) {
-      // Out of the story: let go now, so nothing pulls the page back.
+      // Out of the story: let go now, and stay let go while the page moves
+      // away (its first frame is still within a hair of the step).
+      holdUntil = performance.now() + 900;
+      setTimeout(ask, 920);
       zoned = false;
       html.removeAttribute("data-storyzone");
     }
