@@ -2601,62 +2601,70 @@ html[lang="ar"] .cursor__label {
 }
 
 .bcard-stage {
-  --card-w: min(380px, 62vw);
+  --card-w: min(360px, 66vw);
   --dir: 1;
   position: relative;
   display: grid;
   place-items: center;
-  block-size: calc(var(--card-w) * 1.22);
-  max-inline-size: calc(var(--card-w) * 1.5);
+  block-size: calc(var(--card-w) * 1.05);
+  max-inline-size: calc(var(--card-w) * 1.45);
   margin-inline: auto;
-  perspective: 1600px;
-  perspective-origin: 50% 20%;
+  perspective: 1500px;
 }
 
 [dir="rtl"] .bcard-stage {
   --dir: -1;
 }
 
-@media (max-width: 360px) {
-  .bcard-stage {
-    --card-w: 57vw;
-  }
-}
-
-/* A landscape card lying on the table: turned in its plane, then tipped back. */
+/* A landscape card floating at an angle, like the reference. */
 .bcard {
-  --lay: rotateX(26deg) rotateZ(calc(var(--dir) * -12deg));
+  --pose: rotateX(22deg) rotateY(calc(var(--dir) * -14deg)) rotateZ(calc(var(--dir) * -20deg));
   position: absolute;
   inline-size: var(--card-w);
   aspect-ratio: 85.6 / 54;
-  border-radius: 7px;
+  border-radius: 6px;
   transform-style: preserve-3d;
 }
 
-.bcard--behind {
-  transform: translate(calc(var(--dir) * 18%), -30%) translateZ(-50px) var(--lay);
-  filter: brightness(0.7);
-}
-
-.bcard--behind .bcard__face {
-  transform: none;
-}
-
 .bcard--main {
-  transform: translate(calc(var(--dir) * -15%), 20%) var(--lay) rotateX(calc(var(--ky, 0) * -9deg))
-    rotateY(calc(var(--kx, 0) * 11deg));
+  inset-block-start: 8%;
+  transform: var(--pose) rotateX(calc(var(--ky, 0) * -9deg)) rotateY(calc(var(--kx, 0) * 11deg));
   transition: transform 0.8s var(--ease);
-  animation: bcard-float 7s ease-in-out infinite;
+  animation: bcard-float 6s ease-in-out infinite;
 }
 
 .bcard--main:focus-visible {
   outline-offset: 8px;
-  border-radius: 9px;
+  border-radius: 8px;
 }
 
 @keyframes bcard-float {
   50% {
-    translate: 0 -9px;
+    translate: 0 -12px;
+  }
+}
+
+/* Its soft shadow on the "floor", which grows and fades as the card rises. */
+.bcard__shadow {
+  position: absolute;
+  inset-block-end: 6%;
+  inline-size: calc(var(--card-w) * 0.86);
+  block-size: calc(var(--card-w) * 0.14);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+  filter: blur(10px);
+  transform: rotate(calc(var(--dir) * -8deg));
+  animation: bcard-shadow 6s ease-in-out infinite;
+}
+
+html[data-theme="light"] .bcard__shadow {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.32), transparent);
+}
+
+@keyframes bcard-shadow {
+  50% {
+    scale: 0.88;
+    opacity: 0.7;
   }
 }
 
@@ -2665,7 +2673,7 @@ html[lang="ar"] .cursor__label {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  animation: 1.5s var(--ease) both;
+  animation: 1.4s var(--ease) both;
 }
 
 .bcard__lift[data-lift="0"] {
@@ -2677,14 +2685,14 @@ html[lang="ar"] .cursor__label {
 }
 
 @keyframes bcard-lift-a {
-  40% {
-    transform: translateZ(110px) scale(1.04);
+  45% {
+    transform: translateZ(80px);
   }
 }
 
 @keyframes bcard-lift-b {
-  40% {
-    transform: translateZ(110px) scale(1.04);
+  45% {
+    transform: translateZ(80px);
   }
 }
 
@@ -2693,7 +2701,7 @@ html[lang="ar"] .cursor__label {
   inset: 0;
   transform-style: preserve-3d;
   transform: rotateY(calc(var(--turn, 0) * 180deg));
-  transition: transform 1.5s cubic-bezier(0.65, 0, 0.2, 1);
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.25, 1);
 }
 
 [dir="rtl"] .bcard__spin {
@@ -2704,109 +2712,74 @@ html[lang="ar"] .cursor__label {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 6px;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  color: #e9e9e7;
-  /* Black board with a deep cotton grain. */
+  color: #f4f4f2;
+  /* Matte black board with a fine paper grain. */
   background:
-    radial-gradient(120% 110% at calc(30% + var(--kx, 0) * 30%) 0%, rgb(255 255 255 / 0.07), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
-    linear-gradient(160deg, #1b1b1b, #0e0e0e 60%, #151515);
-  background-size: auto, 260px 260px, auto;
-  background-blend-mode: normal, multiply, normal;
+    radial-gradient(120% 100% at calc(30% + var(--kx, 0) * 30%) 0%, rgb(255 255 255 / 0.06), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    #141414;
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.05),
-    0 40px 60px -28px rgb(0 0 0 / 0.95),
-    0 10px 20px -10px rgb(0 0 0 / 0.7);
+    inset 0 0 0 1px rgb(255 255 255 / 0.04),
+    0 1px 0 rgb(255 255 255 / 0.05);
 }
 
 .bcard__back {
   transform: rotateY(180deg);
   display: grid;
-  align-items: center;
-  justify-items: end;
-  padding-inline-end: 20%;
+  place-items: center;
 }
 
-.bcard__bevels {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
-}
-
-.bcard__cut {
-  fill: rgb(0 0 0 / 0.42);
-}
-
-.bcard__edge {
-  fill: none;
-  stroke: #d9d9d6;
-  stroke-opacity: 0.75;
-  stroke-width: 1.3;
-  vector-effect: non-scaling-stroke;
-}
-
-/* Front: the wordmark, the line between two rules, the number. */
+/* Front: the logo in the middle, the line and the number small under it. */
 .bcard__brand {
   position: absolute;
   inset: 0;
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: calc(var(--card-w) * 0.028);
+  gap: calc(var(--card-w) * 0.022);
   direction: ltr;
-  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.7)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.14))
-    drop-shadow(0 3px 3px rgb(0 0 0 / 0.65));
 }
 
 .bcard__mark {
-  inline-size: calc(var(--card-w) * 0.56);
+  inline-size: calc(var(--card-w) * 0.4);
   block-size: auto;
+  margin-block-end: calc(var(--card-w) * 0.02);
   overflow: visible;
 }
 
-.bcard__tagline {
-  display: flex;
-  align-items: center;
-  gap: 0.9em;
-  inline-size: calc(var(--card-w) * 0.74);
-  font-family: var(--sans);
-  font-weight: 300;
-  font-size: calc(var(--card-w) * 0.033);
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #d4d4d1;
+.bcard__cut {
+  stroke: #141414;
 }
 
-.bcard__tagline::before,
-.bcard__tagline::after {
-  content: "";
-  flex: 1;
-  block-size: 1px;
-  background: linear-gradient(90deg, transparent, rgb(220 220 216 / 0.7), transparent);
+.bcard__ink {
+  stroke: #f4f4f2;
+}
+
+.bcard__tagline {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: calc(var(--card-w) * 0.028);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(244 244 242 / 0.82);
 }
 
 .bcard__number {
   font-family: var(--sans);
   font-weight: 400;
-  font-size: calc(var(--card-w) * 0.05);
-  letter-spacing: 0.09em;
+  font-size: calc(var(--card-w) * 0.03);
+  letter-spacing: 0.16em;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #f6f6f4, #a9a9a6 55%, #e2e2df);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: rgb(244 244 242 / 0.62);
 }
 
 .bcard__qr {
-  inline-size: 30%;
-  color: #d6d6d3;
-  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.7)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.12))
-    drop-shadow(0 2px 2px rgb(0 0 0 / 0.6));
+  inline-size: 34%;
+  color: #f4f4f2;
 }
 
 .bcard__hint {
@@ -2825,7 +2798,8 @@ html[lang="ar"] .bcard__hint {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bcard--main {
+  .bcard--main,
+  .bcard__shadow {
     animation: none;
   }
 
@@ -3191,37 +3165,50 @@ html[data-egg] .home__mark .split__part {
   min-inline-size: 0;
 }
 
+/* One film after another down the page; each comes to the middle on its own. */
 .films {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 1.6vw, 20px);
+  gap: clamp(80px, 16vh, 180px);
+  padding-block: clamp(24px, 6vh, 64px);
+}
+
+.films__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+}
+
+.films__item:nth-child(even) .films__card {
+  order: 2;
 }
 
 .films__card {
-  display: grid;
-  gap: 14px;
+  display: block;
   outline-offset: 6px;
 }
 
 .films__media {
   position: relative;
   display: block;
+  block-size: min(72svh, 620px);
   aspect-ratio: 9 / 16;
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   background: rgb(var(--bg-2));
   border: 1px solid var(--line);
   transform: translateZ(0);
   transition:
     transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 0.4s;
+    border-color 0.4s,
+    box-shadow 0.6s;
 }
 
 .films__media::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.45));
+  background: linear-gradient(180deg, transparent 60%, rgb(0 0 0 / 0.45));
   pointer-events: none;
 }
 
@@ -3240,49 +3227,69 @@ html[data-egg] .home__mark .split__part {
 }
 
 .films__card:hover video {
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
-.films__meta {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
+.films__text {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  max-inline-size: 44ch;
 }
 
 .films__num {
-  font-size: 12px;
-  color: var(--silver);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--display);
+  font-size: clamp(56px, 8vw, 120px);
+  line-height: 0.9;
+  color: rgb(var(--tint) / 0.85);
+  font-variant-numeric: lining-nums;
 }
 
 .films__title {
-  font-size: 16px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(28px, 3.4vw, 46px);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+html[lang="ar"] .films__title {
+  font-family: var(--display-ar);
+}
+
+.films__summary {
+  color: var(--silver);
 }
 
 .films__tag {
-  margin-inline-start: auto;
   font-size: 11px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--silver);
 }
 
 @media (max-width: 860px) {
   .films {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin-inline: calc(var(--panel-pad, 20px) * -1);
-    padding-inline: var(--panel-pad, 20px);
-    padding-block-end: 8px;
-    scrollbar-width: none;
+    gap: clamp(64px, 12vh, 110px);
   }
-  .films::-webkit-scrollbar {
-    display: none;
-  }
+
   .films__item {
-    flex: 0 0 min(62vw, 260px);
-    scroll-snap-align: center;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .films__item:nth-child(even) .films__card {
+    order: 0;
+  }
+
+  .films__media {
+    block-size: auto;
+    inline-size: min(74vw, 340px);
+  }
+
+  .films__text {
+    justify-items: center;
   }
 }
 
@@ -3429,7 +3436,7 @@ html[data-theme="light"] .pfilm__glow {
 }
 
 /* ==========================================================================
-   Film burn, the film's light on the page, cinema mode
+   The film's light on the page, cinema mode
    ========================================================================== */
 
 /* The page takes the colour of the film that is playing or under the mouse. */
@@ -3441,15 +3448,15 @@ html[data-theme="light"] .pfilm__glow {
 
 html {
   --amb-c: transparent;
-  transition: --amb-c 0.9s ease;
+  transition: --amb-c 0.6s ease;
 }
 
 html[data-amb] {
-  --amb-c: rgb(var(--amb) / 0.34);
+  --amb-c: rgb(var(--amb) / calc(0.4 * var(--amb-k, 1)));
 }
 
 html[data-theme="light"][data-amb] {
-  --amb-c: rgb(var(--amb) / 0.22);
+  --amb-c: rgb(var(--amb) / calc(0.26 * var(--amb-k, 1)));
 }
 
 .backdrop::after {
@@ -3464,156 +3471,6 @@ html[data-theme="light"][data-amb] {
 
 html[data-amb] .panel.glass {
   box-shadow: 0 0 140px -50px var(--amb-c);
-}
-
-/* ---------- the burn ---------- */
-.burn {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  overflow: hidden;
-  pointer-events: none;
-  contain: strict;
-}
-
-.burn__fire {
-  position: absolute;
-  inset: -4%;
-  inline-size: 108%;
-  block-size: 108%;
-  filter: blur(9px) saturate(1.25) contrast(1.05);
-}
-
-.burn--leak .burn__fire {
-  display: none;
-}
-
-.burn__leak {
-  position: absolute;
-  inline-size: 110vmax;
-  block-size: 110vmax;
-  left: calc(var(--burn-x) - 55vmax);
-  top: calc(var(--burn-y) - 55vmax);
-  border-radius: 50%;
-  mix-blend-mode: screen;
-  filter: blur(30px);
-  opacity: 0;
-  animation: burn-leak-a var(--burn-ms) cubic-bezier(0.2, 0.6, 0.2, 1) forwards;
-  background: radial-gradient(
-    closest-side,
-    rgb(255 244 226 / 0.9),
-    rgb(var(--burn-tint) / 0.75) 30%,
-    rgb(255 120 40 / 0.35) 55%,
-    transparent
-  );
-}
-
-.burn__leak--b {
-  inline-size: 70vmax;
-  block-size: 140vmax;
-  left: calc(var(--burn-x) - 35vmax);
-  top: calc(var(--burn-y) - 70vmax);
-  animation-name: burn-leak-b;
-  background: linear-gradient(
-    100deg,
-    transparent 20%,
-    rgb(255 170 80 / 0.55) 42%,
-    rgb(var(--burn-tint) / 0.6) 55%,
-    transparent 78%
-  );
-  border-radius: 40%;
-}
-
-@keyframes burn-leak-a {
-  0% {
-    opacity: 0;
-    transform: scale(0.35);
-  }
-  22% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.25) translate(8%, 6%);
-  }
-}
-
-@keyframes burn-leak-b {
-  0% {
-    opacity: 0;
-    transform: translateX(-40vw) rotate(-8deg);
-  }
-  30% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(60vw) rotate(6deg);
-  }
-}
-
-/* An exposure flicker as the light hits. */
-.burn__flash {
-  position: absolute;
-  inset: 0;
-  background: rgb(255 247 232);
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: burn-flash var(--burn-ms) linear forwards;
-}
-
-@keyframes burn-flash {
-  3% {
-    opacity: 0.34;
-  }
-  7% {
-    opacity: 0.04;
-  }
-  11% {
-    opacity: 0.22;
-  }
-  17%,
-  100% {
-    opacity: 0;
-  }
-}
-
-.burn__grain {
-  position: absolute;
-  inset: -60%;
-  opacity: 0;
-  mix-blend-mode: overlay;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  animation:
-    burn-grain-fade var(--burn-ms) linear forwards,
-    burn-grain-jump 0.24s steps(1) infinite;
-}
-
-@keyframes burn-grain-fade {
-  10% {
-    opacity: 0.55;
-  }
-  70% {
-    opacity: 0.35;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes burn-grain-jump {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-7%, 4%);
-  }
-  50% {
-    transform: translate(5%, -6%);
-  }
-  75% {
-    transform: translate(-3%, -2%);
-  }
 }
 
 /* ---------- film cards: a light leak runs across on hover ---------- */

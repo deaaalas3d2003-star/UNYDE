@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/arrow";
-import { FilmBurnOnArrival, PageLight } from "@/components/film-burn";
+import { PageLight } from "@/components/page-light";
 import { Gallery } from "@/components/gallery";
 import { ProjectFilm } from "@/components/project-film";
 import { Scenes } from "@/components/scenes";
@@ -41,7 +41,6 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
 
   return (
     <PageShell>
-      <FilmBurnOnArrival key={slug} tint={project.tint} />
       {!project.video && <PageLight key={`l${slug}`} tint={project.tint} />}
       <article className="panel glass" data-fx data-tint={project.tint.join(" ")} data-film={project.video ? "" : undefined}>
         <header className="project__head">

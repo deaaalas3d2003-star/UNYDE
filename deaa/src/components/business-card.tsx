@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { site } from "@/config/site";
 import type { Dictionary } from "@/i18n";
 import type { QrMatrix } from "@/lib/qr";
@@ -19,68 +19,45 @@ function Qr({ qr }: { qr: QrMatrix }) {
   );
 }
 
-/** The DEAA wordmark: geometric letters, the D cut at the corner, the A's open like a Λ. */
-function Wordmark({ id }: { id: string }) {
+/**
+ * The "deaa" logo: round lowercase letters in one weight that run into
+ * each other; each is laid over the one before with a thin cut of the
+ * board's black, so the overlaps read like folded paper.
+ */
+const LETTERS = [
+  // d: bowl and tall stem
+  "M11 72a27 27 0 1 0 54 0a27 27 0 1 0-54 0M65 12V99",
+  // e: bar, then the bowl round to the bottom right
+  "M71 72H125A27 27 0 1 0 118.7 89.4",
+  // a: bowl and stem
+  "M133 72a27 27 0 1 0 54 0a27 27 0 1 0-54 0M187 45V99",
+  // a: the same, closing the word
+  "M195 72a27 27 0 1 0 54 0a27 27 0 1 0-54 0M249 45V99",
+];
+
+function Wordmark() {
   return (
-    <svg className="bcard__mark" viewBox="0 0 396 100" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}-m`} x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0" stopColor="#fbfbfa" />
-          <stop offset="0.38" stopColor="#c9c9c7" />
-          <stop offset="0.52" stopColor="#8d8d8b" />
-          <stop offset="0.7" stopColor="#e4e4e2" />
-          <stop offset="1" stopColor="#9a9a98" />
-        </linearGradient>
-      </defs>
-      <g fill={`url(#${id}-m)`}>
-        {/* D: stem and bowl, with the top-left corner cut away */}
-        <path
-          fillRule="evenodd"
-          d="M0 100V30L30 0H60Q100 0 100 50Q100 100 60 100ZM19 81H58Q80 81 80 50Q80 19 58 19H38L19 38Z"
-        />
-        {/* E */}
-        <path d="M116 0H186V19H135V40.5H178V59.5H135V81H186V100H116Z" />
-        {/* the two open A's */}
-        <path d="M200 100L236 0H256L292 100H271L246 28L221 100Z" />
-        <path d="M304 100L340 0H360L396 100H375L350 28L325 100Z" />
+    <svg className="bcard__mark" viewBox="0 4 262 108" aria-hidden="true">
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {LETTERS.map((d) => (
+          <g key={d}>
+            <path d={d} className="bcard__cut" strokeWidth="19" />
+            <path d={d} className="bcard__ink" strokeWidth="15" />
+          </g>
+        ))}
       </g>
     </svg>
   );
 }
 
-/** Thin silver bevels cut into the corners of the board. */
-function Bevels({ side }: { side: "front" | "back" }) {
-  return (
-    <svg className="bcard__bevels" viewBox="0 0 856 540" preserveAspectRatio="none" aria-hidden="true">
-      {side === "front" ? (
-        <>
-          <path className="bcard__cut" d="M0 250L118 0H150L0 318Z" />
-          <path className="bcard__edge" d="M0 250L118 0" />
-          <path className="bcard__cut" d="M520 540L856 330V372L588 540Z" />
-          <path className="bcard__edge" d="M520 540L856 330" />
-        </>
-      ) : (
-        <>
-          <path className="bcard__cut" d="M856 210L760 0H728L856 280Z" />
-          <path className="bcard__edge" d="M856 210L760 0" />
-          <path className="bcard__cut" d="M856 330L760 540H800L856 420Z" />
-          <path className="bcard__edge" d="M856 330L760 540" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 /**
- * DEAA®'s business card, after the reference: black textured board, a
- * metallic DEAA wordmark pressed into it, "Better Call DEAA" between two
- * rules, the number, and silver bevels in the corners; only the QR code on
- * the back. A second card lies behind, showing its back. Pressing the card
- * (mouse, touch or keyboard) spins it half a turn with a small lift.
+ * DEAA®'s business card, after the reference: a matte black card with
+ * the white "deaa" logo, and under it "Better Call DEAA" and the number in
+ * small type; only the QR code on the back. It floats at an angle over its
+ * shadow; pressing it (mouse, touch or keyboard) turns it over smoothly.
  */
 export function BusinessCard({ t, qr, cursor }: { t: Dictionary["contact"]["card"]; qr: QrMatrix; cursor: string }) {
   const [turns, setTurns] = useState(0);
-  const id = useId().replace(/:/g, "");
   const ref = useRef<HTMLButtonElement>(null);
   const back = turns % 2 === 1;
 
@@ -97,14 +74,7 @@ export function BusinessCard({ t, qr, cursor }: { t: Dictionary["contact"]["card
 
   return (
     <div className="bcard-stage">
-      {/* The second card, lying behind, shows its back. */}
-      <div className="bcard bcard--behind" aria-hidden="true">
-        <span className="bcard__face bcard__back">
-          <Qr qr={qr} />
-          <Bevels side="back" />
-        </span>
-      </div>
-
+      <span className="bcard__shadow" aria-hidden="true" />
       <button
         ref={ref}
         type="button"
@@ -119,9 +89,8 @@ export function BusinessCard({ t, qr, cursor }: { t: Dictionary["contact"]["card
         <span className="bcard__lift" data-lift={turns === 0 ? "none" : turns % 2} aria-hidden="true">
           <span className="bcard__spin" style={{ "--turn": turns } as React.CSSProperties}>
             <span className="bcard__face bcard__front">
-              <Bevels side="front" />
               <span className="bcard__brand latin">
-                <Wordmark id={id} />
+                <Wordmark />
                 <span className="sr-only">{site.name}</span>
                 <span className="bcard__tagline">{t.tagline}</span>
                 <span className="bcard__number">{site.whatsappNumber.replace("+", "00")}</span>
@@ -129,7 +98,6 @@ export function BusinessCard({ t, qr, cursor }: { t: Dictionary["contact"]["card
             </span>
             <span className="bcard__face bcard__back">
               <Qr qr={qr} />
-              <Bevels side="back" />
             </span>
           </span>
         </span>

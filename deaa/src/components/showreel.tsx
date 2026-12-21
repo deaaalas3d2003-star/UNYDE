@@ -7,14 +7,14 @@ import { Scenes } from "@/components/scenes";
 import type { Project } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
-import { pageLight } from "@/lib/ambient";
 import { openCinema, wireCinema } from "@/lib/cinema";
+import { scrollLight } from "@/lib/scroll-light";
 
 /**
- * A row of vertical 3D films. Each card plays its short silent loop only
- * while it is on screen (never with reduced motion), lights the page in
- * the film's colour under the mouse, and opens the full film in cinema
- * mode. On phones the row scrolls sideways with snapping.
+ * The 3D films, one after another down the page. Each plays its short
+ * silent loop only while it is on screen (never with reduced motion), the
+ * page's light blends into each film's colour as it scrolls into the
+ * middle, and pressing a film opens it in cinema mode.
  */
 export function Showreel({ projects, locale, t }: { projects: Project[]; locale: Locale; t: Dictionary["work"] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -22,8 +22,14 @@ export function Showreel({ projects, locale, t }: { projects: Project[]; locale:
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    el.querySelectorAll<HTMLDialogElement>("dialog.cinema").forEach(wireCinema);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const dialogs = [...el.querySelectorAll<HTMLDialogElement>("dialog.cinema")];
+    dialogs.forEach(wireCinema);
+    const light = scrollLight(
+      [...el.querySelectorAll<HTMLElement>(".films__media")].map((m, i) => ({ el: m, tint: projects[i].tint })),
+    );
+    // Back to the scroll colour once a film closes.
+    dialogs.forEach((d) => d.addEventListener("close", light.update));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return light.stop;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -37,31 +43,26 @@ export function Showreel({ projects, locale, t }: { projects: Project[]; locale:
     el.querySelectorAll<HTMLVideoElement>(".films video").forEach((v) => io.observe(v));
     return () => {
       io.disconnect();
-      pageLight(null);
+      light.stop();
     };
-  }, []);
+  }, [projects]);
 
   const open = (slug: string, card: HTMLElement) => {
     const dialog = root.current?.querySelector<HTMLDialogElement>(`#cinema-${slug}`);
     if (dialog) openCinema(dialog, card.querySelector<HTMLElement>(".films__media"));
   };
-  const light = (p: Project | null) => {
-    if (!document.documentElement.hasAttribute("data-cinema")) pageLight(p ? p.tint : null);
-  };
 
   return (
     <div className="showreel" ref={root}>
-      <ul className="films">
+      <ol className="films">
         {projects.map((p, i) => (
-          <li key={p.slug} className="films__item" style={{ "--i": i, "--tint": p.tint.join(" ") } as React.CSSProperties}>
+          <li key={p.slug} className="films__item" style={{ "--tint": p.tint.join(" ") } as React.CSSProperties}>
             <button
               type="button"
               className="films__card"
               data-cursor={t.cinema.play}
               aria-haspopup="dialog"
               onClick={(e) => open(p.slug, e.currentTarget)}
-              onPointerEnter={(e) => e.pointerType === "mouse" && light(p)}
-              onPointerLeave={() => light(null)}
             >
               <span className="films__media">
                 <video
@@ -80,18 +81,21 @@ export function Showreel({ projects, locale, t }: { projects: Project[]; locale:
                   </svg>
                 </span>
               </span>
-              <span className="films__meta">
-                <span className="films__num latin" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="films__title">{p.title[locale]}</span>
-                <span className="films__tag">{t.film}</span>
+              <span className="sr-only">
+                {t.watch}: {p.title[locale]}
               </span>
-              <span className="sr-only">{t.watch}</span>
             </button>
+            <div className="films__text">
+              <span className="films__num latin" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="films__title">{p.title[locale]}</h3>
+              <p className="films__summary">{p.summary[locale]}</p>
+              <span className="films__tag">{t.film}</span>
+            </div>
           </li>
         ))}
-      </ul>
+      </ol>
 
       {projects.map((p, i) => (
         <dialog

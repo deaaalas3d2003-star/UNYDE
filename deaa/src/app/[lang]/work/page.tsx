@@ -3,7 +3,6 @@ import { preload } from "react-dom";
 import { Arrow } from "@/components/arrow";
 import { PageHead, PageShell } from "@/components/page-shell";
 import { Reveal } from "@/components/reveal";
-import { FilmBurnOnArrival } from "@/components/film-burn";
 import { PosterGrid } from "@/components/poster-grid";
 import { Showreel } from "@/components/showreel";
 import { socialById } from "@/config/site";
@@ -32,7 +31,6 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
 
   return (
     <PageShell>
-      <FilmBurnOnArrival />
       <div className="panel glass" data-fx>
         <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.intro} index={2} />
 

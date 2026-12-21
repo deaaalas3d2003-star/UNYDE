@@ -777,8 +777,14 @@ await test("work: four films play only while on screen, posters lead to their pa
   assert(await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").isVisible(), "brand note");
   const state = () => p.evaluate(() => [...document.querySelectorAll(".films video")].map((v) => !v.paused));
   assert((await state()).every((x) => !x), "films play before they are on screen");
-  await p.locator(".films").scrollIntoViewIfNeeded();
-  await p.waitForFunction(() => [...document.querySelectorAll(".films video")].every((v) => !v.paused && v.currentTime > 0.2), null, { timeout: 8000 });
+  // One film after another: each plays when it comes to the middle.
+  for (let i = 0; i < 4; i++) {
+    await p.evaluate((i) => {
+      const m = document.querySelectorAll(".films__media")[i];
+      scrollTo(0, m.getBoundingClientRect().top + scrollY + m.offsetHeight / 2 - innerHeight / 2);
+    }, i);
+    await p.waitForFunction((i) => { const v = document.querySelectorAll(".films video")[i]; return !v.paused && v.currentTime > 0.2; }, i, { timeout: 8000 });
+  }
   assert(await p.evaluate(() => [...document.querySelectorAll(".films video")].every((v) => v.muted)), "loops must be muted");
   await p.locator(".posters").scrollIntoViewIfNeeded();
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
@@ -815,31 +821,50 @@ await test("project pages: the full film has controls and sound, brands are labe
   assert(!(await p.locator("main").textContent()).includes("العلامات التجارية"), "brand note on a poster");
   await ctx.close();
 });
-await test("film burn: plays on arriving at Work and at a film, never blocks clicks, and is gone after", async () => {
+await test("no fire: nothing burns on arriving at Work, at a film, or opening one", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
   await p.locator('.dock a[href="/en/work"]').click();
-  await p.locator(".burn").waitFor({ state: "attached", timeout: 3000 });
-  assert((await p.locator(".burn").evaluate((el) => getComputedStyle(el).pointerEvents)) === "none", "the burn takes clicks");
-  assert((await p.locator(".burn canvas").count()) === 1, "no flame layer");
-  await p.locator(".burn").waitFor({ state: "detached", timeout: 3000 });
+  await p.waitForURL("**/en/work");
+  await p.waitForTimeout(700);
+  assert((await p.locator(".burn").count()) === 0, "a burn on Work");
+  await p.getByRole("button", { name: /Mercedes-AMG/ }).click();
+  await p.waitForTimeout(500);
+  assert((await p.locator(".burn").count()) === 0, "a burn in cinema mode");
+  await p.keyboard.press("Escape");
   await p.locator(".poster").first().click();
   await p.waitForURL("**/en/work/zoo");
-  await p.locator(".burn").waitFor({ state: "attached", timeout: 3000 });
-  // A poster page tints the page in the poster's colour.
+  await p.waitForTimeout(500);
+  assert((await p.locator(".burn").count()) === 0, "a burn on a project page");
+  // A poster page still takes the poster's colour.
   assert(await p.evaluate(() => document.documentElement.hasAttribute("data-amb")), "no page light on a poster page");
   await ctx.close();
 });
-await test("film light: a film under the mouse lights the page in its colour, and lets go", async () => {
+await test("scroll colour: the page takes each film's colour as it reaches the middle, blends between, and lets go after", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
-  await p.locator(".films").scrollIntoViewIfNeeded();
-  await p.locator(".films__card").nth(2).hover();
-  const amb = await p.evaluate(() => [document.documentElement.hasAttribute("data-amb"), document.documentElement.style.getPropertyValue("--amb")]);
-  assert(amb[0] && amb[1] === "96 232 64", `AMG light: ${amb}`);
-  await p.mouse.move(5, 5);
-  assert(!(await p.evaluate(() => document.documentElement.hasAttribute("data-amb"))), "light stays after leaving");
+  const centre = (i) => p.evaluate((i) => {
+    const m = document.querySelectorAll(".films__media")[i];
+    return m.getBoundingClientRect().top + scrollY + m.offsetHeight / 2 - innerHeight / 2;
+  }, i);
+  const light = () => p.evaluate(() => [document.documentElement.hasAttribute("data-amb"), document.documentElement.style.getPropertyValue("--amb")]);
+  assert(!(await light())[0], "light before the films");
+  const expect = ["226 228 232", "200 34 44", "96 232 64", "214 52 70"];
+  for (let i = 0; i < 4; i++) {
+    await p.evaluate((y) => scrollTo(0, y), await centre(i));
+    await p.waitForTimeout(150);
+    const l = await light();
+    assert(l[0] && l[1] === expect[i], `film ${i + 1}: ${l}`);
+  }
+  // Halfway between the Mustang and the AMG the colour is a mix of both.
+  await p.evaluate((y) => scrollTo(0, y), ((await centre(1)) + (await centre(2))) / 2);
+  await p.waitForTimeout(150);
+  const mid = (await light())[1].split(" ").map(Number);
+  assert(mid[0] > 96 && mid[0] < 200 && mid[1] > 34 && mid[1] < 232, `no blend: ${mid}`);
+  await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await p.waitForTimeout(150);
+  assert(!(await light())[0], "light stays after the films");
   await ctx.close();
 });
 await test("cinema mode: opens from the card with sound, scenes jump, the light follows the film, Escape returns to the card", async () => {
@@ -853,7 +878,9 @@ await test("cinema mode: opens from the card with sound, scenes jump, the light 
   await p.waitForFunction(() => { const v = document.querySelector("#cinema-amg video"); return !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 });
   assert(!(await p.evaluate(() => document.querySelector("#cinema-amg video").muted)), "the film should play with sound");
   await p.waitForTimeout(600);
-  assert(await p.evaluate(() => document.documentElement.hasAttribute("data-amb")), "the page takes no light from the film");
+  // In the theatre the light comes from the picture itself, not from the film's set colour.
+  const live = await p.evaluate(() => [document.documentElement.hasAttribute("data-amb"), document.documentElement.style.getPropertyValue("--amb")]);
+  assert(live[0] && live[1] !== "96 232 64", `the page takes no light from the film: ${live}`);
   assert(await p.evaluate(() => document.querySelector("#cinema-amg .cinema__glow").hasAttribute("data-lit")), "the glow draws no frame");
   await dialog.getByRole("button", { name: /^03/ }).click();
   await p.waitForFunction(() => document.querySelector("#cinema-amg video").currentTime >= 20.4, null, { timeout: 4000 });
@@ -867,7 +894,6 @@ await test("cinema mode: opens from the card with sound, scenes jump, the light 
   await p.waitForFunction(() => !document.querySelector("#cinema-amg").open, null, { timeout: 3000 });
   assert(await p.evaluate(() => document.querySelector("#cinema-amg video").paused), "the film keeps playing after closing");
   assert(await p.evaluate(() => document.activeElement?.closest(".films__card") !== null), "focus did not return to the card");
-  assert(!(await p.evaluate(() => document.documentElement.hasAttribute("data-amb"))), "the light stays after closing");
   // The close button works too.
   await card.click();
   await dialog.waitFor();
@@ -875,7 +901,7 @@ await test("cinema mode: opens from the card with sound, scenes jump, the light 
   await p.waitForFunction(() => !document.querySelector("#cinema-amg").open, null, { timeout: 3000 });
   await ctx.close();
 });
-await test("reduced motion: the films stay still and nothing burns", async () => {
+await test("reduced motion: the films stay still", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });

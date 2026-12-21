@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ambient } from "@/lib/ambient";
-import type { Rgb } from "@/lib/film-burn";
+import type { Rgb } from "@/lib/ambient";
 
 /**
  * The full film on its page, with its light glowing around it and onto

@@ -7,17 +7,18 @@
  * black frame with a green light reads as green, not grey.
  * Plain DOM, no framework: the static preview reuses it.
  */
-import type { Rgb } from "./film-burn";
+export type Rgb = [number, number, number];
 
 const SAMPLE_W = 32;
 
-function setPageLight(rgb: Rgb | null) {
+function setPageLight(rgb: Rgb | null, strength = 1) {
   const root = document.documentElement;
   if (!rgb) {
     root.removeAttribute("data-amb");
     return;
   }
   root.style.setProperty("--amb", rgb.map((n) => Math.round(n)).join(" "));
+  root.style.setProperty("--amb-k", strength.toFixed(3));
   root.setAttribute("data-amb", "");
 }
 
@@ -115,6 +116,6 @@ export function ambient(video: HTMLVideoElement, canvas: HTMLCanvasElement, fall
 }
 
 /** Light the page in a colour without a video (a hovered film, a poster page). */
-export function pageLight(rgb: Rgb | null) {
-  if (typeof document !== "undefined") setPageLight(rgb);
+export function pageLight(rgb: Rgb | null, strength = 1) {
+  if (typeof document !== "undefined") setPageLight(rgb, strength);
 }

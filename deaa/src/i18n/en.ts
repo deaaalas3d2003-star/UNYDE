@@ -118,7 +118,7 @@ export const en = {
     },
     disciplines: "Disciplines",
     reelTitle: "Showreel",
-    reelIntro: "3D films. Short loops here; the full film is on each project page.",
+    reelIntro: "3D films. Scroll through them; press one to watch it in full, with sound.",
     postersTitle: "Posters",
     postersIntro: "3D posters and portraits.",
     film: "Film",

@@ -247,41 +247,36 @@ choice is remembered.
   that grows from the button. It is saved in the browser and applied before
   the first paint.
 - **Hospitality touches.**
-  - The contact page has a 3D business card after the reference: a black
-    board with a deep paper grain, the DEAA wordmark in brushed metal (drawn
-    as SVG: the D cut at the corner, the A's open), "Better Call DEAA"
-    between two rules, 00962781205234, and silver bevels in the corners.
-    A second card lies behind it, showing the back. The card lies tipped
-    back like a card on a table. It floats, leans towards the mouse, and on a click
-    (or Enter / Space) lifts and spins to the back, where there is only the
-    QR code. No Save contact, no Share.
+  - The contact page has a 3D business card after the reference: a matte
+    black card with the white lowercase "deaa" logo (drawn as SVG: round
+    letters that run into each other, each cut from the one before), and
+    "Better Call DEAA" and 00962781205234 in small type under it. It floats
+    at an angle over its soft shadow and leans towards the mouse; a click
+    (or Enter / Space) turns it over smoothly to the back, where there is
+    only the QR code. No Save contact, no Share.
   - About has "Now" and "Path": Food & Beverage at a four-star hotel
     (1.5 years), Hotel Management at The Hashemite University (Bachelor's,
     year 3), 3D and graphic design, AI automation, and the app in progress.
   - Work: the Showreel plays each silent loop only while it is on screen
     (never with reduced motion) and scrolls sideways on phones; the posters
     are framed prints that lean towards the mouse and catch the light.
-- **Film.** Three effects, written as plain DOM code in `src/lib/` so the
-  static preview runs the same code:
-  - **Film burn** (`film-burn.ts`). On arriving at Work and at each project,
-    and when a film opens, the screen catches light and burns through: a
-    ragged burn front (fractal noise thresholded over time on a 112 px
-    canvas, scaled up and softened, so no two burns are the same), a rim in
-    the work's own colour, scorched edges, light leaks, an exposure flicker
-    and grain. About 1.2 s, never blocks clicks, never over the intro, off
-    with reduced motion. The video files are untouched.
-  - **The film's light** (`ambient.ts`). While a film plays, its picture is
-    drawn into a tiny canvas behind it, blown up and blurred, so it glows
-    around the frame; and the page takes the film's colour (the average of
-    its lit, coloured pixels: green for the AMG, red for the Mustang). A
-    film under the mouse lights the page the same way; poster pages take the
-    poster's colour.
-  - **Cinema mode** (`cinema.ts`). A film card opens the full film, with
+- **Film.** Plain DOM code in `src/lib/`, so the static preview runs the same
+  code. The video files are untouched.
+  - **Scroll colour** (`scroll-light.ts`). The films come one after another
+    down the Work page. As each reaches the middle of the screen the page's
+    light blends into its colour (white for the Supra, red for the Mustang,
+    green for the AMG, crimson for Red Bull); between two films it is a mix
+    of both, and it fades out past the last one.
+  - **The film's light** (`ambient.ts`). While a film plays in cinema mode or
+    on its page, its picture is drawn into a tiny canvas behind it, blown up
+    and blurred, so it glows around the frame, and the page takes the
+    colour of what is on screen. Poster pages take the poster's colour.
+  - **Cinema mode** (`cinema.ts`). Pressing a film opens it in full, with
     sound, in a dark theatre (a native `<dialog>`): it grows out of its card,
-    burns in, glows, and lists its scenes (the stills, with their times) that
-    jump to each moment; the playing scene is marked. Escape, the close
-    button or a click outside shrink it back into its card and return focus
-    to it. Project pages show the same scenes under the film.
+    glows, and lists its scenes (the stills, with their times) that jump to
+    each moment; the playing scene is marked. Escape, the close button or a
+    click outside shrink it back into its card and return focus to it.
+    Project pages show the same scenes under the film.
   - Work shows the app as "In progress", without inventing any detail about it.
 - **Analytics.** `@vercel/analytics` counts visits without cookies. It is only
   added when the site runs on Vercel (`VERCEL=1`); turn on Web Analytics in
@@ -297,7 +292,7 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **52 of 52 passed**. Covered:
+`npm run test:e2e`: **55 of 55 passed**. Covered:
 
 - routing in both languages, remembered language, localized 404s, a title and
   canonical on every page, sitemap (all eight projects), icons, no vCard;
@@ -328,8 +323,8 @@ errors.
   the real details in both languages; Arabic headings load Reem Kufi; the
   DEAA® sign-off; the "deaa" secret on an Arabic keyboard layout; and, on a
   phone, the tap vibration, the tilt and the title rising on scroll;
-- film burn (appears on arrival, takes no clicks, removes itself; none with
-  reduced motion), the film's light (hover sets and clears it), cinema mode
+- no film burn anywhere; the scroll colour (each film's colour at the
+  middle, a blend between two films, gone after the last); cinema mode
   (opens from the keyboard, plays with sound, scenes jump and are marked,
   glow drawn, axe clean inside, Escape and the close button, focus back on
   the card);

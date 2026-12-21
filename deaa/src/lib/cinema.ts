@@ -1,12 +1,12 @@
 /**
  * Cinema mode: a film opens out of its card into a dark theatre (a native
- * <dialog>, so focus, Escape and the inert page come for free), with a
- * burn as it opens, the film's light glowing around it, and its scenes as
+ * <dialog>, so focus, Escape and the inert page come for free), with the
+ * film's light glowing around it and its scenes as
  * buttons that jump to each moment. Closing shrinks it back into its card.
  * Plain DOM, no framework: the static preview reuses it.
  */
 import { ambient, type AmbientHandle } from "./ambient";
-import { playBurn, type Rgb } from "./film-burn";
+import type { Rgb } from "./ambient";
 
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const EASE = "cubic-bezier(0.2, 0.7, 0.1, 1)";
@@ -63,11 +63,6 @@ export function openCinema(dialog: HTMLDialogElement, from: HTMLElement | null) 
       easing: EASE,
       fill: "backwards",
     });
-  playBurn({
-    tint,
-    host: dialog,
-    origin: src ? { x: src.left + src.width / 2, y: src.top + src.height / 2 } : undefined,
-  });
 }
 
 export async function closeCinema(dialog: HTMLDialogElement) {
@@ -79,7 +74,6 @@ export async function closeCinema(dialog: HTMLDialogElement) {
 
   if (!reduce()) {
     dialog.dataset.closing = "";
-    playBurn({ kind: "leak", tint: tintOf(dialog), host: dialog, duration: 700 });
     const to = h?.from?.getBoundingClientRect();
     const anims = [dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 120, easing: "ease-in", fill: "forwards" })];
     if (to && to.width) {
