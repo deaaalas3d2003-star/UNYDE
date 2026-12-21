@@ -1,22 +1,26 @@
 /**
  * Portfolio data. Add a project object to `projects` and it appears on the
- * home page grid, gets its own page at /[lang]/work/[slug], joins the
+ * Work page, gets its own page at /[lang]/work/[slug], joins the
  * sitemap, and is linked to its previous and next neighbours.
  *
- * Images go in /public/images/work/<slug>/ and are referenced by path.
+ * Images go in /public/assets/projects/<slug>/ and are referenced by path.
  * Only real work belongs here. If a piece is a concept or a study, set
  * `conceptual: true` and it is labelled "Conceptual work" in the interface.
  */
 
 export const categories = [
   "brand-identity",
-  "graphic-design",
-  "digital-design",
-  "ai-visual-art",
-  "3d-design",
+  "logo-design",
+  "visual-identity-systems",
+  "packaging",
+  "editorial",
+  "posters",
+  "advertising",
+  "social-media",
+  "digital-experiences",
+  "ai-visual-concepts",
   "photography",
-  "creative-experiments",
-  "web-design",
+  "3d-motion",
 ] as const;
 
 export type Category = (typeof categories)[number];
@@ -32,6 +36,7 @@ export interface ProjectImage {
   width: number;
   height: number;
   alt: Bilingual;
+  caption?: Bilingual;
 }
 
 export interface Project {
@@ -45,7 +50,13 @@ export interface Project {
   description: Bilingual;
   cover: ProjectImage;
   gallery: ProjectImage[];
-  /** Short facts such as Role, Tools, Duration. Only real values. */
+  /** The idea and direction behind the visuals. */
+  creativeDirection?: Bilingual;
+  /** Tools actually used, e.g. ["Blender", "Photoshop"]. Brand names stay as written. */
+  tools?: string[];
+  /** Optional credits, e.g. photographer or collaborator. */
+  credits?: { role: Bilingual; name: string }[];
+  /** Other short facts. Only real values. */
   details: { label: Bilingual; value: Bilingual }[];
   /** Ordered steps of the creative process. */
   process: { title: Bilingual; body: Bilingual }[];

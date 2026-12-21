@@ -3,10 +3,12 @@
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GalleryImage } from "@/content/gallery";
+import type { Bilingual, ProjectImage } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 import { fill, type Dictionary } from "@/i18n";
 import { Arrow } from "./arrow";
+
+export type GalleryImage = ProjectImage & { caption?: Bilingual };
 
 /** Masonry grid with a keyboard- and swipe-friendly full-screen lightbox. */
 export function Gallery({

@@ -10,11 +10,14 @@ const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const BASE = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 const EXPECTED = {
-  instagram: "https://www.instagram.com/deaa.alasad?jplx=MW51NHJwMTF5dWFtNg%3D%3D&utm_source=qr",
+  instagram: "https://www.instagram.com/deaa.alasad/",
   whatsapp: "https://wa.me/962781205234",
   snapchat: "https://snapchat.com/t/Y1d0RjZg",
   email: "mailto:deaa.alasad.nft@gmail.com",
 };
+const PAGES = ["", "/work", "/about", "/contact"];
+// Text from the reference template that must never appear on this site.
+const FORBIDDEN = [/margot/i, /quinn/i, /new york/i, /twitter/i, /\bx\.com\b/i, /FTC Studio/i];
 
 let passed = 0;
 const failures = [];
@@ -43,16 +46,25 @@ async function page(opts = {}) {
   return { ctx, p };
 }
 
+async function scrollThrough(p) {
+  const h = await p.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y < h; y += 400) {
+    await p.evaluate((y) => window.scrollTo(0, y), y);
+    await p.waitForTimeout(60);
+  }
+  await p.waitForTimeout(500);
+}
+
 console.log(`\nDEAA® QA against ${BASE}\n`);
 
 // ---------------------------------------------------------------- routing
 console.log("Routing & SEO");
-await test("QR landing / answers 200 with the hero, English by default", async () => {
+await test("QR landing / answers 200 with the home composition, English by default", async () => {
   const res = await fetch(`${BASE}/`, { headers: { "accept-language": "en-US" } });
   const html = await res.text();
   assert(res.status === 200, `status ${res.status}`);
   assert(html.includes('lang="en"') && html.includes('dir="ltr"'), "not English/LTR");
-  assert(html.includes("Hello, I’m"), "hero text missing from server HTML");
+  assert(html.includes("PORTFOLIO") && html.includes("Creative Mind. Digital Vision. Endless Possibilities."), "home text missing from server HTML");
 });
 await test("/ follows Arabic browsers (rewrite, no redirect hop)", async () => {
   const res = await fetch(`${BASE}/`, { headers: { "accept-language": "ar-JO,ar;q=0.9" }, redirect: "manual" });
@@ -64,24 +76,39 @@ await test("saved language cookie wins over the browser language", async () => {
   const res = await fetch(`${BASE}/`, { headers: { "accept-language": "en", cookie: "deaa-lang=ar" } });
   assert((await res.text()).includes('lang="ar"'), "cookie ignored");
 });
+await test("every page answers 200 in both languages, with its own title", async () => {
+  const titles = { "": "DEAA® | Personal Portfolio", "/work": "Work — DEAA®", "/about": "About — DEAA®", "/contact": "Contact — DEAA®" };
+  for (const lang of ["en", "ar"]) {
+    for (const path of PAGES) {
+      const res = await fetch(`${BASE}/${lang}${path}`);
+      assert(res.status === 200, `/${lang}${path} → ${res.status}`);
+      const html = await res.text();
+      if (lang === "en") assert(html.includes(`<title>${titles[path]}`), `/${lang}${path} title`);
+      assert(/rel="canonical" href="[^"]+\/(en|ar)[^"]*"/.test(html), `/${lang}${path} canonical`);
+      // Share-preview meta tags (twitter:card) are a standard, not a link to an account.
+      const visible = html.replace(/twitter:(card|title|description|image)/g, "");
+      for (const re of FORBIDDEN) assert(!re.test(visible), `/${lang}${path} contains ${re}`);
+    }
+  }
+});
 await test("unknown pages return a localized 404", async () => {
-  for (const [path, text] of [["/en/missing", "drifted off the grid"], ["/ar/missing", "خرجت هذه الصفحة"], ["/missing", "drifted off the grid"]]) {
+  for (const [path, text] of [["/en/missing", "This page does not exist."], ["/ar/missing", "هذه الصفحة غير موجودة."], ["/missing", "This page does not exist."]]) {
     const res = await fetch(`${BASE}${path}`, { headers: { "accept-language": "en" } });
     assert(res.status === 404, `${path} status ${res.status}`);
     assert((await res.text()).includes(text), `${path} not localized`);
   }
 });
-await test("metadata: title, description, canonical, hreflang, Open Graph", async () => {
+await test("metadata: description, hreflang, Open Graph, JSON-LD", async () => {
   const html = await (await fetch(`${BASE}/en`)).text();
-  assert(html.includes("<title>DEAA® | Personal Portfolio &amp; Digital Identity</title>"), "title");
   assert(html.includes("Discover DEAA — a creative mind"), "description");
-  assert(/rel="canonical" href="[^"]+\/en"/.test(html), "canonical");
   assert(html.includes('hrefLang="ar"') || html.includes('hreflang="ar"'), "hreflang");
   assert(html.includes('property="og:image"') && html.includes("og-image.jpg"), "og:image");
   assert(html.includes('"@type":"Person"'), "JSON-LD");
 });
-await test("sitemap, robots, manifest, icons, OG image and vCard are served", async () => {
-  for (const path of ["/sitemap.xml", "/robots.txt", "/manifest.webmanifest", "/favicon.ico", "/og-image.jpg", "/icon-512.png"]) {
+await test("sitemap lists all pages; robots, manifest, icons, OG image and vCard are served", async () => {
+  const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
+  for (const path of PAGES) assert(sm.includes(`/en${path}</loc>`), `sitemap misses /en${path}`);
+  for (const path of ["/robots.txt", "/manifest.webmanifest", "/favicon.ico", "/og-image.jpg", "/icon-512.png", "/assets/background/metallic.jpg", "/assets/portrait/deaa-cutout.png"]) {
     const res = await fetch(`${BASE}${path}`);
     assert(res.status === 200, `${path} → ${res.status}`);
   }
@@ -94,40 +121,50 @@ await test("sitemap, robots, manifest, icons, OG image and vCard are served", as
 // ---------------------------------------------------------------- links
 console.log("\nLinks & actions");
 for (const lang of ["en", "ar"]) {
-  await test(`[${lang}] every social link is real, correct and opens safely`, async () => {
+  await test(`[${lang}] every link on every page is real, correct and opens safely`, async () => {
     const { ctx, p } = await page({ ...devices["iPhone 14"] });
-    await p.goto(`${BASE}/${lang}`, { waitUntil: "networkidle" });
-    const links = await p.$$eval("a[href]", (as) =>
-      as.map((a) => ({ href: a.getAttribute("href"), target: a.target, rel: a.rel, text: (a.getAttribute("aria-label") || a.textContent || "").trim() })),
-    );
-    const social = links.filter((l) => /instagram|wa\.me|snapchat|mailto:/.test(l.href));
-    assert(social.length >= 12, `only ${social.length} social links`);
-    for (const l of social) {
-      assert(Object.values(EXPECTED).includes(l.href), `unexpected social URL ${l.href}`);
-      if (!l.href.startsWith("mailto:")) assert(l.target === "_blank" && l.rel.includes("noopener"), `unsafe external link ${l.href}`);
-      assert(l.text.length > 0, `link without accessible name ${l.href}`);
+    const seen = new Set();
+    for (const path of PAGES) {
+      await p.goto(`${BASE}/${lang}${path}`, { waitUntil: "networkidle" });
+      const links = await p.$$eval("a[href]", (as) =>
+        as.map((a) => ({ href: a.getAttribute("href"), target: a.target, rel: a.rel, text: (a.getAttribute("aria-label") || a.textContent || "").trim() })),
+      );
+      for (const l of links) {
+        assert(l.href && l.href !== "#", `placeholder link on /${lang}${path}`);
+        assert(l.text.length > 0, `link without accessible name ${l.href}`);
+        assert(!/linkedin|t\.me|telegram|twitter|x\.com/i.test(l.href), `hidden/forbidden network linked: ${l.href}`);
+        if (/^https?:/.test(l.href)) {
+          assert(Object.values(EXPECTED).includes(l.href), `unexpected external URL ${l.href}`);
+          assert(l.target === "_blank" && l.rel.includes("noopener"), `unsafe external link ${l.href}`);
+        }
+        if (l.href.startsWith("mailto:")) assert(l.href === EXPECTED.email, `wrong mailto ${l.href}`);
+        if (/instagram|wa\.me|snapchat|mailto:/.test(l.href)) seen.add(l.href);
+        if (l.href.startsWith("/")) {
+          const res = await fetch(`${BASE}${l.href}`);
+          assert(res.status === 200, `internal link ${l.href} → ${res.status}`);
+        }
+      }
+      if (path === "") {
+        assert(links.some((l) => l.href === EXPECTED.instagram), "home has no Instagram button");
+        assert(links.some((l) => l.href === EXPECTED.email), "home has no Email button");
+      }
     }
-    for (const [id, url] of Object.entries(EXPECTED)) assert(social.some((l) => l.href === url), `${id} missing`);
-    assert(!links.some((l) => /linkedin|t\.me|telegram/i.test(l.href)), "LinkedIn/Telegram must stay hidden");
-    assert(!links.some((l) => l.href === "#" || l.href === ""), "placeholder link found");
-    // In-page anchors all resolve.
-    const ids = await p.$$eval("[id]", (els) => els.map((e) => e.id));
-    for (const l of links.filter((l) => l.href.startsWith("#"))) assert(ids.includes(l.href.slice(1)), `broken anchor ${l.href}`);
+    for (const [id, url] of Object.entries(EXPECTED)) assert(seen.has(url), `${id} missing from the site`);
     assert(p.errors.length === 0, `console errors: ${p.errors.join(" | ")}`);
     await ctx.close();
   });
 }
 
-await test("WhatsApp and Instagram targets answer (external check)", async () => {
+await test("WhatsApp, Instagram and Snapchat targets answer (external check)", async () => {
   for (const url of [EXPECTED.whatsapp, EXPECTED.instagram, EXPECTED.snapchat]) {
     const res = await fetch(url, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (iPhone)" } }).catch((e) => ({ status: `error ${e.message}` }));
-    console.log(`      ${url.slice(0, 48)}… → ${res.status}`);
+    console.log(`      ${url} → ${res.status}`);
   }
 });
 
 await test("Copy email writes the address and confirms", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
-  await p.goto(`${BASE}/en#connect`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
   await p.getByRole("button", { name: "Copy email" }).click();
   await p.getByText("Email copied to clipboard").waitFor({ timeout: 3000 });
   const clip = await p.evaluate(() => navigator.clipboard.readText());
@@ -137,7 +174,7 @@ await test("Copy email writes the address and confirms", async () => {
 
 await test("Save contact downloads DEAA.vcf", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
-  await p.goto(`${BASE}/en#connect`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
   const [dl] = await Promise.all([p.waitForEvent("download"), p.getByRole("link", { name: "Save contact" }).click()]);
   assert(dl.suggestedFilename() === "DEAA.vcf", dl.suggestedFilename());
   await ctx.close();
@@ -145,51 +182,57 @@ await test("Save contact downloads DEAA.vcf", async () => {
 
 // ---------------------------------------------------------------- navigation
 console.log("\nNavigation");
-await test("desktop nav links scroll to their sections and the indicator follows", async () => {
+await test("desktop dock: every link navigates and marks itself as the current page", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  for (const [label, id] of [["About", "about"], ["Portfolio", "work"], ["Contact", "contact"]]) {
-    await p.locator(".nav__links").getByRole("link", { name: label }).click();
-    await p.waitForTimeout(1300);
-    const top = await p.evaluate((id) => document.getElementById(id).getBoundingClientRect().top, id);
-    assert(Math.abs(top) < 140, `${id} top at ${top}`);
-    const current = await p.locator('.nav__link[aria-current="true"]').textContent();
-    assert(current === label, `indicator on ${current}, expected ${label}`);
+  for (const [label, path] of [["Work", "/en/work"], ["About", "/en/about"], ["Contact", "/en/contact"], ["Home", "/en"]]) {
+    await p.locator(".dock").getByRole("link", { name: label }).click();
+    await p.waitForURL((u) => u.pathname === path);
+    const current = await p.locator('.dock [aria-current="page"]').textContent();
+    assert(current === label, `current is ${current}, expected ${label}`);
   }
   await ctx.close();
 });
 
-await test("mobile menu: opens, locks scroll, traps focus, closes on Escape and on link tap", async () => {
-  const { ctx, p } = await page({ ...devices["iPhone 14"] });
-  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  const burger = p.getByRole("button", { name: "Open menu" });
-  await burger.click();
-  const dialog = p.getByRole("dialog");
-  await dialog.waitFor();
-  assert((await p.evaluate(() => document.documentElement.style.overflow)) === "hidden", "scroll not locked");
-  for (let i = 0; i < 14; i++) await p.keyboard.press("Tab");
-  const inside = await p.evaluate(() => !!document.activeElement.closest("#mobile-menu, .burger"));
-  assert(inside, "focus escaped the menu");
-  await p.keyboard.press("Escape");
-  await dialog.waitFor({ state: "detached" });
-  assert((await p.evaluate(() => document.activeElement.className)) === "burger", "focus not returned");
-  await burger.click();
-  await p.getByRole("dialog").getByRole("link", { name: /Portfolio/ }).click();
-  await p.getByRole("dialog").waitFor({ state: "detached" });
-  await p.waitForTimeout(1200);
-  const top = await p.evaluate(() => document.getElementById("work").getBoundingClientRect().top);
-  assert(Math.abs(top) < 140, `work top at ${top}`);
-  assert((await p.evaluate(() => document.documentElement.style.overflow)) === "", "scroll still locked");
+await test("dock keyboard focus is visible", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  await p.locator(".dock__link").first().focus();
+  const outline = await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+  assert(outline !== "none", "no focus outline");
   await ctx.close();
 });
 
-await test("language switch goes to Arabic RTL, keeps the section and is remembered", async () => {
+await test("mobile menu: opens upwards, focuses a link, Escape closes and returns focus, link tap navigates", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 14"] });
-  await p.goto(`${BASE}/en#connect`, { waitUntil: "networkidle" });
-  await p.locator(".nav .lang-switch").click();
-  await p.waitForURL(/\/ar#connect$/);
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  assert(!(await p.locator(".dock").isVisible()), "desktop dock visible on a phone");
+  const toggle = p.getByRole("button", { name: "Open menu" });
+  await toggle.click();
+  const panel = p.locator("#mnav-panel");
+  await panel.waitFor();
+  await p.waitForTimeout(600);
+  const [pb, bb] = await Promise.all([panel.boundingBox(), p.locator(".mnav__bar").boundingBox()]);
+  assert(pb.y + pb.height <= bb.y, "panel does not open above the bar");
+  assert(await p.evaluate(() => !!document.activeElement.closest("#mnav-panel")), "focus not moved into the menu");
+  assert((await p.getByRole("button", { name: "Close menu" }).getAttribute("aria-expanded")) === "true", "aria-expanded");
+  await p.keyboard.press("Escape");
+  await panel.waitFor({ state: "detached" });
+  assert(await p.evaluate(() => document.activeElement.classList.contains("mnav__toggle")), "focus not returned");
+  await p.getByRole("button", { name: "Open menu" }).click();
+  await p.locator("#mnav-panel").getByRole("link", { name: /About/ }).click();
+  await p.waitForURL((u) => u.pathname === "/en/about");
+  await p.locator("#mnav-panel").waitFor({ state: "detached" });
+  await ctx.close();
+});
+
+await test("language switch keeps the page, switches to Arabic RTL and is remembered", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
+  await p.locator(".dock .navlang").click();
+  await p.waitForURL((u) => u.pathname === "/ar/about");
   assert((await p.getAttribute("html", "dir")) === "rtl", "not rtl");
-  assert((await p.getByRole("heading", { level: 2, name: "لنتواصل." }).count()) === 1, "Arabic connect heading");
+  assert((await p.getByRole("heading", { level: 1, name: "أبعد من المألوف." }).count()) === 1, "Arabic about heading");
   const cookies = await ctx.cookies();
   assert(cookies.some((c) => c.name === "deaa-lang" && c.value === "ar"), "cookie not saved");
   await p.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
@@ -197,24 +240,61 @@ await test("language switch goes to Arabic RTL, keeps the section and is remembe
   await ctx.close();
 });
 
-await test("back to top returns to the hero", async () => {
-  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+// ---------------------------------------------------------------- composition
+console.log("\nHome composition");
+await test("1440×900: one 1120 px glass panel, 80 px from the top, nothing to scroll", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await p.waitForTimeout(500);
-  await p.getByRole("button", { name: "Back to top" }).click();
-  await p.waitForFunction(() => window.scrollY < 5, null, { timeout: 4000 });
+  const m = await p.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
+    const st = getComputedStyle(document.querySelector(".home"));
+    return {
+      panel: r(".home"),
+      title: r(".home__title"),
+      portrait: r(".home__portrait"),
+      dock: r(".dock"),
+      blur: st.backdropFilter || st.webkitBackdropFilter,
+      bg: st.backgroundColor,
+      border: st.borderTopColor,
+      radius: st.borderTopLeftRadius,
+      sh: document.documentElement.scrollHeight,
+      titleSize: parseFloat(getComputedStyle(document.querySelector(".home__title")).fontSize),
+      zTitle: getComputedStyle(document.querySelector(".home__title")).zIndex,
+      zPortrait: getComputedStyle(document.querySelector(".home__portrait")).zIndex,
+    };
+  });
+  assert(Math.round(m.panel.width) === 1120 && Math.round(m.panel.x) === 160, `panel ${m.panel.x}+${m.panel.width}`);
+  assert(Math.round(m.panel.y) === 80, `panel top ${m.panel.y}`);
+  assert(m.blur.includes("blur(16px)") && m.radius === "8px", `glass ${m.blur} ${m.radius}`);
+  assert(m.bg === "rgba(255, 255, 255, 0.05)" && m.border === "rgba(255, 255, 255, 0.29)", `glass colours ${m.bg} ${m.border}`);
+  assert(m.sh <= 900, `page scrolls (${m.sh}px)`);
+  assert(m.portrait.y < m.title.y + m.title.height && m.portrait.y > m.title.y, "portrait does not overlap the middle of the title");
+  assert(Number(m.zPortrait) > Number(m.zTitle), "portrait is not in front of the title");
+  assert(m.titleSize > 160, `title only ${m.titleSize}px`);
+  assert(Math.round(m.dock.width) === 697 && Math.round(m.dock.height) === 58, `dock ${m.dock.width}×${m.dock.height}`);
+  assert(Math.round(900 - m.dock.bottom) === 24, `dock ${900 - m.dock.bottom}px from the bottom`);
+  console.log(`      title ${m.titleSize.toFixed(0)}px, panel ${m.panel.width}×${m.panel.height.toFixed(0)}`);
   await ctx.close();
 });
 
-await test("mobile dock appears after the hero and hides at the connect section", async () => {
-  const { ctx, p } = await page({ ...devices["iPhone 14"] });
+await test("390 px: two glass panels, 16 px margins, 358×60 nav 44 px from the bottom, nothing hidden behind it", async () => {
+  const { ctx, p } = await page({ viewport: { width: 390, height: 844 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  assert((await p.locator(".dock").count()) === 0, "dock visible on the hero");
-  await p.evaluate(() => document.getElementById("about").scrollIntoView());
-  await p.locator(".dock").waitFor({ timeout: 3000 });
-  await p.evaluate(() => document.getElementById("connect").scrollIntoView());
-  await p.locator(".dock").waitFor({ state: "detached", timeout: 3000 });
+  const m = await p.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
+    return { a: r(".home__visual"), b: r(".home__info"), bar: r(".mnav__bar") };
+  });
+  assert(Math.round(m.a.x) === 16 && Math.round(m.a.width) === 358, `panel 1 ${m.a.x}+${m.a.width}`);
+  assert(Math.round(m.b.y - m.a.bottom) === 8, `gap ${m.b.y - m.a.bottom}`);
+  assert(Math.round(m.bar.width) === 358 && Math.round(m.bar.height) === 60, `bar ${m.bar.width}×${m.bar.height}`);
+  assert(Math.round(844 - m.bar.bottom) === 44, `bar ${844 - m.bar.bottom}px from the bottom`);
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await p.waitForTimeout(300);
+  const end = await p.evaluate(() => ({
+    content: document.querySelector(".home__descriptor").getBoundingClientRect().bottom,
+    bar: document.querySelector(".mnav__bar").getBoundingClientRect().top,
+  }));
+  assert(end.content < end.bar, `last line (${end.content}) under the nav (${end.bar})`);
   await ctx.close();
 });
 
@@ -222,7 +302,7 @@ await test("mobile dock appears after the hero and hides at the connect section"
 console.log("\nContact form");
 await test("client validation names each problem and focuses the first field", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
-  await p.goto(`${BASE}/en#contact`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
   const submit = p.getByRole("button", { name: "Send message" });
   if (await submit.isDisabled()) {
     assert(await p.getByText("The contact form is not switched on yet").isVisible(), "disabled without explanation");
@@ -260,84 +340,100 @@ await test("server validation, spam traps and origin check", async () => {
 
 // ---------------------------------------------------------------- layout
 console.log("\nResponsive layout");
-const widths = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440, 1920];
+const sizes = [[1440, 900], [1280, 800], [1024, 768], [810, 1080], [390, 844], [375, 812], [320, 640]];
 for (const lang of ["en", "ar"]) {
-  await test(`[${lang}] no horizontal overflow at ${widths.join(", ")} px`, async () => {
+  await test(`[${lang}] no horizontal overflow on any page at ${sizes.map((s) => s[0]).join(", ")} px`, async () => {
     const { ctx, p } = await page({ viewport: { width: 390, height: 844 } });
     const bad = [];
-    for (const w of widths) {
-      await p.setViewportSize({ width: w, height: w < 800 ? 844 : 900 });
-      await p.goto(`${BASE}/${lang}`, { waitUntil: "networkidle" });
-      const over = await p.evaluate(() => {
-        const vw = document.documentElement.clientWidth;
-        const offenders = [...document.querySelectorAll("body *")]
-          .filter((el) => {
-            const r = el.getBoundingClientRect();
-            if (!r.width) return false;
-            const st = getComputedStyle(el);
-            if (st.position === "fixed" && el.closest(".skip-link")) return false;
-            return r.right > vw + 1 || r.left < -1;
-          })
-          .filter((el) => !el.closest(".hero__glow, .tiles, .hero__img-wrap, .connect__row, .about__figure-inner, .mask, .rise, .skip-link, .hp"));
-        return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
-      });
-      if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);
+    for (const [w, h] of sizes) {
+      await p.setViewportSize({ width: w, height: h });
+      for (const path of PAGES) {
+        await p.goto(`${BASE}/${lang}${path}`, { waitUntil: "networkidle" });
+        const over = await p.evaluate(() => {
+          const vw = document.documentElement.clientWidth;
+          const offenders = [...document.querySelectorAll("body *")]
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              return r.width && (r.right > vw + 1 || r.left < -1);
+            })
+            // The portrait is deliberately wider than its panel, which clips it.
+            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop"));
+          return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
+        });
+        if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px ${path || "/"}: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);
+      }
     }
     assert(bad.length === 0, bad.join("\n"));
     await ctx.close();
   });
 }
 
-await test("touch targets on mobile are at least 44 px", async () => {
+await test("touch targets on phones: nav controls ≥ 44 px, every other control ≥ 24 px", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 14"] });
-  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  const small = await p.$$eval(".quick, .connect__row, .btn, .burger, .lang-switch, .icon-btn, .direct a", (els) =>
-    els.map((e) => e.getBoundingClientRect()).filter((r) => r.width && (r.width < 44 || r.height < 44)).length,
-  );
-  assert(small === 0, `${small} small targets`);
+  const bad = [];
+  for (const path of PAGES) {
+    await p.goto(`${BASE}/en${path}`, { waitUntil: "networkidle" });
+    const r = await p.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect();
+      const big = [...document.querySelectorAll(".mnav__toggle")].map(box).filter((b) => b.width < 44 || b.height < 44).length;
+      const small = [...document.querySelectorAll("main a, main button, .mnav__brand")]
+        .filter((e) => !e.closest(".hp, .form__status, .skip-link"))
+        .map(box)
+        .filter((b) => b.width && (b.width < 24 || b.height < 24)).length;
+      return big + small;
+    });
+    if (r) bad.push(`${path || "/"}: ${r}`);
+  }
+  assert(bad.length === 0, `small targets ${bad.join(", ")}`);
   await ctx.close();
 });
 
-await test("reduced motion: content is visible without animation", async () => {
-  const { ctx, p } = await page({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
-  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  await p.evaluate(() => document.getElementById("connect").scrollIntoView());
-  await p.waitForTimeout(400);
-  const opacity = await p.evaluate(() => getComputedStyle(document.querySelector(".connect__row").parentElement).opacity);
-  assert(Number(opacity) > 0.95, `connect rows opacity ${opacity}`);
+await test("reduced motion: the home composition is at rest immediately", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  await p.goto(`${BASE}/en`, { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(150);
+  const r = await p.evaluate(() => ({
+    letter: getComputedStyle(document.querySelector(".home__title .split__part")).opacity,
+    portrait: getComputedStyle(document.querySelector(".home__portrait")).transform,
+  }));
+  assert(Number(r.letter) === 1, `letter opacity ${r.letter}`);
+  assert(r.portrait === "none" || r.portrait === "matrix(1, 0, 0, 1, 0, 0)", `portrait transform ${r.portrait}`);
   await ctx.close();
 });
 
 // ---------------------------------------------------------------- a11y
 console.log("\nAccessibility (axe-core, WCAG 2.1 A/AA)");
 for (const lang of ["en", "ar"]) {
-  await test(`[${lang}] no axe violations`, async () => {
-    const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
-    await p.goto(`${BASE}/${lang}`, { waitUntil: "networkidle" });
-    // Reveal everything that animates in on scroll.
-    const h = await p.evaluate(() => document.body.scrollHeight);
-    for (let y = 0; y < h; y += 500) await p.evaluate((y) => window.scrollTo(0, y), y);
-    await p.waitForTimeout(600);
-    await p.addScriptTag({ content: axeSource });
-    const result = await p.evaluate(async () =>
-      axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }),
-    );
-    const v = result.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target.join(" ")}`);
-    assert(v.length === 0, v.join("\n"));
-    const h1 = await p.locator("h1").count();
-    assert(h1 === 1, `${h1} h1 elements`);
-    await ctx.close();
-  });
+  for (const [vw, vh] of [[1440, 900], [390, 844]]) {
+    await test(`[${lang}] ${vw}px: no axe violations and one h1 on every page`, async () => {
+      const { ctx, p } = await page({ viewport: { width: vw, height: vh }, reducedMotion: "reduce" });
+      const out = [];
+      for (const path of PAGES) {
+        await p.goto(`${BASE}/${lang}${path}`, { waitUntil: "networkidle" });
+        await scrollThrough(p);
+        await p.addScriptTag({ content: axeSource });
+        const result = await p.evaluate(async () =>
+          axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }),
+        );
+        for (const x of result.violations) out.push(`${path || "/"} ${x.id} (${x.nodes.length}): ${x.nodes[0]?.target.join(" ")}`);
+        const h1 = await p.locator("h1").count();
+        if (h1 !== 1) out.push(`${path || "/"}: ${h1} h1 elements`);
+      }
+      assert(out.length === 0, out.join("\n"));
+      await ctx.close();
+    });
+  }
 }
 
 // ---------------------------------------------------------------- portfolio
 console.log("\nPortfolio & gallery");
-await test("portfolio shows real projects or an honest empty state (no fake work)", async () => {
+await test("work page shows real projects or an honest empty state (no fake work)", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
-  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   const cards = await p.locator(".project-card").count();
   if (cards === 0) {
-    assert(await p.getByText("The first case studies are being curated.").isVisible(), "no empty state");
+    assert(await p.getByText("The portfolio is being curated.").isVisible(), "no empty state");
+    console.log("      (no projects yet: empty state shown)");
   } else {
     const first = p.locator(".project-card").first();
     const href = await first.getAttribute("href");
@@ -348,27 +444,13 @@ await test("portfolio shows real projects or an honest empty state (no fake work
       await p.locator(".pager a").last().click();
       await p.waitForURL((u) => !u.pathname.endsWith(href));
     }
-  }
-  await ctx.close();
-});
-
-await test("gallery lightbox: opens, keyboard navigation, Escape closes (when images exist)", async () => {
-  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
-  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  const items = p.locator(".masonry__item");
-  if ((await items.count()) === 0) {
-    assert((await p.locator("#gallery").count()) === 0, "empty gallery section should be hidden");
-    console.log("      (no gallery images yet: section hidden)");
-  } else {
-    await items.first().click();
-    await p.getByRole("dialog").waitFor();
-    const before = await p.locator(".lightbox__bar .mono").textContent();
-    await p.keyboard.press("ArrowRight");
-    await p.waitForTimeout(500);
-    const after = await p.locator(".lightbox__bar .mono").textContent();
-    if ((await items.count()) > 1) assert(before !== after, "arrow key did not move");
-    await p.keyboard.press("Escape");
-    await p.getByRole("dialog").waitFor({ state: "detached" });
+    const items = p.locator(".masonry__item");
+    if ((await items.count()) > 0) {
+      await items.first().click();
+      await p.getByRole("dialog").waitFor();
+      await p.keyboard.press("Escape");
+      await p.getByRole("dialog").waitFor({ state: "detached" });
+    }
   }
   await ctx.close();
 });

@@ -4,12 +4,12 @@ import { projects } from "@/content/projects";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  const paths = ["", ...projects.map((p) => `/work/${p.slug}`)];
+  const paths = ["", "/work", "/about", "/contact", ...projects.map((p) => `/work/${p.slug}`)];
   return paths.map((path) => ({
     url: `${base}/en${path}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
-    priority: path ? 0.7 : 1,
+    priority: path === "" ? 1 : 0.7,
     alternates: { languages: { en: `${base}/en${path}`, ar: `${base}/ar${path}` } },
   }));
 }

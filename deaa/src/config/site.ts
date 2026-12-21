@@ -26,11 +26,13 @@ export const site = {
   email: "deaa.alasad.nft@gmail.com",
   whatsappNumber: "+962781205234",
   whatsappDisplay: "+962 78 120 5234",
-  portrait: {
-    src: "/images/deaa-portrait.jpg",
-    width: 1122,
-    height: 1402,
-  },
+  location: { en: "Based in Jordan", ar: "مقيم في الأردن" },
+  /** Transparent cutout of the owner's photograph (background removed, face untouched). */
+  portrait: { src: "/assets/portrait/deaa-cutout.png", width: 1254, height: 1254 },
+  /** Second photograph, used on the About page. */
+  editorial: { src: "/assets/portrait/deaa-editorial.jpg", width: 1122, height: 1402 },
+  /** Metallic background (from the design brief's reference asset). */
+  background: { src: "/assets/background/metallic.jpg", width: 2464, height: 1856 },
 } as const;
 
 export const socials: SocialLink[] = [
@@ -38,7 +40,7 @@ export const socials: SocialLink[] = [
     id: "instagram",
     label: "Instagram",
     handle: "@deaa.alasad",
-    url: "https://www.instagram.com/deaa.alasad?jplx=MW51NHJwMTF5dWFtNg%3D%3D&utm_source=qr",
+    url: "https://www.instagram.com/deaa.alasad/",
   },
   {
     id: "whatsapp",

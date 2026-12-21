@@ -1,0 +1,98 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Arrow } from "@/components/arrow";
+import { PageHead, PageShell } from "@/components/page-shell";
+import { ImageReveal, Reveal } from "@/components/reveal";
+import { site } from "@/config/site";
+import { isLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n";
+import { buildMetadata } from "@/lib/metadata";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/about">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const t = getDictionary(lang);
+  return buildMetadata(lang, "/about", { title: t.meta.about });
+}
+
+export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const dict = getDictionary(lang);
+  const t = dict.about;
+
+  return (
+    <PageShell locale={lang} dict={dict}>
+      <div className="panel glass">
+        <div className="about">
+          <div className="about__text">
+            <PageHead eyebrow={t.eyebrow} title={t.title} />
+            <Reveal>
+              <p className="about__greeting">{t.greeting}</p>
+              {t.paragraphs.map((p, i) => (
+                <p key={i} className="about__p">
+                  {p}
+                </p>
+              ))}
+            </Reveal>
+          </div>
+          <ImageReveal className="about__media">
+            <Image
+              src={site.editorial.src}
+              alt={dict.a11y.editorialAlt}
+              fill
+              priority
+              quality={80}
+              sizes="(min-width: 1024px) 420px, (min-width: 810px) 45vw, 100vw"
+            />
+          </ImageReveal>
+        </div>
+
+        <section className="block" aria-labelledby="principles-title">
+          <h2 id="principles-title" className="eyebrow">
+            <span className="eyebrow__dot" aria-hidden="true" />
+            {t.principlesTitle}
+          </h2>
+          <ol className="principles">
+            {t.principles.map((p, i) => (
+              <Reveal as="li" key={p.title} delay={i * 0.08}>
+                <span className="principles__num latin" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </Reveal>
+            ))}
+          </ol>
+        </section>
+
+        <section className="block" aria-labelledby="interests-title">
+          <h2 id="interests-title" className="eyebrow">
+            <span className="eyebrow__dot" aria-hidden="true" />
+            {t.interestsTitle}
+          </h2>
+          <div className="interests">
+            {t.interests.map((g, i) => (
+              <Reveal key={g.title} delay={i * 0.08} className="interests__group">
+                <h3>{g.title}</h3>
+                <ul>
+                  {g.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <div className="block block--cta">
+          <Link href={`/${lang}/contact`} className="btn btn--solid">
+            {t.cta}
+            <Arrow size={16} className="flip-rtl" />
+          </Link>
+        </div>
+      </div>
+    </PageShell>
+  );
+}

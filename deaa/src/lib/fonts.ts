@@ -22,3 +22,16 @@ export const arabic = localFont({
   // Arabic files are only needed on /ar; the browser fetches them on demand.
   preload: false,
 });
+
+/**
+ * Display face. The brief names Cravelo DEMO, a demo font without a licence
+ * for public websites; Bodoni Moda (SIL Open Font License) is the closest
+ * free high-contrast editorial display. Swap the file here to change it.
+ */
+export const display = localFont({
+  src: "../fonts/bodoni-moda.woff2",
+  variable: "--font-display",
+  weight: "400 900",
+  display: "swap",
+  preload: true,
+});

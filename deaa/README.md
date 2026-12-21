@@ -1,11 +1,11 @@
-# DEAA® — Digital Identity
+# DEAA® — Independent Creative Portfolio
 
 Creative Mind. Digital Vision. Endless Possibilities.
 
-The personal website and digital business card of DEAA, in English and Arabic.
-It is built to be opened from a QR code on a printed card: the brand, the
-introduction and four one-tap contact actions are on the first screen of a
-phone, with no splash screen, popup or sign-up.
+The personal portfolio of DEAA, in English and Arabic: a full-screen editorial
+home page (PORTFOLIO set large behind the portrait, glass panels on a metallic
+background), plus Work, About and Contact pages. The domain root is the QR
+code target for the printed business card.
 
 This app lives in `deaa/` and is independent of the UNYDE platform in the
 repository root (its own `package.json`, config and build).
@@ -15,43 +15,85 @@ repository root (its own `package.json`, config and build).
 | Concern | Choice |
 | --- | --- |
 | Framework | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript |
-| Styling | One hand-written design system: `src/app/globals.css` (CSS variables, logical properties for RTL) |
-| Motion | `motion` (Framer Motion) with `LazyMotion`, plus CSS keyframes for the first paint |
-| Fonts | Inter variable with optical sizes (Inter Display at large sizes), IBM Plex Sans Arabic; self-hosted with `next/font/local` |
+| Styling | One hand-written design system: `src/app/globals.css` (CSS variables, container queries, logical properties for RTL) |
+| Motion | `motion` (Framer Motion) with `LazyMotion` |
+| Fonts | Bodoni Moda (display), Inter (text), IBM Plex Sans Arabic; self-hosted with `next/font/local` |
 | Icons | Official brand marks from Simple Icons (CC0), inlined as SVG |
-| Images | `next/image` (AVIF / WebP, responsive sizes, lazy below the fold) |
+| Images | `next/image` (AVIF / WebP, responsive sizes) |
 | Contact delivery | Resend HTTP API (no SDK) |
 | QR | `qrcode`, verified by decoding with `jsqr` |
+
+### Font substitutions
+
+The brief names **Cravelo DEMO** for display type and **Neue Montreal** for
+text. Neither can be used here: Cravelo DEMO is a demo font without a licence
+for a public website, and Neue Montreal is a paid font. The site uses:
+
+- **Bodoni Moda** (SIL Open Font License) for PORTFOLIO, DEAA® and headings:
+  the closest free high-contrast editorial display face.
+- **Inter** (SIL Open Font License) for text, a neutral grotesque close to
+  Neue Montreal.
+
+To switch to the licensed originals later, put the `.woff2` files in
+`src/fonts/` and change the two `localFont` calls in `src/lib/fonts.ts`. Then
+check the `5.62` in `.home__title` (`globals.css`): it is the width of
+"PORTFOLIO" in ems for Bodoni Moda, and keeps the word filling the panel.
+
+### Assets
+
+| File | What it is |
+| --- | --- |
+| `public/assets/background/metallic.jpg` | The background image named in the brief, from framerusercontent.com, converted to JPEG. **It comes from the Framer template's author: confirm you may use it, or replace it with your own image under the same name.** |
+| `public/assets/portrait/deaa-original.png` | The portrait you supplied, unchanged. |
+| `public/assets/portrait/deaa-cutout.png` | The same photo with the background removed (BiRefNet portrait model). Only the transparency was added; no pixel of the face or clothes was edited. The page softens the cropped top of the hair and the bottom edge with a CSS gradient mask. |
+| `public/assets/portrait/deaa-editorial.jpg` | The earlier portrait (white sunglasses), used on the About page. |
+| `public/assets/projects/` | Put project images here, one folder per project. |
 
 ## Where to change things
 
 | What | File |
 | --- | --- |
-| Email, WhatsApp, social links, portrait | `src/config/site.ts` (a link set to `null` is hidden everywhere) |
+| Email, WhatsApp, social links, location, images | `src/config/site.ts` (a link set to `null` is hidden everywhere) |
 | All interface text, English | `src/i18n/en.ts` |
 | All interface text, Arabic | `src/i18n/ar.ts` (the type checker refuses a missing key) |
 | Portfolio projects | `src/content/projects.ts` |
-| Gallery images | `src/content/gallery.ts` |
-| Personal journey (education, certifications, …) | `src/content/journey.ts` |
-| Colours, type scale, spacing | top of `src/app/globals.css` |
+| Colours, glass, margins | top of `src/app/globals.css` |
 
-**LinkedIn and Telegram** are already defined with `url: null`. Paste the real
-URL and the link appears in the hero, the connect card, the menu and the footer.
+**About page text.** The three "How I work" notes (Design philosophy,
+Technology & AI, Visual approach) were written for the layout from your brief;
+please read them and change anything that does not sound like you.
+
+**LinkedIn and Telegram** are defined with `url: null`. Paste the real URL in
+`src/config/site.ts` and the link appears on the Contact page.
 
 ### Adding a project
 
-1. Put the images in `public/images/work/<slug>/`.
+1. Put the images in `public/assets/projects/<slug>/`.
 2. Add an object to `projects` in `src/content/projects.ts`: title, category,
-   year, summary, description, cover, gallery, details, process (each text in
-   `en` and `ar`). Set `conceptual: true` for concept work; it is then
-   labelled "Conceptual work".
-3. Rebuild. The project appears in the grid, gets `/en/work/<slug>` and
+   year, summary, description, cover, gallery, and optionally creative
+   direction, tools, credits, details and process steps (each text in `en`
+   and `ar`). Set `conceptual: true` for concept work; it is then labelled
+   "Conceptual work".
+3. Rebuild. The project appears on the Work page, gets `/en/work/<slug>` and
    `/ar/work/<slug>`, joins the sitemap, and is linked to its neighbours.
    Category filters appear once two or more categories have work.
 
-Until there is real work, the portfolio shows an honest "being curated" state
-and the list of disciplines. No placeholder projects are shown. The gallery
-and journey sections stay hidden until they have entries.
+Until there is real work, the Work page shows an honest "being curated" state
+and the list of disciplines. No placeholder projects are shown.
+
+## Pages
+
+| Path | Content |
+| --- | --- |
+| `/` → `/en` or `/ar` | Home: one glass panel on wide screens (two stacked panels on phones and tablets), floating navigation |
+| `/[lang]/work` | Work: projects or the empty state, disciplines |
+| `/[lang]/work/[slug]` | A project: cover, details, tools, credits, creative direction, process, gallery with lightbox |
+| `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
+| `/[lang]/contact` | Contact: email, Copy email, Save contact (vCard), social links, contact form |
+
+Navigation: on screens 810 px and wider, a floating glass bar (Home, Work,
+About, Contact, language). On phones, a bar with DEAA® and a menu button whose
+panel opens upwards; Escape or a tap outside closes it.
 
 ## Run locally
 
@@ -71,7 +113,8 @@ BASE_URL=http://localhost:3000 npm run test:e2e   # against a running build
 ```
 
 `node scripts/brand-assets.mjs` regenerates the favicons, app icons and the
-Open Graph image from the wordmark, the fonts and the portrait.
+Open Graph image (`public/og-image.jpg`) from the fonts, the background and
+the portrait.
 
 ## Environment variables
 
@@ -91,8 +134,8 @@ fill time, a same-origin check, a 20 KB body cap and a per-IP limit of 5
 messages per 10 minutes. On serverless hosting that limit is kept per
 instance; for a hard limit, add a shared store such as Upstash Redis.
 
-**Rebuild after setting `RESEND_API_KEY`**: the page is static, so whether the
-form is enabled is decided at build time.
+**Rebuild after setting `RESEND_API_KEY`**: the pages are static, so whether
+the form is enabled is decided at build time.
 
 ## Deploy (Vercel)
 
@@ -133,59 +176,62 @@ choice is remembered.
 
 ## How it works
 
-- **Routing.** `/en` and `/ar` are static pages. `src/proxy.ts` rewrites
+- **Routing.** `/en` and `/ar` pages are static. `src/proxy.ts` rewrites
   locale-less paths (the QR target `/`) to the visitor's language without a
   redirect hop: saved choice first, then `Accept-Language`, then English.
-- **Motion.** Entrance animations (tile reveal of the portrait, wordmark
-  letters rising, staggered hero text) are CSS, so they start at first paint
-  without waiting for JavaScript. Scroll reveals, parallax, the word-by-word
-  reading effect, the nav indicator, the menu and the lightbox use Motion.
-  Magnetic buttons only react to a mouse. `prefers-reduced-motion` turns
-  movement off.
-- **Digital business card.** Hero quick actions (Instagram, WhatsApp,
-  Snapchat, Email), a mobile dock that keeps Connect one tap away once the
-  hero has scrolled past, and a connect section with Copy email (with
-  confirmation), Save contact (`/deaa.vcf`) and Share (native share sheet or
-  copied link).
-- **SEO.** Title, description, canonical, `hreflang` (en, ar, x-default), Open
-  Graph and Twitter image (`public/og-image.jpg`), schema.org `Person`,
+- **Layout.** Margins are 16 px on phones, 44 px from 810 px, and up to
+  160 px on wide screens (the home panel is 1120 px wide at 1440 px). The home
+  composition sizes PORTFOLIO and the portrait with container query units, so
+  the word always fills the panel and the portrait always overlaps its middle.
+- **Motion.** PORTFOLIO appears letter by letter (from low opacity, 10 px blur
+  and 10 px down, 1.2 s each); the portrait scales from 0.9 to 1 over 2 s; the
+  statement, introduction and DEAA® appear word by word; Instagram, Email and
+  the location follow one after another. With `prefers-reduced-motion` the
+  page is at rest from the first paint.
+- **SEO.** Title and description per page, canonical, `hreflang` (en, ar,
+  x-default), Open Graph image (`public/og-image.jpg`), schema.org `Person`,
   `sitemap.xml`, `robots.txt`, web manifest, SVG / ICO / Apple icons.
 - **Security headers.** `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`,
   `Permissions-Policy` and HSTS, in `next.config.ts`.
 
-## Test results (local production build, 19 Dec 2026)
+## Test results (local production build, 21 Dec 2026)
 
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **26 of 26 passed**. Covered: English and Arabic routing,
-remembered language, localized 404s, metadata, sitemap, robots, manifest,
-icons, vCard, every social link (correct URL, `target="_blank"` with
-`noopener`, accessible name, LinkedIn and Telegram hidden), Copy email
-(clipboard read back), Save contact download, desktop nav and its indicator,
-mobile menu (scroll lock, focus trap, Escape, link tap), language switch,
-back to top, mobile dock, form validation in the browser and on the server,
-honeypot, timing trap, origin check, size cap, no horizontal overflow at 11
-widths from 320 to 1920 px in both languages, 44 px touch targets, reduced
-motion, and axe-core WCAG 2.1 AA with zero violations in both languages.
+`npm run test:e2e`: **29 of 29 passed**. Covered:
 
-Also verified with temporary fixtures that were then removed:
+- routing in both languages, remembered language, localized 404s, a title and
+  canonical on every page, sitemap, icons, vCard;
+- no "Margot", "Quinn", "New York", "Twitter" or "FTC Studio" text on any page;
+- every link on every page in both languages: the expected URLs only, safe
+  `target="_blank"`, accessible names, internal links answering 200, LinkedIn
+  and Telegram hidden;
+- Copy email (clipboard read back) and Save contact;
+- the desktop bar (each link navigates and is marked current, visible
+  keyboard focus), the phone menu (opens above the bar, focus moves in,
+  Escape closes and returns focus, a link tap navigates) and the language
+  switch (same page, RTL, remembered);
+- the home composition measured at 1440 × 900 (panel 1120 px wide and 80 px
+  from the top, glass values, portrait in front of and overlapping the middle
+  of PORTFOLIO, bar 697 × 58 px and 24 px from the bottom, no scrolling) and
+  at 390 px (two panels 8 px apart, 16 px margins, bar 358 × 60 px and 44 px
+  from the bottom, the last line not hidden behind it);
+- form validation in the browser and on the server, honeypot, timing trap,
+  origin check, size cap;
+- no horizontal overflow on any page at 1440, 1280, 1024, 810, 390, 375 and
+  320 px in both languages; touch targets; reduced motion;
+- axe-core WCAG 2.1 AA: zero violations on every page, both languages, at
+  1440 and 390 px.
 
-- the project grid and filters, project pages with previous and next links,
-  the gallery lightbox (keyboard, swipe direction in RTL, Escape);
-- a contact submission in English and Arabic, from the browser through to a
-  mock of the Resend API, with the right recipient, `reply_to` and escaped
-  content.
+Screenshots were reviewed at 1440, 1280, 1024, 810, 390 and 375 px.
 
-The WhatsApp, Instagram and Snapchat URLs answered HTTP 200.
+Lighthouse 12, `/en`: mobile Performance 93, Accessibility, Best Practices and
+SEO 100 (LCP 3.2 s on simulated slow 4G, CLS 0); desktop 100 in all four.
 
-Lighthouse 12 (simulated mobile, slow 4G), English page: Performance 93,
-Accessibility 100, Best Practices 100, SEO 100. Layout shift 0, total
-blocking time 50 ms. The Arabic page scores Performance 83 to 88, because it
-also loads the Arabic font files.
-
-**Not yet tested:** a real phone scanning the printed QR code, and a real
-Resend delivery. Both need the deployed domain and the Resend key.
+**Not yet tested:** a real phone scanning the printed QR code, a real Resend
+delivery (both need the deployed domain and the Resend key), and Safari on a
+real iPhone (glass blur, safe areas).
 
 ## What is still needed from you
 
@@ -194,6 +240,7 @@ Resend delivery. Both need the deployed domain and the Resend key.
 2. **Resend**: an API key, and a verified sending domain so that messages
    reach `deaa.alasad.nft@gmail.com`. Until then, email and WhatsApp work
    directly.
-3. **Content**: real portfolio projects, gallery images, and any journey
-   entries you want shown (education, certifications, milestones). The
-   LinkedIn and Telegram URLs too, when they exist.
+3. **Background image rights**: confirm the metallic background may be used,
+   or send your own.
+4. **Content**: real portfolio projects, and a check of the About page text.
+   The LinkedIn and Telegram URLs too, when they exist.

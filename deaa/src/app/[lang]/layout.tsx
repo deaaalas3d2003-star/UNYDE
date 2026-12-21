@@ -4,7 +4,7 @@ import { MotionProvider } from "@/components/motion-provider";
 import { Toaster } from "@/components/toaster";
 import { dirOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
-import { arabic, inter } from "@/lib/fonts";
+import { arabic, display, inter } from "@/lib/fonts";
 import { buildMetadata, personJsonLd } from "@/lib/metadata";
 import "../globals.css";
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">) {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#090909",
+  themeColor: "#080808",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -34,7 +34,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = getDictionary(lang);
 
   return (
-    <html lang={lang} dir={dirOf(lang)} className={`${inter.variable} ${arabic.variable}`}>
+    <html lang={lang} dir={dirOf(lang)} className={`${inter.variable} ${arabic.variable} ${display.variable}`}>
       <body>
         <a href="#main" className="skip-link">
           {dict.a11y.skip}
