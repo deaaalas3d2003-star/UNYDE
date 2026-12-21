@@ -3695,24 +3695,6 @@ html[data-reelsnap] .block:has(.reels) + * {
   scroll-snap-align: start;
 }
 
-/* The number, huge and hollow behind the film, drifting slower than the page. */
-.reel__bignum {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 0;
-  z-index: 0;
-  font-family: var(--display);
-  font-size: clamp(120px, 19vw, 290px);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(var(--tint) / 0.45);
-  transform: translateY(calc(-50% - var(--p) * 26vh));
-  pointer-events: none;
-  user-select: none;
-  will-change: transform;
-}
-
 .reel__stage {
   position: relative;
   grid-column: 2;
@@ -4229,16 +4211,6 @@ html[data-cinema] {
   opacity: 1;
 }
 
-[dir="rtl"] .reel__num {
-  text-align: right;
-}
-
-.reel__num {
-  font-size: 12px;
-  letter-spacing: 0.24em;
-  color: color-mix(in srgb, rgb(var(--tint)) 50%, rgb(var(--fg)));
-}
-
 .reel__title {
   font-family: var(--display);
   font-weight: 400;
@@ -4291,19 +4263,6 @@ html[lang="ar"] .reel__title {
     justify-self: stretch;
   }
 
-  .reel__bignum {
-    inset-block-start: 14%;
-    inset-inline: 0;
-    font-size: clamp(120px, 44vw, 240px);
-    text-align: center;
-    transition: opacity var(--dur-mid) var(--ease);
-  }
-
-  /* Only the film on screen shows its number: the next one's would peek out under the bar. */
-  .reel:not([data-active]) .reel__bignum {
-    opacity: 0;
-  }
-
   .reel__info {
     z-index: 4;
     align-self: end;
@@ -4340,9 +4299,6 @@ html[lang="ar"] .reel__title {
     border-color: rgb(255 255 255 / 0.5);
   }
 
-  .reel__num {
-    color: #fff;
-  }
 }
 
 /* Titles rise word by word from behind a mask. */
@@ -4371,10 +4327,6 @@ html[lang="ar"] .reel__title {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reel__bignum {
-    transform: translateY(-50%);
-  }
-
   .reel__screen,
   .reel__info > * {
     transition: none;
@@ -4609,8 +4561,8 @@ html {
   --amb-c: transparent;
   --accent: rgb(var(--fg));
   transition:
-    --amb-c var(--dur-mid) ease,
-    --accent var(--dur-mid) ease;
+    --amb-c var(--dur-slow) ease,
+    --accent var(--dur-slow) ease;
 }
 
 html[data-amb] {

@@ -932,7 +932,7 @@ await test("no fire: nothing burns on arriving at Work or at a project", async (
   assert(await p.evaluate(() => document.documentElement.hasAttribute("data-amb")), "no page light on a poster page");
   await ctx.close();
 });
-await test("scroll colour: the page takes each film's colour, blends between, then each poster's as it slides past", async () => {
+await test("scroll colour: the page takes the colours of the frame playing, changing with the film, blends between films, then each poster's", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   const centre = (i) => p.evaluate((i) => {
@@ -941,19 +941,35 @@ await test("scroll colour: the page takes each film's colour, blends between, th
   }, i);
   const light = () => p.evaluate(() => [document.documentElement.hasAttribute("data-amb"), document.documentElement.style.getPropertyValue("--amb")]);
   assert(!(await light())[0], "light before the films");
-  const expect = ["226 228 232", "200 34 44", "96 232 64"];
+  const seen = new Set();
   for (let i = 0; i < 3; i++) {
     await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), await centre(i));
-    await p.waitForTimeout(150);
-    const l = await light();
-    assert(l[0] && l[1] === expect[i], `film ${i + 1}: ${l}`);
+    // The film plays; its frames give the light.
+    await p.waitForFunction((i) => !!document.querySelectorAll(".reel")[i].dataset.live, i, { timeout: 8000 });
+    await p.waitForTimeout(300);
+    // The page follows within a frame of each new colour.
+    const ok = await p
+      .waitForFunction((i) => {
+        const a = document.documentElement.style.getPropertyValue("--amb").split(" ").map(Number);
+        const l = (document.querySelectorAll(".reel")[i].dataset.live ?? "").split(" ").map(Number);
+        return document.documentElement.hasAttribute("data-amb") && l.length === 3 && a.every((v, k) => Math.abs(v - l[k]) <= 12);
+      }, i, { timeout: 4000 })
+      .then(() => true, () => false);
+    const [amb, live] = await p.evaluate((i) => [document.documentElement.style.getPropertyValue("--amb"), document.querySelectorAll(".reel")[i].dataset.live], i);
+    assert(ok, `film ${i + 1}: page ${amb}, frame ${live}`);
+    for (let k = 0; k < 6; k++) {
+      seen.add((await light())[1]);
+      await p.waitForTimeout(400);
+    }
   }
+  assert(seen.size >= 4, `the light does not change with the films: ${[...seen].join(" | ")}`);
   // Halfway between the Mustang and the AMG the colour is a mix of both.
   await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), ((await centre(1)) + (await centre(2))) / 2);
   await p.waitForTimeout(150);
   const mid = (await light())[1].split(" ").map(Number);
-  assert(mid[0] > 96 && mid[0] < 200 && mid[1] > 34 && mid[1] < 232, `no blend: ${mid}`);
-  // The posters: the red one (魔鬼妓女) lights the page red when it is in the middle.
+  const [a, b] = await p.evaluate(() => [...document.querySelectorAll(".reel")].slice(1, 3).map((r) => (r.dataset.live ?? r.dataset.tint).split(" ").map(Number)));
+  assert(mid.every((v, k) => v >= Math.min(a[k], b[k]) - 3 && v <= Math.max(a[k], b[k]) + 3), `no blend: ${mid} between ${a} and ${b}`);
+  // The posters: the red print (魔鬼妓女) lights the page red, from its own colours, when it is in the middle.
   const row = await p.evaluate(() => { const r = document.querySelector(".hscroll"); return { top: r.getBoundingClientRect().top + scrollY, h: r.offsetHeight }; });
   let reddest = 0;
   for (let f = 0; f <= 1; f += 0.1) {

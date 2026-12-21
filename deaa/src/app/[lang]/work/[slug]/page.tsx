@@ -44,7 +44,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
 
   return (
     <PageShell>
-      {!project.video && <PageLight key={`l${slug}`} tint={project.tint} />}
+      {!project.video && <PageLight key={`l${slug}`} tint={project.tint} from=".project__cover img" />}
       <article className="panel glass" data-fx data-tint={project.tint.join(" ")} data-film={project.video ? "" : undefined}>
         <header className="project__head">
           <Link href={`${base}/work`} className="backlink">

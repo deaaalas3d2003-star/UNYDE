@@ -12,7 +12,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { cinema } from "@/lib/cinema";
 import { reels } from "@/lib/reels";
-import { scrollLight } from "@/lib/scroll-light";
+import { liveOf, scrollLight } from "@/lib/scroll-light";
 
 /**
  * The 3D films as reels: one per screen, the one in the middle plays by
@@ -29,7 +29,11 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
     const feed = reels(el, { play: t.reel.play, pause: t.reel.pause });
     const big = cinema(el);
     const light = scrollLight(
-      [...el.querySelectorAll<HTMLElement>(".reel__screen")].map((m, i) => ({ el: m, tint: projects[i].tint })),
+      [...el.querySelectorAll<HTMLElement>(".reel__screen")].map((m, i) => ({
+        el: m,
+        tint: projects[i].tint,
+        live: liveOf(m.closest<HTMLElement>(".reel")!),
+      })),
     );
     return () => {
       feed.stop();
@@ -38,13 +42,10 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
     };
   }, [projects, t.reel.play, t.reel.pause]);
 
-  const total = String(projects.length).padStart(2, "0");
-
   return (
     <div className="reels" ref={root} data-sound="on">
       <ol className="reels__list">
         {projects.map((p, i) => {
-          const num = String(i + 1).padStart(2, "0");
           return (
             <li
               key={p.slug}
@@ -53,9 +54,6 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
               data-title={p.title[locale]}
               style={{ "--tint": p.tint.join(" ") } as React.CSSProperties}
             >
-              <span className="reel__bignum latin" aria-hidden="true">
-                {num}
-              </span>
               <div className="reel__stage">
                 <canvas className="reel__glow" aria-hidden="true" />
                 <ViewTransition name={`film-${p.slug}`} share="morph" default="none">
@@ -134,9 +132,6 @@ export function Reels({ projects, locale, t }: { projects: Project[]; locale: Lo
                 </ViewTransition>
               </div>
               <div className="reel__info">
-                <p className="reel__num latin" aria-hidden="true">
-                  {num} / {total}
-                </p>
                 <Rise as="h3" text={p.title[locale]} className="reel__title" manual />
                 <p className="reel__summary">{p.summary[locale]}</p>
                 <Link href={`/${locale}/work/${p.slug}`} className="reel__link" data-magnet>

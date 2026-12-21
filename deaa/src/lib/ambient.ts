@@ -118,7 +118,7 @@ export function ambient(
   video: HTMLVideoElement,
   canvas: HTMLCanvasElement,
   fallback?: Rgb,
-  { light = true }: { light?: boolean } = {},
+  { light = true, onColour }: { light?: boolean; onColour?: (c: Rgb) => void } = {},
 ): AmbientHandle {
   const out = canvas.getContext("2d");
   const sample = document.createElement("canvas");
@@ -163,6 +163,7 @@ export function ambient(
           if (c) {
             current = c;
             if (light) setPageLight(c);
+            onColour?.(c);
           }
         }
       } catch {
@@ -193,6 +194,31 @@ export function ambient(
       if (light) setPageLight(null);
     },
   };
+}
+
+/**
+ * The colour of a picture, worked out the same way as a film's (its lit,
+ * coloured pixels), once it has loaded. Null if it cannot be read.
+ */
+export function imageColour(img: HTMLImageElement): Promise<Rgb | null> {
+  const read = (): Rgb | null => {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 24;
+      c.height = Math.max(1, Math.round((24 * img.naturalHeight) / Math.max(1, img.naturalWidth)));
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      return litColour(ctx.getImageData(0, 0, c.width, c.height).data);
+    } catch {
+      return null;
+    }
+  };
+  if (img.complete && img.naturalWidth) return Promise.resolve(read());
+  return new Promise((done) => {
+    img.addEventListener("load", () => done(read()), { once: true });
+    img.addEventListener("error", () => done(null), { once: true });
+  });
 }
 
 /** Light the page in a colour without a video (a hovered film, a poster page). */

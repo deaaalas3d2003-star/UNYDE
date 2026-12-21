@@ -15,6 +15,7 @@
  * and smooth-scroll.ts with a mouse. Plain DOM: the static preview reuses it.
  */
 import { ambient, type AmbientHandle, type Rgb } from "./ambient";
+import { refreshLight } from "./scroll-light";
 
 export interface ReelsLabels {
   play: string;
@@ -128,7 +129,16 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     prime(i);
     const v = videos[i];
     const glow = items[i].querySelector<HTMLCanvasElement>(".reel__glow");
-    if (glow) amb = ambient(v, glow, tintOf(items[i]), { light: false });
+    // The page's light follows the colours of the frame playing (scroll-light.ts reads data-live).
+    const it = items[i];
+    if (glow)
+      amb = ambient(v, glow, tintOf(it), {
+        light: false,
+        onColour: (c) => {
+          it.dataset.live = c.map((n) => Math.round(n)).join(" ");
+          refreshLight();
+        },
+      });
     if (reduce) sync();
     else start(v);
   }

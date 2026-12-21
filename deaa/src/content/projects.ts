@@ -50,12 +50,10 @@ export interface Project {
   /** Longer description shown on the project page. */
   description?: Bilingual;
   /**
-   * A 3D film: `loop` is a short silent clip for the Work page, `src` the
-   * full film (with its sound) for the project page, `thumb` a small first
-   * frame for the loop. Vertical, 9:16.
+   * A 3D film: `src` is the full film (with its sound), played in the
+   * reels and on the project page; `thumb` a small first frame. Vertical, 9:16.
    */
   video?: {
-    loop: string;
     src: string;
     thumb: string;
     width: number;
@@ -92,7 +90,6 @@ const still = (slug: string, n: number, en: string, ar: string): ProjectImage =>
 
 const film = (slug: string, scenes: number[]) => ({
   scenes,
-  loop: `/assets/projects/${slug}/loop.mp4`,
   src: `/assets/projects/${slug}/film.mp4`,
   thumb: `/assets/projects/${slug}/poster-sm.jpg`,
   width: 720,

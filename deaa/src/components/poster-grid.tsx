@@ -8,7 +8,8 @@ import type { Project } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { hscroll } from "@/lib/hscroll";
-import { scrollLight } from "@/lib/scroll-light";
+import { liveOf, refreshLight, scrollLight } from "@/lib/scroll-light";
+import { imageColour } from "@/lib/ambient";
 
 function tilt(e: React.PointerEvent<HTMLAnchorElement>) {
   if (e.pointerType !== "mouse") return;
@@ -35,11 +36,23 @@ export function PosterGrid({ projects, locale, t }: { projects: Project[]; local
     const el = root.current;
     if (!el) return;
     const light = scrollLight(
-      [...el.querySelectorAll<HTMLElement>(".poster__frame")].map((f, i) => ({ el: f, tint: projects[i].tint })),
+      [...el.querySelectorAll<HTMLElement>(".poster__frame")].map((f, i) => ({ el: f, tint: projects[i].tint, live: liveOf(f) })),
       { reach: 0.6, across: true },
     );
+    // Each print lights the page in the colours of the print itself, once it has loaded.
+    let alive = true;
+    el.querySelectorAll<HTMLElement>(".poster__frame").forEach((f) => {
+      const img = f.querySelector("img");
+      if (img)
+        imageColour(img).then((c) => {
+          if (!alive || !c) return;
+          f.dataset.live = c.map((n) => Math.round(n)).join(" ");
+          refreshLight();
+        });
+    });
     const row = hscroll(el, light.update);
     return () => {
+      alive = false;
       row?.stop();
       light.stop();
     };

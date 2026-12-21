@@ -12,7 +12,10 @@ import { pageLight, type Rgb } from "./ambient";
 
 interface Item {
   el: HTMLElement;
+  /** The piece's set colour, used until (or unless) `live` gives one. */
   tint: Rgb;
+  /** The colour of what it shows right now: the playing frame, the picture. */
+  live?: () => Rgb | null;
 }
 interface Group {
   items: Item[];
@@ -39,7 +42,8 @@ function update() {
   let sum = 0;
   let top = 0;
   for (const { items, reach, across } of groups) {
-    for (const { el, tint } of items) {
+    for (const { el, tint: set, live } of items) {
+      const tint = live?.() ?? set;
       const rect = el.getBoundingClientRect();
       let k = near(Math.abs(rect.top + rect.height / 2 - vh / 2) / (vh * reach));
       if (across) k *= near(Math.abs(rect.left + rect.width / 2 - vw / 2) / (vw * 0.6));
@@ -57,6 +61,19 @@ function update() {
 const onScroll = () => {
   if (!raf) raf = requestAnimationFrame(update);
 };
+
+/** Work the light out again now (a piece's colour changed while still). */
+export function refreshLight() {
+  onScroll();
+}
+
+/** Reads the colour a piece keeps in data-live ("r g b"), set as it plays or loads. */
+export function liveOf(el: HTMLElement) {
+  return () => {
+    const v = el.dataset.live?.split(" ").map(Number);
+    return v && v.length === 3 ? (v as Rgb) : null;
+  };
+}
 
 export function scrollLight(items: Item[], { reach = 0.7, across = false } = {}) {
   const group: Group = { items, reach, across };

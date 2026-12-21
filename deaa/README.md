@@ -102,8 +102,6 @@ Media, made from the originals with ffmpeg:
 
 - `film.mp4`: the full film, 720 px wide, with its sound, for the reels and
   the project page;
-- `loop.mp4`: a 6 s silent clip, no longer shown (the reels play the full
-  film); kept until you decide whether to delete it;
 - `poster.jpg` and `still-N.jpg`: frames at 1080 × 1920; `poster-sm.jpg`, 540 px,
   the reel's first frame;
 - posters: 2000 px JPEG.
@@ -326,14 +324,18 @@ choice is remembered.
     one starts without a black frame. The first touch unlocks every film at
     once (each is started and stopped silently, which iPhones need per
     video). On
-    phones the film fills the screen with its title over the picture; a
-    large hollow number drifts behind each film. With reduced motion no
-    film starts by itself.
+    phones the film fills the screen with its title over the picture.
+    There are no numbers between the films, so one passes straight into the
+    next. With reduced motion no film starts by itself.
   - **Scroll colour** (`scroll-light.ts`). As each film reaches the middle
-    of the screen the page's light blends into its colour (white for the
-    Supra, red for the Mustang, green for the AMG); between two films it is
-    a mix of both. The posters do the same as they slide past, and the
-    light fades out after the work.
+    of the screen the page's light blends into the colours of the frame
+    playing, read from the picture about four times a second, so the
+    background changes with the film. Until a film plays, its set colour
+    stands in (white for the Supra, red for the Mustang, green for the AMG).
+    Between two films the light is a mix of both. The posters do the same
+    with the colours of each print as they slide past. A poster's page takes
+    its print's colour. The light changes over one second, and it fades out
+    after the work.
   - **The film's light** (`ambient.ts`). While a film plays, its picture is
     drawn into a tiny canvas behind it, blown up, so it glows around the
     frame. The softening, edge fade and colour boost are computed on a few
