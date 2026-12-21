@@ -448,6 +448,12 @@ html[lang="ar"] .dock__link {
   transform-origin: bottom center;
 }
 
+/* The open menu is read over busy pages (big titles, films): nearly solid,
+   so nothing shows through the links. */
+.mnav__panel.glass--nav {
+  background: rgb(var(--bg-2) / 0.9);
+}
+
 .mnav__links {
   display: grid;
 }
@@ -3278,23 +3284,29 @@ html[lang="ar"] .path__meta {
   margin-top: 8px;
 }
 
-/* Where each step rests (story.ts): one screen tall, at the middle of its stretch of scroll. */
+/* Where each step rests (story.ts), at the middle of its stretch of scroll.
+   Real rows of a grid, not positioned boxes: iPhone Safari did not stop
+   on positioned, hidden ones, and pulled the page back to the top. The
+   stage spans every row and stays pinned to the screen. */
 .path__stop {
   display: none;
 }
 
 .path[data-story] .path__story {
-  position: relative;
+  display: grid;
+  grid-template-rows: 35svh repeat(var(--n, 5), 70svh) 65svh;
+}
+
+.path[data-story] .path__stage {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  align-self: start;
 }
 
 .path[data-story] .path__stop {
-  position: absolute;
-  inset-inline: 0;
-  top: calc((var(--k) + 0.5) * 70svh);
+  grid-column: 1;
   display: block;
-  block-size: 100svh;
   pointer-events: none;
-  visibility: hidden;
 }
 
 /* Touch screens: the page's own snapping stops on each step, never past one. */
@@ -3433,6 +3445,12 @@ html[data-storysnap] .path + * {
 .path[data-story] .path__item[data-on] h3 {
   clip-path: inset(-10% 0 -20% 0);
   translate: none;
+  /* The title before has gone by then: they never sit on top of each other. */
+  transition-delay: 0.26s;
+}
+
+.path[data-story] .path__item[data-on] .path__num {
+  transition-delay: 0.2s;
 }
 
 .path[data-story] .path__item[data-on] :is(p, .path__meta) {
@@ -3459,6 +3477,13 @@ html[data-storysnap] .path + * {
   clip-path: inset(0 0 0 0);
   translate: 0 -50%;
   opacity: 0;
+  transition-duration: 0.3s;
+}
+
+/* Going back, the step that was on leaves as quickly, downwards. */
+.path[data-story] .path__item:not([data-on], [data-past]) :is(h3, p, .path__meta, .path__num) {
+  transition-duration: 0.3s;
+  transition-delay: 0s;
 }
 
 .path[data-story] .path__item[data-past] .path__num {

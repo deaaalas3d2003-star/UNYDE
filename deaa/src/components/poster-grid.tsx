@@ -39,6 +39,18 @@ export function PosterGrid({ projects, locale, t }: { projects: Project[]; local
       [...el.querySelectorAll<HTMLElement>(".poster__frame")].map((f, i) => ({ el: f, tint: projects[i].tint, live: liveOf(f) })),
       { reach: 0.6, across: true },
     );
+    // The prints slide in sideways, so the browser would wait until each is on
+    // screen to start loading it (and show it blurred): start them all as the
+    // row comes near.
+    const warm = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        el.querySelectorAll<HTMLImageElement>(".poster__frame img").forEach((i) => (i.loading = "eager"));
+        warm.disconnect();
+      },
+      { rootMargin: "150% 0px" },
+    );
+    warm.observe(el);
     // Each print lights the page in the colours of the print itself, once it has loaded.
     let alive = true;
     el.querySelectorAll<HTMLElement>(".poster__frame").forEach((f) => {
@@ -53,6 +65,7 @@ export function PosterGrid({ projects, locale, t }: { projects: Project[]; local
     const row = hscroll(el, light.update);
     return () => {
       alive = false;
+      warm.disconnect();
       row?.stop();
       light.stop();
     };

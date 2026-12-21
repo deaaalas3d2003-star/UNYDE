@@ -375,7 +375,9 @@ choice is remembered.
     large number, its title and its own colour of light, and the step
     before slides away. One swipe moves exactly one step, however hard the
     flick (each step has a resting place the page snaps to, and the swipe is
-    read the same way as on the reels); one turn of the wheel does the same
+    read the same way as on the reels; the resting places are rows of a
+    grid, because iPhone Safari did not stop on hidden, positioned boxes and
+    pulled the page back to the top of the section); one turn of the wheel does the same
     with a mouse. Past the last step the page goes on to the next section.
     Screen readers get the same list; reduced motion keeps the plain list.
   - **One motion language.** Every transition uses one of three speeds
