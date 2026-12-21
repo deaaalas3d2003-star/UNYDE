@@ -54,6 +54,7 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   // While a swipe into the films/steps lands (see entry), the page's own
   // snapping waits: it would take the flick's speed and go one past.
   let holdUntil = 0;
+  let landTimer = 0;
   let fingers = 0;
   let lifted = -Infinity;
   const countDown = (e: TouchEvent) => {
@@ -310,6 +311,13 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   const onTouchStart = (e: TouchEvent) => {
     const html = document.documentElement;
     entry = 0;
+    // A new touch ends any landing in progress (the finger has stopped the page).
+    clearTimeout(landTimer);
+    if (holdUntil && items.length) {
+      holdUntil = 0;
+      zoned = scrollY > centreOf(0) - 3 && scrollY < centreOf(items.length - 1) + 3;
+      html.toggleAttribute("data-reelzone", zoned);
+    }
     if (e.touches.length === 1 && !zoned && items.length) {
       // Within a screen of the films: a swipe towards them lands on the
       // first (or last) film, never one past it.
@@ -346,7 +354,8 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     heading = i;
     headingUntil = performance.now() + 900;
     activate(i);
-    setTimeout(() => {
+    clearTimeout(landTimer);
+    landTimer = window.setTimeout(() => {
       // A long flick's own momentum can carry on after: land again until the page rests.
       if (tries > 1 && Math.abs(centreOf(i) - scrollY) > 2) land(i, tries - 1);
       else {
@@ -453,6 +462,7 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
       removeEventListener("touchend", onTouchEnd);
       removeEventListener("touchcancel", onTouchEnd);
       cancelAnimationFrame(raf);
+      clearTimeout(landTimer);
       cancelAnimationFrame(bar);
       document.documentElement.removeAttribute("data-reelsnap");
       document.documentElement.removeAttribute("data-reelzone");

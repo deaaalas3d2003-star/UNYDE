@@ -34,6 +34,7 @@ export function story(section: HTMLElement | null) {
   // While a swipe into the films/steps lands (see entry), the page's own
   // snapping waits: it would take the flick's speed and go one past.
   let holdUntil = 0;
+  let landTimer = 0;
   let fingers = 0;
   let lifted = -Infinity;
   const countDown = (e: TouchEvent) => {
@@ -93,6 +94,13 @@ export function story(section: HTMLElement | null) {
   };
   const onTouchStart = (e: TouchEvent) => {
     entry = 0;
+    // A new touch ends any landing in progress (the finger has stopped the page).
+    clearTimeout(landTimer);
+    if (holdUntil && stops.length) {
+      holdUntil = 0;
+      zoned = scrollY > top(stops[0]) - 3 && scrollY < top(stops[stops.length - 1]) + 3;
+      html.toggleAttribute("data-storyzone", zoned);
+    }
     if (e.touches.length === 1 && !zoned && stops.length) {
       // Within a screen of the story: a swipe towards it lands on its first
       // (or last) step, never one past it, however hard the flick.
@@ -126,7 +134,8 @@ export function story(section: HTMLElement | null) {
       root.style.overflow = "";
     }
     scrollTo({ top: top(el), behavior: "smooth" });
-    setTimeout(() => {
+    clearTimeout(landTimer);
+    landTimer = window.setTimeout(() => {
       // A long flick's own momentum can carry on after: land again until the page rests.
       if (tries > 1 && Math.abs(top(el) - scrollY) > 2) land(el, tries - 1);
       else {
@@ -193,6 +202,7 @@ export function story(section: HTMLElement | null) {
       removeEventListener("touchend", onTouchEnd);
       removeEventListener("touchcancel", onTouchEnd);
       cancelAnimationFrame(raf);
+      clearTimeout(landTimer);
       html.removeAttribute("data-storysnap");
       html.removeAttribute("data-storyzone");
       section.removeAttribute("data-story");
