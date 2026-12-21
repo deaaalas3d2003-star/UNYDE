@@ -54,11 +54,14 @@ Change it too if you change the title text in `src/i18n/en.ts`.
 
 | What | File |
 | --- | --- |
-| Email, WhatsApp, social links, location, images | `src/config/site.ts` (a link set to `null` is hidden everywhere) |
+| Email, WhatsApp, social links, location, age, clock time zone, images | `src/config/site.ts` (a link set to `null` is hidden everywhere) |
 | All interface text, English | `src/i18n/en.ts` |
 | All interface text, Arabic | `src/i18n/ar.ts` (the type checker refuses a missing key) |
 | Portfolio projects | `src/content/projects.ts` |
 | Colours, glass, margins | top of `src/app/globals.css` |
+
+**Age.** The home page shows `age` from `src/config/site.ts` (now 23). It is a
+fixed number, so change it on each birthday.
 
 **About page text.** The three "How I work" notes (Design philosophy,
 Technology & AI, Visual approach) were written for the layout from your brief;
@@ -189,6 +192,20 @@ choice is remembered.
   statement, introduction and DEAA® appear word by word; Instagram, Email and
   the location follow one after another. With `prefers-reduced-motion` the
   page is at rest from the first paint.
+- **Details.** On the home page the age counts up from 0 to 23 (fast at
+  first, settling softly), a live clock shows the time in Amman, and Save
+  contact and Share (the phone's share sheet, or a copied link) sit under
+  the social buttons. With a mouse, a soft light follows the pointer across
+  the glass, the title and the portrait drift a little in opposite
+  directions, and each letter of the title gains weight under the pointer.
+  The background moves very slowly on large screens, a fine grain sits over
+  everything, the marker in the bar glides to the current page, pages
+  cross-fade with React `<ViewTransition>`, and the About page has a slow
+  ticker of interests. Page numbers (01 / 04 …) mark each page. Touch
+  screens get none of the pointer effects; reduced motion stops all of it.
+- **Analytics.** `@vercel/analytics` counts visits without cookies. It is only
+  added when the site runs on Vercel (`VERCEL=1`); turn on Web Analytics in
+  the Vercel project to see the numbers.
 - **SEO.** Title and description per page, canonical, `hreflang` (en, ar,
   x-default), Open Graph image (`public/og-image.jpg`), schema.org `Person`,
   `sitemap.xml`, `robots.txt`, web manifest, SVG / ICO / Apple icons.
@@ -200,7 +217,7 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **29 of 29 passed**. Covered:
+`npm run test:e2e`: **36 of 36 passed**. Covered:
 
 - routing in both languages, remembered language, localized 404s, a title and
   canonical on every page, sitemap, icons, vCard;
@@ -218,6 +235,11 @@ errors.
   of the title and centred, bar 697 × 58 px and 24 px from the bottom, no scrolling) and
   at 390 px (two panels 8 px apart, 16 px margins, portrait centred, bar 358 × 60 px and 44 px
   from the bottom, the last line not hidden behind it);
+- the age counter (counts up, ends on 23, at once with reduced motion), the
+  Amman clock (compared with the real time in Jordan), WhatsApp, Save contact
+  and Share on the home page, the pointer light, depth and letter weight (and
+  none of them on a touch screen), the gliding bar marker, page numbers,
+  ticker, grain, and no analytics script off Vercel;
 - form validation in the browser and on the server, honeypot, timing trap,
   origin check, size cap;
 - no horizontal overflow on any page at 1440, 1280, 1024, 810, 390, 375 and
@@ -227,8 +249,12 @@ errors.
 
 Screenshots were reviewed at 1440, 1280, 1024, 810, 390 and 375 px.
 
-Lighthouse 12, `/en`: mobile Performance 93, Accessibility, Best Practices and
-SEO 100 (LCP 3.2 s on simulated slow 4G, CLS 0); desktop 100 in all four.
+Lighthouse 12, `/en`: mobile Performance 91, Accessibility, Best Practices and
+SEO 100 (LCP 3.3 s on simulated slow 4G, CLS 0); desktop 100 in all four.
+
+Page transitions were checked in Chromium (the `page-out` and `page-in`
+animations run on navigation). Safari and Firefox support them in recent
+versions; elsewhere pages simply change without the animation.
 
 **Not yet tested:** a real phone scanning the printed QR code, a real Resend
 delivery (both need the deployed domain and the Resend key), and Safari on a

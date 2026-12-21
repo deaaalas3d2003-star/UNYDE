@@ -9,7 +9,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
   return (
-    <PageShell locale={lang} dict={dict} variant="home">
+    <PageShell variant="home">
       <HomeHero dict={dict} locale={lang} />
     </PageShell>
   );

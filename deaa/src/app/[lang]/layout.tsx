@@ -1,6 +1,10 @@
 import type { Viewport } from "next";
 import { notFound } from "next/navigation";
+import { Analytics } from "@vercel/analytics/next";
+import { Backdrop } from "@/components/backdrop";
 import { MotionProvider } from "@/components/motion-provider";
+import { PointerFx } from "@/components/pointer-fx";
+import { SiteNav } from "@/components/site-nav";
 import { Toaster } from "@/components/toaster";
 import { dirOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
@@ -39,10 +43,16 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <a href="#main" className="skip-link">
           {dict.a11y.skip}
         </a>
+        <Backdrop />
         <MotionProvider>
           {children}
+          <SiteNav locale={lang} dict={dict} />
           <Toaster />
         </MotionProvider>
+        <div className="grain" aria-hidden="true" />
+        <PointerFx />
+        {/* Visit counts (no cookies). Only on Vercel, where the endpoint exists. */}
+        {process.env.VERCEL === "1" && <Analytics />}
         <script
           type="application/ld+json"
           // Static, trusted data from src/config/site.ts.

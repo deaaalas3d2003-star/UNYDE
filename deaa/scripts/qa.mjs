@@ -301,6 +301,110 @@ await test("390 px: two glass panels, 16 px margins, 358×60 nav 44 px from the 
   await ctx.close();
 });
 
+// ---------------------------------------------------------------- motion & details
+console.log("\nMotion & details");
+await test("age counts up from 0 and settles on 23", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "domcontentloaded" });
+  const values = new Set();
+  const t0 = Date.now();
+  while (Date.now() - t0 < 4000) {
+    values.add(await p.locator(".stat__num").textContent());
+    await p.waitForTimeout(50);
+  }
+  const final = await p.locator(".stat__num").textContent();
+  assert(final === "23", `ends on ${final}`);
+  assert(values.size >= 6, `only ${values.size} steps seen: ${[...values].join(",")}`);
+  assert((await p.locator(".stat .sr-only").textContent()) === "Age: 23", "screen reader text");
+  await ctx.close();
+});
+await test("reduced motion: the age is 23 straight away", async () => {
+  const { ctx, p } = await page({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(200);
+  assert((await p.locator(".stat__num").textContent()) === "23", "age not shown at once");
+  await ctx.close();
+});
+await test("live Amman clock shows the current time in Jordan", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  const shown = await p.locator(".clock__time").textContent();
+  const expected = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Amman", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+  assert(/^\d{2}:\d{2}$/.test(shown), `clock shows ${shown}`);
+  const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  assert(Math.abs(toMin(shown) - toMin(expected)) <= 1, `clock ${shown}, Amman is ${expected}`);
+  await ctx.close();
+});
+await test("home: WhatsApp, Save contact and Share are there and work", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, permissions: ["clipboard-read", "clipboard-write"] });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  assert((await p.locator(`.home a[href="${EXPECTED.whatsapp}"]`).count()) === 1, "no WhatsApp on home");
+  await p.waitForTimeout(2200);
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.locator(".home").getByRole("link", { name: "Save contact" }).click()]);
+  assert(dl.suggestedFilename() === "DEAA.vcf", dl.suggestedFilename());
+  // Desktop Chromium has no share sheet here, so Share copies the link.
+  await p.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
+  await p.locator(".home").getByRole("button", { name: "Share" }).click();
+  await p.getByText("Link copied").waitFor({ timeout: 3000 });
+  const clip = await p.evaluate(() => navigator.clipboard.readText());
+  assert(clip.endsWith("/en"), `copied ${clip}`);
+  await ctx.close();
+});
+await test("mouse: glass light, title/portrait depth and letter weight react; nothing on touch", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(2500);
+  await p.mouse.move(1150, 230, { steps: 4 });
+  await p.waitForTimeout(1000);
+  const r = await p.evaluate(() => ({
+    on: document.querySelector(".home").hasAttribute("data-fx-on"),
+    light: getComputedStyle(document.querySelector(".home"), "::before").opacity,
+    title: getComputedStyle(document.querySelector(".home__title")).translate,
+    portrait: getComputedStyle(document.querySelector(".home__portrait-inner")).translate,
+    weight: Math.max(...[...document.querySelectorAll(".home__title .split__part")].map((e) => Number(getComputedStyle(e).fontWeight))),
+  }));
+  assert(r.on && Number(r.light) > 0.9, `light ${r.on} ${r.light}`);
+  assert(r.title !== "none" && r.portrait !== "none" && r.title !== r.portrait, `depth ${r.title} / ${r.portrait}`);
+  assert(r.weight >= 700, `hovered letter weight ${r.weight}`);
+  await ctx.close();
+  const phone = await page({ ...devices["iPhone 14"] });
+  await phone.p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await phone.p.tap(".home__visual");
+  assert(!(await phone.p.evaluate(() => document.querySelector(".home").hasAttribute("data-fx-on"))), "pointer effects on a touch screen");
+  await phone.ctx.close();
+});
+await test("bar indicator slides to the new page; page numbers, ticker and grain are in place", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.evaluate(() => {
+    window.__xs = [];
+    const t0 = performance.now();
+    (function loop() {
+      window.__xs.push(document.querySelector(".dock__indicator").getBoundingClientRect().x);
+      if (performance.now() - t0 < 2000) requestAnimationFrame(loop);
+    })();
+  });
+  await p.locator(".dock").getByRole("link", { name: "About" }).click();
+  await p.waitForURL((u) => u.pathname === "/en/about");
+  await p.waitForTimeout(2100);
+  const xs = await p.evaluate(() => window.__xs);
+  const x0 = xs[0];
+  const x1 = xs.at(-1);
+  const between = new Set(xs.filter((x) => x > x0 + 5 && x < x1 - 5).map(Math.round));
+  assert(x1 - x0 > 250, `indicator moved ${x1 - x0}px`);
+  assert(between.size >= 5, `no slide seen: ${[...new Set(xs.map(Math.round))].join(",")}`);
+  assert((await p.locator(".pindex").textContent()) === "03 / 04", "page number");
+  assert((await p.locator(".marquee__item").count()) >= 2, "ticker missing");
+  const anim = await p.evaluate(() => getComputedStyle(document.querySelector(".marquee__track")).animationName);
+  assert(anim === "marquee", `ticker animation ${anim}`);
+  assert((await p.locator(".grain").count()) === 1, "grain missing");
+  await ctx.close();
+});
+await test("analytics script is not loaded off Vercel (no 404s)", async () => {
+  const html = await (await fetch(`${BASE}/en`)).text();
+  assert(!html.includes("/_vercel/insights"), "analytics script on a non-Vercel host");
+});
+
 // ---------------------------------------------------------------- contact
 console.log("\nContact form");
 await test("client validation names each problem and focuses the first field", async () => {
@@ -359,8 +463,8 @@ for (const lang of ["en", "ar"]) {
               const r = el.getBoundingClientRect();
               return r.width && (r.right > vw + 1 || r.left < -1);
             })
-            // The portrait is deliberately wider than its panel, which clips it.
-            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop"));
+            // The portrait and the ticker are deliberately wider than their frames, which clip them.
+            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee"));
           return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
         });
         if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px ${path || "/"}: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);

@@ -1,28 +1,23 @@
-import type { Locale } from "@/i18n/config";
-import type { Dictionary } from "@/i18n";
-import { Backdrop } from "./backdrop";
-import { SiteNav } from "./site-nav";
+import { ViewTransition } from "react";
 
-/** Every page: the metallic background, the content, and the floating navigation. */
+/**
+ * The content of a page. The background and the navigation live in the
+ * layout, so they stay still while the content cross-fades between pages
+ * (a view transition: blur and lift out, then in).
+ */
 export function PageShell({
-  locale,
-  dict,
   children,
   variant = "page",
 }: {
-  locale: Locale;
-  dict: Dictionary;
   children: React.ReactNode;
   variant?: "home" | "page";
 }) {
   return (
-    <>
-      <Backdrop />
+    <ViewTransition enter="page-in" exit="page-out" default="none">
       <main id="main" tabIndex={-1} className={`shell shell--${variant}`}>
         {children}
       </main>
-      <SiteNav locale={locale} dict={dict} />
-    </>
+    </ViewTransition>
   );
 }
 
@@ -32,18 +27,28 @@ export function PageHead({
   title,
   intro,
   id,
+  index,
 }: {
   eyebrow: string;
   title: string;
   intro?: string;
   id?: string;
+  /** Editorial page number, e.g. 2 for "02 / 04". */
+  index?: number;
 }) {
   return (
     <header className="phead">
-      <p className="eyebrow">
-        <span className="eyebrow__dot" aria-hidden="true" />
-        {eyebrow}
-      </p>
+      <div className="phead__top">
+        <p className="eyebrow">
+          <span className="eyebrow__dot" aria-hidden="true" />
+          {eyebrow}
+        </p>
+        {index && (
+          <span className="pindex latin" aria-hidden="true">
+            {String(index).padStart(2, "0")} / 04
+          </span>
+        )}
+      </div>
       <h1 id={id} className="phead__title">
         {title}
       </h1>

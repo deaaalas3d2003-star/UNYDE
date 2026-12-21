@@ -78,7 +78,12 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
     <nav className="sitenav" aria-label={dict.a11y.mainNav}>
       {/* Wide screens */}
       <div className="dock glass glass--nav">
-        <ul className="dock__links">
+        <ul
+          className="dock__links"
+          style={{ "--active": active ? KEYS.indexOf(active) : -1 } as React.CSSProperties}
+        >
+          {/* One marker that glides to the current page (the four links are equal columns). */}
+          {active && <li className="dock__indicator" aria-hidden="true" />}
           {KEYS.map((k) => (
             <li key={k}>
               <Link

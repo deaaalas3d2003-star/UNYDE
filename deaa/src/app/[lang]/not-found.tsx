@@ -11,8 +11,8 @@ export default async function NotFound() {
   const dict = getDictionary(locale);
   const t = dict.notFound;
   return (
-    <PageShell locale={locale} dict={dict}>
-      <div className="panel glass notfound">
+    <PageShell>
+      <div className="panel glass notfound" data-fx>
         <p className="notfound__code latin" aria-hidden="true">
           {t.code}
         </p>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/arrow";
 import { PageHead, PageShell } from "@/components/page-shell";
+import { Marquee } from "@/components/marquee";
 import { ImageReveal, Reveal } from "@/components/reveal";
 import { site } from "@/config/site";
 import { isLocale } from "@/i18n/config";
@@ -23,11 +24,11 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   const t = dict.about;
 
   return (
-    <PageShell locale={lang} dict={dict}>
-      <div className="panel glass">
+    <PageShell>
+      <div className="panel glass" data-fx>
         <div className="about">
           <div className="about__text">
-            <PageHead eyebrow={t.eyebrow} title={t.title} />
+            <PageHead eyebrow={t.eyebrow} title={t.title} index={3} />
             <Reveal>
               <p className="about__greeting">{t.greeting}</p>
               {t.paragraphs.map((p, i) => (
@@ -48,6 +49,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             />
           </ImageReveal>
         </div>
+
+        <Marquee items={t.interests.flatMap((g) => g.items)} />
 
         <section className="block" aria-labelledby="principles-title">
           <h2 id="principles-title" className="eyebrow">

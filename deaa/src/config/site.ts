@@ -27,6 +27,10 @@ export const site = {
   whatsappNumber: "+962781205234",
   whatsappDisplay: "+962 78 120 5234",
   location: { en: "Based in Jordan", ar: "مقيم في الأردن" },
+  /** Shown on the home page. Update it on each birthday. */
+  age: 23,
+  /** Time zone of the live clock on the home page. */
+  timeZone: "Asia/Amman",
   /** Transparent cutout of the owner's photograph (background removed, face untouched). */
   portrait: { src: "/assets/portrait/deaa-cutout.png", width: 1254, height: 1254 },
   /** Second photograph, used on the About page. */

@@ -30,6 +30,13 @@ export const en = {
     intro: "I’m passionate about creativity, technology, digital design and artificial intelligence.",
     descriptor: "Hotel Management student at The Hashemite University",
     micro: "Independent Creative Portfolio",
+    age: "Age",
+    ageLabel: "Age: {age}",
+    clock: "Amman",
+    clockLabel: "Local time in Amman",
+    share: "Share",
+    shared: "Link copied",
+    ticker: "Interests",
   },
   about: {
     eyebrow: "About",

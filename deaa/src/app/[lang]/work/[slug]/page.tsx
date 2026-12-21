@@ -37,8 +37,8 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
   const base = `/${lang}`;
 
   return (
-    <PageShell locale={lang} dict={dict}>
-      <article className="panel glass">
+    <PageShell>
+      <article className="panel glass" data-fx>
         <header className="project__head">
           <Link href={`${base}/work`} className="backlink">
             <Arrow size={14} className="flip-ltr" />

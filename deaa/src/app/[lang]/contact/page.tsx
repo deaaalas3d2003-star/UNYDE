@@ -27,11 +27,11 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const direct = order.map((id) => activeSocials.find((s) => s.id === id)).filter((s) => !!s);
 
   return (
-    <PageShell locale={lang} dict={dict}>
-      <div className="panel glass">
+    <PageShell>
+      <div className="panel glass" data-fx>
         <div className="contact">
           <div>
-            <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.message} />
+            <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.message} index={4} />
             <a href={`mailto:${site.email}`} className="contact__email latin">
               {site.email}
             </a>

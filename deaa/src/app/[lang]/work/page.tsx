@@ -24,9 +24,9 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
   const instagram = socialById("instagram");
 
   return (
-    <PageShell locale={lang} dict={dict}>
-      <div className="panel glass">
-        <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.intro} />
+    <PageShell>
+      <div className="panel glass" data-fx>
+        <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.intro} index={2} />
 
         {projects.length > 0 ? (
           <WorkGrid projects={projects} used={usedCategories()} locale={lang} t={t} />
