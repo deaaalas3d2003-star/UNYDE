@@ -4645,6 +4645,80 @@ html[data-theme="light"][data-amb] {
   pointer-events: none;
 }
 
+/* Waves of that colour, drifting slowly behind the glass while the posters
+   are on screen (poster-grid.tsx sets data-waves): three long, soft
+   bands, each on its own slow loop, so together they never quite repeat.
+   They come in with the work's light and go with it. Only transforms and
+   opacity move, so the browser keeps them off the main thread. */
+.waves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+
+html[data-amb][data-waves] .waves {
+  opacity: 1;
+}
+
+.waves i {
+  position: absolute;
+  inset-inline-start: -40%;
+  inline-size: 180%;
+  block-size: 70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--amb) / calc(0.55 * var(--amb-k, 1))), transparent);
+  will-change: transform;
+  animation: wave-a 23s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+html[data-waves] .waves i {
+  animation-play-state: running;
+}
+
+.waves i:nth-child(1) {
+  inset-block-start: -10%;
+}
+
+.waves i:nth-child(2) {
+  inset-block-start: 30%;
+  background: radial-gradient(closest-side, rgb(var(--amb) / calc(0.4 * var(--amb-k, 1))), transparent);
+  animation: wave-b 31s ease-in-out -8s infinite alternate;
+}
+
+.waves i:nth-child(3) {
+  inset-block-start: 62%;
+  animation: wave-c 27s ease-in-out -15s infinite alternate;
+}
+
+@keyframes wave-a {
+  from { transform: translate3d(-12%, 0, 0) rotate(-8deg) scale(1, 0.8); }
+  to { transform: translate3d(14%, 12%, 0) rotate(6deg) scale(1.15, 1.1); }
+}
+
+@keyframes wave-b {
+  from { transform: translate3d(15%, -6%, 0) rotate(10deg) scale(1.1, 0.7); }
+  to { transform: translate3d(-15%, 8%, 0) rotate(-6deg) scale(0.95, 1.05); }
+}
+
+@keyframes wave-c {
+  from { transform: translate3d(-10%, 10%, 0) rotate(4deg) scale(0.9, 1); }
+  to { transform: translate3d(12%, -10%, 0) rotate(-10deg) scale(1.2, 0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waves i {
+    animation: none;
+  }
+}
+
+html[data-lite] .waves {
+  display: none;
+}
+
 html[data-amb] .panel.glass {
   box-shadow: 0 0 140px -50px var(--amb-c);
 }
