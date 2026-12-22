@@ -373,9 +373,8 @@ choice is remembered.
 - **Third round of motion** (all off with reduced motion):
   - **Metal logo** (`logo3d.ts`, `logo-3d.tsx`). On the home page the
     "deaa" logo is drawn with WebGL as polished metal that reflects a
-    studio and turns with the mouse or the phone's tilt. Scrolling down
-    breaks it into particles; scrolling back puts it together. A tap makes
-    it burst. Where WebGL is not available, or in lite mode, it stays the
+    studio and turns with the mouse or the phone's tilt. It stays whole
+    (the particle burst on scroll and on a tap was taken out). Where WebGL is not available, or in lite mode, it stays the
     flat logo.
   - **Liquid page change.** The new page rises through two soft waves, as
     if poured over the old one, which sinks and blurs away (view transition

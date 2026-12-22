@@ -7,9 +7,10 @@ import { DeaaMark, LETTERS } from "../deaa-mark";
  * The live metal "deaa" logo on the home page (src/lib/logo3d.ts, loaded
  * only here and only when it can run). Until then, and with reduced
  * motion, on light devices or without WebGL, the flat logo shows in its
- * place. Decoration only: hidden from screen readers.
+ * place. It stays whole: it no longer breaks into particles on scroll or
+ * on a tap. Decoration only: hidden from screen readers.
  */
-export function Logo3D({ scope = ".home", scatter = true }: { scope?: string; scatter?: boolean }) {
+export function Logo3D({ scope = ".home" }: { scope?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -20,17 +21,13 @@ export function Logo3D({ scope = ".home", scatter = true }: { scope?: string; sc
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-lite")) return;
     let alive = true;
     let stop: (() => void) | undefined;
-    let burst: (() => void) | undefined;
     import("@/lib/logo3d").then(({ logo3d }) => {
       if (!alive) return;
-      const fx = logo3d(cv, LETTERS, el.closest<HTMLElement>(scope), scatter);
+      const fx = logo3d(cv, LETTERS, el.closest<HTMLElement>(scope), false);
       if (!fx) return;
       stop = fx.stop;
-      burst = fx.burst;
       el.setAttribute("data-gl", "");
     });
-    const onDown = () => burst?.();
-    el.addEventListener("pointerdown", onDown);
     // A lighter device turns it off later (src/lib/perf.ts): go back to the flat logo.
     const onLite = () => {
       stop?.();
@@ -40,11 +37,10 @@ export function Logo3D({ scope = ".home", scatter = true }: { scope?: string; sc
     addEventListener("deaa:lite", onLite);
     return () => {
       alive = false;
-      el.removeEventListener("pointerdown", onDown);
       removeEventListener("deaa:lite", onLite);
       stop?.();
     };
-  }, [scope, scatter]);
+  }, [scope]);
 
   return (
     <div className="logo3d" ref={box} aria-hidden="true">

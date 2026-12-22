@@ -22,7 +22,7 @@ export default async function NotFound() {
       <div className="panel glass notfound" data-fx>
         <div className="notfound__art" aria-hidden="true" dir="ltr">
           <span className="notfound__four latin">4</span>
-          <Logo3D scope=".notfound" scatter={false} />
+          <Logo3D scope=".notfound" />
           <span className="notfound__four latin">4</span>
         </div>
         <p className="sr-only">{t.code}</p>
