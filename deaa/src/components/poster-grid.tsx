@@ -9,7 +9,8 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { hscroll } from "@/lib/hscroll";
 import { posterView } from "@/lib/poster-view";
-import { refreshLight, scrollLight } from "@/lib/scroll-light";
+import { liveOf, refreshLight, scrollLight } from "@/lib/scroll-light";
+import { imageColour } from "@/lib/ambient";
 
 function tilt(e: React.PointerEvent<HTMLAnchorElement>) {
   if (e.pointerType !== "mouse") return;
@@ -54,9 +55,8 @@ export function PosterGrid({
     const light = scrollLight(
       [...el.querySelectorAll<HTMLElement>(".poster__frame")].map((f, i) => ({
         el: f,
-        // The work's own colour, picked by hand: a picture's average would
-        // read a red piece on a white ground as white.
         tint: projects[i].tint,
+        live: liveOf(f),
       })),
       { reach: 0.6, across: true },
     );
@@ -74,11 +74,17 @@ export function PosterGrid({
       { rootMargin: "150% 0px" },
     );
     warm.observe(el);
-    // The colour waves behind the glass (globals.css) run only while the posters are on screen.
-    const waves = new IntersectionObserver(
-      ([e]) => document.documentElement.toggleAttribute("data-waves", e.isIntersecting),
-    );
-    waves.observe(el);
+    // Each print lights the page in the colours of the print itself, once it has loaded.
+    let alive = true;
+    el.querySelectorAll<HTMLElement>(".poster__frame").forEach((f) => {
+      const img = f.querySelector("img");
+      if (img)
+        imageColour(img).then((c) => {
+          if (!alive || !c) return;
+          f.dataset.live = c.map((n) => Math.round(n)).join(" ");
+          refreshLight();
+        });
+    });
     // The sliding row, or (switched in poster-view.ts) a big grid that just scrolls.
     let row: ReturnType<typeof hscroll> = null;
     const view = posterView(el.closest("section") ?? el, {
@@ -93,9 +99,8 @@ export function PosterGrid({
       },
     });
     return () => {
+      alive = false;
       warm.disconnect();
-      waves.disconnect();
-      document.documentElement.removeAttribute("data-waves");
       view.stop();
       row?.stop();
       light.stop();

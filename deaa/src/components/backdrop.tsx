@@ -15,12 +15,6 @@ export function Backdrop() {
         className="backdrop__img"
       />
       <div className="backdrop__scrim" />
-      {/* Soft waves of the colour of the work on screen, drifting slowly (globals.css). */}
-      <div className="waves">
-        <i />
-        <i />
-        <i />
-      </div>
     </div>
   );
 }
