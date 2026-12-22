@@ -1576,6 +1576,9 @@ await test("posters: a big grid on request (kept for the visit), and a close loo
   await p.tap('[data-view="grid"]');
   const g = await p.evaluate(() => [document.querySelector(".hscroll").hasAttribute("data-grid"), document.querySelector(".hscroll").hasAttribute("data-h"), document.querySelector(".posters > li").getBoundingClientRect().width, document.querySelector('[data-view="grid"]').getAttribute("aria-pressed")]);
   assert(g[0] && !g[1] && g[2] > 340 && g[3] === "true", `grid ${JSON.stringify(g)}`);
+  // Every print the same square, the tall Porsche and the wide Two Heads too; whole in the zoom.
+  const sq = await p.evaluate(() => [...document.querySelectorAll(".poster__frame img")].map((i) => { const r = i.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); }));
+  assert(new Set(sq).size === 1 && sq[0].split("x")[0] === sq[0].split("x")[1], `prints ${sq.join(" ")}`);
   await p.tap(".poster__zoom");
   await p.waitForSelector(".zoomer[data-open]");
   const z = await p.evaluate(() => { const i = document.querySelector(".zoomer__img"); return [i.getAttribute("src"), document.activeElement.className, document.documentElement.style.overflow]; });

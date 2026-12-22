@@ -4423,6 +4423,11 @@ html[lang="ar"] .reel__title {
   display: block;
   inline-size: 100%;
   block-size: auto;
+  /* Every print the same square, in the row and the grid alike: a tall or a
+     wide piece is cropped to its middle here, and shown whole on its own
+     page and in the zoom. */
+  aspect-ratio: 1;
+  object-fit: cover;
   border-radius: 2px;
 }
 
