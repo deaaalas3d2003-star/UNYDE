@@ -1500,6 +1500,109 @@ await test("phone: swiping back up out of the films and the path is never pulled
   }
 });
 
+await test("SEO: every page has its own description in both languages; each project has its own share picture and JSON-LD", async () => {
+  const seen = new Set();
+  for (const lang of ["en", "ar"]) {
+    for (const path of PAGES) {
+      const html = await (await fetch(`${BASE}/${lang}${path}`)).text();
+      const d = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+      assert(d && d.length > 40, `/${lang}${path} description`);
+      assert(!seen.has(d), `/${lang}${path} repeats another page's description`);
+      seen.add(d);
+    }
+    for (const slug of PROJECTS) {
+      const html = await (await fetch(`${BASE}/${lang}/work/${slug}`)).text();
+      const og = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+      assert(og && og.includes(`/${lang}/work/${slug}/opengraph-image`), `${lang}/${slug} og:image ${og}`);
+      assert(!html.includes("og-image.jpg"), `${lang}/${slug} still shares the generic picture`);
+      assert(html.includes('"@type":"CreativeWork"'), `${lang}/${slug} JSON-LD`);
+      const img = await fetch(`${BASE}${new URL(og).pathname}${new URL(og).search}`);
+      const buf = Buffer.from(await img.arrayBuffer());
+      assert(img.status === 200 && img.headers.get("content-type") === "image/png", `${slug} picture ${img.status}`);
+      assert(buf.readUInt32BE(16) === 1200 && buf.readUInt32BE(20) === 630, `${slug} picture is not 1200×630`);
+    }
+  }
+});
+
+await test("phone: titles fill the line, the bar names the page, hides on the way down and comes back on the way up", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(600);
+  const t = await p.evaluate(() => {
+    const h = document.querySelector(".phead__title");
+    return { size: parseFloat(getComputedStyle(h).fontSize), letters: h.querySelectorAll(".split__part").length, label: h.querySelector(".sr-only")?.textContent, page: document.querySelector(".mnav__page")?.textContent };
+  });
+  assert(t.size > 70, `"Selected work" is only ${t.size}px`);
+  assert(t.letters === "Selectedwork".length && t.label === "Selected work", `letters ${t.letters}, label ${t.label}`);
+  assert(t.page === "Work", `bar says ${t.page}`);
+  const hidden = () => p.evaluate(() => document.documentElement.hasAttribute("data-barhide"));
+  await p.mouse.wheel(0, 0);
+  await p.evaluate(() => scrollTo(0, 300));
+  await p.waitForTimeout(100);
+  await p.evaluate(() => scrollTo(0, 700));
+  await p.waitForTimeout(400);
+  assert(await hidden(), "the bar stayed while scrolling down");
+  await p.evaluate(() => scrollTo(0, 640));
+  await p.waitForTimeout(400);
+  assert(!(await hidden()), "the bar did not come back on the way up");
+  // Arabic: words are never split into letters (they join).
+  await p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
+  const ar = await p.evaluate(() => [...document.querySelectorAll(".phead__title .split__part")].map((e) => e.textContent));
+  assert(ar.length > 0 && ar.every((w) => w.length > 1), `Arabic title split into ${JSON.stringify(ar)}`);
+  await ctx.close();
+});
+
+await test("a work's own colour runs through its page", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 800 } });
+  await p.goto(`${BASE}/en/work/horns`, { waitUntil: "networkidle" });
+  const c = await p.evaluate(() => [getComputedStyle(document.querySelector(".facts dt")).color, getComputedStyle(document.querySelector("article .eyebrow__dot")).backgroundColor]);
+  for (const col of c) {
+    // rgb(…) in 0–255, or color(srgb …) in 0–1
+    const k = col.startsWith("color(") ? 255 : 1;
+    const [r, g, b] = col.replace(/^color\(srgb/, "").match(/[\d.]+/g).map((n) => Number(n) * k);
+    assert(r > g + 40 && r > b + 40, `not the work's red: ${col}`);
+  }
+  await ctx.close();
+});
+
+await test("posters: a big grid on request (kept for the visit), and a close look with pinch zoom, Esc and focus back", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  await p.evaluate(() => document.querySelector(".pview").scrollIntoView({ block: "center" }));
+  await p.tap('[data-view="grid"]');
+  const g = await p.evaluate(() => [document.querySelector(".hscroll").hasAttribute("data-grid"), document.querySelector(".hscroll").hasAttribute("data-h"), document.querySelector(".posters > li").getBoundingClientRect().width, document.querySelector('[data-view="grid"]').getAttribute("aria-pressed")]);
+  assert(g[0] && !g[1] && g[2] > 340 && g[3] === "true", `grid ${JSON.stringify(g)}`);
+  await p.tap(".poster__zoom");
+  await p.waitForSelector(".zoomer[data-open]");
+  const z = await p.evaluate(() => { const i = document.querySelector(".zoomer__img"); return [i.getAttribute("src"), document.activeElement.className, document.documentElement.style.overflow]; });
+  assert(z[0].startsWith("/assets/projects/") && z[1].includes("zoomer__close") && z[2] === "hidden", `viewer ${JSON.stringify(z)}`);
+  const cdp = await ctx.newCDPSession(p);
+  const tp = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map((q, i) => ({ x: q[0], y: q[1], id: i })) });
+  await tp("touchStart", [[170, 400], [220, 450]]);
+  for (let i = 1; i <= 6; i++) await tp("touchMove", [[170 - i * 10, 400 - i * 10], [220 + i * 10, 450 + i * 10]]);
+  await tp("touchEnd", []);
+  const sc = await p.evaluate(() => Number(document.querySelector(".zoomer__img").style.transform.match(/scale\(([\d.]+)\)/)?.[1]));
+  assert(sc > 2, `pinch zoomed only to ${sc}`);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(400);
+  const after = await p.evaluate(() => [!!document.querySelector(".zoomer"), document.activeElement?.className, document.documentElement.style.overflow]);
+  assert(!after[0] && after[1] === "poster__zoom" && after[2] === "", `closing ${JSON.stringify(after)}`);
+  await p.reload({ waitUntil: "networkidle" });
+  assert(await p.evaluate(() => document.querySelector(".hscroll").hasAttribute("data-grid")), "the grid was not kept");
+  await ctx.close();
+});
+
+await test("404: the metal logo between the fours, whole (not scattered), with the ways back", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(() => { sessionStorage.setItem("deaa-intro", "1"); localStorage.setItem("deaa-perf", "full"); });
+  await p.goto(`${BASE}/ar/nothing-here`, { waitUntil: "networkidle" });
+  const n = await p.evaluate(() => [document.querySelectorAll(".notfound__four").length, !!document.querySelector(".notfound .logo3d"), [...document.querySelectorAll(".notfound__links a")].map((a) => a.getAttribute("href"))]);
+  assert(n[0] === 2 && n[1] && n[2].join() === "/ar,/ar/work", `404 ${JSON.stringify(n)}`);
+  await ctx.close();
+});
+
 await browser.close();
 console.log(`\n${passed} passed, ${failures.length} failed${failures.length ? ": " + failures.join("; ") : ""}\n`);
 process.exit(failures.length ? 1 : 0);

@@ -35,7 +35,7 @@ export function TouchFx() {
     let gy = 0;
     function apply() {
       frame = 0;
-      document.querySelectorAll<HTMLElement>(".home[data-fx], .backdrop").forEach((el) => {
+      document.querySelectorAll<HTMLElement>(".home[data-fx], .notfound[data-fx], .backdrop").forEach((el) => {
         el.style.setProperty(el.classList.contains("backdrop") ? "--gx" : "--px", gx.toFixed(3));
         el.style.setProperty(el.classList.contains("backdrop") ? "--gy" : "--py", gy.toFixed(3));
       });

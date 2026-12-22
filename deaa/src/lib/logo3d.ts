@@ -158,7 +158,13 @@ export interface Logo3D {
   stop: () => void;
 }
 
-export function logo3d(canvas: HTMLCanvasElement, letters: string[], tiltFrom: HTMLElement | null): Logo3D | null {
+export function logo3d(
+  canvas: HTMLCanvasElement,
+  letters: string[],
+  tiltFrom: HTMLElement | null,
+  /** false: it stays whole near the top of the screen (the 404 page, where it starts there); pressing still breaks it. */
+  scrollScatter = true,
+): Logo3D | null {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: true, alpha: true });
   if (!gl) return null;
   let quad: WebGLProgram;
@@ -262,7 +268,7 @@ export function logo3d(canvas: HTMLCanvasElement, letters: string[], tiltFrom: H
     ty += (py - ty) * 0.08;
     // Scrolled towards the top of the screen, it comes apart.
     const r = canvas.getBoundingClientRect();
-    const target = Math.max(0, Math.min(1, (innerHeight * 0.32 - r.top) / (innerHeight * 0.3)));
+    const target = scrollScatter ? Math.max(0, Math.min(1, (innerHeight * 0.32 - r.top) / (innerHeight * 0.3))) : 0;
     scrollP += (target - scrollP) * 0.12;
     if (burstAt >= 0) {
       const k = (now - burstAt) / 1700;

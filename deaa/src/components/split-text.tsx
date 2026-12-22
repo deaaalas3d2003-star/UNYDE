@@ -27,16 +27,16 @@ export function SplitText({
   className?: string;
 }) {
   const reduce = useReducedMotion() ?? false;
-  const parts = by === "letter" ? [...text] : text.split(/(\s+)/);
-  const step = stagger ?? (by === "letter" ? 0.06 : 0.08);
+  // Arabic letters join: split them and the word falls apart. Arabic text
+  // always goes by word.
+  const mode = by === "letter" && /[\u0600-\u06FF]/.test(text) ? "word" : by;
+  const step = stagger ?? (mode === "letter" ? 0.06 : 0.08);
   let n = 0;
-
-  const pieces = parts.map((part, i) => {
-    if (/^\s+$/.test(part)) return part;
+  const piece = (part: string, key: string | number) => {
     const index = n++;
     return (
       <m.span
-        key={i}
+        key={key}
         className="split__part"
         style={{ "--i": index } as React.CSSProperties}
         initial={reduce ? false : { opacity: 0.05, filter: "blur(10px)", y: 10 }}
@@ -46,9 +46,19 @@ export function SplitText({
         {part}
       </m.span>
     );
-  });
+  };
 
-  if (by === "letter") {
+  if (mode === "letter") {
+    // Letters, grouped by word so a line never breaks inside one.
+    const pieces = text.split(/(\s+)/).map((word, i) =>
+      /^\s*$/.test(word) ? (
+        word
+      ) : (
+        <span key={i} className="split__word">
+          {[...word].map((ch, j) => piece(ch, j))}
+        </span>
+      ),
+    );
     return (
       <span className={className}>
         <span className="sr-only">{text}</span>
@@ -56,6 +66,7 @@ export function SplitText({
       </span>
     );
   }
+  const pieces = text.split(/(\s+)/).map((part, i) => (/^\s+$/.test(part) ? part : piece(part, i)));
   return <span className={className}>{pieces}</span>;
 }
 

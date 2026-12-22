@@ -7,7 +7,13 @@ import type { Locale } from "@/i18n/config";
 export function buildMetadata(
   locale: Locale,
   path = "",
-  overrides: { title?: string; description?: string } = {},
+  overrides: {
+    title?: string;
+    description?: string;
+    /** false: the page has its own picture (an opengraph-image file next to it). */
+    image?: false;
+    type?: "website" | "article";
+  } = {},
 ): Metadata {
   const t = getDictionary(locale).meta;
   const title = overrides.title ?? t.title;
@@ -24,20 +30,20 @@ export function buildMetadata(
       languages: { en: `/en${path}`, ar: `/ar${path}`, "x-default": path ? `/en${path}` : "/" },
     },
     openGraph: {
-      type: "website",
+      type: overrides.type ?? "website",
       siteName: site.brand,
       title,
       description,
       url: `/${locale}${path}`,
       locale: locale === "ar" ? "ar_JO" : "en_US",
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_JO"],
-      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: t.ogAlt }],
+      ...(overrides.image === false ? {} : { images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: t.ogAlt }] }),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/og-image.jpg"],
+      ...(overrides.image === false ? {} : { images: ["/og-image.jpg"] }),
     },
     formatDetection: { telephone: false, email: false, address: false },
   };

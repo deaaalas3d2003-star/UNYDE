@@ -1,5 +1,6 @@
 import { ViewTransition } from "react";
 import { RollNum } from "./roll-num";
+import { SplitText } from "./split-text";
 
 /**
  * The content of a page. The background and the navigation live in the
@@ -37,6 +38,7 @@ export function PageHead({
   intro,
   id,
   index,
+  fit = true,
 }: {
   eyebrow: string;
   title: string;
@@ -44,6 +46,8 @@ export function PageHead({
   id?: string;
   /** Editorial page number, e.g. 2 for "02 / 04". */
   index?: number;
+  /** On phones the title grows until its longest word fills the line (src/lib/fit.ts). */
+  fit?: boolean;
 }) {
   return (
     <header className="phead">
@@ -58,8 +62,8 @@ export function PageHead({
           </span>
         )}
       </div>
-      <h1 id={id} className="phead__title">
-        {title}
+      <h1 id={id} className="phead__title" data-fit={fit ? "" : undefined}>
+        <SplitText text={title} by="letter" stagger={0.035} duration={1} delay={0.1} />
       </h1>
       {intro && <p className="phead__intro">{intro}</p>}
     </header>

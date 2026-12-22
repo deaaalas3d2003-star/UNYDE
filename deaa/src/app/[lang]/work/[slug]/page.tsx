@@ -15,6 +15,8 @@ import { getNeighbours, getProject, projects } from "@/content/projects";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { buildMetadata } from "@/lib/metadata";
+import { site, siteUrl } from "@/config/site";
+import { SplitText } from "@/components/split-text";
 
 export const dynamicParams = false;
 
@@ -30,6 +32,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug
   return buildMetadata(lang, `/work/${slug}`, {
     title: `${project.title[lang]} — DEAA®`,
     description: project.summary[lang],
+    image: false,
+    type: "article",
   });
 }
 
@@ -45,7 +49,31 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
   return (
     <PageShell>
       {!project.video && <PageLight key={`l${slug}`} tint={project.tint} from=".project__cover img" />}
-      <article className="panel glass" data-fx data-tint={project.tint.join(" ")} data-film={project.video ? "" : undefined}>
+      <script
+        type="application/ld+json"
+        // Static, trusted data from src/content/projects.ts.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CreativeWork",
+            name: project.title[lang],
+            description: project.summary[lang],
+            image: `${siteUrl()}${project.cover.src}`,
+            url: `${siteUrl()}${base}/work/${project.slug}`,
+            inLanguage: lang,
+            creator: { "@type": "Person", name: site.name, url: siteUrl() },
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
+      <article
+        className="panel glass"
+        data-fx
+        data-tint={project.tint.join(" ")}
+        data-film={project.video ? "" : undefined}
+        data-accent=""
+        // The work's own colour runs through its page (globals.css, "The work's colour").
+        style={{ "--ptint": project.tint.join(" ") } as React.CSSProperties}
+      >
         <header className="project__head">
           <Link href={`${base}/work`} className="backlink">
             <Arrow size={14} className="flip-ltr" />
@@ -56,7 +84,9 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
             {t.categories[project.category]}
             {project.conceptual && <span className="tag">{t.conceptual}</span>}
           </p>
-          <h1 className="phead__title">{project.title[lang]}</h1>
+          <h1 className="phead__title" data-fit="">
+            <SplitText text={project.title[lang]} by="letter" stagger={0.035} duration={1} delay={0.1} />
+          </h1>
           <p className="phead__intro">{project.summary[lang]}</p>
         </header>
 

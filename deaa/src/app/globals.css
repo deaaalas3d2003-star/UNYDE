@@ -205,6 +205,11 @@ html[lang="en"] [lang="ar"] .sr-only {
   white-space: pre;
 }
 
+.split__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 /* The "deaa" logo (src/components/deaa-mark.tsx): white strokes, or the text colour. */
 .deaa-mark {
   display: block;
@@ -5170,5 +5175,457 @@ html[data-lite]::view-transition-old(.page-out) {
   /* The bar lines up with the glass, 8px from each edge. */
   .mnav {
     inline-size: min(calc(100vw - 2 * var(--margin)), 100%);
+  }
+}
+
+/* ==========================================================================
+   Round 4: the bar, the titles, the work's colour, the contact page
+   ========================================================================== */
+
+/* Where you are, beside the logo in the phone bar. */
+.mnav__page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: 10px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--silver);
+  animation: mnav-page var(--dur-mid) var(--ease) both;
+}
+
+.mnav__page::before {
+  content: "";
+  inline-size: 1px;
+  block-size: 18px;
+  background: var(--line-strong);
+}
+
+html[lang="ar"] .mnav__page {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+@keyframes mnav-page {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+}
+
+/* The bar steps aside while you scroll down (src/lib/bar-hide.ts), and
+   comes back as soon as you scroll up. */
+.sitenav {
+  transition: transform var(--dur-mid) var(--ease);
+}
+
+html[data-barhide] .sitenav {
+  transform: translateY(calc(100% + var(--nav-gap) + env(safe-area-inset-bottom) + 12px));
+}
+
+/* Phones and tablets: a soft fade of the page's own colour under the bar,
+   so text scrolling behind it never fights with it. */
+@media (max-width: 809px) {
+  .sitenav::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    inset-block-end: calc(-1 * (var(--nav-gap) + env(safe-area-inset-bottom)));
+    block-size: calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom) + 56px);
+    background: linear-gradient(to top, rgb(var(--bg) / 0.9), rgb(var(--bg) / 0.55) 55%, transparent);
+    pointer-events: none;
+  }
+}
+
+/* Phones: the title is the picture (src/lib/fit.ts sets its size). */
+@media (max-width: 640px) {
+  .phead__title[data-fit] {
+    max-inline-size: none;
+    justify-self: stretch;
+    align-self: stretch;
+    line-height: 0.9;
+  }
+
+  html[lang="ar"] .phead__title[data-fit] {
+    line-height: 1.15;
+  }
+}
+
+/* ---- The work's colour: on a work's own page, its colour runs through the
+   details (lightened on dark, deepened on light, so text stays legible). */
+[data-accent] {
+  --pt: color-mix(in srgb, rgb(var(--ptint)) 72%, white);
+}
+
+html[data-theme="light"] [data-accent] {
+  --pt: color-mix(in srgb, rgb(var(--ptint)) 70%, black);
+}
+
+[data-accent] .eyebrow__dot {
+  background: var(--pt);
+  box-shadow: 0 0 12px var(--pt);
+}
+
+[data-accent] .project__head .phead__intro {
+  border-inline-start: 2px solid var(--pt);
+  padding-inline-start: 16px;
+}
+
+[data-accent] .facts dt,
+[data-accent] .steps__num {
+  color: var(--pt);
+}
+
+[data-accent] .tag {
+  border-color: color-mix(in srgb, var(--pt) 60%, transparent);
+  color: var(--pt);
+}
+
+[data-accent] .backlink:hover,
+[data-accent] .backlink:focus-visible {
+  color: var(--pt);
+}
+
+[data-accent] .eyebrow {
+  color: color-mix(in srgb, var(--pt) 55%, var(--silver));
+}
+
+[data-accent] :focus-visible {
+  outline-color: var(--pt);
+}
+
+[data-accent] ::selection {
+  background: color-mix(in srgb, var(--pt) 45%, transparent);
+}
+
+/* ---- Contact on a phone: the ways to reach me first, then the card, then
+   the address to copy, all within the first screens. */
+@media (max-width: 640px) {
+  .contact > div:first-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact .phead {
+    margin-bottom: 22px;
+  }
+
+  .contact .phead__title {
+    font-size: 38px;
+  }
+
+  .contact .phead__intro {
+    font-size: 15px;
+  }
+
+  .contact .direct {
+    order: 1;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 0;
+    border-top: 0;
+  }
+
+  .contact .direct a {
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    min-block-size: 52px;
+    padding: 10px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: rgb(var(--fg) / 0.04);
+    font-size: 14px;
+  }
+
+  .contact .direct a:hover {
+    padding-inline: 14px;
+  }
+
+  .contact .direct a > svg:not(:first-child),
+  .contact .direct__handle {
+    display: none;
+  }
+
+  .contact__card {
+    order: 2;
+    margin-block: 18px 0;
+  }
+
+  .contact__email {
+    order: 3;
+    align-self: start;
+    margin-top: 8px;
+    font-size: 20px;
+  }
+
+  .contact .tools {
+    order: 4;
+    margin-top: 16px;
+  }
+}
+
+/* Nothing may widen the page sideways: a phone would zoom the whole page
+   out to fit it (the film's glow reached 47px past the edge). */
+html {
+  overflow-x: clip;
+}
+
+@media (max-width: 640px) {
+  .pfilm__glow {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Posters: the row or a big grid, and a close look (src/lib/poster-view.ts)
+   ========================================================================== */
+
+.pview {
+  display: inline-flex;
+  gap: 4px;
+  margin-block: 22px 8px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(var(--fg) / 0.04);
+}
+
+.pview__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--silver);
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.pview__btn[aria-pressed="true"] {
+  background: rgb(var(--fg) / 0.12);
+  color: var(--white);
+}
+
+/* The grid: big prints that simply scroll (one per line on phones). */
+.hscroll[data-grid] .posters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+
+@media (max-width: 560px) {
+  .hscroll[data-grid] .posters {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* On a phone the prints in the grid run to the panel's edges. */
+  .hscroll[data-grid] {
+    margin-inline: calc(-1 * var(--panel-pad) + 6px);
+  }
+}
+
+.posters > li {
+  position: relative;
+}
+
+.poster__zoom {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(10 10 10 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast);
+}
+
+.poster__zoom:hover {
+  background: rgb(10 10 10 / 0.72);
+  transform: scale(1.06);
+}
+
+/* In the sliding row the magnifier sits on the print as it leans. */
+.hscroll[data-h] .poster__zoom {
+  inset-block-start: calc(40px + 14px);
+}
+
+.zoomer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  grid-template-rows: 1fr;
+  background: rgb(6 6 6 / 0.96);
+  opacity: 0;
+  transition: opacity 0.26s var(--ease);
+}
+
+.zoomer[data-open] {
+  opacity: 1;
+}
+
+.zoomer__stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  cursor: zoom-in;
+}
+
+.zoomer[data-zoomed] .zoomer__stage {
+  cursor: grab;
+}
+
+.zoomer__img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: scale(0.94);
+}
+
+.zoomer[data-open] .zoomer__img {
+  transform: none;
+}
+
+.zoomer__bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 12px) var(--margin) 12px;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.6), transparent);
+  color: #fff;
+}
+
+.zoomer__title {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.zoomer__open.btn {
+  min-block-size: 44px;
+  padding-inline: 16px;
+  font-size: 13px;
+}
+
+.zoomer .icon-btn {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(0 0 0 / 0.3);
+}
+
+.zoomer__hint {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(env(safe-area-inset-bottom) + 18px);
+  text-align: center;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.7);
+  pointer-events: none;
+  transition: opacity var(--dur-mid);
+}
+
+.zoomer[data-zoomed] .zoomer__hint {
+  opacity: 0;
+}
+
+@media (max-width: 480px) {
+  .zoomer__title {
+    display: none;
+  }
+
+  .zoomer__bar {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoomer,
+  .zoomer__img {
+    transition: none;
+  }
+}
+
+.zoomer__open.btn {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(0 0 0 / 0.3);
+}
+
+.zoomer__img {
+  transition: transform 0.3s var(--ease);
+}
+
+/* ---- 404: the metal logo between the two fours (press it: it breaks apart). */
+.notfound__art {
+  display: flex;
+  align-items: center;
+  gap: clamp(0px, 1vw, 12px);
+  margin-block-end: 8px;
+}
+
+.notfound__four {
+  font-family: var(--display);
+  font-size: clamp(110px, 22vw, 240px);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--fg) / 0.45);
+}
+
+.notfound .logo3d {
+  inline-size: clamp(150px, 34vw, 340px);
+  margin: 0 -2%;
+}
+
+.notfound__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.notfound .phead__title {
+  max-inline-size: 16ch;
+}
+
+.pview {
+  justify-self: start;
+  inline-size: fit-content;
+}
+
+/* Phones: the tapped picture grows into the work's page a touch slower,
+   with a softer landing, while the page rises in behind it. */
+@media (max-width: 640px) {
+  ::view-transition-group(.morph) {
+    animation-duration: 0.72s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }

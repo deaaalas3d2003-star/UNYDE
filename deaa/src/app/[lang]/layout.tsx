@@ -6,6 +6,7 @@ import { DeaaMark } from "@/components/deaa-mark";
 import { MotionProvider } from "@/components/motion-provider";
 import { EasterEgg } from "@/components/easter-egg";
 import { Feel } from "@/components/feel";
+import { PageFx } from "@/components/page-fx";
 import { Instant } from "@/components/instant";
 import { Lines } from "@/components/lines";
 import { PerfBudget } from "@/components/perf-budget";
@@ -88,6 +89,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <TouchFx />
         <Feel />
         <Instant />
+        <PageFx />
         <EasterEgg message={dict.fx.egg} />
         {/* Visit counts (no cookies). Only on Vercel, where the endpoint exists. */}
         {process.env.VERCEL === "1" && <Analytics />}

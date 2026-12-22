@@ -423,12 +423,50 @@ choice is remembered.
     lens and the metal logo, and keeps everything else. The choice holds for
     the session. `localStorage["deaa-perf"] = "full"` turns lite mode off for
     testing.
-- **Analytics.** `@vercel/analytics` counts visits without cookies. It is only
-  added when the site runs on Vercel (`VERCEL=1`); turn on Web Analytics in
-  the Vercel project to see the numbers.
-- **SEO.** Title and description per page, canonical, `hreflang` (en, ar,
-  x-default), Open Graph image (`public/og-image.jpg`), schema.org `Person`,
-  `sitemap.xml`, `robots.txt`, web manifest, SVG / ICO / Apple icons.
+- **Analytics.** `@vercel/analytics` counts visits without cookies and
+  without storing who the visitor is. It is only added when the site runs on
+  Vercel (`VERCEL=1`); turn on Web Analytics in the Vercel project to see
+  the numbers. Nothing is counted before that, and nothing is counted
+  locally or in the preview.
+- **SEO.** Its own title and description for every page in both languages
+  (the descriptions are in `meta` in `src/i18n/*.ts` and keep to the facts
+  on the site), canonical, `hreflang` (en, ar, x-default), schema.org
+  `Person` on every page and `CreativeWork` on each project, `sitemap.xml`,
+  `robots.txt`, web manifest, SVG / ICO / Apple icons.
+- **Share pictures.** A link to a project shows that project's own picture
+  in WhatsApp, Instagram, X and the rest: its poster, centred (so a square
+  crop still shows it) on a dark ground lit in its colour, with the logo
+  (`src/app/[lang]/work/[slug]/opengraph-image.tsx`, 1200 × 630 PNG, made
+  at build time). No text in it: the apps print the page's title and
+  summary under it, in the reader's language. The other pages share
+  `public/og-image.jpg`. Links in these tags are absolute, so they need
+  `NEXT_PUBLIC_SITE_URL` set to the real address.
+- **Titles.** Page titles come in letter by letter (Arabic word by word:
+  its letters join). On phones a title grows until its longest word fills
+  the line, up to 104 px (`src/lib/fit.ts`), so "Selected work" stands as
+  two big words.
+- **The bar on phones.** It names the page you are on beside the logo,
+  slides away while you scroll down and comes back as soon as you scroll up
+  (always there at the top, at the end, while its menu is open or a key
+  has put the focus in it; `src/lib/bar-hide.ts`). A soft fade of the
+  page's colour runs under it so text scrolling behind it never fights
+  with it.
+- **A work's colour.** On a work's own page its colour (lightened on dark,
+  deepened on light) marks the details: the dots, the labels, the step
+  numbers, the line beside the summary, the focus ring.
+- **Posters up close.** Above the posters a switch picks the sliding row or
+  a big grid that simply scrolls (one per line on phones; kept for the
+  visit). The magnifier on each print opens it full screen at its original
+  resolution: pinch or the mouse wheel to zoom up to 5×, drag to look
+  around, double-tap to zoom on a spot and back; Esc or ✕ closes it and the
+  focus goes back (`src/lib/poster-view.ts`).
+- **Contact on a phone.** The four ways to reach me as large buttons first,
+  then the card, then the address to copy.
+- **404.** The metal logo floats between two outlined fours (press it and it
+  breaks apart), with the ways back home and to the work.
+- **Nothing widens the page.** `overflow-x: clip` on the page, and the
+  film's glow is off on phones (it reached 47 px past the edge, and a phone
+  then zooms the whole page out).
 - **Security headers.** `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`,
   `Permissions-Policy` and HSTS, in `next.config.ts`.
 

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
-  return buildMetadata(lang, "/contact", { title: t.meta.contact, description: t.contact.message });
+  return buildMetadata(lang, "/contact", { title: t.meta.contact, description: t.meta.contactDescription });
 }
 
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
@@ -34,7 +34,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
       <div className="panel glass" data-fx>
         <div className="contact">
           <div>
-            <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.message} index={4} />
+            <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.message} index={4} fit={false} />
             <a href={`mailto:${site.email}`} className="contact__email latin" data-cursor={dict.fx.open}>
               <ScrambleText text={site.email} />
             </a>

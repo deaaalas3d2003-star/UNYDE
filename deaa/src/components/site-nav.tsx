@@ -154,6 +154,12 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
           <Link href={`/${locale}`} className="mnav__brand" aria-label={`DEAA® — ${dict.nav.home}`}>
             <DeaaMark />
           </Link>
+          {/* Where you are, beside the logo (the menu needn't be opened to know). */}
+          {active && active !== "home" && (
+            <span key={active} className="mnav__page" aria-hidden="true">
+              {dict.nav[active]}
+            </span>
+          )}
           <button
             ref={toggle}
             type="button"

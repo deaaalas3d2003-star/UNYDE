@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
-  return buildMetadata(lang, "/about", { title: t.meta.about });
+  return buildMetadata(lang, "/about", { title: t.meta.about, description: t.meta.aboutDescription });
 }
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {

@@ -9,7 +9,7 @@ import { DeaaMark, LETTERS } from "../deaa-mark";
  * motion, on light devices or without WebGL, the flat logo shows in its
  * place. Decoration only: hidden from screen readers.
  */
-export function Logo3D() {
+export function Logo3D({ scope = ".home", scatter = true }: { scope?: string; scatter?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -23,7 +23,7 @@ export function Logo3D() {
     let burst: (() => void) | undefined;
     import("@/lib/logo3d").then(({ logo3d }) => {
       if (!alive) return;
-      const fx = logo3d(cv, LETTERS, el.closest<HTMLElement>(".home"));
+      const fx = logo3d(cv, LETTERS, el.closest<HTMLElement>(scope), scatter);
       if (!fx) return;
       stop = fx.stop;
       burst = fx.burst;
@@ -44,7 +44,7 @@ export function Logo3D() {
       removeEventListener("deaa:lite", onLite);
       stop?.();
     };
-  }, []);
+  }, [scope, scatter]);
 
   return (
     <div className="logo3d" ref={box} aria-hidden="true">

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
-  return buildMetadata(lang, "/work", { title: t.meta.work, description: t.work.intro });
+  return buildMetadata(lang, "/work", { title: t.meta.work, description: t.meta.workDescription });
 }
 
 export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
@@ -74,7 +74,7 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
               </h2>
               <p className="block__intro">{t.postersIntro}</p>
             </div>
-            <PosterGrid projects={stills} locale={lang} t={t} />
+            <PosterGrid projects={stills} locale={lang} t={t} close={dict.a11y.close} />
           </section>
         )}
 

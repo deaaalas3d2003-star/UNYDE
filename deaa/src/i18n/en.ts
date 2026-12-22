@@ -7,6 +7,11 @@ export const en = {
     work: "Work — DEAA®",
     about: "About — DEAA®",
     contact: "Contact — DEAA®",
+    workDescription:
+      "Personal 3D work by DEAA: films of the Toyota Supra, Ford Mustang and Mercedes-AMG, and 3D posters and portraits.",
+    aboutDescription:
+      "DEAA, 23, from Jordan: a third-year Hotel Management student at The Hashemite University with 1.5 years in food and beverage at a four-star hotel, working in 3D and graphic design, building an app and learning AI automation.",
+    contactDescription: "Write to DEAA by email, WhatsApp, Instagram or Snapchat.",
   },
   a11y: {
     skip: "Skip to content",
@@ -122,6 +127,14 @@ export const en = {
     reelIntro: "3D films, one per screen. Scroll down: each one plays by itself, with its sound. Press a film to pause it.",
     postersTitle: "Posters",
     postersIntro: "3D posters and portraits.",
+    postersView: {
+      label: "Show the posters as",
+      row: "Row",
+      grid: "Grid",
+      zoom: "Look closer",
+      hint: "Pinch or double-tap to zoom, drag to look around.",
+      open: "Open the project",
+    },
     film: "Film",
     watch: "Watch the film",
     brandNote: "Personal 3D work, not commissioned by or affiliated with the brands shown.",
@@ -206,6 +219,7 @@ export const en = {
     title: "This page does not exist.",
     body: "It may have moved, or the address may be mistyped.",
     home: "Back to home",
+    work: "See the work",
   },
 };
 
