@@ -1596,6 +1596,21 @@ await test("posters: a big grid on request (kept for the visit), and a close loo
   await ctx.close();
 });
 
+await test("work: one featured piece takes the phone's screen, edge to edge, sharp, and leads to its page", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"], reducedMotion: "reduce" });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  for (const l of ["ar", "en"]) {
+    await p.goto(`${BASE}/${l}/work`, { waitUntil: "networkidle" });
+    const f = await p.evaluate(() => {
+      const a = document.querySelector(".featured__link"), r = a.getBoundingClientRect(), panel = document.querySelector(".panel").getBoundingClientRect();
+      const i = a.querySelector("img");
+      return { href: a.getAttribute("href"), h: r.height / innerHeight, edge: Math.abs(r.left - panel.left) + Math.abs(r.right - panel.right), w: Number(new URL(i.currentSrc, location.href).searchParams.get("w")), dpr: devicePixelRatio, title: a.querySelector(".featured__title").textContent, sw: document.documentElement.scrollWidth };
+    });
+    assert(f.href === `/${l}/work/cage` && f.h > 0.75 && f.edge <= 2 && f.w >= Math.min(1440, f.h * 844 * f.dpr * 0.9) && f.title && f.sw === 390, `${l} ${JSON.stringify(f)}`);
+  }
+  await ctx.close();
+});
+
 await test("404: the metal logo between the fours, whole (not scattered), with the ways back", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => { sessionStorage.setItem("deaa-intro", "1"); localStorage.setItem("deaa-perf", "full"); });

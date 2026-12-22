@@ -3,10 +3,11 @@ import { preload } from "react-dom";
 import { Arrow } from "@/components/arrow";
 import { PageHead, PageShell } from "@/components/page-shell";
 import { Reveal } from "@/components/reveal";
+import { Featured } from "@/components/featured";
 import { PosterGrid } from "@/components/poster-grid";
 import { Reels } from "@/components/reels";
 import { socialById } from "@/config/site";
-import { categories, projects } from "@/content/projects";
+import { categories, featured, projects } from "@/content/projects";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { buildMetadata } from "@/lib/metadata";
@@ -26,13 +27,16 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
   const instagram = socialById("instagram");
   const films = projects.filter((p) => p.video);
   const stills = projects.filter((p) => !p.video);
-  // The first film's frame is usually the largest thing on screen: fetch it early.
-  if (films[0]?.video) preload(films[0].video.thumb, { as: "image", fetchPriority: "high" });
+  const top = projects.find((p) => p.slug === featured);
+  // Without a featured work, the first film's frame is usually the largest thing on screen: fetch it early.
+  if (!top && films[0]?.video) preload(films[0].video.thumb, { as: "image", fetchPriority: "high" });
 
   return (
     <PageShell>
       <div className="panel glass" data-fx>
         <PageHead eyebrow={t.eyebrow} title={t.title} intro={t.intro} index={2} />
+
+        {top && <Featured project={top} locale={lang} t={t} />}
 
         <Reveal className="progress">
           <div className="progress__head">

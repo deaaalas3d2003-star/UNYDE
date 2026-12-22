@@ -120,6 +120,9 @@ const filmCover = (slug: string, en: string, ar: string): ProjectImage => ({
  * was supplied. Films with real cars or products are personal studies,
  * labelled as such and as not affiliated with the brands.
  */
+/** The work given the first screen of the Work page (its slug); null for none. */
+export const featured: string | null = "cage";
+
 export const projects: Project[] = [
   {
     slug: "supra",

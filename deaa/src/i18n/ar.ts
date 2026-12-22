@@ -143,6 +143,7 @@ export const ar: Dictionary = {
       close: "إغلاق",
       seek: "موضع الفيلم",
     },
+    featured: { tag: "عمل مميز", cta: "شاهد العمل" },
     progress: {
       tag: "قيد العمل",
       title: "تطبيقي",

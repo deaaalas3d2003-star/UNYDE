@@ -150,6 +150,7 @@ export const en = {
       close: "Close",
       seek: "Position in the film",
     },
+    featured: { tag: "Featured work", cta: "View the work" },
     progress: {
       tag: "In progress",
       title: "My app",
