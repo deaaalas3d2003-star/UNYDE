@@ -120,6 +120,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
                 blurDataURL={blurOf(project.cover.src)}
               />
             </ViewTransition>
+            {project.brands && <p className="block__note">{t.brandNote}</p>}
           </div>
         )}
 

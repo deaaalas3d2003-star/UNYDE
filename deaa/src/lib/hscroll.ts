@@ -19,10 +19,15 @@ export function hscroll(root: HTMLElement, onMove?: () => void) {
   function layout() {
     root.setAttribute("data-h", "");
     root.style.removeProperty("block-size");
+    // Room after the last print, so the row ends with it in the middle of the
+    // screen, upright, rather than leaning off the edge.
+    const last = cards[cards.length - 1];
+    track.style.paddingInlineEnd = last ? `${Math.max(0, (pin.clientWidth - last.offsetWidth) / 2)}px` : "";
     dist = Math.max(0, track.scrollWidth - pin.clientWidth);
     if (dist < 8) {
       root.removeAttribute("data-h");
       track.style.removeProperty("transform");
+      track.style.removeProperty("padding-inline-end");
       return;
     }
     root.style.blockSize = `${pin.offsetHeight + dist}px`;
@@ -76,6 +81,7 @@ export function hscroll(root: HTMLElement, onMove?: () => void) {
       root.removeAttribute("data-h");
       root.style.removeProperty("block-size");
       track.style.removeProperty("transform");
+      track.style.removeProperty("padding-inline-end");
     },
   };
 }

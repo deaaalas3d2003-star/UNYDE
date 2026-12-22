@@ -241,6 +241,100 @@ export const projects: Project[] = [
     details: [],
     process: [],
   },
+  {
+    slug: "rwb",
+    tint: [168, 92, 168],
+    // Working title (the piece has none of its own): rename it here.
+    title: { en: "Porsche RWB — 3D", ar: "بورشه RWB — 3D" },
+    category: "3d-motion",
+    brands: true,
+    summary: {
+      en: "A 3D still of a purple widebody Porsche with a RAUH-Welt banner, parked in a field of pale flowers under a dark sky.",
+      ar: "لقطة ثلاثية الأبعاد لسيارة بورشه بنفسجية بهيكل عريض وشعار RAUH-Welt، في حقل من الزهور الباهتة تحت سماء داكنة.",
+    },
+    cover: {
+      src: "/assets/projects/rwb/poster.jpg",
+      width: 1125,
+      height: 2000,
+      alt: { en: "A purple widebody Porsche among pale flowers at night.", ar: "بورشه بنفسجية بهيكل عريض بين زهور باهتة في الليل." },
+    },
+    gallery: [],
+    details: [],
+    process: [],
+  },
+  {
+    slug: "red-eyes",
+    tint: [232, 44, 20],
+    // Working title (the piece has none of its own): rename it here.
+    title: { en: "Red Eyes", ar: "عينان حمراوان" },
+    category: "posters",
+    summary: {
+      en: "A 3D portrait: a black head with glowing red eyes, its top lifted open by many black fingers, splashed with red.",
+      ar: "بورتريه ثلاثي الأبعاد: رأس أسود بعينين حمراوين متوهجتين، يرفع أعلاه أصابع سوداء كثيرة، ورذاذ أحمر حوله.",
+    },
+    cover: {
+      src: "/assets/projects/red-eyes/poster.jpg",
+      width: 1979,
+      height: 1979,
+      alt: { en: "A black head with glowing red eyes, hands opening its top.", ar: "رأس أسود بعينين حمراوين متوهجتين، وأيادٍ تفتح أعلاه." },
+    },
+    gallery: [],
+    details: [],
+    process: [],
+  },
+  {
+    slug: "cage",
+    tint: [200, 186, 186],
+    // Working title (the piece has none of its own): rename it here.
+    title: { en: "The Cage", ar: "القفص" },
+    category: "posters",
+    summary: {
+      en: "A 3D figure of cracked marble and dark stone, hugging its knees, with a cage on its head and a small dancer inside it. Three views.",
+      ar: "شخص ثلاثي الأبعاد من رخام متشقق وحجر داكن، يضم ركبتيه، وعلى رأسه قفص فيه راقصة صغيرة. ثلاث لقطات.",
+    },
+    cover: {
+      src: "/assets/projects/cage/poster.jpg",
+      width: 1440,
+      height: 1440,
+      alt: { en: "A marble figure hugging its knees, a cage with a dancer on its head.", ar: "شخص من رخام يضم ركبتيه، وعلى رأسه قفص فيه راقصة." },
+    },
+    gallery: [
+      {
+        src: "/assets/projects/cage/still-1.jpg",
+        width: 1500,
+        height: 1500,
+        alt: { en: "Close-up: the marble face, white eyes, and the dancer in the cage.", ar: "عن قرب: الوجه الرخامي، والعينان البيضاوان، والراقصة في القفص." },
+      },
+      {
+        src: "/assets/projects/cage/still-2.jpg",
+        width: 1500,
+        height: 1500,
+        alt: { en: "The same figure seen from behind, from below.", ar: "الشخص نفسه من الخلف ومن الأسفل." },
+      },
+    ],
+    details: [],
+    process: [],
+  },
+  {
+    slug: "two-heads",
+    tint: [212, 170, 70],
+    // Working title (the piece has none of its own): rename it here.
+    title: { en: "Two Heads", ar: "رأسان" },
+    category: "posters",
+    summary: {
+      en: "Two black heads face to face in 3D: one open, with a golden brain and small figures climbing on it; the other held by golden hands, one over its mouth.",
+      ar: "رأسان أسودان وجهاً لوجه بالأبعاد الثلاثية: الأول مفتوح، فيه دماغ ذهبي تتسلقه أشخاص صغيرة؛ والثاني تمسكه أيادٍ ذهبية، إحداها على فمه.",
+    },
+    cover: {
+      src: "/assets/projects/two-heads/poster.jpg",
+      width: 1920,
+      height: 1080,
+      alt: { en: "Two black heads facing each other, golden hands over one's mouth.", ar: "رأسان أسودان متقابلان، وأيادٍ ذهبية على فم أحدهما." },
+    },
+    gallery: [],
+    details: [],
+    process: [],
+  },
 ];
 
 export function getProject(slug: string) {

@@ -48,6 +48,7 @@ export function smoothScroll() {
   let raf = 0;
   let settle = 0;
   let wheeled = 0;
+  let quietFrame = 0;
   const max = () => root.scrollHeight - innerHeight;
 
   function frame() {
@@ -150,9 +151,21 @@ export function smoothScroll() {
   function hold() {
     locked = true;
     clearTimeout(quiet);
+    cancelAnimationFrame(quietFrame);
     quiet = window.setTimeout(function release() {
-      if (tween) quiet = window.setTimeout(release, 60);
-      else locked = false;
+      if (tween) {
+        quiet = window.setTimeout(release, 60);
+        return;
+      }
+      // If the page stalled (a big picture decoding, say), the wheel events
+      // from that moment are still queued behind this timer: let them in
+      // first, so one long swipe is never read as two.
+      quietFrame = requestAnimationFrame(() => {
+        quiet = window.setTimeout(() => {
+          if (performance.now() - wheeled >= QUIET_MS) locked = false;
+          else hold();
+        }, 0);
+      });
     }, QUIET_MS);
   }
 
@@ -216,6 +229,7 @@ export function smoothScroll() {
       removeEventListener("keydown", onKey);
       cancelAnimationFrame(tween);
       clearTimeout(quiet);
+      cancelAnimationFrame(quietFrame);
       clearTimeout(spring);
       document.getElementById("main")?.style.removeProperty("translate");
       removeEventListener("scroll", onScroll);

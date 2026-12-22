@@ -18,7 +18,7 @@ const EXPECTED = {
   email: "mailto:deaa.alasad.nft@gmail.com",
 };
 const PAGES = ["", "/work", "/about", "/contact"];
-const PROJECTS = ["supra", "mustang", "amg", "zoo", "horns", "masked", "overthinking"];
+const PROJECTS = ["supra", "mustang", "amg", "zoo", "horns", "masked", "overthinking", "rwb", "red-eyes", "cage", "two-heads"];
 // Text from the reference template that must never appear on this site.
 const FORBIDDEN = [/margot/i, /quinn/i, /new york/i, /twitter/i, /\bx\.com\b/i, /FTC Studio/i];
 
@@ -805,9 +805,11 @@ await test("work: three reels, the one in the middle plays in full with its soun
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   assert((await p.locator(".reel").count()) === 3, "three reels");
-  assert((await p.locator(".poster").count()) === 4, "four posters");
+  assert((await p.locator(".poster").count()) === 8, "eight posters");
   assert(!(await p.content()).includes("red-bull"), "the Red Bull film is still there");
-  assert(await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").isVisible(), "brand note");
+  // Under the films, and under the posters (the Porsche still shows a brand too).
+  assert((await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").count()) === 2, "brand notes");
+  assert(await p.locator(".block__note").first().isVisible(), "brand note");
   assert((await reelState(p)).playing === false, "a reel plays before any is on screen");
   const titles = ["Toyota Supra — 3D", "Ford Mustang — 3D", "Mercedes-AMG — 3D"];
   for (let i = 0; i < 3; i++) {

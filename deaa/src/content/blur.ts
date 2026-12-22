@@ -11,6 +11,12 @@ const blur: Record<string, string> = {
     "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAwCdASoQABwAPtFUo0uoJKMhsAgBABoJYgDG9Glfzr3u5K41VLMQAP7+4dY6cDcLbDD00J7T6fapELFFPWDnio6Yp1pp+gR99/AcvaiNcnWzRlXmClAA",
   "/assets/projects/amg/still-3.jpg":
     "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQBACdASoQABwAPtFapkyoJSOiMAgBABoJZQDCh6gA1hBadXf5ER1QcL7gAP73fzMFhUJDbeTS5RUaWtwKu7NFobZ/ZDTDYeASV87HljmMLe8AiAA=",
+  "/assets/projects/cage/poster.jpg":
+    "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADwAQCdASoQABAAAsBMJZwAAp1LxI1UgrYA/vHfr7DQutlzI6QyHjn3x55lPvPrfK0Ph9sVgAA=",
+  "/assets/projects/cage/still-1.jpg":
+    "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoQABAAAsBMJZwAAh4FQTFEAP7ze23ov743m5EVCxNXkJ3sjCZx2oQl4G0XwAAA",
+  "/assets/projects/cage/still-2.jpg":
+    "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAACwAQCdASoQABAAAsBMJaQAAjZ3GDXQAP7zgri/HbEvJv2t0QZN2ZNAZsn7fMADaTJzGkulAAA=",
   "/assets/projects/horns/poster.jpg":
     "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoQABAAAsBMJbACdAEQSXxWF4AA/uoPk5c7+2mB76R4nJvhX8PYzbKlyod2sJX/eYfYn+OydHkP4/grT379mPZ5bnyKUepbQAA=",
   "/assets/projects/masked/poster.jpg":
@@ -27,6 +33,10 @@ const blur: Record<string, string> = {
     "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAgCdASoQABwAPtFUo0uoJKMhsAgBABoJZwAAeyAA/vI3vQ9GYIXC1HwWeunNsNz2OAAA",
   "/assets/projects/overthinking/poster.jpg":
     "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoQABAAAsBMJaQAAgOcjrljUAD+V1qcFmAIxfh8CyfxEJNJf+2FdeugPvPucW0DFmASqcAAAAA=",
+  "/assets/projects/red-eyes/poster.jpg":
+    "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQABAAAsBMJZQC7ADJsV2xsgAA/thMW9+ffNOB++lZpmzJ2uQ56seQFN1nk696ZUIY38gAp5AAAA==",
+  "/assets/projects/rwb/poster.jpg":
+    "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASoQAB0ALplotFoiqCgoCACYSzgABc6lrDjB3aAA/vpy0vO1UdWkKE3c7OE8AoTbW2wQIAAA",
   "/assets/projects/supra/poster-sm.jpg":
     "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQBACdASoQAB0APtFYpkwoJSOiMAgBABoJaQABHusHIZUs21UCDvuwAAD++WsEV/1scArfAyB+PPV268izKcq9nKGl56RLrWF7+y5gc22QEhmCcHaEAA==",
   "/assets/projects/supra/poster.jpg":
@@ -37,6 +47,8 @@ const blur: Record<string, string> = {
     "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAwCdASoQABwAPtFUpEuoJKOhsAgBABoJaQAAWx8s53/dT5QW6UkAAP7fWP/VI+Pi65JWg3bjL/HIodymkYuEJgXXig8J36kCGh9VhTbcJC0BlO2P4Xw/bluLegAA",
   "/assets/projects/supra/still-3.jpg":
     "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAwCdASoQABwAPtFYpEwoJSOiMAgBABoJaQABHus3haSQnR1lSCeAAP72AXQs0OXO24tzZU0F42ggH0zr3Cdo/aYUeL1AAAA=",
+  "/assets/projects/two-heads/poster.jpg":
+    "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAkAAsBMJZQAAvxtMo7ljwAA/t3jhFTA4IwKA0wT169uDEC/P60iUMHOy85z+FTbPIllBQAAAA==",
   "/assets/projects/zoo/poster.jpg":
     "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoQABAAAsBMJYwC7ADwqqZK4AD+rt7WeEUloL8b6WzybtFWwnpn6ZKs2d5lCNnVKAA=",
 };
