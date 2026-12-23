@@ -134,6 +134,7 @@ export const en = {
       zoom: "Look closer",
       hint: "Pinch or double-tap to zoom, drag to look around.",
       open: "Open the project",
+      whole: "See the whole piece",
     },
     film: "Film",
     watch: "Watch the film",

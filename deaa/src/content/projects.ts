@@ -69,6 +69,16 @@ export interface Project {
   /** Shows real brands or products: labelled as personal work, not affiliated. */
   brands?: boolean;
   cover: ProjectImage;
+  /**
+   * The figure alone, its background taken out (and the edges where the
+   * picture cut it faded away): it stands in its own scene on the Work
+   * page, lit in its colour (src/components/stages.tsx). The cover stays
+   * the whole piece, on its page and in the zoom.
+   */
+  cutout?: ProjectImage & {
+    /** Labels for what is visible, each pointing at a spot on the figure (fractions of its width and height). */
+    marks?: { x: number; y: number; label: Bilingual }[];
+  };
   gallery: ProjectImage[];
   /** The idea and direction behind the visuals. */
   creativeDirection?: Bilingual;
@@ -212,6 +222,9 @@ export const projects: Project[] = [
       ar: "بورتريه ثلاثي الأبعاد على الأحمر: قرنان مقوّسان، وعينان حمراوان متوهجتان، والعنوان بحروف كبيرة.",
     },
     cover: poster("horns", "A 3D portrait of a woman with horns and glowing red eyes on a red background.", "بورتريه ثلاثي الأبعاد لامرأة بقرنين وعينين حمراوين على خلفية حمراء."),
+    cutout: { src: "/assets/projects/horns/cutout.webp", width: 1302, height: 1400, alt: { en: "", ar: "" },
+      marks: [{ x: 0.22, y: 0.14, label: { en: "Horns", ar: "قرنان" } }, { x: 0.6, y: 0.48, label: { en: "Glowing red eyes", ar: "عينان حمراوان" } }],
+    },
     gallery: [],
     details: [],
     process: [],
@@ -240,6 +253,9 @@ export const projects: Project[] = [
       ar: "شخص ثلاثي الأبعاد يخفي وجهه خلف أيادٍ كثيرة، تلتف حوله حبال متشابكة، بالأسود والرمادي.",
     },
     cover: poster("overthinking", "A dark figure covering its face with many hands.", "شخص داكن يغطي وجهه بأيادٍ كثيرة.", 1970),
+    cutout: { src: "/assets/projects/overthinking/cutout.webp", width: 1400, height: 1377, alt: { en: "", ar: "" },
+      marks: [{ x: 0.5, y: 0.32, label: { en: "Hands over the face", ar: "أيادٍ على الوجه" } }, { x: 0.28, y: 0.74, label: { en: "Woven cords", ar: "حبال متشابكة" } }],
+    },
     gallery: [],
     details: [],
     process: [],
@@ -281,6 +297,9 @@ export const projects: Project[] = [
       height: 1979,
       alt: { en: "A black head with glowing red eyes, hands opening its top.", ar: "رأس أسود بعينين حمراوين متوهجتين، وأيادٍ تفتح أعلاه." },
     },
+    cutout: { src: "/assets/projects/red-eyes/cutout.webp", width: 1136, height: 1400, alt: { en: "", ar: "" },
+      marks: [{ x: 0.47, y: 0.12, label: { en: "Black fingers", ar: "أصابع سوداء" } }, { x: 0.8, y: 0.13, label: { en: "Red splash", ar: "رذاذ أحمر" } }, { x: 0.66, y: 0.47, label: { en: "Glowing eyes", ar: "عيون متوهجة" } }],
+    },
     gallery: [],
     details: [],
     process: [],
@@ -300,6 +319,9 @@ export const projects: Project[] = [
       width: 1440,
       height: 1440,
       alt: { en: "A marble figure hugging its knees, a cage with a dancer on its head.", ar: "شخص من رخام يضم ركبتيه، وعلى رأسه قفص فيه راقصة." },
+    },
+    cutout: { src: "/assets/projects/cage/cutout.webp", width: 1363, height: 1358, alt: { en: "", ar: "" },
+      marks: [{ x: 0.47, y: 0.09, label: { en: "A dancer in a cage", ar: "راقصة في قفص" } }, { x: 0.62, y: 0.6, label: { en: "Cracked marble", ar: "رخام متشقق" } }],
     },
     gallery: [
       {
@@ -333,6 +355,9 @@ export const projects: Project[] = [
       width: 1920,
       height: 1080,
       alt: { en: "Two black heads facing each other, golden hands over one's mouth.", ar: "رأسان أسودان متقابلان، وأيادٍ ذهبية على فم أحدهما." },
+    },
+    cutout: { src: "/assets/projects/two-heads/cutout.webp", width: 1400, height: 778, alt: { en: "", ar: "" },
+      marks: [{ x: 0.22, y: 0.06, label: { en: "Golden brain", ar: "دماغ ذهبي" } }, { x: 0.7, y: 0.72, label: { en: "Golden hands", ar: "أيادٍ ذهبية" } }],
     },
     gallery: [],
     details: [],

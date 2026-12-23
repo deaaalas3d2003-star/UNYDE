@@ -6,6 +6,7 @@ import { Reveal } from "@/components/reveal";
 import { Featured } from "@/components/featured";
 import { PosterGrid } from "@/components/poster-grid";
 import { Reels } from "@/components/reels";
+import { Stages } from "@/components/stages";
 import { socialById } from "@/config/site";
 import { categories, featured, projects } from "@/content/projects";
 import { isLocale } from "@/i18n/config";
@@ -27,6 +28,9 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
   const instagram = socialById("instagram");
   const films = projects.filter((p) => p.video);
   const stills = projects.filter((p) => !p.video);
+  // Works whose figure stands alone get a scene each; the rest stay prints in the row.
+  const staged = stills.filter((p) => p.cutout);
+  const prints = stills.filter((p) => !p.cutout);
   const top = projects.find((p) => p.slug === featured);
   // Without a featured work, the first film's frame is usually the largest thing on screen: fetch it early.
   if (!top && films[0]?.video) preload(films[0].video.thumb, { as: "image", fetchPriority: "high" });
@@ -78,8 +82,9 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
               </h2>
               <p className="block__intro">{t.postersIntro}</p>
             </div>
-            <PosterGrid projects={stills} locale={lang} t={t} close={dict.a11y.close} />
-            {stills.some((p) => p.brands) && <p className="block__note">{t.brandNote}</p>}
+            {staged.length > 0 && <Stages projects={staged} locale={lang} t={t} close={dict.a11y.close} />}
+            <PosterGrid projects={prints} locale={lang} t={t} close={dict.a11y.close} />
+            {prints.some((p) => p.brands) && <p className="block__note">{t.brandNote}</p>}
           </section>
         )}
 

@@ -805,7 +805,7 @@ await test("work: three reels, the one in the middle plays in full with its soun
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   assert((await p.locator(".reel").count()) === 3, "three reels");
-  assert((await p.locator(".poster").count()) === 8, "eight posters");
+  assert((await p.locator(".poster").count()) === 3 && (await p.locator(".stage").count()) === 5, "three prints and five scenes");
   assert(!(await p.content()).includes("red-bull"), "the Red Bull film is still there");
   // Under the films, and under the posters (the Porsche still shows a brand too).
   assert((await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").count()) === 2, "brand notes");
@@ -974,8 +974,8 @@ await test("scroll colour: the page takes the colours of the frame playing, chan
   const mid = (await light())[1].split(" ").map(Number);
   const [a, b] = await p.evaluate(() => [...document.querySelectorAll(".reel")].slice(1, 3).map((r) => (r.dataset.live ?? r.dataset.tint).split(" ").map(Number)));
   assert(mid.every((v, k) => v >= Math.min(a[k], b[k]) - 3 && v <= Math.max(a[k], b[k]) + 3), `no blend: ${mid} between ${a} and ${b}`);
-  // The posters: the red print (魔鬼妓女) lights the page red, from its own colours, when it is in the middle.
-  const row = await p.evaluate(() => { const r = document.querySelector(".hscroll"); return { top: r.getBoundingClientRect().top + scrollY, h: r.offsetHeight }; });
+  // The posters: the red figure (魔鬼妓女, the first scene) lights the page red when it is in the middle.
+  const row = await p.evaluate(() => { const r = document.querySelector(".stage"); return { top: r.getBoundingClientRect().top + scrollY - 450, h: r.offsetHeight + 900 }; });
   let reddest = 0;
   for (let f = 0; f <= 1; f += 0.1) {
     await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), row.top + (row.h - 900) * f);
@@ -983,7 +983,7 @@ await test("scroll colour: the page takes the colours of the frame playing, chan
     const [on, c] = await light();
     if (on) { const [r, g] = c.split(" ").map(Number); reddest = Math.max(reddest, r - g); }
   }
-  assert(reddest > 120, `the red poster never lit the page: ${reddest}`);
+  assert(reddest > 120, `the red figure never lit the page: ${reddest}`);
   await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await p.waitForTimeout(150);
   assert(!(await light())[0], "light stays after the work");
@@ -1611,6 +1611,30 @@ await test("work: one featured piece takes the phone's screen, edge to edge, sha
     });
     assert(f.href === `/${l}/work/cage` && f.h > 0.75 && f.edge <= 2 && f.w >= Math.min(1440, f.h * 844 * f.dpr * 0.9) && f.title && f.sw === 390, `${l} ${JSON.stringify(f)}`);
   }
+  await ctx.close();
+});
+
+await test("work: five figures stand in their own scenes, lit in their colour, labels on screen, the whole piece one tap away", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  for (const l of ["en", "ar"]) {
+    await p.goto(`${BASE}/${l}/work`, { waitUntil: "networkidle" });
+    const want = { "red-eyes": "232 44 20", "two-heads": "212 170 70" };
+    for (const [slug, tint] of Object.entries(want)) {
+      await p.evaluate((slug) => { const s = [...document.querySelectorAll(".stage")].find((x) => x.querySelector(`a[href$="/${slug}"]`)); const f = s.querySelector(".stage__fig").getBoundingClientRect(); scrollTo({ top: f.top + scrollY + f.height / 2 - innerHeight / 2, behavior: "instant" }); }, slug);
+      await p.waitForTimeout(1400);
+      const r = await p.evaluate((slug) => {
+        const s = [...document.querySelectorAll(".stage")].find((x) => x.querySelector(`a[href$="/${slug}"]`));
+        const img = s.querySelector(".stage__fig img");
+        const marks = [...s.querySelectorAll(".stage__mark span")].map((m) => m.getBoundingClientRect()).map((b) => [Math.round(b.left), Math.round(b.right)]);
+        return { amb: document.documentElement.style.getPropertyValue("--amb"), cut: img.currentSrc.includes("cutout"), in: s.hasAttribute("data-in"), marks, vw: innerWidth, zoom: s.querySelector(".stage__zoom").dataset.zoom, sw: document.documentElement.scrollWidth };
+      }, slug);
+      assert(r.amb === tint && r.cut && r.in && r.marks.length >= 2 && r.marks.every(([a, b]) => a >= 4 && b <= r.vw - 4) && r.zoom === `/assets/projects/${slug}/poster.jpg` && r.sw === 390, `${l} ${slug} ${JSON.stringify(r)}`);
+    }
+  }
+  await p.locator(".stage__zoom").first().tap();
+  await p.waitForSelector(".zoomer[data-open]");
+  assert((await p.evaluate(() => document.querySelector(".zoomer__img").getAttribute("src"))).endsWith("/poster.jpg"), "the zoom shows the whole piece");
   await ctx.close();
 });
 

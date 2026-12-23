@@ -596,3 +596,18 @@ vibration on a real Android phone (the tests use a stand-in).
 5. **Optional extras**: a photo of your signature (it can be drawn on the
    page as an animation), and the app's name or a short description when you
    want it public. The site says only that it is in progress.
+
+## Figures in their own scenes (Work page)
+
+- Five works (魔鬼妓女, 過度思考, Red Eyes, The Cage, Two Heads) have a
+  `cutout`: the figure with its background taken out by a background-removal
+  model (rembg, BiRefNet lite), cleaned, and with every edge where the original
+  picture cut the figure faded out, so no edge shows (`cutout.webp` beside each
+  `poster.jpg`; the originals are untouched).
+- Each gets a whole scene (`stages.tsx`): light falls on it from above in its
+  colour, its name sits large behind it, and short labels point at what is in
+  it (`marks` in `projects.ts`, describing only what is visible). Labels that
+  would run off the screen flip or slide back in. As a scene reaches the middle
+  the page takes its colour. "See the whole piece" opens the original in the zoom.
+- The other prints (ZOO, 蒙面的, the Porsche) stay framed in the row: their
+  type and frame are part of the piece.
