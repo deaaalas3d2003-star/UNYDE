@@ -7,13 +7,13 @@ import { Arrow } from "@/components/arrow";
 import type { Project } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
-import { refreshLight, scrollLight } from "@/lib/scroll-light";
+import { stages } from "@/lib/stages";
 
 /**
  * The works whose figure stands on its own (a cutout), each given a whole
  * scene of the Work page: the light falls on it from above in its colour,
  * its name sits large behind it, and short labels point at what is in it.
- * As each comes to the middle the page takes its colour (scroll-light.ts).
+ * As each comes to the middle the page takes its colour (src/lib/stages.ts).
  * The zoom button opens the whole original piece (poster-view.ts, wired by
  * the poster row in the same section).
  */
@@ -33,51 +33,8 @@ export function Stages({
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const scenes = [...el.querySelectorAll<HTMLElement>(".stage")];
-    const light = scrollLight(
-      scenes.map((s, i) => ({ el: s.querySelector<HTMLElement>(".stage__fig") ?? s, tint: projects[i].tint })),
-      { reach: 0.55 },
-    );
-    // Each scene comes up once, as it comes into view.
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.setAttribute("data-in", "");
-          io.unobserve(e.target);
-        }),
-      { rootMargin: "0px 0px -18% 0px" },
-    );
-    scenes.forEach((s) => io.observe(s));
-    // Keep every label on screen: one that would run past the edge goes to the
-    // other side of its dot, and if it still does not fit, slides back in.
-    const fit = () => {
-      const edge = 8;
-      const vw = document.documentElement.clientWidth;
-      el.querySelectorAll<HTMLElement>(".stage__mark").forEach((m) => {
-        m.dataset.side = m.dataset.home ??= m.dataset.side;
-        m.style.removeProperty("--nudge");
-        const out = (r: DOMRect) => Math.max(0, edge - r.left) || -Math.max(0, r.right - (vw - edge));
-        let r = m.getBoundingClientRect();
-        if (out(r)) {
-          m.dataset.side = m.dataset.side === "left" ? "right" : "left";
-          const r2 = m.getBoundingClientRect();
-          if (Math.abs(out(r2)) > Math.abs(out(r))) m.dataset.side = m.dataset.home;
-          r = m.getBoundingClientRect();
-          const d = out(r);
-          if (d) m.style.setProperty("--nudge", `${d}px`);
-        }
-      });
-    };
-    fit();
-    addEventListener("resize", fit);
-    document.fonts?.ready.then(fit);
-    refreshLight();
-    return () => {
-      removeEventListener("resize", fit);
-      io.disconnect();
-      light.stop();
-    };
+    const fx = stages(el, projects.map((p) => p.tint));
+    return () => fx.stop();
   }, [projects]);
 
   const v = t.postersView;
