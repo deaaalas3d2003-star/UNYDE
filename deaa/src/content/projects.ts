@@ -47,6 +47,14 @@ export interface Project {
   year?: string;
   /** One or two sentences for the grid and the page intro. */
   summary: Bilingual;
+  /** One short line for the Work page; the summary is on the work's own page. */
+  line?: Bilingual;
+  /**
+   * Light that plays on the picture where it opens the Work page (featured.tsx):
+   * lamps that glow (centres and radius in the picture's own pixels) and a
+   * sheen that runs across the shape in `mask` (white where it falls).
+   */
+  glints?: { mask: string; lights: { x: number; y: number; r: number }[] };
   /** Longer description shown on the project page. */
   description?: Bilingual;
   /**
@@ -207,9 +215,10 @@ export const projects: Project[] = [
       en: "A 3D poster: a cracked stone head in chains under golden orbits, beside a jackal-headed statue. “Humans are the most dangerous animal on earth.”",
       ar: "ملصق ثلاثي الأبعاد: رأس حجري متشقق مكبّل بالسلاسل تحت مدارات ذهبية، بجانب تمثال برأس ابن آوى. «الإنسان أخطر حيوان على الأرض».",
     },
+    line: { en: "A stone head in chains, and the statue that holds them.", ar: "رأس حجري مكبّل، والتمثال الذي يمسك سلاسله." },
     cover: poster("zoo", "Poster ZOO: a stone head in chains, golden spheres and a jackal-headed statue.", "ملصق ZOO: رأس حجري مكبّل، وكرات ذهبية، وتمثال برأس ابن آوى."),
-    cutout: { src: "/assets/projects/zoo/cutout.webp", width: 1400, height: 1101, alt: { en: "", ar: "" },
-      marks: [{ x: 0.5, y: 0.2, label: { en: "Golden orbits", ar: "مدارات ذهبية" } }, { x: 0.36, y: 0.52, label: { en: "A stone head", ar: "رأس حجري" } }, { x: 0.62, y: 0.78, label: { en: "Chains", ar: "سلاسل" } }],
+    cutout: { src: "/assets/projects/zoo/cutout.webp", width: 1266, height: 900, alt: { en: "", ar: "" },
+      marks: [{ x: 0.36, y: 0.52, label: { en: "A stone head", ar: "رأس حجري" } }, { x: 0.62, y: 0.78, label: { en: "Chains", ar: "سلاسل" } }, { x: 0.85, y: 0.13, label: { en: "A jackal-headed statue", ar: "تمثال برأس ابن آوى" } }],
     },
     gallery: [],
     details: [],
@@ -224,8 +233,9 @@ export const projects: Project[] = [
       en: "A 3D portrait on red: curved horns, glowing red eyes, and the title set in large characters.",
       ar: "بورتريه ثلاثي الأبعاد على الأحمر: قرنان مقوّسان، وعينان حمراوان متوهجتان، والعنوان بحروف كبيرة.",
     },
+    line: { en: "Horns and glowing red eyes, on red.", ar: "قرنان وعينان متوهجتان، على الأحمر." },
     cover: poster("horns", "A 3D portrait of a woman with horns and glowing red eyes on a red background.", "بورتريه ثلاثي الأبعاد لامرأة بقرنين وعينين حمراوين على خلفية حمراء."),
-    cutout: { src: "/assets/projects/horns/cutout.webp", width: 1302, height: 1400, alt: { en: "", ar: "" },
+    cutout: { src: "/assets/projects/horns/cutout.webp", width: 1162, height: 1252, alt: { en: "", ar: "" },
       marks: [{ x: 0.22, y: 0.14, label: { en: "Horns", ar: "قرنان" } }, { x: 0.6, y: 0.48, label: { en: "Glowing red eyes", ar: "عينان حمراوان" } }],
     },
     gallery: [],
@@ -241,8 +251,9 @@ export const projects: Project[] = [
       en: "A 3D portrait: a masked figure under a woven hat covered in spikes.",
       ar: "بورتريه ثلاثي الأبعاد: شخص ملثّم تحت قبعة منسوجة مغطاة بالأشواك.",
     },
+    line: { en: "A masked face under a hat of spikes.", ar: "وجه ملثّم تحت قبعة من الأشواك." },
     cover: poster("masked", "A masked figure in a spiked hat and a leather coat.", "شخص ملثّم بقبعة مسننة ومعطف جلدي."),
-    cutout: { src: "/assets/projects/masked/cutout.webp", width: 1400, height: 1321, alt: { en: "", ar: "" },
+    cutout: { src: "/assets/projects/masked/cutout.webp", width: 1303, height: 1233, alt: { en: "", ar: "" },
       marks: [{ x: 0.5, y: 0.08, label: { en: "A woven hat", ar: "قبعة محبوكة" } }, { x: 0.14, y: 0.26, label: { en: "Spikes", ar: "أشواك معدنية" } }, { x: 0.52, y: 0.46, label: { en: "A mask", ar: "لثام" } }, { x: 0.3, y: 0.84, label: { en: "A coat", ar: "معطف" } }],
     },
     gallery: [],
@@ -258,8 +269,9 @@ export const projects: Project[] = [
       en: "A 3D figure hiding its face behind many hands, wrapped in tangled cords, in black and grey.",
       ar: "شخص ثلاثي الأبعاد يخفي وجهه خلف أيادٍ كثيرة، تلتف حوله حبال متشابكة، بالأسود والرمادي.",
     },
+    line: { en: "A face hidden behind many hands.", ar: "وجه مختبئ خلف أيادٍ كثيرة." },
     cover: poster("overthinking", "A dark figure covering its face with many hands.", "شخص داكن يغطي وجهه بأيادٍ كثيرة.", 1970),
-    cutout: { src: "/assets/projects/overthinking/cutout.webp", width: 1400, height: 1377, alt: { en: "", ar: "" },
+    cutout: { src: "/assets/projects/overthinking/cutout.webp", width: 1229, height: 1204, alt: { en: "", ar: "" },
       marks: [{ x: 0.5, y: 0.32, label: { en: "Hands over the face", ar: "أيادٍ على الوجه" } }, { x: 0.28, y: 0.74, label: { en: "Woven cords", ar: "حبال متشابكة" } }],
     },
     gallery: [],
@@ -277,11 +289,16 @@ export const projects: Project[] = [
       en: "A 3D still of a purple widebody Porsche with a RAUH-Welt banner, parked in a field of pale flowers under a dark sky.",
       ar: "لقطة ثلاثية الأبعاد لسيارة بورشه بنفسجية بهيكل عريض وشعار RAUH-Welt، في حقل من الزهور الباهتة تحت سماء داكنة.",
     },
+    line: { en: "A purple widebody Porsche in a field of flowers.", ar: "بورشه بنفسجية بهيكل عريض في حقل زهور." },
     cover: {
       src: "/assets/projects/rwb/poster.jpg",
       width: 1125,
       height: 2000,
       alt: { en: "A purple widebody Porsche among pale flowers at night.", ar: "بورشه بنفسجية بهيكل عريض بين زهور باهتة في الليل." },
+    },
+    glints: {
+      mask: "/assets/projects/rwb/car-mask.webp",
+      lights: [{ x: 14, y: 1010, r: 70 }, { x: 275, y: 1021, r: 70 }],
     },
     gallery: [],
     details: [],
@@ -297,13 +314,14 @@ export const projects: Project[] = [
       en: "A 3D portrait: a black head with glowing red eyes, its top lifted open by many black fingers, splashed with red.",
       ar: "بورتريه ثلاثي الأبعاد: رأس أسود بعينين حمراوين متوهجتين، يرفع أعلاه أصابع سوداء كثيرة، ورذاذ أحمر حوله.",
     },
+    line: { en: "A black head, opened by black fingers.", ar: "رأس أسود تفتحه أصابع سوداء." },
     cover: {
       src: "/assets/projects/red-eyes/poster.jpg",
       width: 1979,
       height: 1979,
       alt: { en: "A black head with glowing red eyes, hands opening its top.", ar: "رأس أسود بعينين حمراوين متوهجتين، وأيادٍ تفتح أعلاه." },
     },
-    cutout: { src: "/assets/projects/red-eyes/cutout.webp", width: 1136, height: 1400, alt: { en: "", ar: "" },
+    cutout: { src: "/assets/projects/red-eyes/cutout.webp", width: 1118, height: 1349, alt: { en: "", ar: "" },
       marks: [{ x: 0.47, y: 0.12, label: { en: "Black fingers", ar: "أصابع سوداء" } }, { x: 0.8, y: 0.13, label: { en: "Red splash", ar: "رذاذ أحمر" } }, { x: 0.66, y: 0.47, label: { en: "Glowing eyes", ar: "عيون متوهجة" } }],
     },
     gallery: [],
@@ -320,13 +338,14 @@ export const projects: Project[] = [
       en: "A 3D figure of cracked marble and dark stone, hugging its knees, with a cage on its head and a small dancer inside it. Three views.",
       ar: "شخص ثلاثي الأبعاد من رخام متشقق وحجر داكن، يضم ركبتيه، وعلى رأسه قفص فيه راقصة صغيرة. ثلاث لقطات.",
     },
+    line: { en: "Cracked marble, a dancer caged on its head.", ar: "رخام متشقق، وراقصة في قفص فوق رأسه." },
     cover: {
       src: "/assets/projects/cage/poster.jpg",
       width: 1440,
       height: 1440,
       alt: { en: "A marble figure hugging its knees, a cage with a dancer on its head.", ar: "شخص من رخام يضم ركبتيه، وعلى رأسه قفص فيه راقصة." },
     },
-    cutout: { src: "/assets/projects/cage/cutout.webp", width: 1363, height: 1358, alt: { en: "", ar: "" },
+    cutout: { src: "/assets/projects/cage/cutout.webp", width: 1207, height: 1280, alt: { en: "", ar: "" },
       marks: [{ x: 0.47, y: 0.09, label: { en: "A dancer in a cage", ar: "راقصة في قفص" } }, { x: 0.62, y: 0.6, label: { en: "Cracked marble", ar: "رخام متشقق" } }],
     },
     gallery: [
@@ -356,13 +375,14 @@ export const projects: Project[] = [
       en: "Two black heads face to face in 3D: one open, with a golden brain and small figures climbing on it; the other held by golden hands, one over its mouth.",
       ar: "رأسان أسودان وجهاً لوجه بالأبعاد الثلاثية: الأول مفتوح، فيه دماغ ذهبي تتسلقه أشخاص صغيرة؛ والثاني تمسكه أيادٍ ذهبية، إحداها على فمه.",
     },
+    line: { en: "Two black heads, a golden brain, golden hands.", ar: "رأسان أسودان، دماغ ذهبي وأيادٍ ذهبية." },
     cover: {
       src: "/assets/projects/two-heads/poster.jpg",
       width: 1920,
       height: 1080,
       alt: { en: "Two black heads facing each other, golden hands over one's mouth.", ar: "رأسان أسودان متقابلان، وأيادٍ ذهبية على فم أحدهما." },
     },
-    cutout: { src: "/assets/projects/two-heads/cutout.webp", width: 1400, height: 778, alt: { en: "", ar: "" },
+    cutout: { src: "/assets/projects/two-heads/cutout.webp", width: 1344, height: 747, alt: { en: "", ar: "" },
       marks: [{ x: 0.22, y: 0.06, label: { en: "Golden brain", ar: "دماغ ذهبي" } }, { x: 0.7, y: 0.72, label: { en: "Golden hands", ar: "أيادٍ ذهبية" } }],
     },
     gallery: [],

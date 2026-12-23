@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { ViewTransition, useEffect, useRef } from "react";
 import { Arrow } from "@/components/arrow";
 import type { Project } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
@@ -59,14 +59,17 @@ export function Stages({
             <div className="stage__fig">
               {/* The same link as the title, kept out of the tab order. */}
               <Link href={href} className="stage__link" tabIndex={-1} aria-label={p.title[locale]}>
-                <Image
-                  src={c.src}
-                  alt=""
-                  width={c.width}
-                  height={c.height}
-                  quality={82}
-                  sizes="(min-width: 900px) 620px, 100vw"
-                />
+                {/* Into the work's page, the figure becomes its picture there (the same name). */}
+                <ViewTransition name={`work-${p.slug}`} share="morph" default="none">
+                  <Image
+                    src={c.src}
+                    alt=""
+                    width={c.width}
+                    height={c.height}
+                    quality={82}
+                    sizes="(min-width: 900px) 620px, 100vw"
+                  />
+                </ViewTransition>
               </Link>
               {c.marks?.map((m, k) => (
                 <span
@@ -95,7 +98,7 @@ export function Stages({
                   {p.title[locale]}
                 </Link>
               </h3>
-              <p className="stage__summary">{p.summary[locale]}</p>
+              <p className="stage__summary">{(p.line ?? p.summary)[locale]}</p>
               <div className="stage__actions">
                 <Link href={href} className="btn btn--solid">
                   {t.featured.cta}

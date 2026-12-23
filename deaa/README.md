@@ -600,23 +600,36 @@ vibration on a real Android phone (the tests use a stand-in).
 ## Figures in their own scenes (Work page)
 
 - The Porsche opens the Work page as the featured piece (`featured` in
-  `projects.ts`), whole, with its own brand note.
+  `projects.ts`), whole and with its own brand note. On phones the box is as
+  tall as the picture, so the car sits above the words. Light plays on it
+  (`glints` in `projects.ts`, drawn by `featured.tsx` as an SVG cropped like the
+  picture): its two headlamps breathe and a sheen runs across the car's shape
+  (`rwb/car-mask.webp`) now and then. Nothing in the picture itself changes.
 - The other seven prints have a `cutout` (`cutout.webp` beside each
   `poster.jpg`; the originals are untouched), each standing in a scene of its
   own (`stages.tsx`, behaviour in `src/lib/stages.ts`, shared with the preview).
-- Background removal: rembg with BiRefNet lite, then cleaned, and every edge
-  where the original picture cut the figure faded out so no edge shows.
+- Background removal: rembg with BiRefNet dynamic (high resolution; hair
+  strand by strand), the colour of the old background taken out of the edges
+  (pymatting), and every edge where the picture cut the figure faded out.
+  - 魔鬼妓女: the red wall's tint also taken out of the thin hair at the edge.
+  - The Cage: the arm that runs out of the picture melts away to that corner.
   - 蒙面的: the three characters were painted out of a copy of the picture
     (flat black strokes, kept clear of the glossy spikes), the figure cut again
     from that copy, and any outline left beside where the strokes were removed;
     the hat and every spike are whole.
-  - ZOO: the scene inside the white frame (under the word, above the line of
-    text), floor and wall kept, its light spreading out in a long soft fade.
-- Each scene: light from above in the work's colour, a name in Chinese
-  characters large behind it (works with Latin names have none), short labels
-  for what is visible (`marks` in `projects.ts`; a label that would run off the
-  screen flips or slides back in), the page lit in that colour as the scene
-  reaches the middle, and "See the whole piece" opening the original in the
-  zoom (pinch, Esc). The lens follows the mouse over the figures too.
+  - ZOO: the head, chains, spheres and the jackal-headed statue (which stands
+    past the frame) whole, over the wall, floor and rings inside the frame in a
+    long soft fade.
+- Each scene: light from above in the work's colour that leans as the phone
+  tilts (iPhone asks once, on the first tap on a scene) or follows the mouse; a
+  name in Chinese characters large behind (works with Latin names have none);
+  the figure lagging a little behind the page as it passes, its name further
+  (depth); labels for what is visible that draw themselves (the dot, the line,
+  then the tag; `marks` in `projects.ts`; a label that would run off the screen
+  flips or slides back in); one short line (`line`), the full summary on the
+  work's own page; the page lit in that colour as the scene reaches the middle;
+  "See the whole piece" opening the original in the zoom (pinch, Esc). Into a
+  work's page the figure carries over into its picture there (view transition).
+  With reduced motion nothing moves and everything shows at once.
 - The framed row (`poster-grid.tsx`) stays for any print added without a
   cutout; with none, it is not shown.

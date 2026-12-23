@@ -708,7 +708,7 @@ for (const lang of ["en", "ar"]) {
               return r.width && (r.right > vw + 1 || r.left < -1);
             })
             // The portrait and the ticker are deliberately wider than their frames, which clip them.
-            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .reels, .hscroll, .bcard-stage, .cursor"));
+            .filter((el) => !el.closest(".home__portrait, .skip-link, .hp, .backdrop, .marquee, .progress__bar, .reels, .hscroll, .bcard-stage, .cursor, .glints"));
           return { sw: document.documentElement.scrollWidth, vw, offenders: offenders.slice(0, 3).map((e) => e.className || e.tagName) };
         });
         if (over.sw > over.vw || over.offenders.length) bad.push(`${w}px ${path || "/"}: scrollWidth ${over.sw}/${over.vw} ${over.offenders.join(",")}`);
@@ -1133,6 +1133,7 @@ await test("reduced motion: no reel starts by itself, the posters stay a grid, a
   await p.waitForTimeout(1200);
   assert((await reelState(p)).playing === false, "a film played by itself");
   assert((await p.evaluate(() => getComputedStyle(document.querySelector(".stage:last-child .stage__fig img")).opacity)) === "1", "with reduced motion a figure waits to come up");
+  assert((await p.evaluate(() => getComputedStyle(document.querySelector(".stage__fig")).translate)) === "none", "figures move with reduced motion");
   assert((await p.locator(".burn").count()) === 0, "a burn with reduced motion");
   await p.getByRole("button", { name: "Play: Toyota Supra — 3D" }).click();
   await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
@@ -1591,6 +1592,37 @@ await test("work: seven figures stand in their own scenes (a name behind only in
   await p.locator(".stage__zoom").first().tap();
   await p.waitForSelector(".zoomer[data-open]");
   assert((await p.evaluate(() => document.querySelector(".zoomer__img").getAttribute("src"))).endsWith("/poster.jpg"), "the zoom shows the whole piece");
+  await ctx.close();
+});
+
+await test("scenes: figures lag behind the page, labels draw from their dot, light leans with the tilt, the car's lamps glow", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"], permissions: ["accelerometer", "gyroscope", "magnetometer"] });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  // The car opening the page: two lamps breathing and a sheen over its shape, on the picture.
+  const g = await p.evaluate(() => { const s = document.querySelector(".featured .glints"); return s && [s.querySelectorAll(".glints__lamp").length, document.getAnimations().filter((a) => a.animationName === "lamp" || a.animationName === "sheen").length, s.querySelector("mask image").getAttribute("href")]; });
+  assert(g && g[0] === 2 && g[1] === 3 && g[2].endsWith("car-mask.webp"), `glints ${JSON.stringify(g)}`);
+  const fig = () => p.evaluate(() => { const f = document.querySelectorAll(".stage__fig")[1]; return [Number(getComputedStyle(f).translate.split(" ")[1]?.replace("px", "") || 0), f.closest(".stage").style.getPropertyValue("--par")]; });
+  await p.evaluate(() => { const s = document.querySelectorAll(".stage")[1]; scrollTo({ top: s.getBoundingClientRect().top + scrollY - innerHeight * 0.6, behavior: "instant" }); });
+  await p.waitForTimeout(500);
+  const a = await fig();
+  await p.evaluate(() => { const s = document.querySelectorAll(".stage")[1]; scrollTo({ top: s.getBoundingClientRect().top + scrollY + innerHeight * 0.3, behavior: "instant" }); });
+  await p.waitForTimeout(1800);
+  const b = await fig();
+  assert(a[1] !== "" && b[1] !== "" && Number(a[1]) > Number(b[1]) && b[0] > a[0], `no depth: ${JSON.stringify([a, b])}`);
+  // Each label: the dot, then the line drawn out, then the tag.
+  const m = await p.evaluate(() => { const i = document.querySelectorAll(".stage")[1].querySelector(".stage__mark i"); return [getComputedStyle(i, "::before").transform, getComputedStyle(i, "::after").transform, getComputedStyle(i.nextElementSibling).opacity]; });
+  assert(m[0] === "none" && m[1] === "none" && m[2] === "1", `labels ${JSON.stringify(m)}`);
+  // Tilting the phone moves the light (the phone asks for leave once, on the first tap on a scene).
+  await p.locator(".stage__summary").nth(1).tap();
+  await p.waitForTimeout(300);
+  await p.evaluate(() => dispatchEvent(Object.assign(new Event("deviceorientation"), { gamma: 24, beta: 45 })));
+  await p.waitForTimeout(900);
+  const lx = Number(await p.evaluate(() => document.querySelector(".stages").style.getPropertyValue("--lx")));
+  assert(lx > 0.5, `the light did not lean: ${lx}`);
+  // Into a work's page the figure carries over (the same view-transition name as its picture there).
+  await p.locator(".stage__title a").nth(1).click();
+  await p.waitForURL("**/en/work/horns");
   await ctx.close();
 });
 

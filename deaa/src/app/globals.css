@@ -5731,6 +5731,18 @@ html[dir="rtl"] .featured__link:hover .featured__cta .flip-rtl {
     color: #f4f4f4;
   }
 
+  /* A tall picture is shown whole (the box as tall as the picture at full
+     width), so what it shows sits above the words. */
+  .featured__link::before {
+    content: "";
+    grid-area: 1 / 1;
+    padding-block-start: calc(var(--arh, 0) * 100%);
+  }
+
+  .featured__link > .featured__text {
+    grid-area: 1 / 1;
+  }
+
   .featured__media {
     position: absolute;
     inset: 0;
@@ -5762,7 +5774,7 @@ html[dir="rtl"] .featured__link:hover .featured__cta .flip-rtl {
   }
 
   .featured__title {
-    font-size: clamp(52px, 16vw, 72px);
+    font-size: clamp(44px, 13vw, 62px);
   }
 
   .featured__eyebrow {
@@ -5812,8 +5824,8 @@ html[dir="rtl"] .featured__link:hover .featured__cta .flip-rtl {
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(28% 46% at 50% 0%, rgb(var(--tint) / 0.42), transparent 100%),
-    radial-gradient(58% 34% at 50% 42%, rgb(var(--tint) / 0.5), rgb(var(--tint) / 0.12) 60%, transparent 100%);
+    radial-gradient(28% 46% at calc(50% + var(--lx, 0) * 24%) calc(var(--ly, 0) * 6%), rgb(var(--tint) / 0.42), transparent 100%),
+    radial-gradient(58% 34% at calc(50% + var(--lx, 0) * 9%) calc(42% + var(--ly, 0) * 4%), rgb(var(--tint) / 0.5), rgb(var(--tint) / 0.12) 60%, transparent 100%);
   opacity: 0;
   transition: opacity 1.2s var(--ease);
   pointer-events: none;
@@ -5840,6 +5852,7 @@ html[dir="rtl"] .featured__link:hover .featured__cta .flip-rtl {
   -webkit-background-clip: text;
   background-clip: text;
   pointer-events: none;
+  translate: 0 calc(var(--par, 0) * -70px);
 }
 
 html[lang="ar"] .stage__word {
@@ -5851,6 +5864,7 @@ html[lang="ar"] .stage__word {
 
 .stage__fig {
   position: relative;
+  translate: 0 calc(var(--par, 0) * -56px);
   inline-size: min(100%, 620px);
   margin-block-end: 8px;
 }
@@ -5901,12 +5915,7 @@ html[lang="ar"] .stage__word {
   letter-spacing: 0.06em;
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s var(--ease) calc(0.6s + var(--k) * 0.18s);
-}
-
-.stage[data-in] .stage__mark {
-  opacity: 1;
+  --at: calc(0.7s + var(--k) * 0.26s);
 }
 
 .stage__mark[data-side="left"] {
@@ -5918,12 +5927,27 @@ html[lang="ar"] .stage__word {
   flex: none;
   inline-size: clamp(22px, 6vw, 56px);
   block-size: 1px;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.4));
   position: relative;
 }
 
-.stage__mark[data-side="left"] i {
+/* The line, drawn out from the dot. */
+.stage__mark i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.4));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease) calc(var(--at) + 0.2s);
+}
+
+.stage__mark[data-side="left"] i::after {
   background: linear-gradient(270deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.4));
+  transform-origin: right;
+}
+
+.stage[data-in] .stage__mark i::after {
+  transform: none;
 }
 
 .stage__mark i::before {
@@ -5936,6 +5960,12 @@ html[lang="ar"] .stage__word {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 3px rgb(var(--tint) / 0.45), 0 0 14px rgb(var(--tint));
+  transform: scale(0);
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) var(--at);
+}
+
+.stage[data-in] .stage__mark i::before {
+  transform: none;
 }
 
 .stage__mark[data-side="left"] i::before {
@@ -5951,6 +5981,16 @@ html[lang="ar"] .stage__word {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #f2f2f2;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.4s var(--ease) calc(var(--at) + 0.55s),
+    translate 0.4s var(--ease) calc(var(--at) + 0.55s);
+}
+
+.stage[data-in] .stage__mark span {
+  opacity: 1;
+  translate: none;
 }
 
 html[lang="ar"] .stage__mark span {
@@ -6007,9 +6047,61 @@ html[lang="ar"] .stage__title {
 @media (prefers-reduced-motion: reduce) {
   .stage::before,
   .stage__fig img,
-  .stage__mark {
+  .stage__mark span,
+  .stage__mark i::before,
+  .stage__mark i::after {
     transition: none;
     opacity: 1;
     transform: none;
+    translate: none;
+  }
+
+  .stage__fig,
+  .stage__word {
+    translate: none;
+  }
+}
+
+/* Light on the picture that opens the page: lamps breathe, a sheen runs across. */
+.glints {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: scale 1.2s var(--ease);
+}
+
+.featured__link:hover .glints {
+  scale: 1.04;
+}
+
+.glints__lamp {
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lamp 4.2s ease-in-out infinite;
+}
+
+@keyframes lamp {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.glints__sheen {
+  transform-box: fill-box;
+  animation: sheen 7s cubic-bezier(0.45, 0, 0.2, 1) 1.2s infinite;
+}
+
+@keyframes sheen {
+  0% { transform: translateX(0); }
+  38%, 100% { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glints__lamp,
+  .glints__sheen {
+    animation: none;
   }
 }
