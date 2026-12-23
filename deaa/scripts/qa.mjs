@@ -805,7 +805,7 @@ await test("work: three reels, the one in the middle plays in full with its soun
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   assert((await p.locator(".reel").count()) === 3, "three reels");
-  assert((await p.locator(".poster").count()) === 0 && (await p.locator(".stage").count()) === 8, "eight scenes, no framed prints");
+  assert((await p.locator(".poster").count()) === 0 && (await p.locator(".stage").count()) === 7, "seven scenes, no framed prints");
   assert(!(await p.content()).includes("red-bull"), "the Red Bull film is still there");
   // Under the films, and under the posters (the Porsche still shows a brand too).
   assert((await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").count()) === 2, "brand notes");
@@ -1565,17 +1565,17 @@ await test("work: one featured piece takes the phone's screen, edge to edge, sha
       const i = a.querySelector("img");
       return { href: a.getAttribute("href"), h: r.height / innerHeight, edge: Math.abs(r.left - panel.left) + Math.abs(r.right - panel.right), w: Number(new URL(i.currentSrc, location.href).searchParams.get("w")), dpr: devicePixelRatio, title: a.querySelector(".featured__title").textContent, sw: document.documentElement.scrollWidth };
     });
-    assert(f.href === `/${l}/work/cage` && f.h > 0.75 && f.edge <= 2 && f.w >= Math.min(1440, f.h * 844 * f.dpr * 0.9) && f.title && f.sw === 390, `${l} ${JSON.stringify(f)}`);
+    assert(f.href === `/${l}/work/rwb` && f.h > 0.75 && f.edge <= 2 && f.w >= Math.min(1440, f.h * 844 * f.dpr * 0.9) && f.title && f.sw === 390, `${l} ${JSON.stringify(f)}`);
   }
   await ctx.close();
 });
 
-await test("work: eight figures stand in their own scenes, lit in their colour, labels on screen, the whole piece one tap away", async () => {
+await test("work: seven figures stand in their own scenes (a name behind only in Chinese characters), lit in their colour, labels on screen, the whole piece one tap away", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   for (const l of ["en", "ar"]) {
     await p.goto(`${BASE}/${l}/work`, { waitUntil: "networkidle" });
-    const want = { zoo: "120 176 184", rwb: "168 92 168", "red-eyes": "232 44 20", "two-heads": "212 170 70" };
+    const want = { zoo: "120 176 184", masked: "110 150 160", "red-eyes": "232 44 20", "two-heads": "212 170 70" };
     for (const [slug, tint] of Object.entries(want)) {
       await p.evaluate((slug) => { const s = [...document.querySelectorAll(".stage")].find((x) => x.querySelector(`a[href$="/${slug}"]`)); const f = s.querySelector(".stage__fig").getBoundingClientRect(); scrollTo({ top: f.top + scrollY + f.height / 2 - innerHeight / 2, behavior: "instant" }); }, slug);
       await p.waitForTimeout(1400);
@@ -1583,9 +1583,9 @@ await test("work: eight figures stand in their own scenes, lit in their colour, 
         const s = [...document.querySelectorAll(".stage")].find((x) => x.querySelector(`a[href$="/${slug}"]`));
         const img = s.querySelector(".stage__fig img");
         const marks = [...s.querySelectorAll(".stage__mark span")].map((m) => m.getBoundingClientRect()).map((b) => [Math.round(b.left), Math.round(b.right)]);
-        return { amb: document.documentElement.style.getPropertyValue("--amb"), cut: img.currentSrc.includes("cutout"), in: s.hasAttribute("data-in"), marks, vw: innerWidth, zoom: s.querySelector(".stage__zoom").dataset.zoom, sw: document.documentElement.scrollWidth };
+        return { word: s.querySelector(".stage__word")?.textContent ?? "", amb: document.documentElement.style.getPropertyValue("--amb"), cut: img.currentSrc.includes("cutout"), in: s.hasAttribute("data-in"), marks, vw: innerWidth, zoom: s.querySelector(".stage__zoom").dataset.zoom, sw: document.documentElement.scrollWidth };
       }, slug);
-      assert(r.amb === tint && r.cut && r.in && r.marks.length >= 2 && r.marks.every(([a, b]) => a >= 4 && b <= r.vw - 4) && r.zoom === `/assets/projects/${slug}/poster.jpg` && r.sw === 390, `${l} ${slug} ${JSON.stringify(r)}`);
+      assert((slug === "masked" ? r.word === "蒙面的" : r.word === "") && r.amb === tint && r.cut && r.in && r.marks.length >= 2 && r.marks.every(([a, b]) => a >= 4 && b <= r.vw - 4) && r.zoom === `/assets/projects/${slug}/poster.jpg` && r.sw === 390, `${l} ${slug} ${JSON.stringify(r)}`);
     }
   }
   await p.locator(".stage__zoom").first().tap();

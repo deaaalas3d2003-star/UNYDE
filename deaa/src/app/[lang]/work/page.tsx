@@ -29,8 +29,8 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
   const films = projects.filter((p) => p.video);
   const stills = projects.filter((p) => !p.video);
   // Works whose figure stands alone get a scene each; the rest stay prints in the row.
-  const staged = stills.filter((p) => p.cutout);
-  const prints = stills.filter((p) => !p.cutout);
+  const staged = stills.filter((p) => p.cutout && p.slug !== featured);
+  const prints = stills.filter((p) => !p.cutout && p.slug !== featured);
   const top = projects.find((p) => p.slug === featured);
   // Without a featured work, the first film's frame is usually the largest thing on screen: fetch it early.
   if (!top && films[0]?.video) preload(films[0].video.thumb, { as: "image", fetchPriority: "high" });
@@ -84,7 +84,7 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
             </div>
             {staged.length > 0 && <Stages projects={staged} locale={lang} t={t} close={dict.a11y.close} />}
             {prints.length > 0 && <PosterGrid projects={prints} locale={lang} t={t} close={dict.a11y.close} />}
-            {stills.some((p) => p.brands) && <p className="block__note">{t.brandNote}</p>}
+            {[...staged, ...prints].some((p) => p.brands) && <p className="block__note">{t.brandNote}</p>}
           </section>
         )}
 

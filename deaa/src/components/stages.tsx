@@ -50,9 +50,12 @@ export function Stages({
             style={{ "--tint": p.tint.join(" ") } as React.CSSProperties}
             aria-labelledby={`stage-${p.slug}`}
           >
-            <span className="stage__word" aria-hidden="true">
-              {p.title[locale]}
-            </span>
+            {/* The name large behind the figure: only a name in Chinese characters, as a mark. */}
+            {/\p{Script=Han}/u.test(p.title.en) && (
+              <span className="stage__word" aria-hidden="true">
+                {p.title[locale]}
+              </span>
+            )}
             <div className="stage__fig">
               {/* The same link as the title, kept out of the tab order. */}
               <Link href={href} className="stage__link" tabIndex={-1} aria-label={p.title[locale]}>

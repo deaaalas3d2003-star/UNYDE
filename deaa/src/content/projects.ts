@@ -131,7 +131,7 @@ const filmCover = (slug: string, en: string, ar: string): ProjectImage => ({
  * labelled as such and as not affiliated with the brands.
  */
 /** The work given the first screen of the Work page (its slug); null for none. */
-export const featured: string | null = "cage";
+export const featured: string | null = "rwb";
 
 export const projects: Project[] = [
   {
@@ -282,9 +282,6 @@ export const projects: Project[] = [
       width: 1125,
       height: 2000,
       alt: { en: "A purple widebody Porsche among pale flowers at night.", ar: "بورشه بنفسجية بهيكل عريض بين زهور باهتة في الليل." },
-    },
-    cutout: { src: "/assets/projects/rwb/cutout.webp", width: 1094, height: 748, alt: { en: "", ar: "" },
-      marks: [{ x: 0.44, y: 0.05, label: { en: "RAUH-Welt", ar: "RAUH-Welt" } }, { x: 0.86, y: 0.2, label: { en: "Wide body", ar: "هيكل عريض" } }, { x: 0.4, y: 0.72, label: { en: "A field of flowers", ar: "حقل زهور" } }],
     },
     gallery: [],
     details: [],
