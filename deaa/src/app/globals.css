@@ -6009,5 +6009,7 @@ html[lang="ar"] .stage__title {
   .stage__fig img,
   .stage__mark {
     transition: none;
+    opacity: 1;
+    transform: none;
   }
 }

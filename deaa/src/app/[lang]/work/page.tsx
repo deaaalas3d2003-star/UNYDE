@@ -83,8 +83,8 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
               <p className="block__intro">{t.postersIntro}</p>
             </div>
             {staged.length > 0 && <Stages projects={staged} locale={lang} t={t} close={dict.a11y.close} />}
-            <PosterGrid projects={prints} locale={lang} t={t} close={dict.a11y.close} />
-            {prints.some((p) => p.brands) && <p className="block__note">{t.brandNote}</p>}
+            {prints.length > 0 && <PosterGrid projects={prints} locale={lang} t={t} close={dict.a11y.close} />}
+            {stills.some((p) => p.brands) && <p className="block__note">{t.brandNote}</p>}
           </section>
         )}
 

@@ -3,9 +3,11 @@
  * once as it comes into view, the page takes the colour of the one in the
  * middle (scroll-light.ts), and every label is kept on screen: one that
  * would run past the edge goes to the other side of its dot, and if it
- * still does not fit, slides back in. Plain DOM: the static preview reuses it.
+ * still does not fit, slides back in. Its zoom button opens the original
+ * piece whole (poster-view.ts). Plain DOM: the static preview reuses it.
  */
 import type { Rgb } from "./ambient";
+import { openZoom } from "./poster-view";
 import { refreshLight, scrollLight } from "./scroll-light";
 
 export function stages(root: HTMLElement, tints: Rgb[]) {
@@ -43,12 +45,21 @@ export function stages(root: HTMLElement, tints: Rgb[]) {
   };
   fit();
   addEventListener("resize", fit);
+  // "See the whole piece": the original, in the full-screen viewer.
+  const onClick = (e: MouseEvent) => {
+    const z = (e.target as Element).closest<HTMLButtonElement>("[data-zoom]");
+    if (!z) return;
+    e.stopPropagation();
+    openZoom(z);
+  };
+  root.addEventListener("click", onClick);
   document.fonts?.ready.then(fit);
   refreshLight();
 
   return {
     stop() {
       removeEventListener("resize", fit);
+      root.removeEventListener("click", onClick);
       io.disconnect();
       light.stop();
     },

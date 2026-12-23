@@ -6,8 +6,8 @@ const INTERACTIVE = "a, button, [role='button'], label, summary, input, textarea
 /** What leans towards the mouse: anything marked, and every button-like link. */
 export const MAGNET = "[data-magnet], .btn, .backlink, .reel__sound, .nextwork__go";
 
-/** Where the ring becomes a lens: the films and the prints. */
-const LENS = ".reel__screen, .poster__frame, .pfilm__screen";
+/** Where the ring becomes a lens: the films, the prints and the figures. */
+const LENS = ".reel__screen, .poster__frame, .stage__fig, .pfilm__screen";
 const LENS_D = 132;
 const ZOOM = 1.8;
 

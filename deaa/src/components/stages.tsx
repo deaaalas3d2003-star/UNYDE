@@ -14,8 +14,7 @@ import { stages } from "@/lib/stages";
  * scene of the Work page: the light falls on it from above in its colour,
  * its name sits large behind it, and short labels point at what is in it.
  * As each comes to the middle the page takes its colour (src/lib/stages.ts).
- * The zoom button opens the whole original piece (poster-view.ts, wired by
- * the poster row in the same section).
+ * The zoom button opens the whole original piece (poster-view.ts).
  */
 export function Stages({
   projects,

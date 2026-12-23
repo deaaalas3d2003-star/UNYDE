@@ -599,15 +599,22 @@ vibration on a real Android phone (the tests use a stand-in).
 
 ## Figures in their own scenes (Work page)
 
-- Five works (魔鬼妓女, 過度思考, Red Eyes, The Cage, Two Heads) have a
-  `cutout`: the figure with its background taken out by a background-removal
-  model (rembg, BiRefNet lite), cleaned, and with every edge where the original
-  picture cut the figure faded out, so no edge shows (`cutout.webp` beside each
-  `poster.jpg`; the originals are untouched).
-- Each gets a whole scene (`stages.tsx`): light falls on it from above in its
-  colour, its name sits large behind it, and short labels point at what is in
-  it (`marks` in `projects.ts`, describing only what is visible). Labels that
-  would run off the screen flip or slide back in. As a scene reaches the middle
-  the page takes its colour. "See the whole piece" opens the original in the zoom.
-- The other prints (ZOO, 蒙面的, the Porsche) stay framed in the row: their
-  type and frame are part of the piece.
+- All eight prints have a `cutout` (`cutout.webp` beside each `poster.jpg`;
+  the originals are untouched), each standing in a scene of its own
+  (`stages.tsx`, behaviour in `src/lib/stages.ts`, shared with the preview).
+- Background removal: rembg with BiRefNet lite, then cleaned, and every edge
+  where the original picture cut the figure faded out so no edge shows.
+  - 蒙面的: the model kept the two characters behind the figure; they were taken
+    out (flat black strokes outside the hat and body), the spikes kept.
+  - Porsche: the car as the model cut it, plus the field of flowers below a
+    soft horizon; the dark sky removed.
+  - ZOO: the scene inside the white frame (under the word, above the line of
+    text), floor and wall kept, ending in an oval fade; the word ZOO is the
+    large word behind it.
+- Each scene: light from above in the work's colour, the name large behind,
+  short labels for what is visible (`marks` in `projects.ts`; a label that would
+  run off the screen flips or slides back in), the page lit in that colour as
+  the scene reaches the middle, and "See the whole piece" opening the original
+  in the zoom (pinch, Esc). The lens follows the mouse over the figures too.
+- The framed row (`poster-grid.tsx`) stays for any print added without a
+  cutout; with none, it is not shown.

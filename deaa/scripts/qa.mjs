@@ -805,7 +805,7 @@ await test("work: three reels, the one in the middle plays in full with its soun
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   assert((await p.locator(".reel").count()) === 3, "three reels");
-  assert((await p.locator(".poster").count()) === 3 && (await p.locator(".stage").count()) === 5, "three prints and five scenes");
+  assert((await p.locator(".poster").count()) === 0 && (await p.locator(".stage").count()) === 8, "eight scenes, no framed prints");
   assert(!(await p.content()).includes("red-bull"), "the Red Bull film is still there");
   // Under the films, and under the posters (the Porsche still shows a brand too).
   assert((await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").count()) === 2, "brand notes");
@@ -822,14 +822,14 @@ await test("work: three reels, the one in the middle plays in full with its soun
   // Each film has its own video, ready to start the moment it is swiped to; only one ever plays.
   assert((await p.locator(".reels video").count()) === 3, "one video per film");
   assert((await p.evaluate(() => [...document.querySelectorAll(".reel__video")].filter((v) => !v.paused).length)) === 1, "more than one film plays");
-  await p.locator(".hscroll").scrollIntoViewIfNeeded();
+  await p.locator(".stages").scrollIntoViewIfNeeded();
   await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await p.waitForTimeout(600);
   assert(!(await p.evaluate(() => [...document.querySelectorAll(".reel__video")].some((v) => !v.paused))), "a film keeps playing off screen");
-  const href = await p.locator(".poster").first().getAttribute("href");
-  await p.evaluate(() => scrollTo({ top: document.querySelector(".hscroll").getBoundingClientRect().top + scrollY, behavior: "instant" }));
+  const href = await p.locator(".stage__title a").first().getAttribute("href");
+  await p.locator(".stage__title a").first().scrollIntoViewIfNeeded();
   await p.waitForTimeout(300);
-  await p.locator(".poster").first().click();
+  await p.locator(".stage__title a").first().click();
   await p.waitForURL(`**${href}`);
   assert((await p.locator("h1").count()) === 1, "project h1");
   await ctx.close();
@@ -989,41 +989,6 @@ await test("scroll colour: the page takes the colours of the frame playing, chan
   assert(!(await light())[0], "light stays after the work");
   await ctx.close();
 });
-await test("posters slide sideways while the page scrolls down; a print reached with Tab comes into view", async () => {
-  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
-  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
-  const row = await p.evaluate(() => { const r = document.querySelector(".hscroll"); return { on: r.hasAttribute("data-h"), top: r.getBoundingClientRect().top + scrollY, h: r.offsetHeight }; });
-  assert(row.on && row.h > 900 * 1.5, `not a sideways row: ${JSON.stringify(row)}`);
-  const at = async (f) => {
-    await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), row.top + (row.h - 900) * f);
-    await p.waitForTimeout(150);
-    return p.evaluate(() => {
-      const pin = document.querySelector(".hscroll__pin").getBoundingClientRect();
-      const first = document.querySelector(".hscroll__track > li").getBoundingClientRect();
-      return { pin: Math.round(pin.top), first: Math.round(first.left) };
-    });
-  };
-  const a = await at(0.05);
-  const b = await at(0.95);
-  assert(a.pin === 0 && b.pin === 0, `the row does not hold still: ${JSON.stringify([a, b])}`);
-  assert(b.first < a.first - 600, `the prints did not slide: ${JSON.stringify([a, b])}`);
-  // Keyboard: Tab onto the last print brings it on screen.
-  await p.evaluate(() => scrollTo({ top: document.querySelector(".hscroll").getBoundingClientRect().top + scrollY - 200, behavior: "instant" }));
-  await p.locator(".poster").last().focus();
-  await p.waitForTimeout(300);
-  const r = await p.evaluate(() => { const b = document.activeElement.getBoundingClientRect(); return [b.left, b.right, innerWidth]; });
-  assert(r[0] >= 0 && r[1] <= r[2], `focused print off screen: ${r}`);
-  // Arabic: the row slides the other way.
-  await p.goto(`${BASE}/ar/work`, { waitUntil: "networkidle" });
-  const ar = await p.evaluate(() => { const r = document.querySelector(".hscroll"); return { top: r.getBoundingClientRect().top + scrollY, h: r.offsetHeight }; });
-  const x = async (f) => {
-    await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), ar.top + (ar.h - 900) * f);
-    await p.waitForTimeout(150);
-    return p.evaluate(() => document.querySelector(".hscroll__track > li").getBoundingClientRect().left);
-  };
-  assert((await x(0.95)) > (await x(0.05)) + 600, "Arabic row does not slide to the right");
-  await ctx.close();
-});
 await test("mouse: the page glides; among the films one turn of the wheel or one key moves exactly one film", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
@@ -1167,14 +1132,14 @@ await test("reduced motion: no reel starts by itself, the posters stay a grid, a
   await toReel(p, 0);
   await p.waitForTimeout(1200);
   assert((await reelState(p)).playing === false, "a film played by itself");
-  assert(!(await p.evaluate(() => document.querySelector(".hscroll").hasAttribute("data-h"))), "posters slide with reduced motion");
+  assert((await p.evaluate(() => getComputedStyle(document.querySelector(".stage:last-child .stage__fig img")).opacity)) === "1", "with reduced motion a figure waits to come up");
   assert((await p.locator(".burn").count()) === 0, "a burn with reduced motion");
   await p.getByRole("button", { name: "Play: Toyota Supra — 3D" }).click();
   await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
   await ctx.close();
 });
 
-await test("details: lens over prints, stretch at the ends, page numbers roll, rules draw themselves, prints glow, the card turns by hand", async () => {
+await test("details: lens over the figures, stretch at the ends, page numbers roll, rules draw themselves, the card turns by hand", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
@@ -1198,15 +1163,14 @@ await test("details: lens over prints, stretch at the ends, page numbers roll, r
   await p.waitForTimeout(1800);
   assert(early < 2 && (await ones()) === 2, `the page number did not roll: ${early} → ${await ones()}`);
   // Over a print the ring becomes a lens and the print glows in its colour.
-  await p.evaluate(() => scrollTo({ top: document.querySelector(".hscroll").getBoundingClientRect().top + scrollY, behavior: "instant" }));
-  await p.waitForTimeout(600);
-  const fr = await p.locator(".poster__frame").first().boundingBox();
+  await p.evaluate(() => document.querySelector(".stage__fig").scrollIntoView({ block: "center", behavior: "instant" }));
+  await p.waitForTimeout(1600);
+  const fr = await p.locator(".stage__fig img").first().boundingBox();
   await p.mouse.move(fr.x + fr.width / 2, fr.y + fr.height / 2, { steps: 6 });
   await p.waitForTimeout(800);
   assert(await p.evaluate(() => document.querySelector(".cursor").hasAttribute("data-lens")), "no lens over a print");
   const lit = await p.evaluate(() => { const c = document.querySelector(".cursor__lens"); const d = c.getContext("2d").getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[3]; });
   assert(lit > 0, "the lens is empty");
-  assert((await p.evaluate(() => getComputedStyle(document.querySelector(".poster"), "::before").opacity)) === "1", "the print does not glow");
   // The rules on About draw themselves as they come into view.
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
   const last = ".now__item:last-child";
@@ -1568,21 +1532,15 @@ await test("a work's own colour runs through its page", async () => {
   await ctx.close();
 });
 
-await test("posters: a big grid on request (kept for the visit), and a close look with pinch zoom, Esc and focus back", async () => {
+await test("scenes: the whole piece in a close look, with pinch zoom, Esc and focus back", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
-  await p.evaluate(() => document.querySelector(".pview").scrollIntoView({ block: "center" }));
-  await p.tap('[data-view="grid"]');
-  const g = await p.evaluate(() => [document.querySelector(".hscroll").hasAttribute("data-grid"), document.querySelector(".hscroll").hasAttribute("data-h"), document.querySelector(".posters > li").getBoundingClientRect().width, document.querySelector('[data-view="grid"]').getAttribute("aria-pressed")]);
-  assert(g[0] && !g[1] && g[2] > 340 && g[3] === "true", `grid ${JSON.stringify(g)}`);
-  // Every print the same square, the tall Porsche and the wide Two Heads too; whole in the zoom.
-  const sq = await p.evaluate(() => [...document.querySelectorAll(".poster__frame img")].map((i) => { const r = i.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); }));
-  assert(new Set(sq).size === 1 && sq[0].split("x")[0] === sq[0].split("x")[1], `prints ${sq.join(" ")}`);
-  await p.tap(".poster__zoom");
+  await p.evaluate(() => document.querySelector(".stage__zoom").scrollIntoView({ block: "center" }));
+  await p.tap(".stage__zoom");
   await p.waitForSelector(".zoomer[data-open]");
-  const z = await p.evaluate(() => { const i = document.querySelector(".zoomer__img"); return [i.getAttribute("src"), document.activeElement.className, document.documentElement.style.overflow]; });
-  assert(z[0].startsWith("/assets/projects/") && z[1].includes("zoomer__close") && z[2] === "hidden", `viewer ${JSON.stringify(z)}`);
+  const z = await p.evaluate(() => { const i = document.querySelector(".zoomer__img"); return [i.getAttribute("src"), document.activeElement.className, document.documentElement.style.overflow, document.querySelectorAll(".zoomer").length]; });
+  assert(z[0].endsWith("/poster.jpg") && z[1].includes("zoomer__close") && z[2] === "hidden" && z[3] === 1, `viewer ${JSON.stringify(z)}`);
   const cdp = await ctx.newCDPSession(p);
   const tp = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map((q, i) => ({ x: q[0], y: q[1], id: i })) });
   await tp("touchStart", [[170, 400], [220, 450]]);
@@ -1593,9 +1551,7 @@ await test("posters: a big grid on request (kept for the visit), and a close loo
   await p.keyboard.press("Escape");
   await p.waitForTimeout(400);
   const after = await p.evaluate(() => [!!document.querySelector(".zoomer"), document.activeElement?.className, document.documentElement.style.overflow]);
-  assert(!after[0] && after[1] === "poster__zoom" && after[2] === "", `closing ${JSON.stringify(after)}`);
-  await p.reload({ waitUntil: "networkidle" });
-  assert(await p.evaluate(() => document.querySelector(".hscroll").hasAttribute("data-grid")), "the grid was not kept");
+  assert(!after[0] && after[1].includes("stage__zoom") && after[2] === "", `closing ${JSON.stringify(after)}`);
   await ctx.close();
 });
 
@@ -1614,12 +1570,12 @@ await test("work: one featured piece takes the phone's screen, edge to edge, sha
   await ctx.close();
 });
 
-await test("work: five figures stand in their own scenes, lit in their colour, labels on screen, the whole piece one tap away", async () => {
+await test("work: eight figures stand in their own scenes, lit in their colour, labels on screen, the whole piece one tap away", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   for (const l of ["en", "ar"]) {
     await p.goto(`${BASE}/${l}/work`, { waitUntil: "networkidle" });
-    const want = { "red-eyes": "232 44 20", "two-heads": "212 170 70" };
+    const want = { zoo: "120 176 184", rwb: "168 92 168", "red-eyes": "232 44 20", "two-heads": "212 170 70" };
     for (const [slug, tint] of Object.entries(want)) {
       await p.evaluate((slug) => { const s = [...document.querySelectorAll(".stage")].find((x) => x.querySelector(`a[href$="/${slug}"]`)); const f = s.querySelector(".stage__fig").getBoundingClientRect(); scrollTo({ top: f.top + scrollY + f.height / 2 - innerHeight / 2, behavior: "instant" }); }, slug);
       await p.waitForTimeout(1400);

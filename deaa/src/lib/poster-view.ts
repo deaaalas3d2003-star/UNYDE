@@ -56,7 +56,7 @@ export function posterView(section: HTMLElement, row: { start(): void; stop(): v
       return;
     }
     const z = t.closest<HTMLButtonElement>("[data-zoom]");
-    if (z) open(z);
+    if (z) openZoom(z);
   };
   section.addEventListener("click", onClick);
 
@@ -69,7 +69,7 @@ export function posterView(section: HTMLElement, row: { start(): void; stop(): v
 }
 
 /** Full-screen viewer for one print, with pinch, drag, wheel and double-tap zoom. */
-function open(from: HTMLButtonElement) {
+export function openZoom(from: HTMLButtonElement) {
   const d = from.dataset;
   const html = document.documentElement;
   const prevOverflow = html.style.overflow;
