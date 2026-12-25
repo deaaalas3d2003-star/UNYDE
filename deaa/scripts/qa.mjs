@@ -1675,6 +1675,22 @@ await test("laptop: a trackpad swipe that comes into the films lands on the firs
   await ph.ctx.close();
 });
 
+await test("phone: DEAA® is one still word inside its panel (no letters that can drift, as they did in Safari)", async () => {
+  for (const l of ["en", "ar"]) {
+    const { ctx, p } = await page({ ...devices["iPhone 13"] });
+    await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
+    await p.evaluate(() => document.querySelector(".home__brand").scrollIntoView({ block: "center", behavior: "instant" }));
+    const m = await p.evaluate(() => {
+      const mark = document.querySelector(".home__mark");
+      const r = mark.getBoundingClientRect();
+      const panel = mark.closest(".home__info").getBoundingClientRect();
+      return { parts: mark.querySelectorAll(".split__part").length, text: mark.textContent, inside: r.left >= panel.left && r.right <= panel.right };
+    });
+    assert(m.parts === 0 && m.text === "DEAA®" && m.inside, `${l} ${JSON.stringify(m)}`);
+    await ctx.close();
+  }
+});
+
 await test("404: the deaa logo between the fours, with the ways back", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => { sessionStorage.setItem("deaa-intro", "1"); localStorage.setItem("deaa-perf", "full"); });

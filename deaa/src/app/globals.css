@@ -2576,64 +2576,16 @@ html[data-intro="seen"] .intro {
    of light crosses the glass once when a page opens.
    ========================================================================== */
 
-.home__mark--sheen .split__part {
-  background: linear-gradient(
-      105deg,
-      var(--white) 0 38%,
-      rgb(var(--fg) / 0.35) 45%,
-      var(--white) 50%,
-      rgb(var(--fg) / 0.35) 55%,
-      var(--white) 62% 100%
-    )
-    no-repeat;
-  background-size: 400% 100%;
-  background-position: 100% 0;
+/* DEAA® in brushed metal: one gradient over the whole word, standing still. */
+.home__mark-word {
+  background: linear-gradient(105deg, var(--white) 0 30%, rgb(var(--fg) / 0.55) 48%, var(--white) 66% 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: sheen 1.8s ease-in-out calc(2.1s + var(--i, 0) * 0.07s) backwards;
 }
 
-/* It catches the light again under the mouse (a second name restarts the animation). */
-.home__brand:hover .home__mark--sheen .split__part {
-  animation: sheen-again 1.6s ease-in-out calc(var(--i, 0) * 0.07s) backwards;
-}
-
-/* The ® sits on a zero line height, so a clipped background has no box to fill: keep it plain. */
-.home__mark--sheen sup .split__part {
-  background: none;
+.home__mark sup {
   color: var(--white);
-  animation: none;
-}
-
-@keyframes sheen {
-  from {
-    background-position: 100% 0;
-  }
-
-  /* The glint crosses, then comes back to rest where the light is (home: follows the mouse). */
-  60% {
-    background-position: 0 0;
-  }
-
-  to {
-    background-position: calc(50% + var(--px, 0) * 26%) 0;
-  }
-}
-
-@keyframes sheen-again {
-  from {
-    background-position: 100% 0;
-  }
-
-  /* The glint crosses, then comes back to rest where the light is (home: follows the mouse). */
-  60% {
-    background-position: 0 0;
-  }
-
-  to {
-    background-position: calc(50% + var(--px, 0) * 26%) 0;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -3564,8 +3516,7 @@ html[lang="ar"] .progress__title {
   text-shadow: 0 0 12px rgb(var(--fg) / 0.6);
 }
 
-html[data-egg] .home__title .split__part,
-html[data-egg] .home__mark .split__part {
+html[data-egg] .home__title .split__part {
   animation: wave 0.9s var(--ease) calc(var(--i, 0) * 0.07s);
 }
 
@@ -3584,7 +3535,6 @@ html[data-egg] .home__mark .split__part {
     display: none;
   }
 
-  .home__mark--sheen .split__part,
   .now__pulse,
   .path__item:last-child::before,
   .progress__dot,
@@ -4793,13 +4743,6 @@ html[data-theme="light"] .vignette {
 
   html[data-theme="light"] .home__portrait::before {
     background: radial-gradient(closest-side, rgb(255 255 255 / 0.5), transparent);
-  }
-
-  /* The light on the metal of DEAA® follows the mouse, or the phone's tilt,
-     once its first glint has run. */
-  .home__mark--sheen .split__part {
-    background-position: calc(50% + var(--px, 0) * 26%) 0;
-    transition: background-position var(--dur-slow) var(--ease);
   }
 }
 

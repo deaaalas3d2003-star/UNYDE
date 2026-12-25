@@ -123,11 +123,11 @@ export function HomeHero({
               srLabel={fill(t.ageLabel, { age: site.age })}
             />
             <span className="home__rule" aria-hidden="true" />
+            {/* One fixed word, not letter by letter: Safari on iPhone drew the
+                letters out of place under the metal light. */}
             <p className="home__mark home__mark--sheen latin" translate="no">
-              <SplitText text="DEAA" by="letter" delay={0.6} stagger={0.08} />
-              <sup>
-                <SplitText text="®" by="letter" delay={0.95} />
-              </sup>
+              <span className="home__mark-word">DEAA</span>
+              <sup>®</sup>
             </p>
           </div>
           <p className="home__descriptor">
