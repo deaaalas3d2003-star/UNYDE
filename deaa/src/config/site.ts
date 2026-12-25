@@ -29,6 +29,9 @@ export const site = {
   location: { en: "Based in Jordan", ar: "مقيم في الأردن" },
   /** Shown on the home page. Update it on each birthday. */
   age: 23,
+  /** Shown on the home page beside the age, in centimetres and kilograms. */
+  height: 183,
+  weight: 60,
   /**
    * Where the QR code on the back of the business card points. null = not
    * live yet: the card shows a placeholder pattern that scans to nothing.

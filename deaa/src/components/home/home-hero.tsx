@@ -99,6 +99,34 @@ export function HomeHero({
                 </FadeIn>
               </li>
             ))}
+            <li>
+              <FadeIn delay={1.4 + links.length * 0.12}>
+                {/* A contact card the phone adds to its address book (src/app/deaa.vcf). */}
+                <a
+                  href="/deaa.vcf"
+                  download="DEAA.vcf"
+                  className="chip chip--save"
+                  data-magnet
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {t.saveContact}
+                </a>
+              </FadeIn>
+            </li>
           </ul>
           <p className="home__location">
             <FadeIn delay={2}>
@@ -133,6 +161,20 @@ export function HomeHero({
           <p className="home__descriptor">
             <SplitText text={t.descriptor} delay={1.0} stagger={0.06} />
           </p>
+          <span className="home__stats">
+            <AgeCounter
+              age={site.height}
+              label={t.height}
+              unit={t.cm}
+              srLabel={fill(t.heightLabel, { v: site.height })}
+            />
+            <AgeCounter
+              age={site.weight}
+              label={t.weight}
+              unit={t.kg}
+              srLabel={fill(t.weightLabel, { v: site.weight })}
+            />
+          </span>
         </div>
       </section>
     </div>

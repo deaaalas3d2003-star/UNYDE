@@ -65,7 +65,20 @@ Change it too if you change the title text in `src/i18n/en.ts`.
 **Age.** The home page shows `age` from `src/config/site.ts` (now 23). It is a
 fixed number, so change it on each birthday. It counts up from 00 when it
 comes into view: right after the name on wide screens, and on a phone only once
-you scroll down to the second panel.
+you scroll down to the second panel. Height (183 cm) and weight (60 kg) are
+`height` and `weight` in the same file, shown under the descriptor, counting
+up the same way.
+
+**Save my contact.** The home page has a "Save my contact" link to
+`/deaa.vcf` (`src/app/deaa.vcf/route.ts`, built once): a contact card with the
+name DEAA, the WhatsApp number, the email, Amman, and the Instagram and
+Snapchat links from `src/config/site.ts`. It has no surname and no website
+address until the real one is confirmed.
+
+**The figures on the home page.** Under the first screen, three of the cut-out
+works float in their own light (`homeWorks` in `src/content/projects.ts`:
+horns, zoo, two-heads), with "All the work" under them. The page takes the
+colour of the one in the middle, or of the one under the mouse.
 
 **About page text.** The three "How I work" notes (Design philosophy,
 Technology & AI, Visual approach) were written for the layout from your brief;
@@ -117,7 +130,8 @@ If no project is listed, the Work page shows an honest "being curated" state.
 
 | Path | Content |
 | --- | --- |
-| `/` → `/en` or `/ar` | Home: one glass panel on wide screens (two stacked panels on phones and tablets), floating navigation |
+| `/` → `/en` or `/ar` | Home: one glass panel on wide screens (two stacked panels on phones and tablets), floating navigation, then three figures and "All the work" |
+| `/deaa.vcf` | The contact card behind "Save my contact" |
 | `/[lang]/work` | Work: the app in progress, Showreel (3 films as reels), Posters (4, sliding sideways), disciplines |
 | `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
 | `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
@@ -306,7 +320,7 @@ choice is remembered.
     also turns by hand (`card-turn.ts`): drag it with the mouse any way, or
     swipe it sideways with a finger (up and down still scrolls the page),
     and it follows in 3D, then lands on the nearer face, carried by the
-    speed of the throw. No Save contact, no Share.
+    speed of the throw. No Share. (Save my contact is on the home page.)
   - About has "Now" and "Path": Food & Beverage at a four-star hotel
     (1.5 years), Hotel Management at The Hashemite University (Bachelor's,
     year 3), 3D and graphic design, AI automation, and the app in progress.
@@ -596,6 +610,17 @@ vibration on a real Android phone (the tests use a stand-in).
 5. **Optional extras**: a photo of your signature (it can be drawn on the
    page as an animation), and the app's name or a short description when you
    want it public. The site says only that it is in progress.
+
+## The home page reflects the work
+
+- The metal deaa logo reflects the colour the page is lit in (`--amb`): red
+  near the horned figure, teal near ZOO, gold near Two Heads. It eases in and
+  out, and its brightest highlights stay white (`uTint` in `src/lib/logo3d.ts`).
+- A soft light stands behind the portrait and moves with the mouse, or with
+  the phone's tilt, using the same `--px` / `--py` that already move the title
+  and the portrait. It is behind the photograph, so the photograph itself is
+  never changed. When the page is lit it takes that colour.
+- With reduced motion the figures do not float and nothing eases.
 
 ## Figures in their own scenes (Work page)
 

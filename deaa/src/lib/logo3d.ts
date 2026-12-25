@@ -35,6 +35,8 @@ uniform vec2 uTex;
 uniform vec2 uTilt;
 uniform float uTime;
 uniform float uAlpha;
+uniform vec3 uTint;
+uniform float uTintK;
 varying vec2 vUv;
 
 float h(vec2 p) { return texture2D(uH, p).r; }
@@ -66,7 +68,12 @@ void main() {
   vec3 r = reflect(-v, n);
   r.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * r.xz;
   r.yz = mat2(cos(b), -sin(b), sin(b), cos(b)) * r.yz;
-  vec3 col = env(r) * vec3(0.93, 0.94, 0.97);
+  // The studio takes the colour the page is lit in (--amb): the metal reflects
+  // it, its brightest highlights staying white.
+  vec3 e0 = env(r);
+  vec3 base = vec3(0.93, 0.94, 0.97);
+  vec3 tc = mix(base, 0.3 + uTint * 0.9, uTintK);
+  vec3 col = e0 * mix(tc, base, clamp(e0.r - 1.0, 0.0, 1.0));
   // Darker where the tube turns away, like a real rounded edge.
   col *= mix(0.55, 1.0, n.z);
   float alpha = smoothstep(0.015, 0.09, hb) * uAlpha;
@@ -223,6 +230,8 @@ export function logo3d(
     tilt: U(quad, "uTilt"),
     time: U(quad, "uTime"),
     alpha: U(quad, "uAlpha"),
+    tint: U(quad, "uTint"),
+    tintK: U(quad, "uTintK"),
     h: U(quad, "uH"),
   };
   const pp = {
@@ -257,6 +266,9 @@ export function logo3d(
     }
   }
 
+  const tint = [1, 1, 1];
+  let tintK = 0;
+
   function frame(now: number) {
     raf = 0;
     if (!visible || document.hidden) return;
@@ -276,6 +288,13 @@ export function logo3d(
       if (k >= 1) burstAt = -1;
     }
     const P = Math.max(scrollP, burstP);
+    // The page's light colour, eased: the metal picks it up.
+    const html = document.documentElement;
+    const lit = html.hasAttribute("data-amb");
+    const amb = (html.style.getPropertyValue("--amb") || "255 255 255").trim().split(/\s+/).map(Number);
+    const k = lit ? Math.min(1, parseFloat(html.style.getPropertyValue("--amb-k") || "1") || 0) * 0.7 : 0;
+    tintK += (k - tintK) * 0.06;
+    for (let i = 0; i < 3; i++) tint[i] += ((amb[i] ?? 255) / 255 - tint[i]) * 0.06;
     const time = (now - t0) / 1000;
 
     gl!.viewport(0, 0, canvas.width, canvas.height);
@@ -295,6 +314,8 @@ export function logo3d(
       gl!.uniform2f(q.tilt, tx, ty);
       gl!.uniform1f(q.time, time);
       gl!.uniform1f(q.alpha, quadA);
+      gl!.uniform3f(q.tint, tint[0], tint[1], tint[2]);
+      gl!.uniform1f(q.tintK, tintK);
       gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
       gl!.disableVertexAttribArray(q.pos);
     }
@@ -317,6 +338,7 @@ export function logo3d(
     }
     canvas.style.setProperty("--tx", tx.toFixed(3));
     canvas.style.setProperty("--ty", ty.toFixed(3));
+    canvas.dataset.tint = tintK.toFixed(2);
     raf = requestAnimationFrame(frame);
   }
 

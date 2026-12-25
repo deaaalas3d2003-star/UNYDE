@@ -6105,3 +6105,230 @@ html[lang="ar"] .stage__title {
     animation: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Home: the stats beside DEAA®, "save my contact", the light behind the
+   portrait, and a few figures under the first screen
+   -------------------------------------------------------------------------- */
+
+.home__stats {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 22px;
+  margin-top: 4px;
+}
+
+@media (min-width: 810px) {
+  .home__stats {
+    justify-content: flex-end;
+  }
+}
+
+.home__stats .stat__num {
+  font-size: 30px;
+}
+
+.home__stats .stat {
+  grid-template-columns: auto auto;
+  align-items: end;
+  column-gap: 3px;
+}
+
+.home__stats .stat__label {
+  grid-column: 1 / -1;
+}
+
+.stat__unit {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--silver);
+  padding-block-end: 4px;
+}
+
+.chip--save {
+  border-style: dashed;
+}
+
+/* A light behind the portrait that moves as the mouse moves or the phone
+   tilts (--px / --py), in the page's colour when it is lit. The photograph
+   itself is not touched: the light is behind it. */
+.home__portrait::before {
+  content: "";
+  position: absolute;
+  inset: -8% -12% 10%;
+  z-index: -1;
+  background:
+    radial-gradient(40% 34% at calc(50% + var(--px, 0) * 24%) calc(34% + var(--py, 0) * 12%),
+      rgb(var(--amb-on, 255 255 255) / 0.6), transparent 72%),
+    radial-gradient(22% 20% at calc(50% - var(--px, 0) * 30%) calc(56% - var(--py, 0) * 10%),
+      rgb(var(--amb-on, 220 224 232) / 0.24), transparent 70%);
+  filter: blur(4px);
+  transition: background var(--dur-slow) var(--ease);
+  pointer-events: none;
+}
+
+html[data-amb] .home__portrait {
+  --amb-on: var(--amb);
+}
+
+/* The figures: under the first screen, as wide as the home panel. */
+.hworks {
+  max-inline-size: 1120px;
+  margin: clamp(56px, 9vw, 112px) auto 0;
+}
+
+.hworks__head {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+}
+
+.hworks__title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1;
+}
+
+html[lang="ar"] .hworks__title {
+  font-family: var(--display-ar);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hworks__row {
+  list-style: none;
+  margin: clamp(24px, 4vw, 48px) 0 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(8px, 2vw, 24px);
+}
+
+@media (min-width: 810px) {
+  .hworks__row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.hwork {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 12px 18px;
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+  isolation: isolate;
+}
+
+/* Its light: a glow behind it that fades out well before any edge. */
+.hwork::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(52% 44% at 50% 42%, rgb(var(--tint) / 0.42), rgb(var(--tint) / 0.08) 62%, transparent 100%);
+  opacity: 0.75;
+  transition: opacity 0.6s var(--ease);
+}
+
+.hwork:hover::before,
+.hwork:focus-visible::before {
+  opacity: 1;
+}
+
+.hwork__fig {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inline-size: min(100%, 340px);
+  block-size: min(62vw, 300px);
+}
+
+.hwork__fig img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  inline-size: auto;
+  block-size: auto;
+  object-fit: contain;
+  opacity: 0;
+  translate: 0 30px;
+  transition:
+    opacity 0.9s var(--ease) calc(var(--i) * 0.12s),
+    translate 1.1s var(--ease) calc(var(--i) * 0.12s),
+    scale 0.6s var(--ease);
+}
+
+.hwork[data-in] .hwork__fig img {
+  opacity: 1;
+  translate: none;
+  animation: float 6.5s ease-in-out calc(1.2s + var(--i) * -2.1s) infinite;
+}
+
+.hwork:hover .hwork__fig img {
+  scale: 1.04;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.hwork__name,
+.hwork__line {
+  position: relative;
+}
+
+.hwork__name {
+  font-family: var(--display);
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.1;
+}
+
+html[lang="ar"] .hwork__name {
+  font-family: var(--display-ar);
+}
+
+.hwork__line {
+  max-inline-size: 30ch;
+  font-size: 14px;
+  color: rgb(var(--fg) / 0.66);
+  line-height: 1.6;
+}
+
+.hworks__foot {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(20px, 3vw, 36px);
+}
+
+/* Wide screens: the first screen stays one screen tall; the figures follow. */
+@media (min-width: 1200px) and (min-height: 640px) {
+  .shell--home {
+    flex-direction: column;
+  }
+
+  .shell--home > .home {
+    flex: none;
+    block-size: clamp(600px, calc(100svh - var(--top) - var(--nav-gap) - var(--nav-h) - 16px), 900px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hwork__fig img,
+  .home__portrait::before {
+    transition: none;
+  }
+
+  .hwork__fig img {
+    opacity: 1;
+    translate: none;
+  }
+
+  .hwork[data-in] .hwork__fig img {
+    animation: none;
+  }
+}

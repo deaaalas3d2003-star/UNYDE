@@ -117,7 +117,7 @@ await test("metadata: description, hreflang, Open Graph, JSON-LD", async () => {
   assert(html.includes('property="og:image"') && html.includes("og-image.jpg"), "og:image");
   assert(html.includes('"@type":"Person"'), "JSON-LD");
 });
-await test("sitemap lists all pages and projects; robots, manifest, icons and OG image are served; no vCard", async () => {
+await test("sitemap lists all pages and projects; robots, manifest, icons and OG image are served; the contact card is real", async () => {
   const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
   for (const path of PAGES) assert(sm.includes(`/en${path}</loc>`), `sitemap misses /en${path}`);
   for (const path of ["/robots.txt", "/manifest.webmanifest", "/favicon.ico", "/og-image.jpg", "/icon-512.png", "/assets/background/metallic.jpg", "/assets/portrait/deaa-cutout.png"]) {
@@ -125,7 +125,8 @@ await test("sitemap lists all pages and projects; robots, manifest, icons and OG
     assert(res.status === 200, `${path} → ${res.status}`);
   }
   for (const slug of PROJECTS) assert(sm.includes(`/en/work/${slug}</loc>`) && sm.includes(`hreflang="ar" href="${new URL(sm.match(/<loc>([^<]+)<\/loc>/)[1]).origin}/ar/work/${slug}"`), `sitemap misses ${slug}`);
-  assert((await fetch(`${BASE}/deaa.vcf`)).status === 404, "the vCard file should be gone");
+  const card = await (await fetch(`${BASE}/deaa.vcf`)).text();
+  assert(card.startsWith("BEGIN:VCARD") && !/http(s)?:\/\/(?!wa\.me|www\.instagram|snapchat)/.test(card), "the contact card holds only the real details");
 });
 
 // ---------------------------------------------------------------- links
@@ -245,7 +246,7 @@ await test("language switch keeps the page, switches to Arabic RTL and is rememb
 
 // ---------------------------------------------------------------- composition
 console.log("\nHome composition");
-await test("1440×900: one 1120 px glass panel, 80 px from the top, nothing to scroll", async () => {
+await test("1440×900: one 1120 px glass panel, 80 px from the top, the first screen fits", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   const m = await p.evaluate(() => {
@@ -260,7 +261,7 @@ await test("1440×900: one 1120 px glass panel, 80 px from the top, nothing to s
       bg: st.backgroundColor,
       border: st.borderTopColor,
       radius: st.borderTopLeftRadius,
-      sh: document.documentElement.scrollHeight,
+      sh: document.querySelector(".home").getBoundingClientRect().bottom,
       titleSize: parseFloat(getComputedStyle(document.querySelector(".home__title")).fontSize),
       zTitle: getComputedStyle(document.querySelector(".home__title")).zIndex,
       zPortrait: getComputedStyle(document.querySelector(".home__portrait")).zIndex,
@@ -270,7 +271,7 @@ await test("1440×900: one 1120 px glass panel, 80 px from the top, nothing to s
   assert(Math.round(m.panel.y) === 80, `panel top ${m.panel.y}`);
   assert(m.blur.includes("blur(16px)") && m.radius === "8px", `glass ${m.blur} ${m.radius}`);
   assert(m.bg === "rgba(255, 255, 255, 0.05)" && m.border === "rgba(255, 255, 255, 0.29)", `glass colours ${m.bg} ${m.border}`);
-  assert(m.sh <= 900, `page scrolls (${m.sh}px)`);
+  assert(m.sh <= 900 - 60, `the first panel runs under the bar (${m.sh}px)`);
   assert(m.portrait.y < m.title.y + m.title.height && m.portrait.y > m.title.y, "portrait does not overlap the middle of the title");
   assert(Number(m.zPortrait) > Number(m.zTitle), "portrait is not in front of the title");
   assert(m.titleSize > 160, `title only ${m.titleSize}px`);
@@ -312,30 +313,30 @@ await test("age counts up from 0 and settles on 23", async () => {
   const values = new Set();
   const t0 = Date.now();
   while (Date.now() - t0 < 4000) {
-    values.add(await p.locator(".stat__num").getAttribute("data-value"));
+    values.add(await p.locator(".stat__num").first().getAttribute("data-value"));
     await p.waitForTimeout(50);
   }
-  const final = await p.locator(".stat__num").getAttribute("data-value");
+  const final = await p.locator(".stat__num").first().getAttribute("data-value");
   assert(final === "23", `ends on ${final}`);
   assert(values.size >= 6, `only ${values.size} steps seen: ${[...values].join(",")}`);
-  assert((await p.locator(".stat .sr-only").textContent()) === "Age: 23", "screen reader text");
+  assert((await p.locator(".stat .sr-only").first().textContent()) === "Age: 23", "screen reader text");
   await ctx.close();
 });
 await test("phone: the age waits at 00 until it is scrolled into view, then counts to 23", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 14"] });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.waitForTimeout(3000);
-  const before = await p.locator(".stat__num").getAttribute("data-value");
+  const before = await p.locator(".stat__num").first().getAttribute("data-value");
   assert(before === "00", `counted before it was seen: ${before}`);
-  await p.locator(".stat").scrollIntoViewIfNeeded();
+  await p.locator(".stat").first().scrollIntoViewIfNeeded();
   await p.evaluate(() => window.scrollBy(0, 120));
   const values = new Set();
   const t0 = Date.now();
   while (Date.now() - t0 < 3500) {
-    values.add(await p.locator(".stat__num").getAttribute("data-value"));
+    values.add(await p.locator(".stat__num").first().getAttribute("data-value"));
     await p.waitForTimeout(50);
   }
-  const after = await p.locator(".stat__num").getAttribute("data-value");
+  const after = await p.locator(".stat__num").first().getAttribute("data-value");
   assert(after === "23" && values.size >= 6, `after scrolling: ${[...values].join(",")}`);
   await ctx.close();
 });
@@ -343,7 +344,7 @@ await test("reduced motion: the age is 23 straight away", async () => {
   const { ctx, p } = await page({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.waitForTimeout(200);
-  assert((await p.locator(".stat__num").getAttribute("data-value")) === "23", "age not shown at once");
+  assert((await p.locator(".stat__num").first().getAttribute("data-value")) === "23", "age not shown at once");
   await ctx.close();
 });
 await test("live Amman clock shows the current time in Jordan", async () => {
@@ -356,14 +357,14 @@ await test("live Amman clock shows the current time in Jordan", async () => {
   assert(Math.abs(toMin(shown) - toMin(expected)) <= 1, `clock ${shown}, Amman is ${expected}`);
   await ctx.close();
 });
-await test("home: WhatsApp is there; Save contact and Share are gone", async () => {
+await test("home: WhatsApp and Save my contact are there; Share is gone", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   for (const path of PAGES) {
     await p.goto(`${BASE}/en${path}`, { waitUntil: "networkidle" });
     if (path === "") assert((await p.locator(`.home a[href="${EXPECTED.whatsapp}"]`).count()) === 1, "no WhatsApp on home");
-    assert((await p.getByRole("link", { name: /save contact/i }).count()) === 0, `Save contact on ${path || "/"}`);
+    if (path === "") assert((await p.getByRole("link", { name: /save my contact/i }).count()) === 1, "no Save my contact on home");
     assert((await p.getByRole("button", { name: /^share/i }).count()) === 0, `Share on ${path || "/"}`);
-    assert((await p.locator('a[href$=".vcf"]').count()) === 0, `vCard link on ${path || "/"}`);
+    assert((await p.locator('a[href$=".vcf"]').count()) === (path === "" ? 1 : 0), `vCard link on ${path || "/"}`);
   }
   await ctx.close();
 });
@@ -432,7 +433,7 @@ await test("analytics script is not loaded off Vercel (no 404s)", async () => {
   assert(!html.includes("/_vercel/insights"), "analytics script on a non-Vercel host");
 });
 
-await test("the age rolls like an odometer and comes to rest on the digits 2 and 3", async () => {
+await test("age, height and weight roll like odometers and rest on 23, 183 and 60", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.waitForTimeout(4600);
@@ -443,7 +444,8 @@ await test("the age rolls like an odometer and comes to rest on the digits 2 and
       return Math.round((cell.top - strip.top) / cell.height);
     }),
   );
-  assert(digits.join("") === "23", `reels rest on ${digits.join("")}`);
+  // Age, then height and weight: every reel rests on its digit.
+  assert(digits.join("") === "2318360", `reels rest on ${digits.join("")}`);
   await ctx.close();
 });
 await test("intro: the deaa logo draws itself once per session, lifts away and never blocks clicks", async () => {
@@ -1623,6 +1625,40 @@ await test("scenes: figures lag behind the page, labels draw from their dot, lig
   // Into a work's page the figure carries over (the same view-transition name as its picture there).
   await p.locator(".stage__title a").nth(1).click();
   await p.waitForURL("**/en/work/horns");
+  await ctx.close();
+});
+
+await test("home: age, height and weight count up; save my contact; figures light the page and the metal logo takes their colour; the light behind the portrait follows the mouse", async () => {
+  const r = await fetch(`${BASE}/deaa.vcf`);
+  const card = await r.text();
+  assert(r.ok && r.headers.get("content-type").startsWith("text/vcard") && card.includes("FN:DEAA") && card.includes("TEL;TYPE=CELL:+962781205234") && card.includes("EMAIL;TYPE=INTERNET:deaa.alasad.nft@gmail.com") && card.includes("instagram.com/deaa.alasad") && !/linkedin|telegram/i.test(card), `card ${card}`);
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 1300 } });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  for (const l of ["en", "ar"]) {
+    await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
+    await p.waitForFunction(() => [...document.querySelectorAll(".stat__num")].map((n) => n.dataset.value).join() === "23,183,60", null, { timeout: 9000 });
+    const save = await p.locator('a[href="/deaa.vcf"]').getAttribute("download");
+    assert(save === "DEAA.vcf", "no save-contact link");
+    assert((await p.locator(".hwork").count()) === 3, "three figures on home");
+  }
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  // The light behind the portrait leans with the mouse.
+  const glow = () => p.evaluate(() => getComputedStyle(document.querySelector(".home__portrait"), "::before").backgroundImage.match(/at ([\d.]+)%/)[1]);
+  await p.mouse.move(150, 150, { steps: 6 }); await p.waitForTimeout(1200);
+  const g1 = Number(await glow());
+  await p.mouse.move(1300, 800, { steps: 6 }); await p.waitForTimeout(1200);
+  const g2 = Number(await glow());
+  assert(g2 > g1 + 20, `the portrait light did not follow: ${g1} → ${g2}`);
+  // Over ZOO the page turns its colour and so does the metal.
+  await p.evaluate(() => scrollTo({ top: 260, behavior: "instant" })); await p.waitForTimeout(1500);
+  await p.mouse.move(20, 20); await p.waitForTimeout(300);
+  const f = await p.locator(".hwork").nth(1).boundingBox();
+  await p.mouse.move(f.x + f.width / 2, f.y + f.height / 2, { steps: 4 });
+  await p.waitForTimeout(2500);
+  const lit = await p.evaluate(() => [document.documentElement.style.getPropertyValue("--amb"), Number(document.querySelector(".home__brand canvas")?.dataset.tint ?? 0)]);
+  assert(lit[0] === "120 176 184" && lit[1] > 0.4, `zoo ${JSON.stringify(lit)}`);
+  await p.locator(".hwork").nth(1).click();
+  await p.waitForURL("**/en/work/zoo");
   await ctx.close();
 });
 

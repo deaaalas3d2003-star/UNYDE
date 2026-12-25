@@ -140,6 +140,8 @@ const filmCover = (slug: string, en: string, ar: string): ProjectImage => ({
  */
 /** The work given the first screen of the Work page (its slug); null for none. */
 export const featured: string | null = "rwb";
+/** The figures shown on the home page, leading to the Work page (each needs a cutout). */
+export const homeWorks: string[] = ["horns", "zoo", "two-heads"];
 
 export const projects: Project[] = [
   {

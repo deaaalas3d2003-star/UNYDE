@@ -12,6 +12,13 @@ import {
 } from "motion/react";
 import { useEffect, useRef } from "react";
 
+/** The reel for the digit at 10^p: its digit, plus the turn-over as everything below wraps. */
+function place(v: number, p: number) {
+  const step = 10 ** p;
+  const below = v % step;
+  return (Math.floor(v / step) % 10) + Math.max(0, below - (step - 1));
+}
+
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 
 /**
@@ -34,13 +41,27 @@ function Reel({ pos }: { pos: MotionValue<number> }) {
 }
 
 /**
+ * A number as an odometer (any number of digits): each reel spins and the
+ * one above it turns over as it wraps.
+ *
  * The age as an odometer: the ones reel spins through 0–9 twice and settles
  * on 3 while the tens reel turns over at each wrap, from 00 to 23. It starts
  * once the number scrolls into view (on phones it sits in the second panel);
  * if it is on screen at load (wide screens), it waits for the name to appear.
  * With reduced motion it shows the number at once.
  */
-export function AgeCounter({ age, label, srLabel }: { age: number; label: string; srLabel: string }) {
+export function AgeCounter({
+  age,
+  label,
+  srLabel,
+  unit,
+}: {
+  age: number;
+  label: string;
+  srLabel: string;
+  /** A unit set small after the number (cm, kg). */
+  unit?: string;
+}) {
   const reduce = useReducedMotion() ?? false;
   const ref = useRef<HTMLSpanElement>(null);
   const num = useRef<HTMLSpanElement>(null);
@@ -48,14 +69,18 @@ export function AgeCounter({ age, label, srLabel }: { age: number; label: string
   const mounted = useRef(0);
   const value = useMotionValue(0);
 
-  // Ones: continuous position inside 0–10. Tens: steps over as the ones wrap (9 → 0).
-  const ones = useTransform(value, (v) => v % 10);
-  const tens = useTransform(value, (v) => Math.floor(v / 10) + Math.max(0, (v % 10) - 9));
+  // Ones: continuous position inside 0–10. Each reel above steps over as the
+  // ones below it wrap (…9 → …0).
+  const places = Math.max(2, String(age).length);
+  const p0 = useTransform(value, (v) => v % 10);
+  const p1 = useTransform(value, (v) => place(v, 1));
+  const p2 = useTransform(value, (v) => place(v, 2));
+  const reels = [p2, p1, p0].slice(3 - places);
   const blur = useTransform(value, [0, age * 0.8, age], ["blur(3px)", "blur(1px)", "blur(0px)"]);
 
   // The settled whole number, for tests and anything that reads the DOM.
   useMotionValueEvent(value, "change", (v) => {
-    num.current?.setAttribute("data-value", String(Math.round(v)).padStart(2, "0"));
+    num.current?.setAttribute("data-value", String(Math.round(v)).padStart(places, "0"));
   });
 
   useEffect(() => {
@@ -85,12 +110,18 @@ export function AgeCounter({ age, label, srLabel }: { age: number; label: string
         ref={num}
         className="stat__num latin"
         aria-hidden="true"
-        data-value="00"
+        data-value={"0".repeat(places)}
         style={{ filter: blur }}
       >
-        <Reel pos={tens} />
-        <Reel pos={ones} />
+        {reels.map((r, i) => (
+          <Reel key={i} pos={r} />
+        ))}
       </m.span>
+      {unit && (
+        <span className="stat__unit" aria-hidden="true">
+          {unit}
+        </span>
+      )}
     </span>
   );
 }
