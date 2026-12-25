@@ -12,7 +12,7 @@ function Qr({ qr }: { qr: QrMatrix }) {
     <svg
       className="bcard__qr"
       viewBox={`-2 -2 ${qr.size + 4} ${qr.size + 4}`}
-      shapeRendering="crispEdges"
+      shapeRendering={qr.real ? "geometricPrecision" : "crispEdges"}
       aria-hidden="true"
       data-real={qr.real}
     >

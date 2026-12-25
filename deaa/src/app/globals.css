@@ -2522,90 +2522,6 @@ html[data-intro="seen"] .intro {
   }
 }
 
-/* ==========================================================================
-   Cursor ring (fine pointers only; the system cursor stays visible)
-   ========================================================================== */
-
-.cursor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 90;
-  inline-size: 0;
-  block-size: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-fast);
-}
-
-.cursor[data-on] {
-  opacity: 1;
-}
-
-.cursor::before {
-  content: "";
-  position: absolute;
-  inline-size: 30px;
-  block-size: 30px;
-  translate: -50% -50%;
-  border: 1px solid rgb(var(--fg) / 0.55);
-  border-radius: 50%;
-  transition:
-    inline-size var(--dur-mid) var(--ease),
-    block-size var(--dur-mid) var(--ease),
-    background-color var(--dur-mid),
-    border-color var(--dur-mid),
-    scale var(--dur-fast);
-}
-
-.cursor[data-hover]::before {
-  inline-size: 56px;
-  block-size: 56px;
-  background: rgb(var(--fg) / 0.07);
-  border-color: rgb(var(--fg) / 0.3);
-}
-
-.cursor[data-down]::before {
-  scale: 0.82;
-}
-
-.cursor__label {
-  position: absolute;
-  left: 22px;
-  top: 18px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgb(var(--fg));
-  color: rgb(var(--bg));
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  scale: 0.7;
-  transform-origin: 0 0;
-  transition:
-    opacity var(--dur-fast),
-    scale var(--dur-fast) var(--ease);
-}
-
-html[lang="ar"] .cursor__label {
-  letter-spacing: 0;
-  font-size: 12px;
-}
-
-.cursor[data-label] .cursor__label {
-  opacity: 1;
-  scale: 1;
-}
-
-@media not ((hover: hover) and (pointer: fine)) {
-  .cursor {
-    display: none;
-  }
-}
-
 /* Magnetic buttons lean towards the mouse (the list is MAGNET in pointer-fx.tsx). */
 [data-magnet],
 .btn,
@@ -3086,7 +3002,7 @@ html[data-theme="light"] .bcard__shadow {
 }
 
 .bcard__qr {
-  inline-size: 34%;
+  inline-size: 42%;
   color: #f4f4f2;
 }
 
@@ -3664,8 +3580,7 @@ html[data-egg] .home__mark .split__part {
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .intro,
-  .cursor {
+  .intro {
     display: none;
   }
 
@@ -3715,8 +3630,10 @@ html[data-egg] .home__mark .split__part {
   min-inline-size: 0;
   overflow-x: clip;
   overflow-clip-margin: 24px;
-  --screen-h: calc(100svh - 2 * (var(--nav-h) + var(--nav-gap)) - 16px);
-  --sw: min(calc(var(--screen-h) * 9 / 16), 528px, 44vw);
+  /* Laptops and desktops: the film stands almost the full height of the
+     screen (the bar slides away as the page scrolls down). */
+  --screen-h: calc(100svh - 40px);
+  --sw: min(calc(var(--screen-h) * 9 / 16), 600px, 46vw);
 }
 
 .reels__list {
@@ -4743,10 +4660,6 @@ html[data-amb] .eyebrow__dot {
   box-shadow: 0 0 10px var(--accent);
 }
 
-.cursor::before {
-  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
 html[data-amb] ::selection {
   background: color-mix(in srgb, var(--accent) 45%, transparent);
 }
@@ -4965,67 +4878,9 @@ html[data-theme="light"] .vignette {
   }
 }
 
-/* Over a film or a print the ring becomes a glass lens (pointer-fx.tsx). */
-.cursor__lens {
-  position: absolute;
-  left: -66px;
-  top: -66px;
-  inline-size: 132px;
-  block-size: 132px;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.4);
-  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6);
-  opacity: 0;
-  scale: 0.3;
-  transition:
-    opacity var(--dur-fast),
-    scale var(--dur-mid) var(--ease);
-}
-
-.cursor[data-lens] .cursor__lens {
-  opacity: 1;
-  scale: 1;
-}
-
-.cursor[data-lens]::before {
-  opacity: 0;
-}
-
-/* The glass over the lens: a rim and a highlight (over the canvas, which hides inset shadows). */
-.cursor::after {
-  content: "";
-  position: absolute;
-  left: -66px;
-  top: -66px;
-  inline-size: 132px;
-  block-size: 132px;
-  border-radius: 50%;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.6),
-    inset 0 -8px 18px rgb(0 0 0 / 0.25);
-  background: radial-gradient(40% 22% at 34% 14%, rgb(255 255 255 / 0.2), transparent);
-  opacity: 0;
-  scale: 0.3;
-  transition:
-    opacity var(--dur-fast),
-    scale var(--dur-mid) var(--ease);
-}
-
-.cursor[data-lens]::after {
-  opacity: 1;
-  scale: 1;
-}
-
-.cursor[data-lens] .cursor__label {
-  left: 58px;
-  top: 46px;
-}
-
 /* ==========================================================================
-   The live metal logo on the home page (logo-3d.tsx, src/lib/logo3d.ts).
-   The canvas is twice as wide as tall; the logo fills its middle 62 %, the
-   rest is room for the particles. The flat logo shows until the metal one
-   runs, and instead of it with reduced motion or on light devices.
+   The deaa logo on the home page and between the fours of the 404 page
+   (src/components/home/logo.tsx): flat and white.
    ========================================================================== */
 
 .logo3d {
@@ -5033,9 +4888,6 @@ html[data-theme="light"] .vignette {
   inline-size: min(300px, 74vw);
   aspect-ratio: 2 / 1;
   margin-block-end: -18px;
-  pointer-events: auto;
-  touch-action: pan-y;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .logo3d__flat {
@@ -5047,24 +4899,6 @@ html[data-theme="light"] .vignette {
   color: var(--white);
   opacity: 0.92;
   transition: opacity var(--dur-mid) var(--ease);
-}
-
-.logo3d__canvas {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  opacity: 0;
-  transform: perspective(700px) rotateY(calc(var(--tx, 0) * 18deg)) rotateX(calc(var(--ty, 0) * -12deg));
-  transition: opacity var(--dur-slow) var(--ease);
-}
-
-.logo3d[data-gl] .logo3d__canvas {
-  opacity: 1;
-}
-
-.logo3d[data-gl] .logo3d__flat {
-  opacity: 0;
 }
 
 @media (min-width: 1200px) and (min-height: 640px) {
@@ -5093,9 +4927,8 @@ html[data-lite] :is(.dock, .mnav__bar, .mnav__panel) {
   background-color: rgb(var(--bg) / 0.9);
 }
 
-html[data-lite] :is(.grain, .vignette, .reel__glow, .pfilm__glow, .cursor__lens),
-html[data-lite] .backdrop__scrim::after,
-html[data-lite] .cursor::after {
+html[data-lite] :is(.grain, .vignette, .reel__glow, .pfilm__glow),
+html[data-lite] .backdrop__scrim::after {
   display: none;
 }
 
@@ -6107,7 +5940,7 @@ html[lang="ar"] .stage__title {
 }
 
 /* --------------------------------------------------------------------------
-   Home: the stats beside DEAA®, "save my contact", the light behind the
+   Home: the stats beside DEAA®, the light behind the
    portrait, and a few figures under the first screen
    -------------------------------------------------------------------------- */
 
@@ -6144,10 +5977,6 @@ html[lang="ar"] .stage__title {
   letter-spacing: 0.08em;
   color: var(--silver);
   padding-block-end: 4px;
-}
-
-.chip--save {
-  border-style: dashed;
 }
 
 /* A light behind the portrait that moves as the mouse moves or the phone

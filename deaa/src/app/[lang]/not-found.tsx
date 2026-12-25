@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { lang as rootLang } from "next/root-params";
 import { Arrow } from "@/components/arrow";
-import { Logo3D } from "@/components/home/logo-3d";
+import { Logo } from "@/components/home/logo";
 import { PageShell } from "@/components/page-shell";
 import { SplitText } from "@/components/split-text";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 
 /**
- * A page that isn't there, in the site's own style: the metal logo floats
- * between the two fours (press it and it breaks apart), with the way back
+ * A page that isn't there, in the site's own style: the deaa logo stands
+ * between the two fours, with the way back
  * home and to the work.
  */
 export default async function NotFound() {
@@ -22,7 +22,7 @@ export default async function NotFound() {
       <div className="panel glass notfound" data-fx>
         <div className="notfound__art" aria-hidden="true" dir="ltr">
           <span className="notfound__four latin">4</span>
-          <Logo3D scope=".notfound" />
+          <Logo />
           <span className="notfound__four latin">4</span>
         </div>
         <p className="sr-only">{t.code}</p>

@@ -69,12 +69,6 @@ you scroll down to the second panel. Height (183 cm) and weight (60 kg) are
 `height` and `weight` in the same file, shown under the descriptor, counting
 up the same way.
 
-**Save my contact.** The home page has a "Save my contact" link to
-`/deaa.vcf` (`src/app/deaa.vcf/route.ts`, built once): a contact card with the
-name DEAA, the WhatsApp number, the email, Amman, and the Instagram and
-Snapchat links from `src/config/site.ts`. It has no surname and no website
-address until the real one is confirmed.
-
 **The figures on the home page.** Under the first screen, three of the cut-out
 works float in their own light (`homeWorks` in `src/content/projects.ts`:
 horns, zoo, two-heads), with "All the work" under them. The page takes the
@@ -131,7 +125,6 @@ If no project is listed, the Work page shows an honest "being curated" state.
 | Path | Content |
 | --- | --- |
 | `/` → `/en` or `/ar` | Home: one glass panel on wide screens (two stacked panels on phones and tablets), floating navigation, then three figures and "All the work" |
-| `/deaa.vcf` | The contact card behind "Save my contact" |
 | `/[lang]/work` | Work: the app in progress, Showreel (3 films as reels), Posters (4, sliding sideways), disciplines |
 | `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
 | `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
@@ -197,11 +190,18 @@ Any Node.js host also works: `npm run build && npm start` (Node 20.9+).
 
 ## QR code for the business card
 
-The card on the Contact page has a **placeholder** QR on its back: corner
-squares and noise with no format information, so it scans to nothing (checked
-with `jsqr` at several sizes, inverted too). When the site is live, set
-`qrUrl` in `src/config/site.ts` to the permanent domain and rebuild: the card
-then draws a real code for it.
+The card on the Contact page has a **real** QR on its back, drawn soft like
+the reference: the three corners as rounded squares, the other modules as
+dots, and dots that touch joined into short soft lines (`softPath` in
+`src/lib/qr.ts`; error correction L, 29 × 29). Each dot covers the centre of
+its own module, so a reader sees the same code. The tests decode the code as
+the page draws it, at 320 px and 140 px.
+
+It points to `qrUrl` in `src/config/site.ts`: for now the public preview,
+https://claude.ai/artifact/HowypWKp6ahoxcFqZo5Aqy (DEAA's choice, 25 Dec
+2026). When the site has its permanent domain, put that there and rebuild:
+the code changes with it, and the printed cards should use the new one. With
+`qrUrl: null` the card goes back to a placeholder that scans to nothing.
 
 For print, only after the production URL is live:
 
@@ -268,10 +268,11 @@ choice is remembered.
   - Titles (the films', the next work's) rise word by word from behind a
     mask (`rise.tsx`); Arabic words stay whole.
   - At the top or bottom of a page the mouse wheel stretches it a little,
-    like a rubber band, and it springs back (`smooth-scroll.ts`).
-  - Over a film or a print the cursor ring becomes a round glass lens that
-    magnifies what is under it, drawn from the same video or image
-    (`pointer-fx.tsx`).
+    like a rubber band, and it springs back (`smooth-scroll.ts`). The glide
+    is for the notches of a mouse wheel only: a trackpad scrolls natively,
+    so nothing is added to its own coasting.
+  - On laptops and desktops a film stands almost the full height of the
+    screen (`--screen-h: calc(100svh - 40px)`), up to 600 px wide.
   - Page numbers ("02 / 04") roll over like the age when moving between
     pages (`roll-num.tsx`).
   - The thin rules between rows (the path, Now, facts, disciplines, the
@@ -279,14 +280,13 @@ choice is remembered.
     right to left in Arabic, as they come into view (`lines.ts`).
   - Depth on the home page: the background drifts against the mouse or the
     phone's tilt, a soft light sits behind the portrait, the portrait is
-    nearest; the photo itself is untouched. The light on the metal of
-    DEAA® follows the mouse or the tilt.
+    nearest; the photo itself is untouched.
   - The background breathes: soft light drifts across it over about a
     minute.
   - Each print glows in its own colour under the mouse, with Tab, and on
     phones while it is in the middle of the row.
   - The colour of the work on screen runs through the details: the dots, the
-    bar marker, the cursor ring, text selection, and a hairline along the
+    bar marker, text selection, and a hairline along the
     top that shows how far down the page you are.
   - While a film plays, the grain thickens a little and the edges of the
     screen darken, like a cinema.
@@ -385,11 +385,9 @@ choice is remembered.
     times) that jump to each moment.
   - Work shows the app as "In progress", without inventing any detail about it.
 - **Third round of motion** (all off with reduced motion):
-  - **Metal logo** (`logo3d.ts`, `logo-3d.tsx`). On the home page the
-    "deaa" logo is drawn with WebGL as polished metal that reflects a
-    studio and turns with the mouse or the phone's tilt. It stays whole
-    (the particle burst on scroll and on a tap was taken out). Where WebGL is not available, or in lite mode, it stays the
-    flat logo.
+  - **The deaa logo** on the home page and the 404 page is flat and white
+    (`logo.tsx`); the WebGL metal version was taken out (25 Dec 2026).
+    There is no cursor ring or lens either: the mouse arrow stays as it is.
   - **Liquid page change.** The new page rises through two soft waves, as
     if poured over the old one, which sinks and blurs away (view transition
     masks in `globals.css`). Lite mode uses a simple fade.
@@ -432,8 +430,7 @@ choice is remembered.
   - **Performance budget** (`perf.ts`). Lite mode turns on when the device
     asks to save data, has 2 GB of memory or less, has 2 cores or less, or
     when frames take more than 28 ms (a median measured for 2.5 s after
-    load). Lite mode drops blur glass, grain, the film glow, the cursor
-    lens and the metal logo, and keeps everything else. The choice holds for
+    load). Lite mode drops blur glass, grain, and the film glow, and keeps everything else. The choice holds for
     the session. `localStorage["deaa-perf"] = "full"` turns lite mode off for
     testing.
 - **Analytics.** `@vercel/analytics` counts visits without cookies and
@@ -475,8 +472,8 @@ choice is remembered.
   focus goes back (`src/lib/poster-view.ts`).
 - **Contact on a phone.** The four ways to reach me as large buttons first,
   then the card, then the address to copy.
-- **404.** The metal logo floats between two outlined fours (press it and it
-  breaks apart), with the ways back home and to the work.
+- **404.** The deaa logo between two outlined fours, with the ways back home
+  and to the work.
 - **Nothing widens the page.** `overflow-x: clip` on the page, and the
   film's glow is off on phones (it reached 47 px past the edge, and a phone
   then zooms the whole page out).
@@ -613,9 +610,6 @@ vibration on a real Android phone (the tests use a stand-in).
 
 ## The home page reflects the work
 
-- The metal deaa logo reflects the colour the page is lit in (`--amb`): red
-  near the horned figure, teal near ZOO, gold near Two Heads. It eases in and
-  out, and its brightest highlights stay white (`uTint` in `src/lib/logo3d.ts`).
 - A soft light stands behind the portrait and moves with the mouse, or with
   the phone's tilt, using the same `--px` / `--py` that already move the title
   and the portrait. It is behind the photograph, so the photograph itself is

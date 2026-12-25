@@ -54,7 +54,6 @@ export const ar: Dictionary = {
     weightLabel: "الوزن: {v} كغ",
     cm: "سم",
     kg: "كغ",
-    saveContact: "احفظ رقمي",
     works: { tag: "أعمال مختارة", title: "من الأعمال", all: "كل الأعمال" },
   },
   about: {

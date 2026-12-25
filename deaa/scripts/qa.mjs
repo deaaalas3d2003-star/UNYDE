@@ -17,6 +17,8 @@ const EXPECTED = {
   snapchat: "https://snapchat.com/t/Y1d0RjZg",
   email: "mailto:deaa.alasad.nft@gmail.com",
 };
+/** Where the card's QR code points (site.qrUrl): for now the public preview. */
+const QR_URL = "https://claude.ai/artifact/HowypWKp6ahoxcFqZo5Aqy";
 const PAGES = ["", "/work", "/about", "/contact"];
 const PROJECTS = ["supra", "mustang", "amg", "zoo", "horns", "masked", "overthinking", "rwb", "red-eyes", "cage", "two-heads"];
 // Text from the reference template that must never appear on this site.
@@ -117,7 +119,7 @@ await test("metadata: description, hreflang, Open Graph, JSON-LD", async () => {
   assert(html.includes('property="og:image"') && html.includes("og-image.jpg"), "og:image");
   assert(html.includes('"@type":"Person"'), "JSON-LD");
 });
-await test("sitemap lists all pages and projects; robots, manifest, icons and OG image are served; the contact card is real", async () => {
+await test("sitemap lists all pages and projects; robots, manifest, icons and OG image are served; no contact card file", async () => {
   const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
   for (const path of PAGES) assert(sm.includes(`/en${path}</loc>`), `sitemap misses /en${path}`);
   for (const path of ["/robots.txt", "/manifest.webmanifest", "/favicon.ico", "/og-image.jpg", "/icon-512.png", "/assets/background/metallic.jpg", "/assets/portrait/deaa-cutout.png"]) {
@@ -125,8 +127,7 @@ await test("sitemap lists all pages and projects; robots, manifest, icons and OG
     assert(res.status === 200, `${path} → ${res.status}`);
   }
   for (const slug of PROJECTS) assert(sm.includes(`/en/work/${slug}</loc>`) && sm.includes(`hreflang="ar" href="${new URL(sm.match(/<loc>([^<]+)<\/loc>/)[1]).origin}/ar/work/${slug}"`), `sitemap misses ${slug}`);
-  const card = await (await fetch(`${BASE}/deaa.vcf`)).text();
-  assert(card.startsWith("BEGIN:VCARD") && !/http(s)?:\/\/(?!wa\.me|www\.instagram|snapchat)/.test(card), "the contact card holds only the real details");
+  assert((await fetch(`${BASE}/deaa.vcf`)).status === 404, "the vCard file should be gone");
 });
 
 // ---------------------------------------------------------------- links
@@ -357,14 +358,14 @@ await test("live Amman clock shows the current time in Jordan", async () => {
   assert(Math.abs(toMin(shown) - toMin(expected)) <= 1, `clock ${shown}, Amman is ${expected}`);
   await ctx.close();
 });
-await test("home: WhatsApp and Save my contact are there; Share is gone", async () => {
+await test("home: WhatsApp is there; Save contact and Share are gone", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   for (const path of PAGES) {
     await p.goto(`${BASE}/en${path}`, { waitUntil: "networkidle" });
     if (path === "") assert((await p.locator(`.home a[href="${EXPECTED.whatsapp}"]`).count()) === 1, "no WhatsApp on home");
-    if (path === "") assert((await p.getByRole("link", { name: /save my contact/i }).count()) === 1, "no Save my contact on home");
+    assert((await p.getByRole("link", { name: /save (my )?contact/i }).count()) === 0, `Save contact on ${path || "/"}`);
     assert((await p.getByRole("button", { name: /^share/i }).count()) === 0, `Share on ${path || "/"}`);
-    assert((await p.locator('a[href$=".vcf"]').count()) === (path === "" ? 1 : 0), `vCard link on ${path || "/"}`);
+    assert((await p.locator('a[href$=".vcf"]').count()) === 0, `vCard link on ${path || "/"}`);
   }
   await ctx.close();
 });
@@ -495,7 +496,7 @@ await test("theme: the toggle switches to light, is remembered without a flash, 
   assert((await p.evaluate(() => document.documentElement.dataset.theme)) === "dark", "did not switch back");
   await ctx.close();
 });
-await test("cursor ring follows the mouse, labels links, and buttons lean towards it", async () => {
+await test("no ring follows the mouse; buttons still lean towards it", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.waitForTimeout(2600);
@@ -504,25 +505,10 @@ await test("cursor ring follows the mouse, labels links, and buttons lean toward
   await p.mouse.move(100, 100);
   await p.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.5, { steps: 6 });
   await p.waitForTimeout(700);
-  const r = await p.evaluate(() => {
-    const ring = document.querySelector(".cursor");
-    const chip = document.querySelector(".home__links .chip");
-    return {
-      on: ring.hasAttribute("data-on"),
-      hover: ring.hasAttribute("data-hover"),
-      label: ring.textContent,
-      ring: ring.style.transform,
-      lean: getComputedStyle(chip).translate,
-    };
-  });
-  assert(r.on && r.hover && r.label === "Open", JSON.stringify(r));
-  assert(r.ring.includes("translate3d"), `ring position ${r.ring}`);
+  const r = await p.evaluate(() => ({ ring: document.querySelectorAll(".cursor, .cursor__lens").length, lean: getComputedStyle(document.querySelector(".home__links .chip")).translate }));
+  assert(r.ring === 0, "a cursor ring is still there");
   assert(r.lean !== "none" && !r.lean.startsWith("0px 0px"), `magnet ${r.lean}`);
   await ctx.close();
-  const phone = await page({ ...devices["iPhone 14"] });
-  await phone.p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  assert((await phone.p.evaluate(() => getComputedStyle(document.querySelector(".cursor")).display)) === "none", "cursor ring on a touch screen");
-  await phone.ctx.close();
 });
 await test("links decode on hover (scramble) and settle on the exact text", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
@@ -540,7 +526,7 @@ await test("links decode on hover (scramble) and settle on the exact text", asyn
   assert((await p.locator(".contact__email .sr-only").textContent()) === email, "screen reader text");
   await ctx.close();
 });
-await test("business card: name, tagline and number in front, only a placeholder QR on the back; spins on click and key", async () => {
+await test("business card: name, tagline and number in front, a real soft QR on the back that opens the site; spins on click and key", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
   const card = p.getByRole("button", { name: "DEAA® business card. Press to turn it over." });
@@ -552,32 +538,34 @@ await test("business card: name, tagline and number in front, only a placeholder
   const back = p.locator(".bcard--main .bcard__back");
   assert(((await back.textContent()) || "").trim() === "", "back has text besides the QR");
   assert((await back.locator("svg.bcard__qr").count()) === 1, "no QR on the back");
-  assert((await back.locator("svg.bcard__qr").getAttribute("data-real")) === "false", "QR should be a placeholder until the site is live");
-  // The placeholder must not scan as anything: rebuild it from the page's own path data and run jsQR on it,
-  // dark-on-light and light-on-dark, at several sizes.
-  const qr = await back.locator("svg.bcard__qr").evaluate((svg) => ({ box: svg.viewBox.baseVal.width, d: svg.querySelector("path").getAttribute("d") }));
-  const cells = new Set([...qr.d.matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map((m) => `${m[1]},${m[2]}`));
-  assert(cells.size > 100, `QR path not understood (${cells.size} modules)`);
-  const size = Math.round(qr.box) - 4; // the viewBox has a 2-module margin on each side
-  // Positive control: the same rasteriser must read a real code.
-  const real = QRCode.create("https://example.com", { errorCorrectionLevel: "M" }).modules;
-  const raster = (n, has, s, inv) => {
-    const q = 4, W = (n + 2 * q) * s, px = new Uint8ClampedArray(W * W * 4);
-    for (let y = 0; y < W; y++)
-      for (let x = 0; x < W; x++) {
-        const dark = has(Math.floor(x / s) - q, Math.floor(y / s) - q) !== inv;
-        const i = (y * W + x) * 4;
-        px[i] = px[i + 1] = px[i + 2] = dark ? 0 : 255;
-        px[i + 3] = 255;
-      }
-    return jsQR(px, W, W, { inversionAttempts: "attemptBoth" });
-  };
-  const ctrl = raster(real.size, (x, y) => x >= 0 && y >= 0 && x < real.size && y < real.size && !!real.data[y * real.size + x], 8, false);
-  assert(ctrl?.data === "https://example.com", "the decoder check itself does not work");
-  for (const [s, inv] of [[4, false], [8, false], [12, false], [8, true]]) {
-    const hit = raster(size, (x, y) => cells.has(`${x},${y}`), s, inv);
-    assert(!hit, `placeholder QR decoded at ${s}px${inv ? " inverted" : ""}: ${hit?.data}`);
+  assert((await back.locator("svg.bcard__qr").getAttribute("data-real")) === "true", "the QR should be real");
+  // The soft QR as drawn on the page, white on the card's black, must read as the site's address
+  // at a phone-camera size and a small one.
+  const svg = await back.locator("svg.bcard__qr").evaluate((el) => {
+    const c = el.cloneNode(true);
+    c.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    c.setAttribute("style", "background:#111;color:#f4f4f2");
+    c.querySelector("path").setAttribute("fill", "#f4f4f2");
+    return c.outerHTML;
+  });
+  const dec = await browser.newPage();
+  for (const px of [320, 140]) {
+    const res = await dec.evaluate(async ({ svg, px }) => {
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = c.height = px;
+      const x = c.getContext("2d");
+      x.fillStyle = "#111";
+      x.fillRect(0, 0, px, px);
+      x.drawImage(img, 0, 0, px, px);
+      return [...x.getImageData(0, 0, px, px).data];
+    }, { svg, px });
+    const hit = jsQR(Uint8ClampedArray.from(res), px, px, { inversionAttempts: "attemptBoth" });
+    assert(hit?.data === QR_URL, `QR at ${px}px reads ${hit?.data}`);
   }
+  await dec.close();
   await card.click({ force: true }); // it floats, so it is never "stable"
   await p.waitForTimeout(1800);
   const turned = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".bcard--main .bcard__spin")).transform).m11);
@@ -1142,7 +1130,7 @@ await test("reduced motion: no reel starts by itself, the posters stay a grid, a
   await ctx.close();
 });
 
-await test("details: lens over the figures, stretch at the ends, page numbers roll, rules draw themselves, the card turns by hand", async () => {
+await test("details: stretch at the ends, page numbers roll, rules draw themselves, the card turns by hand", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
@@ -1165,15 +1153,6 @@ await test("details: lens over the figures, stretch at the ends, page numbers ro
   const early = await ones();
   await p.waitForTimeout(1800);
   assert(early < 2 && (await ones()) === 2, `the page number did not roll: ${early} → ${await ones()}`);
-  // Over a print the ring becomes a lens and the print glows in its colour.
-  await p.evaluate(() => document.querySelector(".stage__fig").scrollIntoView({ block: "center", behavior: "instant" }));
-  await p.waitForTimeout(1600);
-  const fr = await p.locator(".stage__fig img").first().boundingBox();
-  await p.mouse.move(fr.x + fr.width / 2, fr.y + fr.height / 2, { steps: 6 });
-  await p.waitForTimeout(800);
-  assert(await p.evaluate(() => document.querySelector(".cursor").hasAttribute("data-lens")), "no lens over a print");
-  const lit = await p.evaluate(() => { const c = document.querySelector(".cursor__lens"); const d = c.getContext("2d").getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[3]; });
-  assert(lit > 0, "the lens is empty");
   // The rules on About draw themselves as they come into view.
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
   const last = ".now__item:last-child";
@@ -1342,7 +1321,7 @@ await test("instant: on a phone the main pages are fetched ahead, so the menu op
   await ctx.close();
 });
 
-await test("home: the deaa logo is drawn in metal (WebGL) or, where it cannot be, stays the flat logo", async () => {
+await test("home: the deaa logo is flat and white (no 3D)", async () => {
   const { ctx, p } = await page({ viewport: { width: 1400, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
@@ -1351,12 +1330,12 @@ await test("home: the deaa logo is drawn in metal (WebGL) or, where it cannot be
     const l = document.querySelector(".logo3d");
     return { here: !!l, gl: l?.hasAttribute("data-gl"), flat: !!l?.querySelector(".logo3d__flat"), hidden: l?.getAttribute("aria-hidden") };
   });
-  assert(s.here && s.flat && s.hidden === "true", `logo3d ${JSON.stringify(s)}`);
+  assert(s.here && s.flat && !s.gl && s.hidden === "true" && !(await p.locator(".logo3d canvas").count()), `logo ${JSON.stringify(s)}`);
   assert(p.errors.length === 0, p.errors.join(" | "));
   await ctx.close();
 });
 
-await test("performance budget: in lite mode the heavy effects (blur glass, grain, lens, metal logo) are off", async () => {
+await test("performance budget: in lite mode the heavy effects (blur glass, grain) are off", async () => {
   const { ctx, p } = await page({ viewport: { width: 1400, height: 900 } });
   await ctx.addInitScript(() => { sessionStorage.setItem("deaa-intro", "1"); sessionStorage.setItem("deaa-lite", "slow"); });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
@@ -1628,17 +1607,12 @@ await test("scenes: figures lag behind the page, labels draw from their dot, lig
   await ctx.close();
 });
 
-await test("home: age, height and weight count up; save my contact; figures light the page and the metal logo takes their colour; the light behind the portrait follows the mouse", async () => {
-  const r = await fetch(`${BASE}/deaa.vcf`);
-  const card = await r.text();
-  assert(r.ok && r.headers.get("content-type").startsWith("text/vcard") && card.includes("FN:DEAA") && card.includes("TEL;TYPE=CELL:+962781205234") && card.includes("EMAIL;TYPE=INTERNET:deaa.alasad.nft@gmail.com") && card.includes("instagram.com/deaa.alasad") && !/linkedin|telegram/i.test(card), `card ${card}`);
+await test("home: age, height and weight count up; figures light the page; the light behind the portrait follows the mouse", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 1300 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   for (const l of ["en", "ar"]) {
     await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
     await p.waitForFunction(() => [...document.querySelectorAll(".stat__num")].map((n) => n.dataset.value).join() === "23,183,60", null, { timeout: 9000 });
-    const save = await p.locator('a[href="/deaa.vcf"]').getAttribute("download");
-    assert(save === "DEAA.vcf", "no save-contact link");
     assert((await p.locator(".hwork").count()) === 3, "three figures on home");
   }
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
@@ -1649,20 +1623,20 @@ await test("home: age, height and weight count up; save my contact; figures ligh
   await p.mouse.move(1300, 800, { steps: 6 }); await p.waitForTimeout(1200);
   const g2 = Number(await glow());
   assert(g2 > g1 + 20, `the portrait light did not follow: ${g1} → ${g2}`);
-  // Over ZOO the page turns its colour and so does the metal.
+  // Over ZOO the page turns its colour.
   await p.evaluate(() => scrollTo({ top: 260, behavior: "instant" })); await p.waitForTimeout(1500);
   await p.mouse.move(20, 20); await p.waitForTimeout(300);
   const f = await p.locator(".hwork").nth(1).boundingBox();
   await p.mouse.move(f.x + f.width / 2, f.y + f.height / 2, { steps: 4 });
   await p.waitForTimeout(2500);
-  const lit = await p.evaluate(() => [document.documentElement.style.getPropertyValue("--amb"), Number(document.querySelector(".home__brand canvas")?.dataset.tint ?? 0)]);
-  assert(lit[0] === "120 176 184" && lit[1] > 0.4, `zoo ${JSON.stringify(lit)}`);
+  const lit = await p.evaluate(() => document.documentElement.style.getPropertyValue("--amb"));
+  assert(lit === "120 176 184", `zoo ${lit}`);
   await p.locator(".hwork").nth(1).click();
   await p.waitForURL("**/en/work/zoo");
   await ctx.close();
 });
 
-await test("404: the metal logo between the fours, whole (not scattered), with the ways back", async () => {
+await test("404: the deaa logo between the fours, with the ways back", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => { sessionStorage.setItem("deaa-intro", "1"); localStorage.setItem("deaa-perf", "full"); });
   await p.goto(`${BASE}/ar/nothing-here`, { waitUntil: "networkidle" });

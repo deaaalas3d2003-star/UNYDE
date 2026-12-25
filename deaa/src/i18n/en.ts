@@ -55,7 +55,6 @@ export const en = {
     weightLabel: "Weight: {v} kg",
     cm: "cm",
     kg: "kg",
-    saveContact: "Save my contact",
     works: { tag: "Selected work", title: "Some of the work", all: "All the work" },
   },
   about: {

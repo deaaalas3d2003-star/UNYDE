@@ -1,6 +1,7 @@
 /**
  * Smooth scrolling for the mouse wheel: the page glides to where the wheel
- * sends it and eases to a stop, instead of jumping a notch at a time. At
+ * sends it and eases to a stop, instead of jumping a notch at a time. A
+ * trackpad scrolls natively, as light as the browser makes it. At
  * the top or the bottom the page stretches a little further, like a
  * rubber band, and springs back.
  * Among the reels a turn of the wheel (or a swipe of the trackpad, however
@@ -14,7 +15,7 @@
  * something else moves the page. Plain DOM: the static preview reuses it.
  */
 
-const EASE = 0.11;
+const EASE = 0.2;
 /** One film to the next. */
 const PAGE_MS = 720;
 /** A wheel gesture (with its coasting) is over once the wheel has been still this long. */
@@ -186,12 +187,21 @@ export function smoothScroll() {
   function onWheel(e: WheelEvent) {
     if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (document.querySelector("dialog[open]") || innerScroller(e.target, e.deltaY)) return;
-    e.preventDefault();
     wheeled = performance.now();
-    if (locked || tween) return hold();
+    if (locked || tween) {
+      e.preventDefault();
+      return hold();
+    }
     if (inReels() && !raf && Math.abs(e.deltaY) > 1) {
+      e.preventDefault();
       if (page(Math.sign(e.deltaY))) return hold();
     }
+    // A trackpad (small, fine steps) already glides by itself: the browser
+    // scrolls it, with nothing added on top, so it never feels heavy. Only
+    // the notches of a mouse wheel are smoothed.
+    const notch = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+    if (!notch && !raf) return;
+    e.preventDefault();
     const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
     if (!raf && ((d < 0 && scrollY <= 0) || (d > 0 && scrollY >= max() - 1))) return stretch(d);
     go((raf ? target : scrollY) + d);
