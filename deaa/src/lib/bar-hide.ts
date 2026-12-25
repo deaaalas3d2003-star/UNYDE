@@ -2,7 +2,7 @@
  * The bar steps aside while you read: scrolling down slides it off the
  * bottom of the screen, scrolling up (even a little) brings it back, and it
  * is always there at the top and the very end of a page, while its menu is
- * open, and while a key has put the focus in it. With reduced motion it
+ * open, while a key has put the focus in it, and always on the home page. With reduced motion it
  * stays put. Plain DOM: the static preview reuses it.
  */
 export function barHide() {
@@ -20,7 +20,8 @@ export function barHide() {
     last = y;
     const nav = document.querySelector(".sitenav");
     const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 48;
-    if (y < 80 || atEnd || document.querySelector(".mnav__panel") || nav?.contains(document.activeElement)) {
+    // On the home page the bar (with the deaa name) stays where it is.
+    if (y < 80 || atEnd || document.querySelector(".shell--home") || document.querySelector(".mnav__panel") || nav?.contains(document.activeElement)) {
       run = 0;
       show();
       return;

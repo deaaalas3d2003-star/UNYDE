@@ -1636,6 +1636,45 @@ await test("home: age, height and weight count up; figures light the page; the l
   await ctx.close();
 });
 
+await test("laptop: a trackpad swipe that comes into the films lands on the first one, then one swipe moves one film; the bar stays on the home page", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
+  await p.mouse.move(720, 450);
+  const at = () => p.evaluate(() => { const rs = [...document.querySelectorAll(".reel")]; const o = (x) => x.getBoundingClientRect().top + x.offsetHeight / 2 - innerHeight / 2; const i = rs.reduce((a, el, j) => (Math.abs(o(el)) < Math.abs(o(rs[a])) ? j : a), 0); return [i, Math.round(o(rs[i]))]; });
+  // Fine, fractional steps that build up and coast, as a trackpad sends them; what nobody stops, the page scrolls.
+  const swipe = () => p.evaluate(() => new Promise((done) => {
+    let k = 0;
+    const t = setInterval(() => {
+      const v = k < 8 ? (30 * (k + 1)) / 8 : 30 * Math.pow(0.94, k - 8);
+      const ev = new WheelEvent("wheel", { deltaY: Math.max(0.5, v) + 0.25, bubbles: true, cancelable: true });
+      if (document.elementFromPoint(720, 450).dispatchEvent(ev)) scrollBy(0, ev.deltaY);
+      if (++k >= 70) { clearInterval(t); done(); }
+    }, 16);
+  }));
+  const seen = [];
+  for (let s = 0; s < 5; s++) {
+    await swipe();
+    await p.waitForTimeout(1300);
+    seen.push(await at());
+  }
+  // The first two swipes only scroll down to the films (the page's own scrolling); then one film each.
+  const films = seen.filter(([, off]) => Math.abs(off) <= 2).map(([i]) => i);
+  assert(films.join() === "0,1,2", `films ${JSON.stringify(seen)}`);
+  await ctx.close();
+  const ph = await page({ ...devices["iPhone 13"] });
+  await ph.ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await ph.p.goto(`${BASE}/ar`, { waitUntil: "networkidle" });
+  for (let i = 0; i < 6; i++) { await ph.p.mouse.wheel(0, 150); await ph.p.waitForTimeout(120); }
+  await ph.p.waitForTimeout(600);
+  assert(!(await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide"))), "the bar slid away on the home page");
+  await ph.p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
+  for (let i = 0; i < 6; i++) { await ph.p.mouse.wheel(0, 150); await ph.p.waitForTimeout(120); }
+  await ph.p.waitForTimeout(600);
+  assert(await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide")), "the bar no longer steps aside on other pages");
+  await ph.ctx.close();
+});
+
 await test("404: the deaa logo between the fours, with the ways back", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => { sessionStorage.setItem("deaa-intro", "1"); localStorage.setItem("deaa-perf", "full"); });

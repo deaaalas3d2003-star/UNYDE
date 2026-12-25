@@ -120,6 +120,9 @@ export function smoothScroll() {
     centres.forEach((c, i) => {
       if (Math.abs(c - scrollY) < Math.abs(centres[at] - scrollY)) at = i;
     });
+    // Coming into the films (a trackpad scrolls natively up to them), the
+    // nearest one may still be ahead: land on it first, never skip it.
+    if ((centres[at] - scrollY) * dir > 24) return centres[at];
     const next = at + dir;
     if (next >= 0 && next < reels.length) return centres[next];
     const edge = reels[dir > 0 ? reels.length - 1 : 0].getBoundingClientRect();

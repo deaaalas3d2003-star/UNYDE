@@ -200,7 +200,9 @@ the page draws it, at 320 px and 140 px.
 It points to `qrUrl` in `src/config/site.ts`: for now the public preview,
 https://claude.ai/artifact/HowypWKp6ahoxcFqZo5Aqy (DEAA's choice, 25 Dec
 2026). When the site has its permanent domain, put that there and rebuild:
-the code changes with it, and the printed cards should use the new one. With
+the code changes with it, and the printed cards should use the new one. On a phone with the Claude app, a claude.ai link opens in the app, not in
+the browser: the QR only opens the site as a site once it has its own
+domain. With
 `qrUrl: null` the card goes back to a placeholder that scans to nothing.
 
 For print, only after the production URL is live:
@@ -271,6 +273,10 @@ choice is remembered.
     like a rubber band, and it springs back (`smooth-scroll.ts`). The glide
     is for the notches of a mouse wheel only: a trackpad scrolls natively,
     so nothing is added to its own coasting.
+    Among the films a trackpad swipe still moves exactly one film; coming
+    into them, it first lands on the nearest film ahead, never past it.
+  - The bar stays where it is on the home page; on the other pages it
+    slides away as you scroll down and comes back as you scroll up.
   - On laptops and desktops a film stands almost the full height of the
     screen (`--screen-h: calc(100svh - 40px)`), up to 600 px wide.
   - Page numbers ("02 / 04") roll over like the age when moving between
