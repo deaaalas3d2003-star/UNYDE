@@ -64,7 +64,12 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   function catchAt(a: number, b: number) {
     const y = scrollY;
     // (Not while it is already landing somewhere.)
-    const fling = !fingers && performance.now() - lifted < 5000 && performance.now() > holdUntil;
+    // (Nor while a link of the bar glides the page past the films to another section.)
+    const fling =
+      !fingers &&
+      performance.now() - lifted < 5000 &&
+      performance.now() > holdUntil &&
+      !document.documentElement.hasAttribute("data-navglide");
     if (fling && lastY < a - 3 && y > a + 3) land(0, 4);
     else if (fling && lastY > b + 3 && y < b - 3) land(items.length - 1, 4);
     lastY = scrollY;

@@ -1,9 +1,10 @@
 /**
- * The bar steps aside while you read: scrolling down slides it off the
- * bottom of the screen, scrolling up (even a little) brings it back, and it
- * is always there at the top and the very end of a page, while its menu is
- * open, while a key has put the focus in it, and always on the home page. With reduced motion it
- * stays put. Plain DOM: the static preview reuses it.
+ * The bar steps aside while you read: scrolling down slides it up off the
+ * top of the screen, scrolling up (even a little) brings it back down, and
+ * it is always there at the top and the very end of a page, while a link
+ * of the bar glides the page to its section, and while a key has put the
+ * focus in it. With reduced motion it stays put. Plain DOM: the
+ * static preview reuses it.
  */
 export function barHide() {
   const html = document.documentElement;
@@ -20,8 +21,7 @@ export function barHide() {
     last = y;
     const nav = document.querySelector(".sitenav");
     const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 48;
-    // On the home page the bar (with the deaa name) stays where it is.
-    if (y < 80 || atEnd || document.querySelector(".shell--home") || document.querySelector(".mnav__panel") || nav?.contains(document.activeElement)) {
+    if (y < 80 || atEnd || html.hasAttribute("data-navglide") || nav?.contains(document.activeElement)) {
       run = 0;
       show();
       return;

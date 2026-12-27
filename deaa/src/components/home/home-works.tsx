@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition, useEffect, useRef } from "react";
-import { Arrow } from "@/components/arrow";
 import type { Project } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
@@ -57,12 +56,6 @@ export function HomeWorks({ projects, locale, t }: { projects: Project[]; locale
           );
         })}
       </ul>
-      <div className="hworks__foot">
-        <Link href={`/${locale}/work`} className="btn btn--solid">
-          {t.all}
-          <Arrow size={16} className="flip-rtl" />
-        </Link>
-      </div>
     </section>
   );
 }

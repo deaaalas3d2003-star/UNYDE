@@ -187,15 +187,35 @@ await test("Copy email writes the address and confirms", async () => {
 
 // ---------------------------------------------------------------- navigation
 console.log("\nNavigation");
-await test("desktop dock: every link navigates and marks itself as the current page", async () => {
+await test("the bar: its links glide to the sections of the one-page home and light up as you scroll; from another page they lead back to them", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  for (const [label, path] of [["Work", "/en/work"], ["About", "/en/about"], ["Contact", "/en/contact"], ["Home", "/en"]]) {
+  const current = () => p.locator(".dock [aria-current]").textContent();
+  assert((await current()) === "Home", `at the top the bar lights ${await current()}`);
+  for (const label of ["Work", "About", "Contact"]) {
     await p.locator(".dock").getByRole("link", { name: label, exact: true }).click();
-    await p.waitForURL((u) => u.pathname === path);
-    const current = await p.locator('.dock [aria-current="page"]').textContent();
-    assert(current === label, `current is ${current}, expected ${label}`);
+    await p.waitForTimeout(1800);
+    const r = await p.evaluate((id) => ({ top: document.getElementById(id).getBoundingClientRect().top, bar: document.querySelector(".dock").getBoundingClientRect().bottom, path: location.pathname + location.hash, hidden: document.documentElement.hasAttribute("data-barhide") }), label.toLowerCase());
+    assert(r.path === `/en#${label.toLowerCase()}` && r.top >= r.bar && r.top < r.bar + 40, `${label}: ${JSON.stringify(r)}`);
+    assert(!r.hidden, `${label}: the bar slid away after its own link`);
+    assert((await current()) === label, `current is ${await current()}, expected ${label}`);
   }
+  await p.locator(".dock").getByRole("link", { name: "Home", exact: true }).click();
+  await p.waitForTimeout(1800);
+  assert((await p.evaluate(() => scrollY)) < 4 && (await current()) === "Home", "Home did not glide back to the top");
+  // Plain scrolling lights the section on screen too.
+  await p.evaluate(() => scrollTo({ top: document.getElementById("about").offsetTop + 200, behavior: "instant" }));
+  await p.waitForTimeout(400);
+  assert((await current()) === "About", `scrolled to About, the bar lights ${await current()}`);
+  // From a project page, Work leads back to its section of the home page.
+  await p.goto(`${BASE}/en/work/zoo`, { waitUntil: "networkidle" });
+  assert((await current()) === "Work", "a project page does not light Work");
+  await p.locator(".dock").getByRole("link", { name: "Work", exact: true }).click();
+  await p.waitForURL((u) => u.pathname === "/en" && u.hash === "#work");
+  await p.waitForTimeout(1500);
+  const top = await p.evaluate(() => document.getElementById("work").getBoundingClientRect().top);
+  assert(top >= 0 && top < 200, `Work section at ${top}`);
   await ctx.close();
 });
 
@@ -208,27 +228,37 @@ await test("dock keyboard focus is visible", async () => {
   await ctx.close();
 });
 
-await test("mobile menu: opens upwards, focuses a link, Escape closes and returns focus, link tap navigates", async () => {
-  const { ctx, p } = await page({ ...devices["iPhone 14"] });
-  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  assert(!(await p.locator(".dock").isVisible()), "desktop dock visible on a phone");
-  const toggle = p.getByRole("button", { name: "Open menu" });
-  await toggle.click();
-  const panel = p.locator("#mnav-panel");
-  await panel.waitFor();
-  await p.waitForTimeout(600);
-  const [pb, bb] = await Promise.all([panel.boundingBox(), p.locator(".mnav__bar").boundingBox()]);
-  assert(pb.y + pb.height <= bb.y, "panel does not open above the bar");
-  assert(await p.evaluate(() => !!document.activeElement.closest("#mnav-panel")), "focus not moved into the menu");
-  assert((await p.getByRole("button", { name: "Close menu" }).getAttribute("aria-expanded")) === "true", "aria-expanded");
-  await p.keyboard.press("Escape");
-  await panel.waitFor({ state: "detached" });
-  assert(await p.evaluate(() => document.activeElement.classList.contains("mnav__toggle")), "focus not returned");
-  await p.getByRole("button", { name: "Open menu" }).click();
-  await p.locator("#mnav-panel").getByRole("link", { name: /About/ }).click();
-  await p.waitForURL((u) => u.pathname === "/en/about");
-  await p.locator("#mnav-panel").waitFor({ state: "detached" });
-  await ctx.close();
+await test("phone: no menu to open; the bar at the top holds the sections, the language, the theme and the sounds", async () => {
+  for (const opt of [devices["iPhone 14"], { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }])
+    for (const l of ["en", "ar"]) {
+      const { ctx, p } = await page(opt);
+      await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
+      const r = await p.evaluate(() => {
+        const d = document.querySelector(".dock").getBoundingClientRect();
+        const vis = (s) => [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0);
+        const inside = vis(".dock__brand, .dock__link, .navlang").every((e) => { const r = e.getBoundingClientRect(); return r.left >= d.left - 0.5 && r.right <= d.right + 0.5; });
+        const clipped = vis(".dock__link").filter((a) => a.scrollWidth > a.clientWidth + 1).length;
+        return { top: d.top, w: d.width, vw: innerWidth, toggles: document.querySelectorAll(".mnav, .mnav__toggle, button[aria-expanded]").length, links: vis(".dock__link").map((a) => a.dataset.key), extras: vis(".dock .navlang").length, inside, clipped, sw: document.documentElement.scrollWidth };
+      });
+      assert(r.toggles === 0, `a menu button is still there (${r.toggles})`);
+      assert(Math.round(r.top) === 8 && Math.round(r.w) === r.vw - 16, `bar at ${r.top}, ${r.w} wide`);
+      assert(r.links.join() === "work,about,contact" && r.extras === 3, `bar holds ${r.links} and ${r.extras} buttons`);
+      assert(r.inside && r.clipped === 0 && r.sw === r.vw, `bar content overflows ${JSON.stringify(r)}`);
+      await p.locator(".dock__link[data-key=about]").tap();
+      await p.waitForTimeout(1800);
+      const a = await p.evaluate(() => [document.querySelector(".dock__link[aria-current]")?.dataset.key, document.getElementById("about").getBoundingClientRect().top]);
+      assert(a[0] === "about" && a[1] > 50 && a[1] < 90, `tap About: ${a}`);
+      // Straight from the top to the last section: past the films and the About steps, neither catches the glide.
+      // The logo glides back to the top (it is the way home on phones).
+      await p.locator(".dock__brand").tap();
+      await p.waitForTimeout(2500);
+      assert((await p.evaluate(() => scrollY)) < 4, "the logo did not glide back to the top");
+      await p.locator(".dock__link[data-key=contact]").tap();
+      await p.waitForTimeout(2500);
+      const c = await p.evaluate(() => [document.querySelector(".dock__link[aria-current]")?.dataset.key, document.getElementById("contact").getBoundingClientRect().top]);
+      assert(c[0] === "contact" && c[1] > 50 && c[1] < 90, `tap Contact from the top: ${c}`);
+      await ctx.close();
+    }
 });
 
 await test("language switch keeps the page, switches to Arabic RTL and is remembered", async () => {
@@ -247,7 +277,7 @@ await test("language switch keeps the page, switches to Arabic RTL and is rememb
 
 // ---------------------------------------------------------------- composition
 console.log("\nHome composition");
-await test("1440×900: one 1120 px glass panel, 80 px from the top, the first screen fits", async () => {
+await test("1440×900: one 1120 px glass panel under the bar, the first screen fits", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   const m = await p.evaluate(() => {
@@ -269,40 +299,33 @@ await test("1440×900: one 1120 px glass panel, 80 px from the top, the first sc
     };
   });
   assert(Math.round(m.panel.width) === 1120 && Math.round(m.panel.x) === 160, `panel ${m.panel.x}+${m.panel.width}`);
-  assert(Math.round(m.panel.y) === 80, `panel top ${m.panel.y}`);
+  assert(Math.round(m.panel.y) === 96, `panel top ${m.panel.y}`);
   assert(m.blur.includes("blur(16px)") && m.radius === "8px", `glass ${m.blur} ${m.radius}`);
   assert(m.bg === "rgba(255, 255, 255, 0.05)" && m.border === "rgba(255, 255, 255, 0.29)", `glass colours ${m.bg} ${m.border}`);
-  assert(m.sh <= 900 - 60, `the first panel runs under the bar (${m.sh}px)`);
+  assert(m.sh <= 900 - 16, `the first panel runs off the screen (${m.sh}px)`);
   assert(m.portrait.y < m.title.y + m.title.height && m.portrait.y > m.title.y, "portrait does not overlap the middle of the title");
   assert(Number(m.zPortrait) > Number(m.zTitle), "portrait is not in front of the title");
   assert(m.titleSize > 160, `title only ${m.titleSize}px`);
   assert(Math.abs(m.portrait.x + m.portrait.width / 2 - (m.panel.x + m.panel.width / 2)) < 2, "portrait not centred in the panel");
   assert(Math.round(m.dock.width) === 790 && Math.round(m.dock.height) === 58, `dock ${m.dock.width}×${m.dock.height}`);
-  assert(Math.round(900 - m.dock.bottom) === 24, `dock ${900 - m.dock.bottom}px from the bottom`);
+  assert(Math.round(m.dock.y) === 14, `dock ${m.dock.y}px from the top`);
   console.log(`      title ${m.titleSize.toFixed(0)}px, panel ${m.panel.width}×${m.panel.height.toFixed(0)}`);
   await ctx.close();
 });
 
-await test("390 px: two glass panels, 8 px margins, 374×60 nav 44 px from the bottom, nothing hidden behind it", async () => {
+await test("390 px: two glass panels, 8 px margins, the 374×52 bar 8 px from the top and the first panel under it", async () => {
   const { ctx, p } = await page({ viewport: { width: 390, height: 844 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   const m = await p.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
-    return { a: r(".home__visual"), b: r(".home__info"), bar: r(".mnav__bar"), pt: r(".home__portrait") };
+    return { a: r(".home__visual"), b: r(".home__info"), bar: r(".dock"), pt: r(".home__portrait") };
   });
   const off = m.pt.x + m.pt.width / 2 - (m.a.x + m.a.width / 2);
   assert(Math.abs(off) < 2, `portrait ${off.toFixed(1)}px off the panel centre`);
   assert(Math.round(m.a.x) === 8 && Math.round(m.a.width) === 374, `panel 1 ${m.a.x}+${m.a.width}`);
   assert(Math.round(m.b.y - m.a.bottom) === 8, `gap ${m.b.y - m.a.bottom}`);
-  assert(Math.round(m.bar.width) === 374 && Math.round(m.bar.height) === 60, `bar ${m.bar.width}×${m.bar.height}`);
-  assert(Math.round(844 - m.bar.bottom) === 44, `bar ${844 - m.bar.bottom}px from the bottom`);
-  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await p.waitForTimeout(300);
-  const end = await p.evaluate(() => ({
-    content: document.querySelector(".home__descriptor").getBoundingClientRect().bottom,
-    bar: document.querySelector(".mnav__bar").getBoundingClientRect().top,
-  }));
-  assert(end.content < end.bar, `last line (${end.content}) under the nav (${end.bar})`);
+  assert(Math.round(m.bar.width) === 374 && Math.round(m.bar.height) === 52 && Math.round(m.bar.y) === 8, `bar ${m.bar.width}×${m.bar.height} at ${m.bar.y}`);
+  assert(Math.round(m.a.y - m.bar.bottom) === 12, `panel 1 ${m.a.y - m.bar.bottom}px under the bar`);
   await ctx.close();
 });
 
@@ -392,7 +415,7 @@ await test("mouse: glass light, title/portrait depth and letter weight react; no
   assert(!(await phone.p.evaluate(() => document.querySelector(".home").hasAttribute("data-fx-on"))), "pointer effects on a touch screen");
   await phone.ctx.close();
 });
-await test("bar indicator slides to the new page; page numbers, ticker and grain are in place", async () => {
+await test("bar indicator slides to the section; page numbers, ticker and grain are in place", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.evaluate(() => {
@@ -404,7 +427,7 @@ await test("bar indicator slides to the new page; page numbers, ticker and grain
     })();
   });
   await p.locator(".dock").getByRole("link", { name: "About", exact: true }).click();
-  await p.waitForURL((u) => u.pathname === "/en/about");
+  await p.waitForTimeout(150);
   // The slide is a CSS transition: it must be running right after the click.
   const sliding = await p.evaluate(() =>
     document
@@ -422,7 +445,7 @@ await test("bar indicator slides to the new page; page numbers, ticker and grain
   // Frame counts depend on the machine (this one renders without a GPU), so
   // either several in-between frames or the running transition will do.
   assert(sliding || between.size >= 5, `no slide seen: ${[...new Set(xs.map(Math.round))].join(",")}`);
-  assert((await p.locator(".pindex .rollnum").getAttribute("data-value")) === "03" && (await p.locator(".pindex").textContent()).endsWith(" / 04"), "page number");
+  assert((await p.locator("#about .pindex .rollnum").getAttribute("data-value")) === "03" && (await p.locator("#about .pindex").textContent()).endsWith(" / 04"), "page number");
   assert((await p.locator(".marquee__item").count()) >= 2, "ticker missing");
   const anim = await p.evaluate(() => getComputedStyle(document.querySelector(".marquee__track")).animationName);
   assert(anim === "marquee", `ticker animation ${anim}`);
@@ -619,9 +642,9 @@ await test("phone: a short tick on taps, the portrait follows the tilt, the titl
     navigator.vibrate = (ms) => (window.__buzz.push(ms), true);
   });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  await p.tap(".mnav__toggle");
+  await p.tap(".dock .navtheme");
   assert((await p.evaluate(() => window.__buzz.length)) === 1, "no vibration on tap");
-  await p.tap(".mnav__toggle");
+  await p.tap(".dock .navtheme");
   // The listener is attached after hydration: keep tilting until it answers (at most 3 s).
   await p
     .waitForFunction(() => {
@@ -709,15 +732,15 @@ for (const lang of ["en", "ar"]) {
   });
 }
 
-await test("touch targets on phones: nav controls ≥ 44 px, every other control ≥ 24 px", async () => {
+await test("touch targets on phones: the bar's controls 44 px tall and at least 40 px wide, every other control ≥ 24 px", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 14"] });
   const bad = [];
   for (const path of PAGES) {
     await p.goto(`${BASE}/en${path}`, { waitUntil: "networkidle" });
     const r = await p.evaluate(() => {
       const box = (e) => e.getBoundingClientRect();
-      const big = [...document.querySelectorAll(".mnav__toggle")].map(box).filter((b) => b.width < 44 || b.height < 44).length;
-      const small = [...document.querySelectorAll("main a, main button, .mnav__brand")]
+      const big = [...document.querySelectorAll(".dock__link, .dock .navlang, .dock__brand")].map(box).filter((b) => b.width && (b.width < 40 || b.height < 44)).length;
+      const small = [...document.querySelectorAll("main a, main button")]
         .filter((e) => !e.closest(".hp, .form__status, .skip-link"))
         .map(box)
         .filter((b) => b.width && (b.width < 24 || b.height < 24)).length;
@@ -917,8 +940,8 @@ await test("no fire: nothing burns on arriving at Work or at a project", async (
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
-  await p.locator('.dock a[href="/en/work"]').click();
-  await p.waitForURL("**/en/work");
+  await p.locator(".dock__link[data-key=work]").click();
+  await p.waitForURL((u) => u.pathname === "/en" && u.hash === "#work");
   await p.waitForTimeout(700);
   assert((await p.locator(".burn, .cinema:not(dialog), dialog.cinema[open]").count()) === 0, "a burn or the old cinema on Work");
   await p.goto(`${BASE}/en/work/zoo`, { waitUntil: "networkidle" });
@@ -1145,9 +1168,9 @@ await test("details: stretch at the ends, page numbers roll, rules draw themselv
   assert(/px/.test(await p.evaluate(() => document.getElementById("main").style.translate)), "no stretch at the top");
   await p.waitForTimeout(1300);
   assert((await p.evaluate(() => document.getElementById("main").style.translate)) === "", "did not spring back");
-  // Home is page 01; Work rolls its number over from 01 to 02.
-  await p.locator(".dock").getByRole("link", { name: "Work", exact: true }).click();
-  await p.waitForURL("**/en/work");
+  // Coming from page 01, Work rolls its number over from 01 to 02.
+  await p.evaluate(() => sessionStorage.setItem("deaa-page", "01"));
+  await p.goto(`${BASE}/en/work`);
   await p.waitForTimeout(100);
   const ones = () => p.evaluate(() => { const s = document.querySelectorAll(".pindex .rollnum__strip")[1]; return Math.round(-new DOMMatrix(getComputedStyle(s).transform).m42 / (s.offsetHeight / 10)); });
   const early = await ones();
@@ -1271,21 +1294,20 @@ await test("feel: one motion language, presses sink and spring back, a touch lea
   await p.locator(".dock .navsound").click();
   assert((await p.locator(".dock .navsound").getAttribute("aria-pressed")) === "true", "speaker not pressed");
   await p.waitForTimeout(200);
-  await p.locator(".dock__link[href='/en/about']").click();
-  await p.waitForURL(`${BASE}/en/about`);
+  await p.locator(".dock__link[data-key=about]").click();
   await p.waitForTimeout(1200);
   const n = await p.evaluate(() => window.__sounds);
-  assert(n >= 101, `expected a click and a page whoosh, got ${n}`);
-  const l = await p.locator(".dock__link[href='/en/work']").boundingBox();
+  assert(n >= 1, `expected a click, got ${n}`);
+  const l = await p.locator(".dock__link[data-key=work]").boundingBox();
   await p.mouse.move(l.x + 20, l.y + 10);
   await p.mouse.down();
   // Software rendering here can run at a few frames a second until the budget switches to lite.
-  await p.waitForFunction(() => Number(getComputedStyle(document.querySelector(".dock__link[href='/en/work']")).scale) < 0.99, null, { timeout: 3000 }).catch(() => {});
-  const held = Number(await p.evaluate(() => getComputedStyle(document.querySelector(".dock__link[href='/en/work']")).scale));
+  await p.waitForFunction(() => Number(getComputedStyle(document.querySelector(".dock__link[data-key=work]")).scale) < 0.99, null, { timeout: 3000 }).catch(() => {});
+  const held = Number(await p.evaluate(() => getComputedStyle(document.querySelector(".dock__link[data-key=work]")).scale));
   await p.mouse.move(5, 5);
   await p.mouse.up();
   await p.waitForTimeout(800);
-  const after = await p.evaluate(() => getComputedStyle(document.querySelector(".dock__link[href='/en/work']")).scale);
+  const after = await p.evaluate(() => getComputedStyle(document.querySelector(".dock__link[data-key=work]")).scale);
   assert(held < 0.99 && (after === "1" || after === "none"), `press ${held} → ${after}`);
   await p.reload({ waitUntil: "networkidle" });
   assert(await p.evaluate(() => document.documentElement.hasAttribute("data-uisound")), "the sound choice was not kept");
@@ -1303,21 +1325,19 @@ await test("feel: one motion language, presses sink and spring back, a touch lea
   await ph.ctx.close();
 });
 
-await test("instant: on a phone the main pages are fetched ahead, so the menu opens a page without waiting for the network", async () => {
+await test("instant: on a phone the home page is fetched ahead, so the bar leads back from a project without waiting for the network", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   const rsc = [];
   p.on("request", (r) => r.headers()["rsc"] && rsc.push(new URL(r.url()).pathname));
-  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}/en/work/zoo`, { waitUntil: "networkidle" });
   await p.waitForTimeout(2500);
-  for (const r of ["/en/about", "/en/work", "/en/contact"]) assert(rsc.includes(r), `${r} was not fetched ahead (${rsc})`);
+  assert(rsc.includes("/en"), `the home page was not fetched ahead (${rsc})`);
   const before = rsc.length;
-  await p.locator(".mnav__toggle").click();
-  await p.waitForTimeout(500);
-  await p.locator(".mnav__link[href='/en/work']").click();
-  await p.waitForURL(`${BASE}/en/work`);
+  await p.locator(".dock__link[data-key=work]").tap();
+  await p.waitForURL((u) => u.pathname === "/en" && u.hash === "#work");
   await p.waitForTimeout(300);
-  assert(rsc.slice(before).filter((u) => u === "/en/work").length === 0, "the page was fetched again on the tap");
+  assert(rsc.slice(before).filter((u) => u === "/en").length === 0, "the page was fetched again on the tap");
   await ctx.close();
 });
 
@@ -1472,18 +1492,18 @@ await test("SEO: every page has its own description in both languages; each proj
   }
 });
 
-await test("phone: titles fill the line, the bar names the page, hides on the way down and comes back on the way up", async () => {
+await test("phone: titles fill the line, the bar marks the page, hides on the way down and comes back on the way up", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   await p.waitForTimeout(600);
   const t = await p.evaluate(() => {
     const h = document.querySelector(".phead__title");
-    return { size: parseFloat(getComputedStyle(h).fontSize), letters: h.querySelectorAll(".split__part").length, label: h.querySelector(".sr-only")?.textContent, page: document.querySelector(".mnav__page")?.textContent };
+    return { size: parseFloat(getComputedStyle(h).fontSize), letters: h.querySelectorAll(".split__part").length, label: h.querySelector(".sr-only")?.textContent, page: document.querySelector(".dock__link[aria-current]")?.textContent };
   });
   assert(t.size > 70, `"Selected work" is only ${t.size}px`);
   assert(t.letters === "Selectedwork".length && t.label === "Selected work", `letters ${t.letters}, label ${t.label}`);
-  assert(t.page === "Work", `bar says ${t.page}`);
+  assert(t.page === "Work", `bar marks ${t.page}`);
   const hidden = () => p.evaluate(() => document.documentElement.hasAttribute("data-barhide"));
   await p.mouse.wheel(0, 0);
   await p.evaluate(() => scrollTo(0, 300));
@@ -1636,7 +1656,7 @@ await test("home: age, height and weight count up; figures light the page; the l
   await ctx.close();
 });
 
-await test("laptop: a trackpad swipe that comes into the films lands on the first one, then one swipe moves one film; the bar stays on the home page", async () => {
+await test("laptop: a trackpad swipe that comes into the films lands on the first one, then one swipe moves one film; the bar steps aside on every page", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
@@ -1667,7 +1687,7 @@ await test("laptop: a trackpad swipe that comes into the films lands on the firs
   await ph.p.goto(`${BASE}/ar`, { waitUntil: "networkidle" });
   for (let i = 0; i < 6; i++) { await ph.p.mouse.wheel(0, 150); await ph.p.waitForTimeout(120); }
   await ph.p.waitForTimeout(600);
-  assert(!(await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide"))), "the bar slid away on the home page");
+  assert(await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide")), "the bar stayed on the home page");
   await ph.p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
   for (let i = 0; i < 6; i++) { await ph.p.mouse.wheel(0, 150); await ph.p.waitForTimeout(120); }
   await ph.p.waitForTimeout(600);

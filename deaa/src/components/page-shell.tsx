@@ -39,6 +39,7 @@ export function PageHead({
   id,
   index,
   fit = true,
+  level = "h1",
 }: {
   eyebrow: string;
   title: string;
@@ -48,7 +49,10 @@ export function PageHead({
   index?: number;
   /** On phones the title grows until its longest word fills the line (src/lib/fit.ts). */
   fit?: boolean;
+  /** h2 when the page is a section of the one-page home. */
+  level?: "h1" | "h2";
 }) {
+  const Title = level;
   return (
     <header className="phead">
       <div className="phead__top">
@@ -62,9 +66,15 @@ export function PageHead({
           </span>
         )}
       </div>
-      <h1 id={id} className="phead__title" data-fit={fit ? "" : undefined}>
-        <SplitText text={title} by="letter" stagger={0.035} duration={1} delay={0.1} />
-      </h1>
+      <Title id={id} className="phead__title" data-fit={fit ? "" : undefined}>
+        <SplitText
+          text={title}
+          by="letter"
+          stagger={0.035}
+          duration={1}
+          delay={0.1}
+        />
+      </Title>
       {intro && <p className="phead__intro">{intro}</p>}
     </header>
   );

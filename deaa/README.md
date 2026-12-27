@@ -124,15 +124,21 @@ If no project is listed, the Work page shows an honest "being curated" state.
 
 | Path | Content |
 | --- | --- |
-| `/` → `/en` or `/ar` | Home: one glass panel on wide screens (two stacked panels on phones and tablets), floating navigation, then three figures and "All the work" |
+| `/` → `/en` or `/ar` | Home, one page: the first screen (one glass panel on wide screens, two stacked panels on phones and tablets), three figures, then the Work, About and Contact sections one after another |
 | `/[lang]/work` | Work: the app in progress, Showreel (3 films as reels), Posters (4, sliding sideways), disciplines |
 | `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
 | `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
 | `/[lang]/contact` | Contact: email, Copy email, the 3D business card, social links, contact form |
 
-Navigation: on screens 810 px and wider, a floating glass bar (Home, Work,
-About, Contact, language). On phones, a bar with DEAA® and a menu button whose
-panel opens upwards; Escape or a tap outside closes it.
+Navigation: one floating glass bar at the top of the screen, on phones and
+wide screens alike, with everything in it and no menu to open: the deaa
+logo, Home, Work, About, Contact (on phones the logo is the way home, so the
+bar names the other three), the language, the theme and the sounds. Its
+links lead to the sections of the one-page home and glide there
+(`src/lib/nav-spy.ts`); as you scroll, the section on screen is lit in the
+bar and its marker slides under it. The separate pages `/work`, `/about` and
+`/contact` still exist (old links and project pages keep working), each
+holding the same section (`src/components/sections/`).
 
 ## Run locally
 
@@ -275,8 +281,9 @@ choice is remembered.
     so nothing is added to its own coasting.
     Among the films a trackpad swipe still moves exactly one film; coming
     into them, it first lands on the nearest film ahead, never past it.
-  - The bar stays where it is on the home page; on the other pages it
-    slides away as you scroll down and comes back as you scroll up.
+  - On every page the bar slides up out of the way as you scroll down and
+    comes back as you scroll up (and stays while one of its links glides
+    the page to a section).
   - On laptops and desktops a film stands almost the full height of the
     screen (`--screen-h: calc(100svh - 40px)`), up to 600 px wide.
   - Page numbers ("02 / 04") roll over like the age when moving between
@@ -423,7 +430,7 @@ choice is remembered.
     and spring back. On touch screens a ring of light opens where the
     finger lands.
   - **Interface sounds** (`sound.ts`). Off by default. The speaker button
-    in the bar (and in the phone menu) turns them on, and the choice is
+    in the bar turns them on, and the choice is
     remembered. You hear a soft click on a press, a breath of air on a page
     change, and a tick when a film changes. All of them are made in code
     with the Web Audio API: there are no sound files.
@@ -461,12 +468,12 @@ choice is remembered.
   its letters join). On phones a title grows until its longest word fills
   the line, up to 104 px (`src/lib/fit.ts`), so "Selected work" stands as
   two big words.
-- **The bar on phones.** It names the page you are on beside the logo,
-  slides away while you scroll down and comes back as soon as you scroll up
-  (always there at the top, at the end, while its menu is open or a key
-  has put the focus in it; `src/lib/bar-hide.ts`). A soft fade of the
-  page's colour runs under it so text scrolling behind it never fights
-  with it.
+- **The bar on phones.** It sits at the top with the sections, the
+  language, the theme and the sounds in it, slides up while you scroll down
+  and comes back as soon as you scroll up (always there at the top, at the
+  end, while a link glides the page or a key has put the focus in it;
+  `src/lib/bar-hide.ts`). A soft fade of the page's colour runs behind it
+  so text scrolling under it never fights with it.
 - **A work's colour.** On a work's own page its colour (lightened on dark,
   deepened on light) marks the details: the dots, the labels, the step
   numbers, the line beside the summary, the focus ring.
@@ -501,15 +508,17 @@ errors.
   `target="_blank"`, accessible names, internal links answering 200, LinkedIn
   and Telegram hidden;
 - Copy email (clipboard read back); no Save contact, Share or vCard link on any page;
-- the desktop bar (each link navigates and is marked current, visible
-  keyboard focus), the phone menu (opens above the bar, focus moves in,
-  Escape closes and returns focus, a link tap navigates) and the language
-  switch (same page, RTL, remembered);
-- the home composition measured at 1440 × 900 (panel 1120 px wide and 80 px
+- the bar (each link glides to its section of the one-page home and is lit,
+  the section on screen is lit while scrolling, from a project page Work
+  leads back to its section; visible keyboard focus), the phone bar (no menu
+  button, the sections, language, theme and sounds all inside it at 390 and
+  320 px in both languages) and the language switch (same page, RTL,
+  remembered);
+- the home composition measured at 1440 × 900 (panel 1120 px wide and 96 px
   from the top, glass values, portrait in front of and overlapping the middle
-  of the title and centred, bar 790 × 58 px (with the logo) and 24 px from the bottom, no scrolling) and
-  at 390 px (two panels 8 px apart, 8 px margins, portrait centred, bar 374 × 60 px and 44 px
-  from the bottom, the last line not hidden behind it);
+  of the title and centred, bar 790 × 58 px (with the logo) 14 px from the top, the first screen fits) and
+  at 390 px (two panels 8 px apart, 8 px margins, portrait centred, bar 374 × 52 px
+  8 px from the top, the first panel 12 px under it);
 - the newest details: the background follows the mouse; the page stretches
   at the top and springs back; Work's page number rolls from 01 to 02; the
   lens over a print shows the print; the print glows; the path's rules draw

@@ -347,7 +347,7 @@ html[lang="ar"] .dock__link {
   background: rgb(var(--fg) / 0.06);
 }
 
-.dock__link[aria-current="page"] {
+.dock__link[aria-current] {
   color: var(--white);
 }
 
@@ -377,142 +377,9 @@ html[lang="ar"] .dock__link {
   font-size: 14px;
 }
 
-.mnav {
-  pointer-events: auto;
-  position: relative;
-  inline-size: min(358px, 100%);
-}
-
-.mnav__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  block-size: var(--nav-h);
-  padding-inline: 20px 8px;
-}
-
-.mnav__brand {
-  display: grid;
-  place-items: center;
-  min-block-size: 44px;
-  padding-inline: 6px;
-}
-
-.mnav__brand .deaa-mark {
-  inline-size: 58px;
-}
-
-.mnav__toggle {
-  inline-size: 44px;
-  block-size: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-}
-
-.mnav__icon {
-  position: relative;
-  inline-size: 20px;
-  block-size: 10px;
-}
-
-.mnav__icon span {
-  position: absolute;
-  inset-inline: 0;
-  block-size: 1.5px;
-  background: currentColor;
-  border-radius: 2px;
-  transition:
-    transform var(--dur-mid) var(--ease),
-    top var(--dur-mid) var(--ease);
-}
-
-.mnav__icon span:first-child {
-  top: 0;
-}
-
-.mnav__icon span:last-child {
-  top: calc(100% - 1.5px);
-}
-
-.mnav__icon[data-open="true"] span:first-child {
-  top: calc(50% - 0.75px);
-  transform: rotate(45deg);
-}
-
-.mnav__icon[data-open="true"] span:last-child {
-  top: calc(50% - 0.75px);
-  transform: rotate(-45deg);
-}
-
-.mnav__panel {
-  position: absolute;
-  inset-inline: 0;
-  bottom: calc(100% + 8px);
-  padding: 12px;
-  transform-origin: bottom center;
-}
-
-/* The open menu is read over busy pages (big titles, films): nearly solid,
-   so nothing shows through the links. */
-.mnav__panel.glass--nav {
-  background: rgb(var(--bg-2) / 0.9);
-}
-
-.mnav__links {
-  display: grid;
-}
-
-.mnav__link {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  padding: 12px 10px;
-  border-radius: 6px;
-  font-family: var(--display);
-  font-size: 30px;
-  line-height: 1.1;
-  text-transform: uppercase;
-  color: rgb(var(--fg) / 0.7);
-  transition:
-    color var(--dur-fast),
-    background-color var(--dur-fast);
-}
-
-html[lang="ar"] .mnav__link {
-  font-family: var(--display-ar);
-  font-size: 24px;
-  text-transform: none;
-}
-
-.mnav__link:hover,
-.mnav__link[aria-current="page"] {
-  color: var(--white);
-  background: rgb(var(--fg) / 0.06);
-}
-
-.mnav__num {
-  font-family: var(--sans);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--grey);
-}
-
-.mnav__foot {
-  display: flex;
-  justify-content: flex-end;
-  border-top: 1px solid var(--line);
-  margin-top: 8px;
-  padding-top: 8px;
-}
-
 @media (min-width: 810px) {
   .dock {
     display: flex;
-  }
-
-  .mnav {
-    display: none;
   }
 }
 
@@ -2366,10 +2233,6 @@ html[data-theming]::view-transition-new(root) {
 .chip:active,
 .navlang:active,
 .dock__link:active,
-.mnav__link:active {
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35);
-}
-
 /* Links inside running text: the underline grows from the reading side. */
 main p a:not([class]) {
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat,
@@ -2384,10 +2247,6 @@ main p a:not([class]) {
 
 main p a:not([class]):is(:hover, :focus-visible) {
   background-size: 100% 1px, 100% 1px;
-}
-
-.mnav__foot {
-  gap: 4px;
 }
 
 /* ==========================================================================
@@ -3616,6 +3475,12 @@ html[data-reelzone]:not([data-smooth]) {
 
 html[data-reelsnap] .reel {
   scroll-snap-stop: always;
+}
+
+/* A link of the bar gliding the page past the films or the About steps is
+   never caught by them. */
+html[data-navglide] {
+  scroll-snap-type: none !important;
 }
 
 .reel__stage {
@@ -4866,7 +4731,7 @@ html[data-lite] * {
   backdrop-filter: none !important;
 }
 
-html[data-lite] :is(.dock, .mnav__bar, .mnav__panel) {
+html[data-lite] :is(.dock) {
   background-color: rgb(var(--bg) / 0.9);
 }
 
@@ -4953,49 +4818,11 @@ html[data-lite]::view-transition-old(.page-out) {
     background: rgb(var(--fg) / 0.06);
   }
 
-  /* The bar lines up with the glass, 8px from each edge. */
-  .mnav {
-    inline-size: min(calc(100vw - 2 * var(--margin)), 100%);
-  }
 }
 
 /* ==========================================================================
    Round 4: the bar, the titles, the work's colour, the contact page
    ========================================================================== */
-
-/* Where you are, beside the logo in the phone bar. */
-.mnav__page {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-inline-start: 10px;
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--silver);
-  animation: mnav-page var(--dur-mid) var(--ease) both;
-}
-
-.mnav__page::before {
-  content: "";
-  inline-size: 1px;
-  block-size: 18px;
-  background: var(--line-strong);
-}
-
-html[lang="ar"] .mnav__page {
-  font-size: 14px;
-  letter-spacing: 0;
-}
-
-@keyframes mnav-page {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-    filter: blur(4px);
-  }
-}
 
 /* The bar steps aside while you scroll down (src/lib/bar-hide.ts), and
    comes back as soon as you scroll up. */
@@ -6071,11 +5898,6 @@ html[lang="ar"] .hwork__name {
   line-height: 1.6;
 }
 
-.hworks__foot {
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(20px, 3vw, 36px);
-}
 
 /* Wide screens: the first screen stays one screen tall; the figures follow. */
 @media (min-width: 1200px) and (min-height: 640px) {
@@ -6103,4 +5925,162 @@ html[lang="ar"] .hwork__name {
   .hwork[data-in] .hwork__fig img {
     animation: none;
   }
+}
+
+/* ==========================================================================
+   One page, bar on top: the home page holds every section (Work, About,
+   Contact follow the first screen), and the bar floats at the top of the
+   screen on phones and wide screens alike, sliding up out of the way while
+   you scroll down and back as soon as you scroll up.
+   ========================================================================== */
+
+:root {
+  --nav-gap: 8px;
+}
+
+@media (min-width: 810px) {
+  :root {
+    --nav-gap: 14px;
+  }
+}
+
+.sitenav {
+  top: calc(var(--nav-gap) + env(safe-area-inset-top));
+  bottom: auto;
+}
+
+html[data-barhide] .sitenav {
+  transform: translateY(calc(-100% - var(--nav-gap) - env(safe-area-inset-top) - 12px));
+}
+
+.dock {
+  display: flex;
+}
+
+/* Content starts under the bar and ends near the bottom of the screen. */
+.shell {
+  padding-block: calc(var(--nav-gap) + var(--nav-h) + 12px + env(safe-area-inset-top)) 32px;
+}
+
+@media (min-width: 810px) {
+  .shell {
+    padding-block: calc(var(--nav-gap) + var(--nav-h) + 24px) 40px;
+  }
+}
+
+@media (min-width: 1200px) and (min-height: 640px) {
+  .shell--home {
+    padding-block-end: 40px;
+  }
+
+  .shell--home > .home {
+    block-size: clamp(600px, calc(100svh - var(--nav-gap) - var(--nav-h) - 24px - 16px), 900px);
+  }
+}
+
+/* The sections of the one-page home, one after another. */
+.shell--home > [data-section] {
+  margin-block-start: clamp(24px, 5vw, 64px);
+  scroll-margin-top: calc(var(--nav-gap) + var(--nav-h) + 12px);
+}
+
+/* Phones: a fade of the page's colour above the bar, at the top now. */
+@media (max-width: 809px) {
+  .sitenav::before {
+    inset-block-end: auto;
+    inset-block-start: calc(-1 * (var(--nav-gap) + env(safe-area-inset-top)));
+    block-size: calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-top) + 40px);
+    background: linear-gradient(to bottom, rgb(var(--bg) / 0.9), rgb(var(--bg) / 0.55) 55%, transparent);
+  }
+}
+
+/* Phones: no menu to open, everything sits in the bar. The logo is the way
+   home, so the bar names the other three sections. */
+@media (max-width: 809px) {
+  :root {
+    --nav-h: 52px;
+  }
+
+  .dock {
+    inline-size: 100%;
+    padding-inline: 4px;
+  }
+
+  .dock__brand {
+    padding-inline: 8px 4px;
+  }
+
+  .dock__brand .deaa-mark {
+    inline-size: 44px;
+  }
+
+  .dock__rule {
+    margin-inline: 4px;
+    block-size: 18px;
+  }
+
+  .dock__rule:last-of-type {
+    display: none;
+  }
+
+  .dock__links {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+
+  .dock__links > li[data-key="home"] {
+    display: none;
+  }
+
+  .dock__link {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding-inline: 2px;
+  }
+
+  html[lang="ar"] .dock__link {
+    font-size: 14px;
+  }
+
+  .dock__link,
+  .navlang {
+    block-size: 44px;
+  }
+
+  .navlang {
+    inline-size: 34px;
+    font-size: 13px;
+  }
+
+  .dock__indicator {
+    inset-inline-start: calc((var(--active) - 1 + 0.5) * 100% / 3 - 10px);
+  }
+
+  .dock__links[data-active="home"] .dock__indicator {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 809px) {
+  .navlang {
+    inline-size: 40px;
+  }
+}
+
+/* The films on tablets: the bar is at the top now, so the film sits under
+   it (on phones the films fill the screen, edge to edge, as before). */
+@media (min-width: 641px) and (max-width: 860px) {
+  .reel {
+    padding-block: calc(var(--nav-h) + var(--nav-gap) + 12px) 12px;
+  }
+}
+
+@media (max-width: 809px) {
+  .reel__info {
+    padding-block-end: 24px;
+  }
+}
+
+.toast {
+  bottom: calc(24px + env(safe-area-inset-bottom));
 }

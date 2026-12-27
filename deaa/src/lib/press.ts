@@ -6,7 +6,7 @@
  * motion. Plain DOM: the static preview reuses it.
  */
 const PRESS =
-  ".btn, .chip, .dock__link, .dock__brand, .navlang, .mnav__link, .mnav__toggle, .mnav__brand, .reel__sound, .reel__expand, .cinema__close, .cinema__scenes button, .backlink, .nextwork__go, .direct a, .poster a, .gallery button, .scenes button, .home__links a";
+  ".btn, .chip, .dock__link, .dock__brand, .navlang, .reel__sound, .reel__expand, .cinema__close, .cinema__scenes button, .backlink, .nextwork__go, .direct a, .poster a, .gallery button, .scenes button, .home__links a";
 const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 
 export function press() {
