@@ -1691,7 +1691,7 @@ await test("phone: DEAA® is one still word inside its panel (no letters that ca
   }
 });
 
-await test("home: the panel's corner is cut (mirrored in Arabic), its edge and stripes sit in the cut, nothing at the top runs into it", async () => {
+await test("home: the panel's corner is cut (mirrored in Arabic), its edge sits in the cut, nothing at the top runs into it", async () => {
   for (const [w, h] of [[1440, 900], [1024, 768], [390, 844]])
     for (const l of ["en", "ar"]) {
       const { ctx, p } = await page({ viewport: { width: w, height: h } });

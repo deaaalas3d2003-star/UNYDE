@@ -153,12 +153,11 @@ export function HomeHero({
           </div>
         </section>
       </div>
-      {/* The cut corner of the panel: its edge, and the stripes in the cut (decoration). */}
+      {/* The cut corner of the panel: its edge (decoration). */}
       <span className="home__notch" aria-hidden="true">
         <svg viewBox="0 0 150 44" preserveAspectRatio="none">
           <path d="M0 0.5L40 43.5H150" vectorEffect="non-scaling-stroke" />
         </svg>
-        <i />
       </span>
     </>
   );

@@ -6107,8 +6107,7 @@ html[lang="ar"] .hwork__name {
 
 /* --------------------------------------------------------------------------
    The cut corner: the home panel (on phones its first panel) has its top
-   inline-end corner cut away, with a short diagonal, and a few slanted
-   stripes stand in the cut. Mirrored in Arabic.
+   inline-end corner cut away, with a short diagonal. Mirrored in Arabic.
    -------------------------------------------------------------------------- */
 
 .shell--home {
@@ -6192,21 +6191,8 @@ html[lang="ar"] .hwork__name {
   stroke-width: 1;
 }
 
-[dir="rtl"] .home__notch svg,
-[dir="rtl"] .home__notch i {
+[dir="rtl"] .home__notch svg {
   scale: -1 1;
-}
-
-/* Six slanted stripes in the cut. */
-.home__notch i {
-  position: absolute;
-  inset-inline-end: 14px;
-  top: calc(var(--nh) * 0.24);
-  inline-size: calc(var(--nw) * 0.42);
-  block-size: calc(var(--nh) * 0.46);
-  background: repeating-linear-gradient(90deg, var(--white) 0 3px, transparent 3px 9px);
-  transform: skewX(-24deg);
-  opacity: 0.9;
 }
 
 /* The page number moves out of the cut. */
