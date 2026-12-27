@@ -1629,13 +1629,13 @@ await test("scenes: figures lag behind the page, labels draw from their dot, lig
   await ctx.close();
 });
 
-await test("home: age, height and weight count up; figures light the page; the light behind the portrait follows the mouse", async () => {
+await test("home: age, height and weight count up, no figures under the first screen; the light behind the portrait follows the mouse", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 1300 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   for (const l of ["en", "ar"]) {
     await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
     await p.waitForFunction(() => [...document.querySelectorAll(".stat__num")].map((n) => n.dataset.value).join() === "23,183,60", null, { timeout: 9000 });
-    assert((await p.locator(".hwork").count()) === 3, "three figures on home");
+    assert((await p.locator(".hwork, .hworks").count()) === 0, "figures on home");
   }
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   // The light behind the portrait leans with the mouse.
@@ -1645,16 +1645,6 @@ await test("home: age, height and weight count up; figures light the page; the l
   await p.mouse.move(1300, 800, { steps: 6 }); await p.waitForTimeout(1200);
   const g2 = Number(await glow());
   assert(g2 > g1 + 20, `the portrait light did not follow: ${g1} → ${g2}`);
-  // Over ZOO the page turns its colour.
-  await p.evaluate(() => scrollTo({ top: 260, behavior: "instant" })); await p.waitForTimeout(1500);
-  await p.mouse.move(20, 20); await p.waitForTimeout(300);
-  const f = await p.locator(".hwork").nth(1).boundingBox();
-  await p.mouse.move(f.x + f.width / 2, f.y + f.height / 2, { steps: 4 });
-  await p.waitForTimeout(2500);
-  const lit = await p.evaluate(() => document.documentElement.style.getPropertyValue("--amb"));
-  assert(lit === "120 176 184", `zoo ${lit}`);
-  await p.locator(".hwork").nth(1).click();
-  await p.waitForURL("**/en/work/zoo");
   await ctx.close();
 });
 

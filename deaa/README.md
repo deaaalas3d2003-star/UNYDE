@@ -69,12 +69,6 @@ you scroll down to the second panel. Height (183 cm) and weight (60 kg) are
 `height` and `weight` in the same file, shown under the descriptor, counting
 up the same way.
 
-**The figures on the home page.** Under the first screen, three of the cut-out
-works float in their own light (`homeWorks` in `src/content/projects.ts`:
-horns, zoo, two-heads), each with only its name under it (no description;
-the Work section that follows has them). The page takes the
-colour of the one in the middle, or of the one under the mouse.
-
 **About page text.** The three "How I work" notes (Design philosophy,
 Technology & AI, Visual approach) were written for the layout from your brief;
 please read them and change anything that does not sound like you.
@@ -125,7 +119,7 @@ If no project is listed, the Work page shows an honest "being curated" state.
 
 | Path | Content |
 | --- | --- |
-| `/` → `/en` or `/ar` | Home, one page: the first screen (one glass panel on wide screens, two stacked panels on phones and tablets), three figures, then the Work, About and Contact sections one after another |
+| `/` → `/en` or `/ar` | Home, one page: the first screen (one glass panel on wide screens, two stacked panels on phones and tablets), then the Work, About and Contact sections one after another |
 | `/[lang]/work` | Work: the app in progress, Showreel (3 films as reels), Posters (4, sliding sideways), disciplines |
 | `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
 | `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
@@ -632,8 +626,7 @@ vibration on a real Android phone (the tests use a stand-in).
 - A soft light stands behind the portrait and moves with the mouse, or with
   the phone's tilt, using the same `--px` / `--py` that already move the title
   and the portrait. It is behind the photograph, so the photograph itself is
-  never changed. When the page is lit it takes that colour.
-- With reduced motion the figures do not float and nothing eases.
+  never changed. With reduced motion it does not ease.
 
 ## Figures in their own scenes (Work page)
 
