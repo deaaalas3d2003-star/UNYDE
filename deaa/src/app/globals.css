@@ -4731,7 +4731,7 @@ html[data-lite] * {
   backdrop-filter: none !important;
 }
 
-html[data-lite] :is(.dock) {
+html[data-lite] :is(.dock, .sidekit) {
   background-color: rgb(var(--bg) / 0.9);
 }
 
@@ -5994,8 +5994,8 @@ html[data-barhide] .sitenav {
   }
 }
 
-/* Phones: no menu to open, everything sits in the bar. The logo is the way
-   home, so the bar names the other three sections. */
+/* Phones: no menu to open, the four sections sit in the bar (Home too, so
+   the bar always shows where you are). */
 @media (max-width: 809px) {
   :root {
     --nav-h: 52px;
@@ -6019,22 +6019,14 @@ html[data-barhide] .sitenav {
     block-size: 18px;
   }
 
-  .dock__rule:last-of-type {
-    display: none;
-  }
-
   .dock__links {
-    grid-template-columns: repeat(3, 1fr);
     gap: 0;
   }
 
-  .dock__links > li[data-key="home"] {
-    display: none;
-  }
-
   .dock__link {
+    block-size: 44px;
     font-size: 11px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     padding-inline: 2px;
   }
 
@@ -6042,28 +6034,53 @@ html[data-barhide] .sitenav {
     font-size: 14px;
   }
 
-  .dock__link,
-  .navlang {
-    block-size: 44px;
-  }
-
-  .navlang {
-    inline-size: 34px;
-    font-size: 13px;
-  }
-
   .dock__indicator {
-    inset-inline-start: calc((var(--active) - 1 + 0.5) * 100% / 3 - 10px);
-  }
-
-  .dock__links[data-active="home"] .dock__indicator {
-    opacity: 0;
+    inset-inline-start: calc((var(--active) + 0.5) * 100% / 4 - 10px);
   }
 }
 
-@media (min-width: 360px) and (max-width: 809px) {
-  .navlang {
-    inline-size: 40px;
+/* The bar holds only the logo and the sections on wide screens too. */
+@media (min-width: 810px) {
+  .dock {
+    inline-size: min(640px, 100%);
+  }
+}
+
+/* Language, theme and sounds: three small buttons, one above the other, in
+   a slim glass strip at the side of the screen (the reading end). */
+.sidekit {
+  position: fixed;
+  z-index: 50;
+  inset-inline-end: max(6px, env(safe-area-inset-right));
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.sidekit .navlang {
+  inline-size: 30px;
+  block-size: 30px;
+  font-size: 11px;
+}
+
+.sidekit .navlang svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+@media (min-width: 810px) {
+  .sidekit {
+    inset-inline-end: 14px;
+  }
+
+  .sidekit .navlang {
+    inline-size: 34px;
+    block-size: 34px;
+    font-size: 12px;
   }
 }
 

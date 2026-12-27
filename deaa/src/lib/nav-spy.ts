@@ -61,16 +61,20 @@ export function navSpy(onChange?: (k: SpyKey) => void) {
     const nav = document.querySelector(".sitenav")?.getBoundingClientRect();
     const top = el ? scrollY + el.getBoundingClientRect().top - (nav ? nav.bottom + 12 : 0) : 0;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // The bar stays while the page glides (bar-hide reads this), until the scroll comes to rest.
+    // The bar stays while the page glides (bar-hide reads this), until the
+    // page has stood still for a moment (however long the glide is).
     const root = document.documentElement;
     root.setAttribute("data-navglide", "");
-    clearTimeout(glide);
-    const done = () => {
-      clearTimeout(glide);
-      glide = window.setTimeout(() => root.removeAttribute("data-navglide"), 200);
+    cancelAnimationFrame(glide);
+    let y = -1;
+    let still = 0;
+    const watch = () => {
+      still = Math.abs(scrollY - y) < 0.5 ? still + 1 : 0;
+      y = scrollY;
+      if (still < 12) glide = requestAnimationFrame(watch);
+      else root.removeAttribute("data-navglide");
     };
-    addEventListener("scrollend", done, { once: true });
-    glide = window.setTimeout(() => root.removeAttribute("data-navglide"), 1600);
+    glide = requestAnimationFrame(watch);
     scrollTo({ top: Math.max(0, top), behavior: reduce ? "instant" : "smooth" });
     history.replaceState(history.state, "", url.hash ? url.pathname + url.hash : url.pathname);
     (a as HTMLElement).blur();
@@ -87,6 +91,8 @@ export function navSpy(onChange?: (k: SpyKey) => void) {
       removeEventListener("resize", onScroll);
       document.removeEventListener("click", onClick, true);
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(glide);
+      document.documentElement.removeAttribute("data-navglide");
     },
   };
 }

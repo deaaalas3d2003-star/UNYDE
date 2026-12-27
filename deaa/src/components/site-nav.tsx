@@ -30,9 +30,10 @@ function activeKey(path: string): Key | null {
 
 /**
  * Floating glass bar at the top of the screen, the same on phones and wide
- * screens: the logo, the four sections of the one-page home, the language,
- * the theme and the sounds. It steps aside while you scroll down (bar-hide)
- * and, on the home page, lights the section on screen (nav-spy).
+ * screens: the logo and the four sections of the one-page home. It steps
+ * aside while you scroll down (bar-hide) and, on the home page, lights the
+ * section on screen (nav-spy). The language, theme and sound buttons stand
+ * apart, small and one above the other, at the side of the screen.
  */
 export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const pathname = usePathname() ?? "/";
@@ -51,33 +52,37 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
   }, [home]);
 
   return (
-    <nav className="sitenav" aria-label={dict.a11y.mainNav}>
-      <div className="dock glass glass--nav">
-        <Link href={`/${locale}`} className="dock__brand" aria-label={`DEAA® — ${dict.nav.home}`}>
-          <DeaaMark />
-        </Link>
-        <span className="dock__rule" aria-hidden="true" />
-        <ul
-          className="dock__links"
-          data-active={active ?? undefined}
-          style={{ "--active": active ? KEYS.indexOf(active) : -1 } as React.CSSProperties}
-        >
-          {/* One marker that glides to the section on screen (the links are equal columns). */}
-          {active && <li className="dock__indicator" aria-hidden="true" />}
-          {KEYS.map((k) => (
-            <li key={k} data-key={k}>
-              <Link
-                href={href(k)}
-                className="dock__link"
-                data-key={k}
-                aria-current={active === k ? (home ? "location" : "page") : undefined}
-              >
-                {dict.nav[k]}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <span className="dock__rule" aria-hidden="true" />
+    <>
+      <nav className="sitenav" aria-label={dict.a11y.mainNav}>
+        <div className="dock glass glass--nav">
+          <Link href={`/${locale}`} className="dock__brand" aria-label={`DEAA® — ${dict.nav.home}`}>
+            <DeaaMark />
+          </Link>
+          <span className="dock__rule" aria-hidden="true" />
+          <ul
+            className="dock__links"
+            data-active={active ?? undefined}
+            style={{ "--active": active ? KEYS.indexOf(active) : -1 } as React.CSSProperties}
+          >
+            {/* One marker that glides to the section on screen (the links are equal columns). */}
+            {active && <li className="dock__indicator" aria-hidden="true" />}
+            {KEYS.map((k) => (
+              <li key={k} data-key={k}>
+                <Link
+                  href={href(k)}
+                  className="dock__link"
+                  data-key={k}
+                  aria-current={active === k ? (home ? "location" : "page") : undefined}
+                >
+                  {dict.nav[k]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+      {/* Language, theme and sounds: small, one above the other, at the side of the screen. */}
+      <div className="sidekit glass glass--nav">
         <LangSwitch
           locale={locale}
           href={alternate}
@@ -88,6 +93,6 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
         <ThemeToggle toLight={dict.a11y.toLight} toDark={dict.a11y.toDark} className="navlang navtheme" />
         <SoundToggle label={dict.a11y.sounds} className="navlang navsound" />
       </div>
-    </nav>
+    </>
   );
 }
