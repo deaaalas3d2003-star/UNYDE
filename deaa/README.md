@@ -616,6 +616,13 @@ vibration on a real Android phone (the tests use a stand-in).
 
 ## The home page reflects the work
 
+- **The cut corner.** The home panel (on phones its first panel) has its top
+  corner on the reading end cut away with a short diagonal, and six slanted
+  stripes stand in the cut, after the Figma portfolio cover DEAA chose
+  (`.home__notch` in `home-hero.tsx`; `--cut` in `globals.css`). Mirrored in
+  Arabic. The page number moves out of the cut; on phones the small top line
+  is set a little smaller so it ends before it.
+
 - A soft light stands behind the portrait and moves with the mouse, or with
   the phone's tilt, using the same `--px` / `--py` that already move the title
   and the portrait. It is behind the photograph, so the photograph itself is
