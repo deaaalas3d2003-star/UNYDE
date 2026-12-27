@@ -115,6 +115,7 @@ export const en = {
     title: "Selected work",
     intro: "A growing collection across brand identity, editorial, digital and AI-driven visual work.",
     all: "All",
+    allWork: "All the work",
     categories: {
       "brand-identity": "Brand Identity",
       "logo-design": "Logo Design",

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { preload } from "react-dom";
 import { Arrow } from "@/components/arrow";
 import { PageHead } from "@/components/page-shell";
@@ -14,9 +15,13 @@ import { getDictionary } from "@/i18n";
 /**
  * The work section: its own page at /work, and one stretch of the
  * one-page home (with an id the bar links to, and an h2 title there).
+ * On the home page it is a glimpse (the featured work and the films) and
+ * leads to the Work page, which keeps everything: the scenes, the prints
+ * and the disciplines.
  */
 export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
   const level = id ? "h2" : "h1";
+  const glimpse = !!id;
   const dict = getDictionary(lang);
   const t = dict.work;
   const instagram = socialById("instagram");
@@ -27,23 +32,11 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
   const prints = stills.filter((p) => !p.cutout && p.slug !== featured);
   const top = projects.find((p) => p.slug === featured);
   // Without a featured work, the first film's frame is usually the largest thing on screen: fetch it early.
-  if (!top && films[0]?.video)
-    preload(films[0].video.thumb, { as: "image", fetchPriority: "high" });
+  if (!top && films[0]?.video) preload(films[0].video.thumb, { as: "image", fetchPriority: "high" });
 
   return (
-    <div
-      className="panel glass"
-      data-fx
-      id={id}
-      data-section={id ? "" : undefined}
-    >
-      <PageHead
-        level={level}
-        eyebrow={t.eyebrow}
-        title={t.title}
-        intro={t.intro}
-        index={2}
-      />
+    <div className="panel glass" data-fx id={id} data-section={id ? "" : undefined}>
+      <PageHead level={level} eyebrow={t.eyebrow} title={t.title} intro={t.intro} index={2} />
 
       {top && <Featured project={top} locale={lang} t={t} />}
 
@@ -78,7 +71,16 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
         </section>
       )}
 
-      {stills.length > 0 && (
+      {glimpse && (
+        <Reveal className="workmore">
+          <Link href={`/${lang}/work`} className="btn btn--solid">
+            {t.allWork}
+            <Arrow size={16} className="flip-rtl" />
+          </Link>
+        </Reveal>
+      )}
+
+      {!glimpse && stills.length > 0 && (
         <section className="block" aria-labelledby="posters-title">
           <div className="block__head">
             <h2 id="posters-title" className="eyebrow">
@@ -87,25 +89,9 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
             </h2>
             <p className="block__intro">{t.postersIntro}</p>
           </div>
-          {staged.length > 0 && (
-            <Stages
-              projects={staged}
-              locale={lang}
-              t={t}
-              close={dict.a11y.close}
-            />
-          )}
-          {prints.length > 0 && (
-            <PosterGrid
-              projects={prints}
-              locale={lang}
-              t={t}
-              close={dict.a11y.close}
-            />
-          )}
-          {[...staged, ...prints].some((p) => p.brands) && (
-            <p className="block__note">{t.brandNote}</p>
-          )}
+          {staged.length > 0 && <Stages projects={staged} locale={lang} t={t} close={dict.a11y.close} />}
+          {prints.length > 0 && <PosterGrid projects={prints} locale={lang} t={t} close={dict.a11y.close} />}
+          {[...staged, ...prints].some((p) => p.brands) && <p className="block__note">{t.brandNote}</p>}
         </section>
       )}
 
@@ -118,12 +104,7 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
             <h2 className="empty__title">{t.emptyTitle}</h2>
             <p className="empty__body">{t.emptyBody}</p>
             {instagram && (
-              <a
-                href={instagram.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn"
-              >
+              <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="btn">
                 {t.emptyCta}
                 <Arrow diagonal size={16} className="flip-rtl" />
                 <span className="sr-only">({dict.a11y.opensNewTab})</span>
@@ -133,22 +114,24 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
         </Reveal>
       )}
 
-      <section className="disciplines" aria-labelledby="disciplines-title">
-        <h2 id="disciplines-title" className="eyebrow">
-          <span className="eyebrow__dot" aria-hidden="true" />
-          {t.disciplines}
-        </h2>
-        <ol className="disciplines__list">
-          {categories.map((c, i) => (
-            <li key={c}>
-              <span className="latin disciplines__num" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              {t.categories[c]}
-            </li>
-          ))}
-        </ol>
-      </section>
+      {!glimpse && (
+        <section className="disciplines" aria-labelledby="disciplines-title">
+          <h2 id="disciplines-title" className="eyebrow">
+            <span className="eyebrow__dot" aria-hidden="true" />
+            {t.disciplines}
+          </h2>
+          <ol className="disciplines__list">
+            {categories.map((c, i) => (
+              <li key={c}>
+                <span className="latin disciplines__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {t.categories[c]}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

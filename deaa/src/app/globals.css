@@ -3432,6 +3432,13 @@ html[data-egg] .home__title .split__part {
   max-inline-size: 60ch;
 }
 
+/* The home page's glimpse of the work ends in one button to the Work page. */
+.workmore {
+  display: flex;
+  justify-content: center;
+  padding-block: clamp(8px, 2vw, 24px) clamp(16px, 3vw, 40px);
+}
+
 /* ---------- Reels: one film per screen, the one in the middle plays ---------- */
 /* min-inline-size: a grid item would otherwise grow to its widest child on phones.
    The films' glow spreads past the sides: clip it there, never the page. */

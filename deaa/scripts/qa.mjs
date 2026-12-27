@@ -474,7 +474,7 @@ await test("age, height and weight roll like odometers and rest on 23, 183 and 6
   assert(digits.join("") === "2318360", `reels rest on ${digits.join("")}`);
   await ctx.close();
 });
-await test("intro: the deaa logo draws itself once per session, lifts away and never blocks clicks", async () => {
+await test("intro: the deaa logo draws itself on the first visit only, lifts away and never blocks clicks", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "domcontentloaded" });
   const first = await p.evaluate(() => {

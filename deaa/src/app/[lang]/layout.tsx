@@ -29,7 +29,7 @@ export const dynamicParams = false;
  * wrong one) and marks whether the short DEAA® intro was already shown in
  * this browser session (it plays once per session).
  */
-const BOOT = `try{var d=document.documentElement,t=localStorage.getItem("deaa-theme");if(t==="light"||t==="dark")d.dataset.theme=t;if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content","#e9e9e9")}var l=sessionStorage.getItem("deaa-lite");if(l)d.dataset.lite=l;if(localStorage.getItem("deaa-sound")==="on")d.dataset.uisound="";if(sessionStorage.getItem("deaa-intro"))d.dataset.intro="seen";else sessionStorage.setItem("deaa-intro","1")}catch(e){}`;
+const BOOT = `try{var d=document.documentElement,t=localStorage.getItem("deaa-theme");if(t==="light"||t==="dark")d.dataset.theme=t;if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content","#e9e9e9")}var l=sessionStorage.getItem("deaa-lite");if(l)d.dataset.lite=l;if(localStorage.getItem("deaa-sound")==="on")d.dataset.uisound="";if(sessionStorage.getItem("deaa-intro")||localStorage.getItem("deaa-intro"))d.dataset.intro="seen";else{sessionStorage.setItem("deaa-intro","1");localStorage.setItem("deaa-intro","1")}}catch(e){}`;
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));

@@ -119,7 +119,7 @@ If no project is listed, the Work page shows an honest "being curated" state.
 
 | Path | Content |
 | --- | --- |
-| `/` → `/en` or `/ar` | Home, one page: the first screen (one glass panel on wide screens, two stacked panels on phones and tablets), then the Work, About and Contact sections one after another |
+| `/` → `/en` or `/ar` | Home, one page: the first screen (one glass panel on wide screens, two stacked panels on phones and tablets), then the Work, About and Contact sections one after another. On the home page the Work section is a glimpse (the featured work, the app in progress and the films) ending in an "All the work" button; the scenes, prints and disciplines are on the Work page |
 | `/[lang]/work` | Work: the app in progress, Showreel (3 films as reels), Posters (4, sliding sideways), disciplines |
 | `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
 | `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
@@ -260,7 +260,7 @@ choice is remembered.
   ticker of interests. Page numbers (01 / 04 …) mark each page. Touch
   screens get none of the pointer effects; reduced motion stops all of it.
 - **More motion.**
-  - A short intro plays once per browser session: the "deaa" logo draws
+  - A short intro plays on the first visit only (remembered in the browser): the "deaa" logo draws
     itself stroke by stroke, a line draws, and the curtain lifts. It never
     blocks clicks.
   - The "deaa" logo (`deaa-mark.tsx`, the same drawing as on the card) is in
@@ -528,7 +528,7 @@ errors.
   none of them on a touch screen), the gliding bar marker, page numbers,
   ticker, grain, and no analytics script off Vercel;
 - the newer details: the odometer rests on 2 and 3; the intro draws the
-  deaa logo once per session and lifts away; the logo in the bar and on the
+  deaa logo on the first visit and lifts away; the logo in the bar and on the
   icon; the theme toggle switches, is restored before the
   first paint and switches back; the cursor ring, its labels and the magnetic
   lean (and no ring on touch screens); scrambled text settles on the exact
