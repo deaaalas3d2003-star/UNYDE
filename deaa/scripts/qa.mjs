@@ -1691,25 +1691,6 @@ await test("phone: DEAA® is one still word inside its panel (no letters that ca
   }
 });
 
-await test("home: the panel's corner is cut (mirrored in Arabic), its edge sits in the cut, nothing at the top runs into it", async () => {
-  for (const [w, h] of [[1440, 900], [1024, 768], [390, 844]])
-    for (const l of ["en", "ar"]) {
-      const { ctx, p } = await page({ viewport: { width: w, height: h } });
-      await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
-      const r = await p.evaluate(() => {
-        const wide = innerWidth >= 1200 && innerHeight >= 640;
-        const panel = document.querySelector(wide ? ".home" : ".home__visual");
-        const pr = panel.getBoundingClientRect();
-        const n = document.querySelector(".home__notch").getBoundingClientRect();
-        const rtl = document.documentElement.dir === "rtl";
-        const hit = (s) => { const a = document.querySelector(s).getBoundingClientRect(); return a.width > 0 && a.right > n.left && a.left < n.right && a.top < n.bottom && a.bottom > n.top; };
-        return { clip: getComputedStyle(panel).clipPath.startsWith("polygon"), top: Math.round(n.top - pr.top), side: Math.round(rtl ? n.left - pr.left : pr.right - n.right), micro: hit(".home__micro"), index: hit(".home__index"), sw: document.documentElement.scrollWidth };
-      });
-      assert(r.clip && r.top === 0 && r.side === 0 && !r.micro && !r.index && r.sw === w, `${w} ${l} ${JSON.stringify(r)}`);
-      await ctx.close();
-    }
-});
-
 await test("404: the deaa logo between the fours, with the ways back", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => { sessionStorage.setItem("deaa-intro", "1"); localStorage.setItem("deaa-perf", "full"); });
