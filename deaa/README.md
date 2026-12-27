@@ -71,7 +71,8 @@ up the same way.
 
 **The figures on the home page.** Under the first screen, three of the cut-out
 works float in their own light (`homeWorks` in `src/content/projects.ts`:
-horns, zoo, two-heads), with "All the work" under them. The page takes the
+horns, zoo, two-heads), each with only its name under it (no description;
+the Work section that follows has them). The page takes the
 colour of the one in the middle, or of the one under the mouse.
 
 **About page text.** The three "How I work" notes (Design philosophy,

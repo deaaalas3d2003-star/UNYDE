@@ -50,7 +50,6 @@ export function HomeWorks({ projects, locale, t }: { projects: Project[]; locale
                   </ViewTransition>
                 </span>
                 <span className="hwork__name">{p.title[locale]}</span>
-                {p.line && <span className="hwork__line">{p.line[locale]}</span>}
               </Link>
             </li>
           );

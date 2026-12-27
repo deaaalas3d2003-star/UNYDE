@@ -5876,8 +5876,7 @@ html[lang="ar"] .hworks__title {
   50% { transform: translateY(-10px); }
 }
 
-.hwork__name,
-.hwork__line {
+.hwork__name {
   position: relative;
 }
 
@@ -5890,14 +5889,6 @@ html[lang="ar"] .hworks__title {
 html[lang="ar"] .hwork__name {
   font-family: var(--display-ar);
 }
-
-.hwork__line {
-  max-inline-size: 30ch;
-  font-size: 14px;
-  color: rgb(var(--fg) / 0.66);
-  line-height: 1.6;
-}
-
 
 /* Wide screens: the first screen stays one screen tall; the figures follow. */
 @media (min-width: 1200px) and (min-height: 640px) {
