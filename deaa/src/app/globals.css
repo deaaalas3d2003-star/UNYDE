@@ -4731,7 +4731,7 @@ html[data-lite] * {
   backdrop-filter: none !important;
 }
 
-html[data-lite] :is(.dock, .sidekit) {
+html[data-lite] :is(.dock) {
   background-color: rgb(var(--bg) / 0.9);
 }
 
@@ -6039,49 +6039,55 @@ html[data-barhide] .sitenav {
   }
 }
 
-/* The bar holds only the logo and the sections on wide screens too. */
+/* The bar holds the logo, the sections and the language on wide screens too. */
 @media (min-width: 810px) {
   .dock {
-    inline-size: min(640px, 100%);
+    inline-size: min(700px, 100%);
   }
 }
 
-/* Language, theme and sounds: three small buttons, one above the other, in
-   a slim glass strip at the side of the screen (the reading end). */
-.sidekit {
-  position: fixed;
-  z-index: 50;
-  inset-inline-end: max(6px, env(safe-area-inset-right));
-  top: 50%;
-  translate: 0 -50%;
+/* The language switch closes the bar. */
+@media (max-width: 809px) {
+  .dock .navlang {
+    inline-size: 36px;
+    block-size: 44px;
+    font-size: 13px;
+  }
+}
+
+/* The foot of every page: the light / dark switch and the sounds, as two
+   small pills, centred under the last panel. */
+.sitefoot {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 8px;
+  justify-content: center;
+  padding: 0 var(--margin) calc(28px + env(safe-area-inset-bottom));
 }
 
-.sidekit .navlang {
-  inline-size: 30px;
-  block-size: 30px;
-  font-size: 11px;
+.sitefoot__tools {
+  display: flex;
+  gap: 10px;
 }
 
-.sidekit .navlang svg {
-  inline-size: 14px;
-  block-size: 14px;
+.sitefoot .sitefoot__btn {
+  inline-size: auto;
+  block-size: 44px;
+  gap: 8px;
+  padding-inline: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-@media (min-width: 810px) {
-  .sidekit {
-    inset-inline-end: 14px;
-  }
+html[lang="ar"] .sitefoot .sitefoot__btn {
+  font-size: 14px;
+  letter-spacing: 0;
+}
 
-  .sidekit .navlang {
-    inline-size: 34px;
-    block-size: 34px;
-    font-size: 12px;
-  }
+.sitefoot .sitefoot__btn svg {
+  inline-size: 16px;
+  block-size: 16px;
 }
 
 /* The films on tablets: the bar is at the top now, so the film sits under

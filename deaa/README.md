@@ -133,9 +133,9 @@ If no project is listed, the Work page shows an honest "being curated" state.
 Navigation: one floating glass bar at the top of the screen, on phones and
 wide screens alike, with no menu to open: the deaa logo, Home, Work, About
 and Contact (Home is lit at the top of the home page, so the bar always
-shows where you are). The language, theme and sound buttons stand apart:
-three small buttons, one above the other, in a slim glass strip at the side
-of the screen (the right in English, the left in Arabic). The bar's
+shows where you are), then the language switch. The light / dark switch and
+the interface sounds are at the foot of every page, two small pills under
+the last panel (`src/components/site-foot.tsx`). The bar's
 links lead to the sections of the one-page home and glide there
 (`src/lib/nav-spy.ts`); as you scroll, the section on screen is lit in the
 bar and its marker slides under it. The separate pages `/work`, `/about` and
@@ -320,7 +320,7 @@ choice is remembered.
     one tap on the photo and the visitor's permission.
   - Inner pages end with a large DEAA® that fills in as it scrolls into view.
   - Typing "deaa" on the keyboard sends a burst of stars.
-- **Light mode.** The sun / moon button in the bar switches to a light theme
+- **Light mode.** The sun / moon button at the foot of the page switches to a light theme
   that grows from the button. It is saved in the browser and applied before
   the first paint.
 - **Hospitality touches.**
@@ -432,7 +432,7 @@ choice is remembered.
     and spring back. On touch screens a ring of light opens where the
     finger lands.
   - **Interface sounds** (`sound.ts`). Off by default. The speaker button
-    in the bar turns them on, and the choice is
+    at the foot of the page turns them on, and the choice is
     remembered. You hear a soft click on a press, a breath of air on a page
     change, and a tick when a film changes. All of them are made in code
     with the Web Audio API: there are no sound files.
@@ -470,8 +470,8 @@ choice is remembered.
   its letters join). On phones a title grows until its longest word fills
   the line, up to 104 px (`src/lib/fit.ts`), so "Selected work" stands as
   two big words.
-- **The bar on phones.** It sits at the top with the four sections in it
-  (the language, theme and sounds are small at the side), slides up while you scroll down
+- **The bar on phones.** It sits at the top with the four sections and
+  the language in it (the theme and sounds are at the foot), slides up while you scroll down
   and comes back as soon as you scroll up (always there at the top, at the
   end, while a link glides the page or a key has put the focus in it;
   `src/lib/bar-hide.ts`). A soft fade of the page's colour runs behind it
@@ -513,13 +513,13 @@ errors.
 - the bar (each link glides to its section of the one-page home and is lit,
   the section on screen is lit while scrolling, from a project page Work
   leads back to its section; visible keyboard focus), the phone bar (no menu
-  button, the four sections inside it and Home lit at the top, the language,
-  theme and sound buttons small at the side, at 390 and 320 px in both
+  button, the four sections and the language inside it and Home lit at the
+  top, the theme and sounds at the foot, at 390 and 320 px in both
   languages) and the language switch (same page, RTL,
   remembered);
 - the home composition measured at 1440 × 900 (panel 1120 px wide and 96 px
   from the top, glass values, portrait in front of and overlapping the middle
-  of the title and centred, bar 640 × 58 px (with the logo) 14 px from the top, the first screen fits) and
+  of the title and centred, bar 700 × 58 px (with the logo) 14 px from the top, the first screen fits) and
   at 390 px (two panels 8 px apart, 8 px margins, portrait centred, bar 374 × 52 px
   8 px from the top, the first panel 12 px under it);
 - the newest details: the background follows the mouse; the page stretches

@@ -228,7 +228,7 @@ await test("dock keyboard focus is visible", async () => {
   await ctx.close();
 });
 
-await test("phone: no menu to open; the bar at the top holds the four sections (Home lit at the top), the language, theme and sounds stand small at the side, one above the other", async () => {
+await test("phone: no menu to open; the bar at the top holds the four sections (Home lit at the top), the language closes it, the theme and sounds are at the foot of the page", async () => {
   for (const opt of [devices["iPhone 14"], { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }])
     for (const l of ["en", "ar"]) {
       const { ctx, p } = await page(opt);
@@ -236,15 +236,15 @@ await test("phone: no menu to open; the bar at the top holds the four sections (
       const r = await p.evaluate(() => {
         const d = document.querySelector(".dock").getBoundingClientRect();
         const vis = (s) => [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0);
-        const inside = vis(".dock__brand, .dock__link").every((e) => { const r = e.getBoundingClientRect(); return r.left >= d.left - 0.5 && r.right <= d.right + 0.5; });
+        const inside = vis(".dock__brand, .dock__link, .dock .navlang").every((e) => { const r = e.getBoundingClientRect(); return r.left >= d.left - 0.5 && r.right <= d.right + 0.5; });
         const clipped = vis(".dock__link").filter((a) => a.scrollWidth > a.clientWidth + 1).length;
-        return { top: d.top, w: d.width, vw: innerWidth, toggles: document.querySelectorAll(".mnav, .mnav__toggle, button[aria-expanded]").length, links: vis(".dock__link").map((a) => a.dataset.key), extras: vis(".sidekit .navlang").length, kit: (() => { const k = document.querySelector(".sidekit").getBoundingClientRect(); return { w: k.width, h: k.height, side: document.documentElement.dir === "rtl" ? k.left : innerWidth - k.right, mid: k.top + k.height / 2 - innerHeight / 2 }; })(), inside, clipped, sw: document.documentElement.scrollWidth };
+        return { top: d.top, w: d.width, vw: innerWidth, toggles: document.querySelectorAll(".mnav, .mnav__toggle, button[aria-expanded]").length, links: vis(".dock__link").map((a) => a.dataset.key), lang: vis(".dock .navlang").length, foot: [...document.querySelectorAll(".sitefoot button")].map((b) => b.className.includes("navtheme") ? "theme" : b.className.includes("navsound") ? "sound" : "?").join(), inside, clipped, sw: document.documentElement.scrollWidth };
       });
       assert(r.toggles === 0, `a menu button is still there (${r.toggles})`);
       assert((await p.locator(".dock__link[aria-current]").getAttribute("data-key")) === "home", "Home is not lit at the top");
       assert(Math.round(r.top) === 8 && Math.round(r.w) === r.vw - 16, `bar at ${r.top}, ${r.w} wide`);
       assert(r.links.join() === "home,work,about,contact", `bar holds ${r.links}`);
-      assert(r.extras === 3 && r.kit.w < 44 && r.kit.h > r.kit.w * 2 && r.kit.side <= 8 && Math.abs(r.kit.mid) < 2, `side buttons ${r.extras} ${JSON.stringify(r.kit)}`);
+      assert(r.lang === 1 && r.foot === "theme,sound", `language in the bar ${r.lang}, at the foot ${r.foot}`);
       assert(r.inside && r.clipped === 0 && r.sw === r.vw, `bar content overflows ${JSON.stringify(r)}`);
       await p.locator(".dock__link[data-key=about]").tap();
       await p.waitForTimeout(1800);
@@ -266,7 +266,7 @@ await test("phone: no menu to open; the bar at the top holds the four sections (
 await test("language switch keeps the page, switches to Arabic RTL and is remembered", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
-  await p.locator(".sidekit a.navlang").click();
+  await p.locator(".dock a.navlang").click();
   await p.waitForURL((u) => u.pathname === "/ar/about");
   assert((await p.getAttribute("html", "dir")) === "rtl", "not rtl");
   assert((await p.getByRole("heading", { level: 1, name: "أبعد من المألوف." }).count()) === 1, "Arabic about heading");
@@ -309,7 +309,7 @@ await test("1440×900: one 1120 px glass panel under the bar, the first screen f
   assert(Number(m.zPortrait) > Number(m.zTitle), "portrait is not in front of the title");
   assert(m.titleSize > 160, `title only ${m.titleSize}px`);
   assert(Math.abs(m.portrait.x + m.portrait.width / 2 - (m.panel.x + m.panel.width / 2)) < 2, "portrait not centred in the panel");
-  assert(Math.round(m.dock.width) === 640 && Math.round(m.dock.height) === 58, `dock ${m.dock.width}×${m.dock.height}`);
+  assert(Math.round(m.dock.width) === 700 && Math.round(m.dock.height) === 58, `dock ${m.dock.width}×${m.dock.height}`);
   assert(Math.round(m.dock.y) === 14, `dock ${m.dock.y}px from the top`);
   console.log(`      title ${m.titleSize.toFixed(0)}px, panel ${m.panel.width}×${m.panel.height.toFixed(0)}`);
   await ctx.close();
@@ -497,7 +497,7 @@ await test("intro: the deaa logo draws itself once per session, lifts away and n
 await test("theme: the toggle switches to light, is remembered without a flash, and switches back", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  const toggle = p.locator(".sidekit .navtheme");
+  const toggle = p.locator(".sitefoot .navtheme");
   assert((await toggle.textContent()).includes("Switch to light mode"), "label in dark mode");
   await toggle.click();
   await p.waitForTimeout(1100);
@@ -516,7 +516,7 @@ await test("theme: the toggle switches to light, is remembered without a flash, 
   assert((await p.evaluate(() => document.documentElement.dataset.theme)) === "light", "theme not restored before paint");
   await p.waitForLoadState("networkidle");
   assert(p.errors.length === 0, `console errors: ${p.errors.join(" | ")}`);
-  await p.locator(".sidekit .navtheme").click();
+  await p.locator(".sitefoot .navtheme").click();
   await p.waitForTimeout(1100);
   assert((await p.evaluate(() => document.documentElement.dataset.theme)) === "dark", "did not switch back");
   await ctx.close();
@@ -644,9 +644,9 @@ await test("phone: a short tick on taps, the portrait follows the tilt, the titl
     navigator.vibrate = (ms) => (window.__buzz.push(ms), true);
   });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-  await p.tap(".sidekit .navtheme");
+  await p.tap(".dock__link[data-key=home]");
   assert((await p.evaluate(() => window.__buzz.length)) === 1, "no vibration on tap");
-  await p.tap(".sidekit .navtheme");
+  await p.waitForTimeout(400);
   // The listener is attached after hydration: keep tilting until it answers (at most 3 s).
   await p
     .waitForFunction(() => {
@@ -734,7 +734,7 @@ for (const lang of ["en", "ar"]) {
   });
 }
 
-await test("touch targets on phones: the bar's links 44 px tall and at least 40 px wide, every other control (the side buttons too) ≥ 24 px", async () => {
+await test("touch targets on phones: the bar's links 44 px tall and at least 40 px wide, every other control (the language, the foot's buttons) ≥ 24 px", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 14"] });
   const bad = [];
   for (const path of PAGES) {
@@ -742,7 +742,7 @@ await test("touch targets on phones: the bar's links 44 px tall and at least 40 
     const r = await p.evaluate(() => {
       const box = (e) => e.getBoundingClientRect();
       const big = [...document.querySelectorAll(".dock__link, .dock__brand")].map(box).filter((b) => b.width && (b.width < 40 || b.height < 44)).length;
-      const small = [...document.querySelectorAll("main a, main button, .sidekit .navlang")]
+      const small = [...document.querySelectorAll("main a, main button, .dock .navlang, .sitefoot button")]
         .filter((e) => !e.closest(".hp, .form__status, .skip-link"))
         .map(box)
         .filter((b) => b.width && (b.width < 24 || b.height < 24)).length;
@@ -1293,8 +1293,8 @@ await test("feel: one motion language, presses sink and spring back, a touch lea
     const b = AudioContext.prototype.createBufferSource;
     AudioContext.prototype.createBufferSource = function () { window.__sounds += 100; return b.call(this); };
   });
-  await p.locator(".sidekit .navsound").click();
-  assert((await p.locator(".sidekit .navsound").getAttribute("aria-pressed")) === "true", "speaker not pressed");
+  await p.locator(".sitefoot .navsound").click();
+  assert((await p.locator(".sitefoot .navsound").getAttribute("aria-pressed")) === "true", "speaker not pressed");
   await p.waitForTimeout(200);
   await p.locator(".dock__link[data-key=about]").click();
   await p.waitForTimeout(1200);

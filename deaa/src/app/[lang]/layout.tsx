@@ -13,6 +13,7 @@ import { PerfBudget } from "@/components/perf-budget";
 import { PointerFx } from "@/components/pointer-fx";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { TouchFx } from "@/components/touch-fx";
+import { SiteFoot } from "@/components/site-foot";
 import { SiteNav } from "@/components/site-nav";
 import { Toaster } from "@/components/toaster";
 import { dirOf, isLocale, locales } from "@/i18n/config";
@@ -76,6 +77,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Backdrop />
         <MotionProvider>
           {children}
+          <SiteFoot dict={dict} />
           <SiteNav locale={lang} dict={dict} />
           <Toaster />
         </MotionProvider>

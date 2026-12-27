@@ -13,6 +13,7 @@ export const en = {
       "DEAA, 23, from Jordan: a third-year Hotel Management student at The Hashemite University with 1.5 years in food and beverage at a four-star hotel, working in 3D and graphic design, building an app and learning AI automation.",
     contactDescription: "Write to DEAA by email, WhatsApp, Instagram or Snapchat.",
   },
+  foot: { theme: "Theme", sounds: "Sounds" },
   a11y: {
     skip: "Skip to content",
     openMenu: "Open menu",

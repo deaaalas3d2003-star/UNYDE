@@ -35,10 +35,13 @@ export function ThemeToggle({
   toLight,
   toDark,
   className,
+  text,
 }: {
   toLight: string;
   toDark: string;
   className?: string;
+  /** A short word shown beside the icon (the page's foot); the full label stays for screen readers. */
+  text?: string;
 }) {
   // The server cannot know the saved theme: render the dark state, then correct it.
   const theme = useSyncExternalStore(subscribe, current, () => "dark" as Theme);
@@ -76,6 +79,11 @@ export function ThemeToggle({
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
         )}
       </svg>
+      {text && (
+        <span className="navword" aria-hidden="true">
+          {text}
+        </span>
+      )}
     </button>
   );
 }
