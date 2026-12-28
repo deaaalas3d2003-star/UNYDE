@@ -1037,46 +1037,37 @@ await test("mouse: the page glides; among the films one turn of the wheel or one
   await rest(1, "PageUp");
   await ctx.close();
 });
-await test("phone: one swipe moves exactly one film and the next plays at once; a slow short drag stays", async () => {
+await test("phone: among the films the page scrolls freely with the finger, and the film in the middle plays with sound", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
   const cdp = await ctx.newCDPSession(p);
-  const swipe = async (dist, ms) => {
-    const steps = Math.max(4, Math.round(ms / 16));
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 195, y: 420 }] });
-    for (let i = 1; i <= steps; i++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 195, y: 420 - (dist * i) / steps }] });
-      await new Promise((r) => setTimeout(r, ms / steps));
+  const swipe = async (dist) => {
+    const y0 = await p.evaluate(() => scrollY);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 195, y: 500 }] });
+    for (let i = 1; i <= 10; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 195, y: 500 - (dist * i) / 10 }] });
+      await new Promise((r) => setTimeout(r, 16));
     }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await p.waitForTimeout(1200);
+    return (await p.evaluate(() => scrollY)) - y0;
   };
-  const playing = () => p.evaluate(() => [...document.querySelectorAll(".reel__video")].filter((v) => !v.paused).map((v) => v.closest(".reel").dataset.title));
-  const centred = () => p.evaluate(() => { const r = document.querySelector(".reel[data-active]").getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) <= 2; });
   await toReel(p, 0);
   await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v && !v.paused; }, null, { timeout: 8000 });
-  assert(await p.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType === "y mandatory"), "no snapping among the films");
-  await swipe(120, 100);
-  await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v?.closest(".reel").dataset.title === "Ford Mustang — 3D" && !v.paused; }, null, { timeout: 600 });
-  await p.waitForTimeout(1200);
-  assert(await centred(), "did not come to rest on the next film");
-  assert(JSON.stringify(await playing()) === JSON.stringify(["Ford Mustang — 3D"]), `playing: ${await playing()}`);
-  assert((await reelState(p)).muted === false, "the swipe did not give it sound");
-  await swipe(60, 600);
-  await p.waitForTimeout(1200);
-  assert((await reelState(p)).title === "Ford Mustang — 3D" && (await centred()), "a slow short drag moved on");
-  await swipe(-150, 110);
-  await p.waitForTimeout(1200);
-  assert((await reelState(p)).title === "Toyota Supra — 3D" && (await centred()), "a flick down did not go back");
-  // Past the last film the page scrolls on freely.
-  await toReel(p, 2);
-  await p.waitForTimeout(400);
-  await swipe(200, 120);
-  // (The way on to the next section is a long one: give it time to get there.)
-  const left = await p
-    .waitForFunction(() => !document.documentElement.hasAttribute("data-reelsnap"), null, { timeout: 4000 })
-    .then(() => true, () => false);
-  assert(left, "stuck on the last film");
+  assert(await p.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType === "none"), "the films still snap on a touch screen");
+  // Every swipe moves the page by the finger's own distance (less the
+  // browser's touch slop), never more and never back: nothing steers it.
+  const moved = [];
+  for (let k = 0; k < 6; k++) moved.push(Math.round(await swipe(300)));
+  assert(moved.every((d) => d > 240 && d <= 300), `swipes down moved ${moved}`);
+  const back = [];
+  for (let k = 0; k < 3; k++) back.push(Math.round(await swipe(-200)));
+  assert(back.every((d) => d < -140 && d >= -200), `swipes back moved ${back}`);
+  // The film most on screen plays, with sound (the swipes were touches).
+  await p.evaluate(() => document.querySelectorAll(".reel")[1].scrollIntoView({ block: "center" }));
+  await p.waitForFunction(() => { const v = document.querySelector(".reel[data-active] .reel__video"); return v?.closest(".reel").dataset.title === "Ford Mustang — 3D" && !v.paused; }, null, { timeout: 4000 });
+  assert((await reelState(p)).muted === false, "no sound after the swipes");
   await ctx.close();
 });
 await test("a reel grows into its film's page; titles rise; the next work waits at the end in its colour", async () => {
@@ -1353,58 +1344,35 @@ await test("phone: the films run edge to edge; the page's glass sits 8 px from t
   await ctx.close();
 });
 
-await test("phone: swiping back up out of the films is never pulled back in; swiping back down stops on the first", async () => {
-  for (const [path, sel, reel] of [["/en/work", ".reel", true]]) {
-    const { ctx, p } = await page({ ...devices["iPhone 13"] });
-    await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
-    await p.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-    const cdp = await ctx.newCDPSession(p);
-    const first = await p.evaluate(([sel, reel]) => {
-      const r = document.querySelector(sel).getBoundingClientRect();
-      return reel ? scrollY + r.top + r.height / 2 - innerHeight / 2 : scrollY + r.top;
-    }, [sel, reel]);
-    await p.evaluate((y) => scrollTo(0, y), first);
-    await p.waitForTimeout(900);
-    const ys = [];
-    for (let k = 0; k < 3; k++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 200 }] });
-      for (let i = 1; i <= 8; i++) {
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: 200 + (320 * i) / 8 }] });
-        await new Promise((r) => setTimeout(r, 11));
-      }
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await p.waitForTimeout(1500);
-      ys.push(await p.evaluate(() => scrollY));
+await test("phone: the home page is never pulled back to a film, from the heading above them or the designs below", async () => {
+  const { ctx, p } = await page({ ...devices["iPhone 13"] });
+  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+  await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+  const cdp = await ctx.newCDPSession(p);
+  const swipe = async (dist) => {
+    const y0 = await p.evaluate(() => scrollY);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 195, y: 500 }] });
+    for (let i = 1; i <= 8; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 195, y: 500 - (dist * i) / 8 }] });
+      await new Promise((r) => setTimeout(r, 12));
     }
-    // Each swipe up goes further up; none brings the page back to the first film or step.
-    assert(ys[0] < first - 20 && ys[1] < ys[0] && ys[2] <= ys[1], `${path}: pulled back (${Math.round(first)} → ${ys.map(Math.round).join(" → ")})`);
-    // And back down from half a screen above: the swipe stops on the first,
-    // never one past it. (A hard flick from further away is caught as it
-    // passes the first too, but in this emulator's slow, synthetic flicks
-    // that is not reliable enough to test: about 1 run in 5 passes it.)
-    await p.evaluate((y) => scrollTo(0, y - innerHeight / 2), first);
-    await p.waitForTimeout(900);
-    const down = [];
-    for (let k = 0; k < 5 && !(down.length && Math.abs(down[down.length - 1] - first) <= 3); k++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 600 }] });
-      for (let i = 1; i <= 8; i++) {
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: 600 - (320 * i) / 8 }] });
-        await new Promise((r) => setTimeout(r, 11));
-      }
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      // Wait until the page has settled (it re-checks its landing after a long flick).
-      let y = -1;
-      for (let t = 0; t < 12; t++) {
-        await p.waitForTimeout(500);
-        const now = await p.evaluate(() => scrollY);
-        if (t >= 2 && Math.abs(now - y) < 1) break;
-        y = now;
-      }
-      down.push(await p.evaluate(() => scrollY));
-    }
-    assert(Math.abs(down[down.length - 1] - first) <= 3 && down.every((y) => y <= first + 3), `${path}: swiping back down missed the first (${down.map(Math.round).join(" → ")})`);
-    await ctx.close();
-  }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await p.waitForTimeout(1500);
+    return (await p.evaluate(() => scrollY)) - y0;
+  };
+  // Up from the first film, out to the heading: each swipe goes further up.
+  await p.evaluate(() => document.querySelector(".reel").scrollIntoView({ block: "center" }));
+  await p.waitForTimeout(900);
+  const up = [];
+  for (let k = 0; k < 3; k++) up.push(Math.round(await swipe(-250)));
+  assert(up.every((d) => d < -180), `from the first film up: ${up}`);
+  // Just past the last film, among the designs: swipes back move with the finger.
+  await p.evaluate(() => { const r = [...document.querySelectorAll(".reel")].pop().getBoundingClientRect(); scrollTo(0, scrollY + r.bottom + innerHeight * 0.3); });
+  await p.waitForTimeout(900);
+  const back = [];
+  for (let k = 0; k < 3; k++) back.push(Math.round(await swipe(-120)));
+  assert(back.every((d) => d < -70 && d >= -120), `among the designs, swipes back moved ${back}`);
+  await ctx.close();
 });
 
 await test("SEO: every page has its own description in both languages; each project has its own share picture and JSON-LD", async () => {

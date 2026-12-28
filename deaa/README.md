@@ -197,14 +197,15 @@ the one in the middle of the screen, so two cards showed at once.
 
 ### Films on a touch screen
 
-From the owner's second screen recording: on a phone a swipe among the films
-now moves the page once (one smooth move to the next film), and nothing
-else moves it. The script no longer lands a long flick again and again
-(that fought the iPhone's own momentum: the screen stuck between two films
-for up to 3 s), nor catches a flick coming back from the designs (that
-pulled the page from the designs back up to the last film). The page's
-own `scroll-snap-type: y mandatory` still holds it on a film, only between
-the first film and the last.
+From the owner's screen recordings: on a phone or tablet the page now
+scrolls freely among the films, as it does everywhere else, and the film in
+the middle of the screen plays (with its sound once the page has been
+touched). Nothing steers a swipe any more: no snapping among the films, no
+landing on a film, no catching a swipe coming back to them. Each of those
+fought the iPhone's own scrolling: the screen stuck between two films for
+up to 3 s, and swipes on the designs below the films (or on the heading
+above them) pulled the page back to the last (or first) film. With a mouse
+or trackpad, a swipe still moves exactly one film.
 ## Run locally
 
 ```bash

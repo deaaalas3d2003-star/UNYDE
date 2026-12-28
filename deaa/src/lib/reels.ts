@@ -53,8 +53,7 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   let lastY = scrollY;
   // While a swipe into the films/steps lands (see entry), the page's own
   // snapping waits: it would take the flick's speed and go one past.
-  // A touch screen (phone, tablet): a swipe moves the page once, and it is
-  // never caught or pulled back by script (catchAt).
+  // A touch screen (phone, tablet): the page is never steered among the films.
   const touch = matchMedia("(pointer: coarse)").matches;
   document.documentElement.toggleAttribute("data-touch", touch);
   let holdUntil = 0;
@@ -214,6 +213,7 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     const n = items.length - 1;
     catchAt(centreOf(0), centreOf(n));
     zoned =
+      !touch &&
       scrollY > Math.min(centreOf(0), mid(screens[0])) - 3 &&
       scrollY < Math.max(centreOf(n), mid(screens[n])) + 3 &&
       !(entry && fingers) &&
@@ -450,7 +450,12 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     v.addEventListener("volumechange", sync);
   });
   document.addEventListener("visibilitychange", onVisibility);
-  addEventListener("touchstart", onTouchStart, { passive: true });
+  // A touch screen: the page scrolls freely among the films, as everywhere
+  // else (the film in the middle of the screen plays). Every way of steering
+  // a swipe to a film fought the iPhone's own scrolling: it stuck between
+  // films, and pulled the page back to a film from the designs below them
+  // or from the heading above them.
+  if (!touch) addEventListener("touchstart", onTouchStart, { passive: true });
   addEventListener("touchstart", countDown, { passive: true });
   addEventListener("touchend", countDown, { passive: true });
   addEventListener("touchcancel", countDown, { passive: true });
