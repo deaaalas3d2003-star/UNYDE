@@ -1260,102 +1260,6 @@ html[lang="ar"] .about__greeting {
   margin-top: 14px;
 }
 
-/* Wide screens: the paragraphs share the width in two columns (the greeting
-   above them), so no half of the panel stands empty. */
-@media (min-width: 1024px) {
-  .about__text > div:last-child {
-    columns: 2;
-    column-gap: 64px;
-  }
-
-  .about__greeting {
-    column-span: all;
-  }
-
-  .about__p {
-    break-inside: avoid;
-  }
-
-  .about__p,
-  .about__p + .about__p {
-    margin-top: 0;
-    margin-bottom: 14px;
-  }
-}
-
-.principles {
-  display: grid;
-  gap: 12px;
-}
-
-.principles li {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.principles h3 {
-  font-size: 19px;
-  font-weight: 500;
-}
-
-.principles p {
-  color: var(--silver);
-}
-
-.principles__num {
-  font-family: var(--display);
-  font-size: 40px;
-  line-height: 1;
-  color: rgb(var(--fg) / 0.4);
-}
-
-.interests {
-  display: grid;
-  gap: 32px;
-}
-
-.interests__group {
-  display: grid;
-  gap: 14px;
-  align-content: start;
-}
-
-.interests__group h3 {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--grey);
-}
-
-html[lang="ar"] .interests__group h3,
-html[lang="ar"] .facts dt {
-  letter-spacing: 0;
-  font-size: 14px;
-}
-
-.interests__group ul {
-  display: grid;
-  border-top: 1px solid var(--line);
-}
-
-.interests__group li {
-  padding-block: 10px;
-  border-bottom: 1px solid var(--line);
-  font-size: 17px;
-}
-
-@media (min-width: 810px) {
-  .principles,
-  .interests {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
 /* Contact */
 .contact {
   display: grid;
@@ -1379,13 +1283,6 @@ html[lang="ar"] .facts dt {
 
 .contact__email:hover {
   border-color: var(--white);
-}
-
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
 }
 
 .direct {
@@ -1424,23 +1321,17 @@ html[lang="ar"] .facts dt {
   }
 }
 
-.contact__formtitle {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 30px;
-  margin-bottom: 20px;
-}
-
-html[lang="ar"] .contact__formtitle {
-  font-family: var(--display-ar);
-  font-weight: 600;
-  font-size: 26px;
-}
-
 @media (min-width: 1024px) {
   .contact {
     grid-template-columns: 1fr 1fr;
+    align-items: center;
     gap: 64px;
+  }
+
+  /* The card stands alone in its column: its hint sits centred under it. */
+  .contact__card .bcard__hint {
+    inset-inline: 0;
+    text-align: center;
   }
 }
 
@@ -1845,32 +1736,6 @@ html[lang="ar"] .contact__formtitle {
    Home details
    -------------------------------------------------------------------------- */
 
-.home__index {
-  position: absolute;
-  z-index: 3;
-  inset-inline-end: 16px;
-  top: 14px;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: rgb(var(--fg) / 0.78);
-  display: none;
-}
-
-@media (min-width: 810px) {
-  .home__index {
-    display: block;
-    inset-inline-end: 24px;
-    top: 20px;
-  }
-}
-
-@media (min-width: 1200px) and (min-height: 640px) {
-  .home__index {
-    inset-inline-end: 40px;
-    top: 28px;
-  }
-}
-
 .home__actions {
   display: flex;
   flex-wrap: wrap;
@@ -1986,47 +1851,6 @@ html[lang="ar"] .stat__label {
 /* --------------------------------------------------------------------------
    Inner page details
    -------------------------------------------------------------------------- */
-
-.phead__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.pindex {
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--grey);
-}
-
-/* Page numbers roll over like the age when moving between pages (roll-num.tsx). */
-.pindex,
-.home__index {
-  line-height: 1.2;
-}
-
-.rollnum {
-  display: inline-flex;
-  vertical-align: top;
-}
-
-.rollnum__col {
-  display: inline-block;
-  block-size: 1.2em;
-  line-height: 1.2em;
-  overflow: hidden;
-}
-
-.rollnum__strip {
-  display: flex;
-  flex-direction: column;
-  transition: transform var(--dur-slow) cubic-bezier(0.22, 1, 0.36, 1) var(--dur-fast);
-}
-
-.rollnum__strip > span {
-  block-size: 1.2em;
-}
 
 .marquee {
   margin-top: clamp(56px, 8vw, 96px);
@@ -2847,55 +2671,8 @@ html[lang="ar"] .bcard__hint {
 }
 
 /* ==========================================================================
-   About: Now, and the path so far
+   About: the path so far
    ========================================================================== */
-
-.now__pulse {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 50%;
-  background: var(--white);
-  box-shadow: 0 0 0 4px rgb(var(--fg) / 0.12);
-  animation: pulse 2.4s ease-in-out infinite;
-}
-
-.now__list {
-  margin-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.now__item {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: 16px;
-  align-items: baseline;
-  padding-block: 18px;
-  border-bottom: 1px solid var(--line);
-}
-
-.now__label {
-  font-family: var(--display);
-  font-size: 24px;
-  line-height: 1.1;
-}
-
-html[lang="ar"] .now__label {
-  font-family: var(--display-ar);
-  font-weight: 600;
-  font-size: 21px;
-}
-
-.now__item p {
-  font-size: 17px;
-  color: var(--silver);
-}
-
-@media (max-width: 640px) {
-  .now__item {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
-}
 
 .path__list {
   position: relative;
@@ -3007,242 +2784,6 @@ html[lang="ar"] .path__meta {
   .path__num {
     display: none;
   }
-}
-
-/* Path as a story (story.ts): the stage holds the screen, one step at a time. */
-.path__rail {
-  display: none;
-}
-
-.path[data-story] .path__story {
-  block-size: calc(var(--n, 5) * 70svh + 100svh);
-  margin-top: 8px;
-}
-
-/* Where each step rests (story.ts), at the middle of its stretch of scroll.
-   Real rows of a grid, not positioned boxes: iPhone Safari did not stop
-   on positioned, hidden ones, and pulled the page back to the top. The
-   stage spans every row and stays pinned to the screen. */
-.path__stop {
-  display: none;
-}
-
-.path[data-story] .path__story {
-  display: grid;
-  grid-template-rows: 35svh repeat(var(--n, 5), 70svh) 65svh;
-}
-
-.path[data-story] .path__stage {
-  grid-row: 1 / -1;
-  grid-column: 1;
-  align-self: start;
-}
-
-.path[data-story] .path__stop {
-  grid-column: 1;
-  display: block;
-  pointer-events: none;
-}
-
-/* Touch screens: the page's own snapping stops on each step, never past one.
-   story.ts sets data-storyzone only while the page is between the first
-   step and the last: above or below, nothing pulls the page back in. */
-html[data-storyzone]:not([data-smooth]) {
-  scroll-snap-type: y mandatory;
-}
-
-html[data-storysnap] .path__stop {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
-.path[data-story] .path__stage {
-  position: sticky;
-  top: 0;
-  block-size: 100svh;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.path[data-story] .path__list {
-  display: grid;
-  block-size: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-.path[data-story] .path__list::before {
-  display: none;
-}
-
-.path[data-story] .path__item {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 0 clamp(4px, 3vw, 40px);
-  border: 0;
-  background-image: none !important;
-  --tint: 214 168 92;
-}
-
-.path[data-story] .path__item:nth-child(2) {
-  --tint: 110 156 255;
-}
-
-.path[data-story] .path__item:nth-child(3) {
-  --tint: 178 128 255;
-}
-
-.path[data-story] .path__item:nth-child(4) {
-  --tint: 80 206 226;
-}
-
-.path[data-story] .path__item:nth-child(5) {
-  --tint: 124 220 150;
-}
-
-/* Each step brings its own light. */
-.path[data-story] .path__item::before {
-  inset: 0;
-  inset-inline-start: auto;
-  top: 0;
-  z-index: -1;
-  inline-size: 100%;
-  block-size: 100%;
-  border: 0;
-  border-radius: 0;
-  background: radial-gradient(closest-side at 70% 50%, rgb(var(--tint) / 0.22), transparent);
-  box-shadow: none;
-  animation: none;
-  opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease);
-}
-
-[dir="rtl"] .path[data-story] .path__item::before {
-  background: radial-gradient(closest-side at 30% 50%, rgb(var(--tint) / 0.22), transparent);
-}
-
-.path[data-story] .path__num {
-  position: absolute;
-  z-index: -1;
-  inset-inline-end: 0;
-  top: 50%;
-  display: block;
-  font-size: clamp(140px, 30vw, 380px);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(var(--tint) / 0.5);
-  translate: 0 calc(-50% + 18%);
-  opacity: 0;
-  transition:
-    opacity var(--dur-mid) var(--ease),
-    translate var(--dur-slow) var(--ease);
-}
-
-.path[data-story] .path__item h3 {
-  font-size: clamp(40px, 7.4vw, 104px);
-  line-height: 1;
-  max-inline-size: 12ch;
-  clip-path: inset(0 0 100% 0);
-  translate: 0 40%;
-  transition:
-    clip-path var(--dur-slow) var(--ease),
-    translate var(--dur-slow) var(--ease),
-    opacity var(--dur-mid);
-}
-
-.path[data-story] .path__item p,
-.path[data-story] .path__meta {
-  opacity: 0;
-  translate: 0 18px;
-  transition:
-    opacity var(--dur-mid),
-    translate var(--dur-mid) var(--ease);
-}
-
-.path[data-story] .path__item p {
-  margin: 0;
-  font-size: clamp(16px, 1.6vw, 20px);
-}
-
-.path[data-story] .path__meta {
-  border-color: rgb(var(--tint) / 0.6);
-  color: rgb(var(--tint));
-}
-
-.path[data-story] .path__item[data-on] h3 {
-  clip-path: inset(-10% 0 -20% 0);
-  translate: none;
-  /* The title before has gone by then: they never sit on top of each other. */
-  transition-delay: 0.26s;
-}
-
-.path[data-story] .path__item[data-on] .path__num {
-  transition-delay: 0.2s;
-}
-
-.path[data-story] .path__item[data-on] :is(p, .path__meta) {
-  opacity: 1;
-  translate: none;
-  transition-delay: 0.22s;
-}
-
-.path[data-story] .path__item[data-on] .path__meta {
-  transition-delay: 0.34s;
-}
-
-.path[data-story] .path__item[data-on] .path__num {
-  opacity: 1;
-  translate: 0 -50%;
-}
-
-.path[data-story] .path__item[data-on]::before {
-  opacity: 1;
-}
-
-/* The step before leaves upwards. */
-.path[data-story] .path__item[data-past] h3 {
-  clip-path: inset(0 0 0 0);
-  translate: 0 -50%;
-  opacity: 0;
-  transition-duration: 0.3s;
-}
-
-/* Going back, the step that was on leaves as quickly, downwards. */
-.path[data-story] .path__item:not([data-on], [data-past]) :is(h3, p, .path__meta, .path__num) {
-  transition-duration: 0.3s;
-  transition-delay: 0s;
-}
-
-.path[data-story] .path__item[data-past] .path__num {
-  translate: 0 calc(-50% - 18%);
-}
-
-.path[data-story] .path__item[data-past] :is(p, .path__meta) {
-  translate: 0 -18px;
-}
-
-.path[data-story] .path__rail {
-  position: absolute;
-  inset-inline-start: clamp(4px, 3vw, 40px);
-  bottom: max(15%, 110px);
-  display: flex;
-  gap: 8px;
-}
-
-.path[data-story] .path__rail span {
-  inline-size: 28px;
-  block-size: 2px;
-  background: rgb(var(--fg) / 0.2);
-  transition: background-color var(--dur-mid);
-}
-
-.path[data-story] .path__rail span[data-on] {
-  background: rgb(var(--fg));
 }
 
 /* ==========================================================================
@@ -3397,7 +2938,6 @@ html[data-egg] .home__title .split__part {
     display: none;
   }
 
-  .now__pulse,
   .path__item:last-child::before,
   .progress__dot,
   .progress__bar span {
@@ -4817,12 +4357,6 @@ html[data-lite]::view-transition-old(.page-out) {
     display: none;
   }
 
-  .path[data-story] .path__stage {
-    margin-inline: calc(50% - 50vw);
-    padding-inline: 20px;
-    background: rgb(var(--bg) / 0.82);
-  }
-
   .progress {
     border-color: transparent;
     background: rgb(var(--fg) / 0.06);
@@ -4834,8 +4368,8 @@ html[data-lite]::view-transition-old(.page-out) {
    Round 4: the bar, the titles, the work's colour, the contact page
    ========================================================================== */
 
-/* The bar steps aside while you scroll down (src/lib/bar-hide.ts), and
-   comes back as soon as you scroll up. */
+/* The bar steps aside while the page scrolls (src/lib/bar-hide.ts); the
+   timing of its going and coming back is set further down. */
 .sitenav {
   transition: transform var(--dur-mid) var(--ease);
 }
@@ -4923,9 +4457,14 @@ html[data-theme="light"] [data-accent] {
 /* ---- Contact on a phone: the ways to reach me first, then the card, then
    the address to copy, all within the first screens. */
 @media (max-width: 640px) {
-  .contact > div:first-child {
+  .contact {
     display: flex;
     flex-direction: column;
+    gap: 0;
+  }
+
+  .contact > div:first-child {
+    display: contents;
   }
 
   .contact .phead {
@@ -4978,11 +4517,6 @@ html[data-theme="light"] [data-accent] {
     align-self: start;
     margin-top: 8px;
     font-size: 20px;
-  }
-
-  .contact .tools {
-    order: 4;
-    margin-top: 16px;
   }
 }
 
@@ -5800,10 +5334,11 @@ html[data-amb] .home__portrait {
 }
 
 /* ==========================================================================
-   One page, bar on top: the home page holds every section (Work, About,
-   Contact follow the first screen), and the bar floats at the top of the
-   screen on phones and wide screens alike, sliding up out of the way while
-   you scroll down and back as soon as you scroll up.
+   One page, bar at the bottom: the home page holds every section (Work,
+   About, Contact follow the first screen), and the bar floats at the bottom
+   of the screen on phones and wide screens alike. It drops out of the way
+   while the page scrolls and springs back up as soon as it stops
+   (src/lib/bar-hide.ts).
    ========================================================================== */
 
 :root {
@@ -5817,53 +5352,38 @@ html[data-amb] .home__portrait {
 }
 
 .sitenav {
-  top: calc(var(--nav-gap) + env(safe-area-inset-top));
-  bottom: auto;
+  top: auto;
+  bottom: calc(var(--nav-gap) + env(safe-area-inset-bottom));
+  /* Coming back: a spring, a little past its place and back. */
+  transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 html[data-barhide] .sitenav {
-  transform: translateY(calc(-100% - var(--nav-gap) - env(safe-area-inset-top) - 12px));
+  transform: translateY(calc(100% + var(--nav-gap) + env(safe-area-inset-bottom) + 12px));
+  /* Going: quickly, out of the way of the scroll. */
+  transition: transform 240ms cubic-bezier(0.4, 0, 1, 1);
 }
 
 .dock {
   display: flex;
 }
 
-/* Content starts under the bar and ends near the bottom of the screen. */
+/* Content starts near the top of the screen; the foot under it (the theme
+   and sounds) keeps the room for the bar, so nothing ends up under it. */
 .shell {
-  padding-block: calc(var(--nav-gap) + var(--nav-h) + 12px + env(safe-area-inset-top)) 32px;
-}
-
-@media (min-width: 810px) {
-  .shell {
-    padding-block: calc(var(--nav-gap) + var(--nav-h) + 24px) 40px;
-  }
+  padding-block: calc(var(--nav-gap) + 8px + env(safe-area-inset-top)) 24px;
 }
 
 @media (min-width: 1200px) and (min-height: 640px) {
-  .shell--home {
-    padding-block-end: 40px;
-  }
-
   .shell--home > .home {
-    block-size: clamp(600px, calc(100svh - var(--nav-gap) - var(--nav-h) - 24px - 16px), 900px);
+    block-size: clamp(600px, calc(100svh - 2 * var(--nav-gap) - 8px - var(--nav-h) - 24px), 900px);
   }
 }
 
 /* The sections of the one-page home, one after another. */
 .shell--home > [data-section] {
   margin-block-start: clamp(24px, 5vw, 64px);
-  scroll-margin-top: calc(var(--nav-gap) + var(--nav-h) + 12px);
-}
-
-/* Phones: a fade of the page's colour above the bar, at the top now. */
-@media (max-width: 809px) {
-  .sitenav::before {
-    inset-block-end: auto;
-    inset-block-start: calc(-1 * (var(--nav-gap) + env(safe-area-inset-top)));
-    block-size: calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-top) + 40px);
-    background: linear-gradient(to bottom, rgb(var(--bg) / 0.9), rgb(var(--bg) / 0.55) 55%, transparent);
-  }
+  scroll-margin-top: calc(var(--nav-gap) + 8px);
 }
 
 /* Phones: no menu to open, the four sections sit in the bar (Home too, so
@@ -5932,7 +5452,7 @@ html[data-barhide] .sitenav {
 .sitefoot {
   display: flex;
   justify-content: center;
-  padding: 0 var(--margin) calc(28px + env(safe-area-inset-bottom));
+  padding: 0 var(--margin) calc(var(--nav-gap) + var(--nav-h) + 20px + env(safe-area-inset-bottom));
 }
 
 .sitefoot__tools {
@@ -5962,20 +5482,3 @@ html[lang="ar"] .sitefoot .sitefoot__btn {
   block-size: 16px;
 }
 
-/* The films on tablets: the bar is at the top now, so the film sits under
-   it (on phones the films fill the screen, edge to edge, as before). */
-@media (min-width: 641px) and (max-width: 860px) {
-  .reel {
-    padding-block: calc(var(--nav-h) + var(--nav-gap) + 12px) 12px;
-  }
-}
-
-@media (max-width: 809px) {
-  .reel__info {
-    padding-block-end: 24px;
-  }
-}
-
-.toast {
-  bottom: calc(24px + env(safe-area-inset-bottom));
-}

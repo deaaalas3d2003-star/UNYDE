@@ -69,7 +69,7 @@ export function smoothScroll() {
   function rest() {
     const vh = innerHeight;
     let best: number | null = null;
-    const sel = root.hasAttribute("data-storysnap") ? ".path__stop" : ".reel__screen";
+    const sel = ".reel__screen";
     document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
       const r = el.getBoundingClientRect();
       const centre = scrollY + r.top + r.height / 2 - vh / 2;
@@ -103,9 +103,8 @@ export function smoothScroll() {
   let tween = 0;
   let locked = false;
   let quiet = 0;
-  // The films (reels.ts) and the steps of the About story (story.ts) page the same way.
-  const inReels = () => root.hasAttribute("data-reelsnap") || root.hasAttribute("data-storysnap");
-  const pages = () => (root.hasAttribute("data-reelsnap") ? ".reel" : ".path__stop");
+  const inReels = () => root.hasAttribute("data-reelsnap");
+  const pages = () => ".reel";
 
   /** Where the page goes for one film up (-1) or down (1), or out of the films past either end. */
   function pageTarget(dir: number) {

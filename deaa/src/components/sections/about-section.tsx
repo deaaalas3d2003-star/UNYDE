@@ -3,7 +3,6 @@ import { Arrow } from "@/components/arrow";
 import { PageHead } from "@/components/page-shell";
 import { Marquee } from "@/components/marquee";
 import { Reveal } from "@/components/reveal";
-import { Story } from "@/components/story";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 
@@ -17,20 +16,10 @@ export function AboutSection({ lang, id }: { lang: Locale; id?: string }) {
   const t = dict.about;
 
   return (
-    <div
-      className="panel glass"
-      data-fx
-      id={id}
-      data-section={id ? "" : undefined}
-    >
+    <div className="panel glass" data-fx id={id} data-section={id ? "" : undefined}>
       <div className="about">
         <div className="about__text">
-          <PageHead
-            level={level}
-            eyebrow={t.eyebrow}
-            title={t.title}
-            index={3}
-          />
+          <PageHead level={level} title={t.title} />
           <Reveal>
             <p className="about__greeting">{t.greeting}</p>
             {t.paragraphs.map((p, i) => (
@@ -44,107 +33,29 @@ export function AboutSection({ lang, id }: { lang: Locale; id?: string }) {
 
       <Marquee items={t.interests.flatMap((g) => g.items)} />
 
-      <section className="block now" aria-labelledby="now-title">
-        <h2 id="now-title" className="eyebrow">
-          <span className="now__pulse" aria-hidden="true" />
-          {t.now.title}
-        </h2>
-        <ul className="now__list">
-          {t.now.items.map((item, i) => (
-            <Reveal
-              as="li"
-              key={item.label}
-              delay={i * 0.1}
-              className="now__item"
-            >
-              <span className="now__label">{item.label}</span>
-              <p>{item.body}</p>
-            </Reveal>
-          ))}
-        </ul>
-      </section>
-
       <section className="block path" aria-labelledby="path-title">
         <h2 id="path-title" className="eyebrow">
           <span className="eyebrow__dot" aria-hidden="true" />
           {t.path.title}
         </h2>
-        <Story />
-        <div className="path__story">
-          {t.path.items.map((item, k) => (
-            <span
-              key={item.title}
-              className="path__stop"
-              style={{ gridRow: k + 2 }}
-              aria-hidden="true"
-            />
-          ))}
-          <div className="path__stage">
-            <ol className="path__list">
-              {t.path.items.map((item, i) => (
-                <li key={item.title} className="path__item">
-                  <span className="path__num latin" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.place}</p>
-                  </div>
-                  <span className="path__meta">{item.meta}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="path__rail latin" aria-hidden="true">
-              {t.path.items.map((item) => (
-                <span key={item.title} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="block" aria-labelledby="principles-title">
-        <h2 id="principles-title" className="eyebrow">
-          <span className="eyebrow__dot" aria-hidden="true" />
-          {t.principlesTitle}
-        </h2>
-        <ol className="principles">
-          {t.principles.map((p, i) => (
-            <Reveal as="li" key={p.title} delay={i * 0.08}>
-              <span className="principles__num latin" aria-hidden="true">
+        <ol className="path__list">
+          {t.path.items.map((item, i) => (
+            <li key={item.title} className="path__item">
+              <span className="path__num latin" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-            </Reveal>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.place}</p>
+              </div>
+              <span className="path__meta">{item.meta}</span>
+            </li>
           ))}
         </ol>
       </section>
 
-      <section className="block" aria-labelledby="interests-title">
-        <h2 id="interests-title" className="eyebrow">
-          <span className="eyebrow__dot" aria-hidden="true" />
-          {t.interestsTitle}
-        </h2>
-        <div className="interests">
-          {t.interests.map((g, i) => (
-            <Reveal key={g.title} delay={i * 0.08} className="interests__group">
-              <h3>{g.title}</h3>
-              <ul>
-                {g.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
       <div className="block block--cta">
-        <Link
-          href={id ? `/${lang}#contact` : `/${lang}/contact`}
-          className="btn btn--solid"
-        >
+        <Link href={id ? `/${lang}#contact` : `/${lang}/contact`} className="btn btn--solid">
           {t.cta}
           <Arrow size={16} className="flip-rtl" />
         </Link>

@@ -60,21 +60,8 @@ export const en = {
     title: "Beyond the ordinary.",
     greeting: "Hi, I’m DEAA.",
     paragraphs: [
-      "I’m a third-year Hotel Management student (Bachelor’s) at The Hashemite University, and I spent a year and a half working in Food & Beverage at a four-star hotel.",
-      "I work in 3D design and graphic design, I’m building my own app, and I’m currently learning AI automation.",
-      "I’m passionate about creativity, technology, digital design and artificial intelligence.",
-      "I enjoy exploring new ideas, developing creative concepts, and transforming inspiration into meaningful digital experiences.",
-      "My journey is driven by curiosity, continuous learning, creative thinking, and the ambition to build something distinctive.",
+      "I’m a third-year Hotel Management student (Bachelor’s) at The Hashemite University, and I spent a year and a half working in Food & Beverage at a four-star hotel. I work in 3D design and graphic design, I’m building my own app, and I’m learning AI automation.",
     ],
-    now: {
-      title: "Now",
-      items: [
-        { label: "Studying", body: "Hotel Management (Bachelor’s, third year) at The Hashemite University." },
-        { label: "Designing", body: "3D design and graphic design." },
-        { label: "Building", body: "My own app, around an idea that hasn’t been built yet. Still in progress." },
-        { label: "Learning", body: "AI automation." },
-      ],
-    },
     path: {
       title: "Path",
       items: [
@@ -85,22 +72,6 @@ export const en = {
         { title: "My first app", place: "An original idea", meta: "In progress" },
       ],
     },
-    principlesTitle: "How I work",
-    principles: [
-      {
-        title: "Design philosophy",
-        body: "Clarity first. Every visual should have a reason to exist, and every detail should support the idea.",
-      },
-      {
-        title: "Technology & AI",
-        body: "I see artificial intelligence as a creative partner: a way to explore more directions, faster, while the final judgement stays human.",
-      },
-      {
-        title: "Visual approach",
-        body: "Strong typography, honest photography and generous space. Quiet compositions that still feel confident.",
-      },
-    ],
-    interestsTitle: "Creative interests",
     interests: [
       { title: "Creative Design", items: ["Visual Communication", "Graphic Design", "Brand Identity", "Composition", "Typography", "Color Theory"] },
       { title: "Digital & AI", items: ["AI Automation", "AI-Assisted Design", "Prompt Engineering", "Creative AI Tools", "Visual Content Creation"] },
@@ -130,7 +101,7 @@ export const en = {
     },
     disciplines: "Disciplines",
     reelTitle: "Showreel",
-    reelIntro: "3D films, one per screen. Scroll down: each one plays by itself, with its sound. Press a film to pause it.",
+    reelIntro: "3D films.",
     postersTitle: "Posters",
     postersIntro: "3D posters and portraits.",
     postersView: {
@@ -161,7 +132,7 @@ export const en = {
     progress: {
       tag: "In progress",
       title: "My app",
-      body: "An app built around an idea that hasn’t been done yet. I’m still working on it; details will follow when it’s ready.",
+      body: "Still in progress.",
     },
     emptyTitle: "The portfolio is being curated.",
     emptyBody: "Selected projects will be published here as they are completed. Work in progress is shared on Instagram.",
@@ -187,9 +158,6 @@ export const en = {
     message: "Have an idea, an opportunity, or simply want to connect? I’d love to hear from you.",
     direct: "Direct",
     writeTitle: "Write a message",
-    copyEmail: "Copy email",
-    copied: "Email copied to clipboard",
-    copyFailed: "Could not copy. The address is: {email}",
     card: {
       label: "DEAA® business card. Press to turn it over.",
       tagline: "Better Call DEAA",

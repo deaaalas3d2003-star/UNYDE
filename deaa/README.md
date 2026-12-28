@@ -69,9 +69,10 @@ you scroll down to the second panel. Height (183 cm) and weight (60 kg) are
 `height` and `weight` in the same file, shown under the descriptor, counting
 up the same way.
 
-**About page text.** The three "How I work" notes (Design philosophy,
-Technology & AI, Visual approach) were written for the layout from your brief;
-please read them and change anything that does not sound like you.
+**About page text.** One paragraph, made of your own facts: Hotel Management
+at The Hashemite University, Food & Beverage at a four-star hotel, 3D and
+graphic design, the app, AI automation. (The "How I work" notes, which were
+written for the layout and not by you, are gone.)
 
 **LinkedIn and Telegram** are defined with `url: null`. Paste the real URL in
 `src/config/site.ts` and the link appears on the Contact page.
@@ -122,11 +123,12 @@ If no project is listed, the Work page shows an honest "being curated" state.
 | `/` → `/en` or `/ar` | Home, one page: the first screen (one glass panel on wide screens, two stacked panels on phones and tablets), then the Work, About and Contact sections one after another. On the home page the Work section is a glimpse (the featured work, the app in progress and the films) ending in an "All the work" button; the scenes, prints and disciplines are on the Work page |
 | `/[lang]/work` | Work: the app in progress, Showreel (3 films as reels), Posters (4, sliding sideways), disciplines |
 | `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
-| `/[lang]/about` | About: introduction (two columns of text on wide screens, no photo), Creative interests, Now, the story |
-| `/[lang]/contact` | Contact: email, Copy email, the 3D business card, social links, contact form |
+| `/[lang]/about` | About: one paragraph, the interests as a ticker, the path (five steps, a plain list) |
+| `/[lang]/contact` | Contact: email, the direct links, the 3D business card (the message form is off until it is connected) |
 
-Navigation: one floating glass bar at the top of the screen, on phones and
-wide screens alike, with no menu to open: the deaa logo, Home, Work, About
+Navigation: one floating glass bar at the bottom of the screen, on phones and
+wide screens alike; it drops out of the way while the page scrolls and
+springs back up as soon as it stops (`src/lib/bar-hide.ts`), with no menu to open: the deaa logo, Home, Work, About
 and Contact (Home is lit at the top of the home page, so the bar always
 shows where you are), then the language switch. The light / dark switch and
 the interface sounds are at the foot of every page, two small pills under
@@ -136,6 +138,24 @@ links lead to the sections of the one-page home and glide there
 bar and its marker slides under it. The separate pages `/work`, `/about` and
 `/contact` still exist (old links and project pages keep working), each
 holding the same section (`src/components/sections/`).
+
+## Simpler, shorter (this round)
+
+The home page went from about 20 screens to about 10 on a phone (iPhone 13
+size, measured), and from 926 words to about 580, with every fact still
+there once:
+
+- About: one paragraph instead of five (the last three said nothing new);
+  no "Now" list (all of it is in the path); the path as a plain list (no
+  story holding the screen); no "How I work"; the interests only as the
+  ticker (the same words were also listed below it).
+- Work: the films' note is "3D films."; the app card says "Still in
+  progress."; the note about brands is said once.
+- Contact: no message form (it was not connected; it comes back when it
+  is) and no separate Copy email button (the email is in the list).
+- No small word above each section's title and no "02 / 04": the bar
+  already says where you are.
+- The bar is at the bottom again, and steps aside while the page scrolls.
 
 ## Run locally
 
@@ -239,9 +259,8 @@ choice is remembered.
 - **Layout.** Margins are 8 px on phones (up to 640 px wide; 16 px up to
   810 px), 44 px from 810 px, and up to 160 px on wide screens (the home
   panel is 1120 px wide at 1440 px). On phones the glass has 18 px inside
-  (24 px elsewhere), the films and the About story run edge to edge of the
-  screen as in a reels app (the story on a darker ground, so the glass's
-  edges do not show through), and the "My app" card has no border, only a
+  (24 px elsewhere), the films run edge to edge of the
+  screen as in a reels app, and the "My app" card has no border, only a
   slightly lighter ground: one frame fewer. Text keeps 18-20 px from the edge. The home
   composition sizes the title and the portrait with container query units, so
   the title always fills the panel and the portrait always overlaps its middle.
@@ -257,7 +276,7 @@ choice is remembered.
   The background moves very slowly on large screens, a fine grain sits over
   everything, the marker in the bar glides to the current page, pages
   cross-fade with React `<ViewTransition>`, and the About page has a slow
-  ticker of interests. Page numbers (01 / 04 …) mark each page. Touch
+  ticker of interests. Touch
   screens get none of the pointer effects; reduced motion stops all of it.
 - **More motion.**
   - A short intro plays on the first visit only (remembered in the browser): the "deaa" logo draws
@@ -278,14 +297,12 @@ choice is remembered.
     so nothing is added to its own coasting.
     Among the films a trackpad swipe still moves exactly one film; coming
     into them, it first lands on the nearest film ahead, never past it.
-  - On every page the bar slides up out of the way as you scroll down and
-    comes back as you scroll up (and stays while one of its links glides
+  - On every page the bar drops out of the way while the page scrolls and
+    springs back when it stops (and stays while one of its links glides
     the page to a section).
   - On laptops and desktops a film stands almost the full height of the
     screen (`--screen-h: calc(100svh - 40px)`), up to 600 px wide.
-  - Page numbers ("02 / 04") roll over like the age when moving between
-    pages (`roll-num.tsx`).
-  - The thin rules between rows (the path, Now, facts, disciplines, the
+  - The thin rules between rows (the path, facts, disciplines, the
     contact links) draw themselves from the start of the line to its end,
     right to left in Arabic, as they come into view (`lines.ts`).
   - Depth on the home page: the background drifts against the mouse or the
@@ -331,7 +348,7 @@ choice is remembered.
     swipe it sideways with a finger (up and down still scrolls the page),
     and it follows in 3D, then lands on the nearer face, carried by the
     speed of the throw. No Share. (Save my contact is on the home page.)
-  - About has "Now" and "Path": Food & Beverage at a four-star hotel
+  - About has "Path": Food & Beverage at a four-star hotel
     (1.5 years), Hotel Management at The Hashemite University (Bachelor's,
     year 3), 3D and graphic design, AI automation, and the app in progress.
   - Work: the posters are framed prints that lean towards the mouse and
@@ -406,19 +423,8 @@ choice is remembered.
     playing with its sound, grows out of its place. Under it are a bar to
     move through the film and the scenes with their times. Escape, the
     close button or a swipe down sends it back.
-  - **The path as a story** (`story.ts`). On About the path holds the
-    screen while you scroll: each step in turn takes the stage with a
-    large number, its title and its own colour of light, and the step
-    before slides away. One swipe moves exactly one step, however hard the
-    flick (each step has a resting place the page snaps to, and the swipe is
-    read the same way as on the reels; the resting places are rows of a
-    grid, because iPhone Safari did not stop on hidden, positioned boxes and
-    pulled the page back to the top of the section); one turn of the wheel does the same
-    with a mouse. Past the last step the page goes on to the next section.
-    The page snaps only between the first step and the last, so scrolling
-    back up past the first step goes on up freely, and a swipe into the
-    story from just above lands on its first step.
-    Screen readers get the same list; reduced motion keeps the plain list.
+  - The path on About is a plain list of its five steps (the scrolling story
+    that held the screen for each step is gone: it took 4.6 screens on a phone).
   - **One motion language.** Every transition uses one of three speeds
     (`--dur-fast` 0.3 s, `--dur-mid` 0.55 s, `--dur-slow` 1 s) and the
     same curves (`--ease`, `--ease-in-out`); the same values are in
@@ -465,10 +471,10 @@ choice is remembered.
   its letters join). On phones a title grows until its longest word fills
   the line, up to 104 px (`src/lib/fit.ts`), so "Selected work" stands as
   two big words.
-- **The bar on phones.** It sits at the top with the four sections and
-  the language in it (the theme and sounds are at the foot), slides up while you scroll down
-  and comes back as soon as you scroll up (always there at the top, at the
-  end, while a link glides the page or a key has put the focus in it;
+- **The bar on phones.** It sits at the bottom with the four sections and
+  the language in it (the theme and sounds are at the foot), drops away while
+  the page scrolls and springs back as soon as it stops (it stays while a
+  link glides the page or a key has put the focus in it;
   `src/lib/bar-hide.ts`). A soft fade of the page's colour runs behind it
   so text scrolling under it never fights with it.
 - **A work's colour.** On a work's own page its colour (lightened on dark,
@@ -495,16 +501,16 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **69 of 69 passed**. Headless Chromium here draws in software (about 17 frames a second), so the tests pin the full site with `deaa-perf=full`. Covered:
+`npm run test:e2e`: **80 of 80 passed**. Headless Chromium here draws in software (about 17 frames a second), so the tests pin the full site with `deaa-perf=full`. Covered:
 
-- cinema mode (opens playing, scenes jump, Escape returns the film), the About story steps, motion tokens, press and touch feedback, interface sounds off by default and remembered, pages fetched ahead on a phone, the metal logo or its flat fallback, and lite mode;
+- cinema mode (opens playing, scenes jump, Escape returns the film), motion tokens, press and touch feedback, interface sounds off by default and remembered, pages fetched ahead on a phone, the metal logo or its flat fallback, and lite mode;
 - routing in both languages, remembered language, localized 404s, a title and
   canonical on every page, sitemap (all seven projects), icons, no vCard;
 - no "Margot", "Quinn", "New York", "Twitter" or "FTC Studio" text on any page;
 - every link on every page in both languages: the expected URLs only, safe
   `target="_blank"`, accessible names, internal links answering 200, LinkedIn
   and Telegram hidden;
-- Copy email (clipboard read back); no Save contact, Share or vCard link on any page;
+- no Copy email button, no message form, no Save contact, Share or vCard link on any page;
 - the bar (each link glides to its section of the one-page home and is lit,
   the section on screen is lit while scrolling, from a project page Work
   leads back to its section; visible keyboard focus), the phone bar (no menu
@@ -518,14 +524,14 @@ errors.
   at 390 px (two panels 8 px apart, 8 px margins, portrait centred, bar 374 × 52 px
   8 px from the top, the first panel 12 px under it);
 - the newest details: the background follows the mouse; the page stretches
-  at the top and springs back; Work's page number rolls from 01 to 02; the
+  at the top and springs back; the
   lens over a print shows the print; the print glows; the path's rules draw
   as they come into view; dragging the card turns it in 3D and lands on the
   back, a press turns it back; on a phone a sideways swipe turns it and the
   next tap still works;
 - the age counter (counts up, ends on 23, at once with reduced motion), the
   Amman clock (compared with the real time in Jordan), WhatsApp on the home page, the pointer light, depth and letter weight (and
-  none of them on a touch screen), the gliding bar marker, page numbers,
+  none of them on a touch screen), the gliding bar marker,
   ticker, grain, and no analytics script off Vercel;
 - the newer details: the odometer rests on 2 and 3; the intro draws the
   deaa logo on the first visit and lifts away; the logo in the bar and on the

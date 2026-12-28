@@ -8,7 +8,6 @@ import type { Dictionary } from "@/i18n";
 import { fill } from "@/i18n";
 import { ScrambleText } from "../scramble-text";
 import { SocialIcon } from "../social-icon";
-import { RollNum } from "../roll-num";
 import { AgeCounter } from "./age-counter";
 import { LocalClock } from "./local-clock";
 import { Logo } from "./logo";
@@ -42,11 +41,6 @@ export function HomeHero({
           </span>{" "}
           — {t.micro}
         </p>
-        <span className="home__index" aria-hidden="true">
-          <span className="latin">
-            <RollNum value={1} /> / 04
-          </span>
-        </span>
         <h1 id="home-title" className="home__title latin" translate="no">
           <SplitText text={t.title} by="letter" />
         </h1>

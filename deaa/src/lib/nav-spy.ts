@@ -58,8 +58,8 @@ export function navSpy(onChange?: (k: SpyKey) => void) {
     if (url.hash && !el) return;
     e.preventDefault();
     e.stopPropagation();
-    const nav = document.querySelector(".sitenav")?.getBoundingClientRect();
-    const top = el ? scrollY + el.getBoundingClientRect().top - (nav ? nav.bottom + 12 : 0) : 0;
+    // The bar is at the bottom: the section comes to rest just under the top of the screen (its scroll-margin).
+    const top = el ? scrollY + el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 16) : 0;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // The bar stays while the page glides (bar-hide reads this), until the
     // page has stood still for a moment (however long the glide is).

@@ -1,5 +1,4 @@
 import { ViewTransition } from "react";
-import { RollNum } from "./roll-num";
 import { SplitText } from "./split-text";
 
 /**
@@ -33,20 +32,15 @@ export function PageShell({
 
 /** Page header inside the glass panel of an inner page. */
 export function PageHead({
-  eyebrow,
   title,
   intro,
   id,
-  index,
   fit = true,
   level = "h1",
 }: {
-  eyebrow: string;
   title: string;
   intro?: string;
   id?: string;
-  /** Editorial page number, e.g. 2 for "02 / 04". */
-  index?: number;
   /** On phones the title grows until its longest word fills the line (src/lib/fit.ts). */
   fit?: boolean;
   /** h2 when the page is a section of the one-page home. */
@@ -55,17 +49,6 @@ export function PageHead({
   const Title = level;
   return (
     <header className="phead">
-      <div className="phead__top">
-        <p className="eyebrow">
-          <span className="eyebrow__dot" aria-hidden="true" />
-          {eyebrow}
-        </p>
-        {index && (
-          <span className="pindex latin" aria-hidden="true">
-            <RollNum value={index} /> / 04
-          </span>
-        )}
-      </div>
       <Title id={id} className="phead__title" data-fit={fit ? "" : undefined}>
         <SplitText
           text={title}

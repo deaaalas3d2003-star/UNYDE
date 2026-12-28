@@ -36,7 +36,7 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
 
   return (
     <div className="panel glass" data-fx id={id} data-section={id ? "" : undefined}>
-      <PageHead level={level} eyebrow={t.eyebrow} title={t.title} intro={t.intro} index={2} />
+      <PageHead level={level} title={t.title} intro={t.intro} />
 
       {top && <Featured project={top} locale={lang} t={t} />}
 
@@ -67,7 +67,8 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
             <p className="block__intro">{t.reelIntro}</p>
           </div>
           <Reels projects={films} locale={lang} t={t} />
-          <p className="block__note">{t.brandNote}</p>
+          {/* The note is said once: here on the home page, after the prints on the Work page. */}
+          {(glimpse || stills.length === 0) && <p className="block__note">{t.brandNote}</p>}
         </section>
       )}
 
@@ -91,7 +92,8 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
           </div>
           {staged.length > 0 && <Stages projects={staged} locale={lang} t={t} close={dict.a11y.close} />}
           {prints.length > 0 && <PosterGrid projects={prints} locale={lang} t={t} close={dict.a11y.close} />}
-          {[...staged, ...prints].some((p) => p.brands) && <p className="block__note">{t.brandNote}</p>}
+          {/* Once, for every work on the page that shows a brand (the films, the featured car, the prints). */}
+          <p className="block__note">{t.brandNote}</p>
         </section>
       )}
 

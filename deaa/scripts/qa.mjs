@@ -174,19 +174,17 @@ await test("WhatsApp, Instagram and Snapchat targets answer (external check)", a
   }
 });
 
-await test("Copy email writes the address and confirms", async () => {
-  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
-  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: "Copy email" }).click();
-  await p.getByText("Email copied to clipboard").waitFor({ timeout: 3000 });
-  const clip = await p.evaluate(() => navigator.clipboard.readText());
-  assert(clip === "deaa.alasad.nft@gmail.com", `clipboard has "${clip}"`);
-  await ctx.close();
+await test("contact: no Copy email button and no message form (it is not connected yet); the email and the direct links are there", async () => {
+  for (const path of ["/en/contact", "/en", "/ar/contact"]) {
+    const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
+    await p.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    assert((await p.locator(".tools, form, .contact__form").count()) === 0, `${path}: a form or Copy email is still there`);
+    assert((await p.locator('.contact__email[href="mailto:deaa.alasad.nft@gmail.com"]').count()) === 1, `${path}: no email link`);
+    assert((await p.locator(".direct a").count()) === 4, `${path}: direct links ${await p.locator(".direct a").count()}`);
+    await ctx.close();
+  }
 });
 
-
-// ---------------------------------------------------------------- navigation
-console.log("\nNavigation");
 await test("the bar: its links glide to the sections of the one-page home and light up as you scroll; from another page they lead back to them", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
@@ -196,8 +194,9 @@ await test("the bar: its links glide to the sections of the one-page home and li
   for (const label of ["Work", "About", "Contact"]) {
     await p.locator(".dock").getByRole("link", { name: label, exact: true }).click();
     await p.waitForTimeout(1800);
-    const r = await p.evaluate((id) => ({ top: document.getElementById(id).getBoundingClientRect().top, bar: document.querySelector(".dock").getBoundingClientRect().bottom, path: location.pathname + location.hash, hidden: document.documentElement.hasAttribute("data-barhide") }), label.toLowerCase());
-    assert(r.path === `/en#${label.toLowerCase()}` && r.top >= r.bar && r.top < r.bar + 40, `${label}: ${JSON.stringify(r)}`);
+    const r = await p.evaluate((id) => ({ top: document.getElementById(id).getBoundingClientRect().top, bar: innerHeight - document.querySelector(".dock").getBoundingClientRect().bottom, path: location.pathname + location.hash, hidden: document.documentElement.hasAttribute("data-barhide") }), label.toLowerCase());
+    // The bar is at the bottom: each section comes to rest just under the top of the screen.
+    assert(r.path === `/en#${label.toLowerCase()}` && r.top >= 10 && r.top < 40 && Math.round(r.bar) === 14, `${label}: ${JSON.stringify(r)}`);
     assert(!r.hidden, `${label}: the bar slid away after its own link`);
     assert((await current()) === label, `current is ${await current()}, expected ${label}`);
   }
@@ -228,7 +227,7 @@ await test("dock keyboard focus is visible", async () => {
   await ctx.close();
 });
 
-await test("phone: no menu to open; the bar at the top holds the four sections (Home lit at the top), the language closes it, the theme and sounds are at the foot of the page", async () => {
+await test("phone: no menu to open; the bar at the bottom holds the four sections (Home lit at the top), the language closes it, the theme and sounds are at the foot of the page", async () => {
   for (const opt of [devices["iPhone 14"], { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }])
     for (const l of ["en", "ar"]) {
       const { ctx, p } = await page(opt);
@@ -238,19 +237,19 @@ await test("phone: no menu to open; the bar at the top holds the four sections (
         const vis = (s) => [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0);
         const inside = vis(".dock__brand, .dock__link, .dock .navlang").every((e) => { const r = e.getBoundingClientRect(); return r.left >= d.left - 0.5 && r.right <= d.right + 0.5; });
         const clipped = vis(".dock__link").filter((a) => a.scrollWidth > a.clientWidth + 1).length;
-        return { top: d.top, w: d.width, vw: innerWidth, toggles: document.querySelectorAll(".mnav, .mnav__toggle, button[aria-expanded]").length, links: vis(".dock__link").map((a) => a.dataset.key), lang: vis(".dock .navlang").length, foot: [...document.querySelectorAll(".sitefoot button")].map((b) => b.className.includes("navtheme") ? "theme" : b.className.includes("navsound") ? "sound" : "?").join(), inside, clipped, sw: document.documentElement.scrollWidth };
+        return { gap: innerHeight - d.bottom, w: d.width, vw: innerWidth, toggles: document.querySelectorAll(".mnav, .mnav__toggle, button[aria-expanded]").length, links: vis(".dock__link").map((a) => a.dataset.key), lang: vis(".dock .navlang").length, foot: [...document.querySelectorAll(".sitefoot button")].map((b) => b.className.includes("navtheme") ? "theme" : b.className.includes("navsound") ? "sound" : "?").join(), inside, clipped, sw: document.documentElement.scrollWidth };
       });
       assert(r.toggles === 0, `a menu button is still there (${r.toggles})`);
       assert((await p.locator(".dock__link[aria-current]").getAttribute("data-key")) === "home", "Home is not lit at the top");
-      assert(Math.round(r.top) === 8 && Math.round(r.w) === r.vw - 16, `bar at ${r.top}, ${r.w} wide`);
+      assert(Math.round(r.gap) === 8 && Math.round(r.w) === r.vw - 16, `bar ${r.gap}px from the bottom, ${r.w} wide`);
       assert(r.links.join() === "home,work,about,contact", `bar holds ${r.links}`);
       assert(r.lang === 1 && r.foot === "theme,sound", `language in the bar ${r.lang}, at the foot ${r.foot}`);
       assert(r.inside && r.clipped === 0 && r.sw === r.vw, `bar content overflows ${JSON.stringify(r)}`);
       await p.locator(".dock__link[data-key=about]").tap();
       await p.waitForTimeout(1800);
       const a = await p.evaluate(() => [document.querySelector(".dock__link[aria-current]")?.dataset.key, document.getElementById("about").getBoundingClientRect().top]);
-      assert(a[0] === "about" && a[1] > 50 && a[1] < 90, `tap About: ${a}`);
-      // Straight from the top to the last section: past the films and the About steps, neither catches the glide.
+      assert(a[0] === "about" && a[1] > 8 && a[1] < 30, `tap About: ${a}`);
+      // Straight from the top to the last section: the films do not catch the glide.
       // The logo glides back to the top (it is the way home on phones).
       await p.locator(".dock__brand").tap();
       await p.waitForTimeout(2500);
@@ -258,7 +257,7 @@ await test("phone: no menu to open; the bar at the top holds the four sections (
       await p.locator(".dock__link[data-key=contact]").tap();
       await p.waitForTimeout(2500);
       const c = await p.evaluate(() => [document.querySelector(".dock__link[aria-current]")?.dataset.key, document.getElementById("contact").getBoundingClientRect().top]);
-      assert(c[0] === "contact" && c[1] > 50 && c[1] < 90, `tap Contact from the top: ${c}`);
+      assert(c[0] === "contact" && c[1] > 8 && c[1] < 30, `tap Contact from the top: ${c}`);
       await ctx.close();
     }
 });
@@ -279,7 +278,7 @@ await test("language switch keeps the page, switches to Arabic RTL and is rememb
 
 // ---------------------------------------------------------------- composition
 console.log("\nHome composition");
-await test("1440×900: one 1120 px glass panel under the bar, the first screen fits", async () => {
+await test("1440×900: one 1120 px glass panel near the top, the first screen fits above the bar", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   const m = await p.evaluate(() => {
@@ -301,21 +300,21 @@ await test("1440×900: one 1120 px glass panel under the bar, the first screen f
     };
   });
   assert(Math.round(m.panel.width) === 1120 && Math.round(m.panel.x) === 160, `panel ${m.panel.x}+${m.panel.width}`);
-  assert(Math.round(m.panel.y) === 96, `panel top ${m.panel.y}`);
+  assert(Math.round(m.panel.y) === 22, `panel top ${m.panel.y}`);
   assert(m.blur.includes("blur(16px)") && m.radius === "8px", `glass ${m.blur} ${m.radius}`);
   assert(m.bg === "rgba(255, 255, 255, 0.05)" && m.border === "rgba(255, 255, 255, 0.29)", `glass colours ${m.bg} ${m.border}`);
-  assert(m.sh <= 900 - 16, `the first panel runs off the screen (${m.sh}px)`);
+  assert(m.sh <= m.dock.y - 16, `the first panel runs under the bar (${m.sh}px, bar at ${m.dock.y})`);
   assert(m.portrait.y < m.title.y + m.title.height && m.portrait.y > m.title.y, "portrait does not overlap the middle of the title");
   assert(Number(m.zPortrait) > Number(m.zTitle), "portrait is not in front of the title");
   assert(m.titleSize > 160, `title only ${m.titleSize}px`);
   assert(Math.abs(m.portrait.x + m.portrait.width / 2 - (m.panel.x + m.panel.width / 2)) < 2, "portrait not centred in the panel");
   assert(Math.round(m.dock.width) === 700 && Math.round(m.dock.height) === 58, `dock ${m.dock.width}×${m.dock.height}`);
-  assert(Math.round(m.dock.y) === 14, `dock ${m.dock.y}px from the top`);
+  assert(Math.round(900 - m.dock.y - m.dock.height) === 14, `dock ${900 - m.dock.y - m.dock.height}px from the bottom`);
   console.log(`      title ${m.titleSize.toFixed(0)}px, panel ${m.panel.width}×${m.panel.height.toFixed(0)}`);
   await ctx.close();
 });
 
-await test("390 px: two glass panels, 8 px margins, the 374×52 bar 8 px from the top and the first panel under it", async () => {
+await test("390 px: two glass panels, 8 px margins, the first 16 px from the top, the 374×52 bar 8 px from the bottom", async () => {
   const { ctx, p } = await page({ viewport: { width: 390, height: 844 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   const m = await p.evaluate(() => {
@@ -326,8 +325,8 @@ await test("390 px: two glass panels, 8 px margins, the 374×52 bar 8 px from th
   assert(Math.abs(off) < 2, `portrait ${off.toFixed(1)}px off the panel centre`);
   assert(Math.round(m.a.x) === 8 && Math.round(m.a.width) === 374, `panel 1 ${m.a.x}+${m.a.width}`);
   assert(Math.round(m.b.y - m.a.bottom) === 8, `gap ${m.b.y - m.a.bottom}`);
-  assert(Math.round(m.bar.width) === 374 && Math.round(m.bar.height) === 52 && Math.round(m.bar.y) === 8, `bar ${m.bar.width}×${m.bar.height} at ${m.bar.y}`);
-  assert(Math.round(m.a.y - m.bar.bottom) === 12, `panel 1 ${m.a.y - m.bar.bottom}px under the bar`);
+  assert(Math.round(m.bar.width) === 374 && Math.round(m.bar.height) === 52 && Math.round(844 - m.bar.bottom) === 8, `bar ${m.bar.width}×${m.bar.height}, ${844 - m.bar.bottom}px from the bottom`);
+  assert(Math.round(m.a.y) === 16, `panel 1 ${m.a.y}px from the top`);
   await ctx.close();
 });
 
@@ -417,7 +416,7 @@ await test("mouse: glass light, title/portrait depth and letter weight react; no
   assert(!(await phone.p.evaluate(() => document.querySelector(".home").hasAttribute("data-fx-on"))), "pointer effects on a touch screen");
   await phone.ctx.close();
 });
-await test("bar indicator slides to the section; page numbers, ticker and grain are in place", async () => {
+await test("bar indicator slides to the section; no page numbers or small words over the titles; ticker and grain are in place", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   await p.evaluate(() => {
@@ -447,7 +446,7 @@ await test("bar indicator slides to the section; page numbers, ticker and grain 
   // Frame counts depend on the machine (this one renders without a GPU), so
   // either several in-between frames or the running transition will do.
   assert(sliding || between.size >= 5, `no slide seen: ${[...new Set(xs.map(Math.round))].join(",")}`);
-  assert((await p.locator("#about .pindex .rollnum").getAttribute("data-value")) === "03" && (await p.locator("#about .pindex").textContent()).endsWith(" / 04"), "page number");
+  assert((await p.locator(".pindex, .home__index, .phead__top, .rollnum").count()) === 0, "page numbers or the word over a title are still there");
   assert((await p.locator(".marquee__item").count()) >= 2, "ticker missing");
   const anim = await p.evaluate(() => getComputedStyle(document.querySelector(".marquee__track")).animationName);
   assert(anim === "marquee", `ticker animation ${anim}`);
@@ -665,25 +664,7 @@ await test("phone: a short tick on taps, the portrait follows the tilt, the titl
 });
 
 // ---------------------------------------------------------------- contact
-console.log("\nContact form");
-await test("client validation names each problem and focuses the first field", async () => {
-  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
-  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
-  const submit = p.getByRole("button", { name: "Send message" });
-  if (await submit.isDisabled()) {
-    assert(await p.getByText("The contact form is not switched on yet").isVisible(), "disabled without explanation");
-    console.log("      (form disabled: RESEND_API_KEY not set; notice and alternatives shown)");
-  } else {
-    await submit.click();
-    assert((await p.locator(".field__error").count()) === 4, "expected 4 errors");
-    assert((await p.evaluate(() => document.activeElement.name)) === "name", "focus not on first invalid field");
-    await p.fill("#contact-email", "not-an-email");
-    await submit.click();
-    await p.getByText("Enter a valid email address.").waitFor();
-  }
-  await ctx.close();
-});
-
+console.log("\nContact API (the form itself is off until it is connected)");
 await test("server validation, spam traps and origin check", async () => {
   const post = (body, headers = {}) =>
     fetch(`${BASE}/api/contact`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
@@ -822,8 +803,8 @@ await test("work: three reels, the one in the middle plays in full with its soun
   assert((await p.locator(".reel").count()) === 3, "three reels");
   assert((await p.locator(".poster").count()) === 0 && (await p.locator(".stage").count()) === 7, "seven scenes, no framed prints");
   assert(!(await p.content()).includes("red-bull"), "the Red Bull film is still there");
-  // Under the films, and under the posters (the Porsche still shows a brand too).
-  assert((await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").count()) === 2, "brand notes");
+  // Said once, at the end (after the prints).
+  assert((await p.locator(".block__note").getByText("Personal 3D work, not commissioned by or affiliated with the brands shown.").count()) === 1, "brand notes");
   assert(await p.locator(".block__note").first().isVisible(), "brand note");
   assert((await reelState(p)).playing === false, "a reel plays before any is on screen");
   const titles = ["Toyota Supra — 3D", "Ford Mustang — 3D", "Mercedes-AMG — 3D"];
@@ -1155,7 +1136,7 @@ await test("reduced motion: no reel starts by itself, the posters stay a grid, a
   await ctx.close();
 });
 
-await test("details: stretch at the ends, page numbers roll, rules draw themselves, the card turns by hand", async () => {
+await test("details: stretch at the ends, rules draw themselves, the card turns by hand", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
@@ -1170,17 +1151,9 @@ await test("details: stretch at the ends, page numbers roll, rules draw themselv
   assert(/px/.test(await p.evaluate(() => document.getElementById("main").style.translate)), "no stretch at the top");
   await p.waitForTimeout(1300);
   assert((await p.evaluate(() => document.getElementById("main").style.translate)) === "", "did not spring back");
-  // Coming from page 01, Work rolls its number over from 01 to 02.
-  await p.evaluate(() => sessionStorage.setItem("deaa-page", "01"));
-  await p.goto(`${BASE}/en/work`);
-  await p.waitForTimeout(100);
-  const ones = () => p.evaluate(() => { const s = document.querySelectorAll(".pindex .rollnum__strip")[1]; return Math.round(-new DOMMatrix(getComputedStyle(s).transform).m42 / (s.offsetHeight / 10)); });
-  const early = await ones();
-  await p.waitForTimeout(1800);
-  assert(early < 2 && (await ones()) === 2, `the page number did not roll: ${early} → ${await ones()}`);
   // The rules on About draw themselves as they come into view.
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
-  const last = ".now__item:last-child";
+  const last = ".path__item:last-child";
   assert((await p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundSize, last)) === "0px 1px", "the rule is already drawn");
   await p.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center", behavior: "instant" }), last);
   await p.waitForTimeout(1800);
@@ -1258,25 +1231,19 @@ await test("cinema: a reel opens to the whole screen with its sound still on, th
   await ctx.close();
 });
 
-await test("about: the path is told as a story, one step on stage at a time as the page scrolls; reduced motion keeps the list", async () => {
-  const { ctx, p } = await page({ viewport: { width: 1400, height: 900 } });
-  await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
-  const top = await p.evaluate(() => document.querySelector(".path__story").getBoundingClientRect().top + scrollY);
-  const span = await p.evaluate(() => document.querySelector(".path__story").offsetHeight - innerHeight);
-  const seen = [];
-  for (const f of [0.05, 0.3, 0.5, 0.97]) {
-    await p.evaluate((y) => scrollTo(0, y), top + span * f);
-    await p.waitForTimeout(400);
-    seen.push(await p.evaluate(() => [...document.querySelectorAll(".path__item")].map((x) => x.hasAttribute("data-on")).indexOf(true)));
+await test("about: one paragraph of real facts, the path as a plain list of five steps; no Now, no How I work, no list under the ticker", async () => {
+  for (const path of ["/en/about", "/en", "/ar/about"]) {
+    const { ctx, p } = await page({ viewport: { width: 1400, height: 900 } });
+    await p.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    const r = await p.evaluate(() => {
+      const a = document.querySelector(".about").closest(".panel");
+      return { ps: a.querySelectorAll(".about__p").length, steps: a.querySelectorAll(".path__item").length, gone: a.querySelectorAll(".now, .now__item, .principles, .interests, .path__story, .path__stop, .about__media").length, story: a.querySelector(".path").hasAttribute("data-story"), text: a.querySelector(".about__p").textContent };
+    });
+    assert(r.ps === 1 && r.steps === 5 && r.gone === 0 && !r.story, `${path}: ${JSON.stringify(r)}`);
+    const facts = path.startsWith("/ar") ? ["الجامعة الهاشمية", "إدارة الفنادق", "سنة ونصف", "أربع نجوم", "ثلاثي الأبعاد", "تطبيقي", "الذكاء الاصطناعي"] : ["The Hashemite University", "Hotel Management", "a year and a half", "four-star", "3D design", "my own app", "AI automation"];
+    for (const f of facts) assert(r.text.includes(f), `${path}: the paragraph lost "${f}"`);
+    await ctx.close();
   }
-  assert(JSON.stringify(seen) === "[0,1,2,4]", `steps on stage ${seen}`);
-  const stuck = await p.evaluate(() => Math.round(document.querySelector(".path__stage").getBoundingClientRect().top));
-  assert(stuck === 0, `the stage does not hold the screen (top ${stuck})`);
-  await ctx.close();
-  const r = await page({ viewport: { width: 1400, height: 900 }, reducedMotion: "reduce" });
-  await r.p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
-  assert(!(await r.p.evaluate(() => document.querySelector(".path").hasAttribute("data-story"))), "story ran with reduced motion");
-  await r.ctx.close();
 });
 
 await test("feel: one motion language, presses sink and spring back, a touch leaves a ring, sounds are off until the speaker is pressed and stay chosen", async () => {
@@ -1371,34 +1338,7 @@ await test("performance budget: in lite mode the heavy effects (blur glass, grai
   await ctx.close();
 });
 
-await test("phone: on About each swipe moves exactly one step of the path, however hard the flick; a slow short drag stays", async () => {
-  const { ctx, p } = await page({ ...devices["iPhone 13"] });
-  await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
-  await p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
-  const cdp = await ctx.newCDPSession(p);
-  const step = () => p.evaluate(() => [...document.querySelectorAll(".path__item")].findIndex((x) => x.hasAttribute("data-on")));
-  async function swipe(dy, ms) {
-    const y0 = dy > 0 ? 600 : 250;
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: y0 }] });
-    for (let i = 1; i <= 8; i++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: y0 - (dy * i) / 8 }] });
-      await new Promise((r) => setTimeout(r, ms / 8));
-    }
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await p.waitForTimeout(1500);
-  }
-  await p.evaluate(() => scrollTo(0, document.querySelector(".path__stop").getBoundingClientRect().top + scrollY));
-  await p.waitForTimeout(800);
-  const seen = [await step()];
-  for (const [dy, ms] of [[300, 90], [420, 80], [150, 110], [-350, 90], [50, 600]]) {
-    await swipe(dy, ms);
-    seen.push(await step());
-  }
-  assert(JSON.stringify(seen) === "[0,1,2,3,2,2]", `steps ${seen}`);
-  await ctx.close();
-});
-
-await test("phone: the films and the About story run edge to edge; the page's glass sits 8 px from the edge", async () => {
+await test("phone: the films run edge to edge; the page's glass sits 8 px from the edge", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
@@ -1410,14 +1350,11 @@ await test("phone: the films and the About story run edge to edge; the page's gl
   });
   assert(Math.round(w.panel) === 8, `glass ${w.panel}px from the edge`);
   assert(Math.abs(w.w - w.vw) <= 1 && Math.abs(w.h - w.vh) <= 1, `film ${w.w}×${w.h} on a ${w.vw}×${w.vh} screen`);
-  await p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
-  const st = await p.evaluate(() => document.querySelector(".path__stage").getBoundingClientRect().toJSON());
-  assert(Math.round(st.x) === 0 && Math.round(st.width) === 390, `story stage ${st.x}+${st.width}`);
   await ctx.close();
 });
 
-await test("phone: swiping back up out of the films and the path is never pulled back in; swiping back down stops on the first", async () => {
-  for (const [path, sel, reel] of [["/en/work", ".reel", true], ["/ar/about", ".path__stop", false]]) {
+await test("phone: swiping back up out of the films is never pulled back in; swiping back down stops on the first", async () => {
+  for (const [path, sel, reel] of [["/en/work", ".reel", true]]) {
     const { ctx, p } = await page({ ...devices["iPhone 13"] });
     await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
     await p.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
@@ -1494,7 +1431,7 @@ await test("SEO: every page has its own description in both languages; each proj
   }
 });
 
-await test("phone: titles fill the line, the bar marks the page, hides on the way down and comes back on the way up", async () => {
+await test("phone: titles fill the line, the bar marks the page, steps aside while the page scrolls (either way) and springs back when it stops", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await p.goto(`${BASE}/en/work`, { waitUntil: "networkidle" });
@@ -1511,11 +1448,17 @@ await test("phone: titles fill the line, the bar marks the page, hides on the wa
   await p.evaluate(() => scrollTo(0, 300));
   await p.waitForTimeout(100);
   await p.evaluate(() => scrollTo(0, 700));
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(60);
   assert(await hidden(), "the bar stayed while scrolling down");
+  await p.waitForTimeout(900);
+  assert(!(await hidden()), "the bar did not come back once the page stopped");
   await p.evaluate(() => scrollTo(0, 640));
-  await p.waitForTimeout(400);
-  assert(!(await hidden()), "the bar did not come back on the way up");
+  await p.waitForTimeout(20);
+  await p.evaluate(() => scrollTo(0, 560));
+  await p.waitForTimeout(60);
+  assert(await hidden(), "the bar stayed while scrolling up");
+  await p.waitForTimeout(900);
+  assert(!(await hidden()), "the bar did not come back after scrolling up");
   // Arabic: words are never split into letters (they join).
   await p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
   const ar = await p.evaluate(() => [...document.querySelectorAll(".phead__title .split__part")].map((e) => e.textContent));
@@ -1677,13 +1620,19 @@ await test("laptop: a trackpad swipe that comes into the films lands on the firs
   const ph = await page({ ...devices["iPhone 13"] });
   await ph.ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
   await ph.p.goto(`${BASE}/ar`, { waitUntil: "networkidle" });
-  for (let i = 0; i < 6; i++) { await ph.p.mouse.wheel(0, 150); await ph.p.waitForTimeout(120); }
-  await ph.p.waitForTimeout(600);
-  assert(await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide")), "the bar stayed on the home page");
+  // While the page moves the bar is away; once it stops, the bar is back.
+  let away = false;
+  for (let i = 0; i < 6; i++) { await ph.p.mouse.wheel(0, 150); await ph.p.waitForTimeout(60); away ||= await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide")); }
+  assert(away, "the bar stayed on the home page");
+  await ph.p.waitForTimeout(900);
+  assert(!(await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide"))), "the bar did not come back once the page stopped");
   await ph.p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
-  for (let i = 0; i < 6; i++) { await ph.p.mouse.wheel(0, 150); await ph.p.waitForTimeout(120); }
-  await ph.p.waitForTimeout(600);
-  assert(await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide")), "the bar no longer steps aside on other pages");
+  // While the page moves the bar is away; once it stops, the bar is back.
+  away = false;
+  for (let i = 0; i < 6; i++) { await ph.p.mouse.wheel(0, 150); await ph.p.waitForTimeout(60); away ||= await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide")); }
+  assert(away, "the bar no longer steps aside on other pages");
+  await ph.p.waitForTimeout(900);
+  assert(!(await ph.p.evaluate(() => document.documentElement.hasAttribute("data-barhide"))), "the bar did not come back once the page stopped");
   await ph.ctx.close();
 });
 

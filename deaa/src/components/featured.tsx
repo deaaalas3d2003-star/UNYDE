@@ -61,7 +61,6 @@ export function Featured({
           </span>
         </span>
       </Link>
-      {p.brands && <p className="block__note">{t.brandNote}</p>}
     </section>
   );
 }
