@@ -1466,6 +1466,31 @@ await test("phone: titles fill the line, the bar marks the page, steps aside whi
   await ctx.close();
 });
 
+await test("home: the designs themselves slide past sideways as the page scrolls, whole (never cropped), and the page takes the colour of the one in the middle", async () => {
+  for (const [opt, path] of [[{ ...devices["iPhone 13"] }, "/en"], [{ viewport: { width: 1440, height: 900 } }, "/ar"]]) {
+    const { ctx, p } = await page(opt);
+    await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+    await p.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    // Come near the row first: its prints load as it approaches, and it measures itself then.
+    await p.evaluate(() => document.querySelector("#work .hscroll").scrollIntoView());
+    await p.waitForTimeout(2500);
+    const g = await p.evaluate(() => { const h = document.querySelector("#work .hscroll"); return { top: scrollY + h.getBoundingClientRect().top, span: h.offsetHeight - innerHeight, n: h.querySelectorAll("img").length }; });
+    assert(g.n >= 5 && g.span > 300, `${path}: ${JSON.stringify(g)}`);
+    const seen = [];
+    for (const f of [0.05, 0.5, 0.95]) {
+      await p.evaluate((y) => scrollTo(0, y), g.top + g.span * f);
+      await p.waitForTimeout(1600);
+      seen.push(await p.evaluate(() => ({ x: Math.round(new DOMMatrix(getComputedStyle(document.querySelector("#work .hscroll__track")).transform).m41), amb: document.documentElement.style.getPropertyValue("--amb") })));
+    }
+    const xs = seen.map((v) => Math.abs(v.x));
+    assert(xs[0] < xs[1] && xs[1] < xs[2], `${path}: the row did not slide ${JSON.stringify(seen)}`);
+    assert(new Set(seen.map((v) => v.amb)).size > 1, `${path}: the colour stayed ${JSON.stringify(seen)}`);
+    const shapes = await p.evaluate(() => [...document.querySelectorAll("#work .hscroll img")].map((i) => [i.clientWidth / i.clientHeight, i.naturalWidth / i.naturalHeight]));
+    assert(shapes.every(([a, b]) => Math.abs(a - b) < 0.02), `${path}: a design is cropped ${JSON.stringify(shapes)}`);
+    await ctx.close();
+  }
+});
+
 await test("a work's own colour runs through its page", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 800 } });
   await p.goto(`${BASE}/en/work/horns`, { waitUntil: "networkidle" });

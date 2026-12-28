@@ -157,6 +157,14 @@ there once:
   already says where you are.
 - The bar is at the bottom again, and steps aside while the page scrolls.
 
+## The designs on the home page
+
+The designs are back on the home page, under the films (no need to open Work):
+they slide past sideways as the page scrolls down, each one whole, at its own
+shape (never cropped, in the row, the grid and the Work page alike), and the
+page takes the colour of the one in the middle. The row measures itself again
+once its prints have loaded, so it slides its full length in both languages.
+
 ## Run locally
 
 ```bash
@@ -501,7 +509,7 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **80 of 80 passed**. Headless Chromium here draws in software (about 17 frames a second), so the tests pin the full site with `deaa-perf=full`. Covered:
+`npm run test:e2e`: **81 of 81 passed**. Headless Chromium here draws in software (about 17 frames a second), so the tests pin the full site with `deaa-perf=full`. Covered:
 
 - cinema mode (opens playing, scenes jump, Escape returns the film), motion tokens, press and touch feedback, interface sounds off by default and remembered, pages fetched ahead on a phone, the metal logo or its flat fallback, and lite mode;
 - routing in both languages, remembered language, localized 404s, a title and

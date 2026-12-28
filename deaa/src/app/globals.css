@@ -3705,11 +3705,8 @@ html[lang="ar"] .reel__title {
   display: block;
   inline-size: 100%;
   block-size: auto;
-  /* Every print the same square, in the row and the grid alike: a tall or a
-     wide piece is cropped to its middle here, and shown whole on its own
-     page and in the zoom. */
-  aspect-ratio: 1;
-  object-fit: cover;
+  /* Every design whole, at its own shape: never cropped. */
+  object-fit: contain;
   border-radius: 2px;
 }
 
@@ -3812,11 +3809,25 @@ html[lang="ar"] .reel__title {
   will-change: transform;
 }
 
+.hscroll[data-h] .hscroll__track {
+  align-items: center;
+}
+
 .hscroll[data-h] .hscroll__track > li {
   --hx: 0;
   flex: none;
-  inline-size: min(calc(100svh - 2 * (var(--nav-h) + var(--nav-gap)) - 120px), 74vw, 560px);
   transform: rotateY(calc(var(--hx) * -16deg)) scale(calc(1 - var(--hx) * var(--hx) * 0.08));
+}
+
+/* In the row every design stands the same height, at its own width (a tall
+   one narrower, a wide one wider), whole. */
+.hscroll[data-h] .poster__frame img {
+  /* Its own shape (--ar, width over height, from poster-grid.tsx), known
+     before the picture loads, so the row has its full length from the start. */
+  --ph: min(calc(100svh - 2 * (var(--nav-h) + var(--nav-gap)) - 150px), 600px);
+  inline-size: min(80vw, calc(var(--ph) * var(--ar, 1)));
+  block-size: auto;
+  aspect-ratio: var(--ar, 1);
 }
 
 .hscroll[data-h] .poster__frame::before {

@@ -67,8 +67,11 @@ export function hscroll(root: HTMLElement, onMove?: () => void) {
     const next = Math.max(0, Math.min(1, p + delta));
     scrollTo({ top: scrollY + top + next * dist, behavior: "instant" });
   };
+  // The screen, and the row itself: each print takes its own width once it
+  // has loaded, so the distance to slide is measured again then.
   const ro = new ResizeObserver(layout);
   ro.observe(pin);
+  ro.observe(track);
   addEventListener("scroll", onScroll, { passive: true });
   root.addEventListener("focusin", onFocus);
   layout();

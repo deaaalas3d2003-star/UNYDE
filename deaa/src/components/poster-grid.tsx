@@ -180,6 +180,7 @@ export function PosterGrid({
                         sizes="(min-width: 1200px) 520px, (min-width: 560px) 45vw, 100vw"
                         placeholder={blurOf(p.cover.src) ? "blur" : "empty"}
                         blurDataURL={blurOf(p.cover.src)}
+                        style={{ "--ar": p.cover.width / p.cover.height } as React.CSSProperties}
                       />
                     </ViewTransition>
                   </span>

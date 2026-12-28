@@ -59,7 +59,8 @@ export function navSpy(onChange?: (k: SpyKey) => void) {
     e.preventDefault();
     e.stopPropagation();
     // The bar is at the bottom: the section comes to rest just under the top of the screen (its scroll-margin).
-    const top = el ? scrollY + el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 16) : 0;
+    const aim = () => (el ? scrollY + el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 16) : 0);
+    const top = aim();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // The bar stays while the page glides (bar-hide reads this), until the
     // page has stood still for a moment (however long the glide is).
@@ -68,11 +69,23 @@ export function navSpy(onChange?: (k: SpyKey) => void) {
     cancelAnimationFrame(glide);
     let y = -1;
     let still = 0;
+    let tries = 0;
     const watch = () => {
       still = Math.abs(scrollY - y) < 0.5 ? still + 1 : 0;
       y = scrollY;
-      if (still < 12) glide = requestAnimationFrame(watch);
-      else root.removeAttribute("data-navglide");
+      if (still < 12) {
+        glide = requestAnimationFrame(watch);
+        return;
+      }
+      // What lies on the way can grow while the page glides past it (the
+      // designs' row takes its full length as its prints load): once still,
+      // finish the way to where the section is now.
+      const now = Math.max(0, Math.min(aim(), document.documentElement.scrollHeight - innerHeight));
+      if (Math.abs(now - scrollY) > 4 && tries++ < 3) {
+        still = 0;
+        scrollTo({ top: now, behavior: reduce ? "instant" : "smooth" });
+        glide = requestAnimationFrame(watch);
+      } else root.removeAttribute("data-navglide");
     };
     glide = requestAnimationFrame(watch);
     scrollTo({ top: Math.max(0, top), behavior: reduce ? "instant" : "smooth" });

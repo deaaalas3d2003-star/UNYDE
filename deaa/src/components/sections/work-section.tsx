@@ -67,8 +67,24 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
             <p className="block__intro">{t.reelIntro}</p>
           </div>
           <Reels projects={films} locale={lang} t={t} />
-          {/* The note is said once: here on the home page, after the prints on the Work page. */}
-          {(glimpse || stills.length === 0) && <p className="block__note">{t.brandNote}</p>}
+          {/* The note is said once, after the prints (here only when there are none). */}
+          {stills.length === 0 && <p className="block__note">{t.brandNote}</p>}
+        </section>
+      )}
+
+      {/* On the home page the designs themselves, whole (never cropped), slide
+          past sideways as the page scrolls, and the page takes the colour of
+          the one in the middle. */}
+      {glimpse && stills.length > 0 && (
+        <section className="block" aria-labelledby="posters-title">
+          <div className="block__head">
+            <h2 id="posters-title" className="eyebrow">
+              <span className="eyebrow__dot" aria-hidden="true" />
+              {t.postersTitle}
+            </h2>
+          </div>
+          <PosterGrid projects={stills.filter((p) => p.slug !== featured)} locale={lang} t={t} close={dict.a11y.close} />
+          <p className="block__note">{t.brandNote}</p>
         </section>
       )}
 
