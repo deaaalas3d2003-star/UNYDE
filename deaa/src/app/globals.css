@@ -1260,23 +1260,26 @@ html[lang="ar"] .about__greeting {
   margin-top: 14px;
 }
 
-.about__media {
-  position: relative;
-  aspect-ratio: 1122 / 1402;
-  border-radius: 6px;
-  overflow: hidden;
-  max-inline-size: 460px;
-}
-
-.about__media img {
-  object-fit: cover;
-}
-
+/* Wide screens: the paragraphs share the width in two columns (the greeting
+   above them), so no half of the panel stands empty. */
 @media (min-width: 1024px) {
-  .about {
-    grid-template-columns: 1fr minmax(300px, 400px);
-    align-items: start;
-    gap: 64px;
+  .about__text > div:last-child {
+    columns: 2;
+    column-gap: 64px;
+  }
+
+  .about__greeting {
+    column-span: all;
+  }
+
+  .about__p {
+    break-inside: avoid;
+  }
+
+  .about__p,
+  .about__p + .about__p {
+    margin-top: 0;
+    margin-bottom: 14px;
   }
 }
 

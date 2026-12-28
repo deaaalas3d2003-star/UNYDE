@@ -23,7 +23,6 @@ export const ar: Dictionary = {
     switchLabel: "English",
     opensNewTab: "يفتح في نافذة جديدة",
     portraitAlt: "صورة شخصية لـ DEAA يرتدي سترة جلدية بيضاء على خلفية رمادية.",
-    editorialAlt: "DEAA يرتدي نظارة شمسية بيضاء ومعطفاً أسود بياقة عالية على خلفية رمادية داكنة.",
     close: "إغلاق",
     previous: "الصورة السابقة",
     next: "الصورة التالية",

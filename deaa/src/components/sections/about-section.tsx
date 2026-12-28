@@ -1,11 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/arrow";
 import { PageHead } from "@/components/page-shell";
 import { Marquee } from "@/components/marquee";
-import { ImageReveal, Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/reveal";
 import { Story } from "@/components/story";
-import { site } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 
@@ -42,16 +40,6 @@ export function AboutSection({ lang, id }: { lang: Locale; id?: string }) {
             ))}
           </Reveal>
         </div>
-        <ImageReveal className="about__media">
-          <Image
-            src={site.editorial.src}
-            alt={dict.a11y.editorialAlt}
-            fill
-            priority
-            quality={80}
-            sizes="(min-width: 1024px) 420px, (min-width: 810px) 45vw, 100vw"
-          />
-        </ImageReveal>
       </div>
 
       <Marquee items={t.interests.flatMap((g) => g.items)} />

@@ -23,8 +23,6 @@ export const en = {
     switchLabel: "العربية",
     opensNewTab: "opens in a new tab",
     portraitAlt: "Portrait of DEAA in a white leather jacket against a grey background.",
-    editorialAlt:
-      "DEAA wearing white wraparound sunglasses and a black high-collared coat against a dark grey background.",
     close: "Close",
     previous: "Previous image",
     next: "Next image",

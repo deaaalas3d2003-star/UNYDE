@@ -46,7 +46,6 @@ export const site = {
   /** Transparent cutout of the owner's photograph (background removed, face untouched). */
   portrait: { src: "/assets/portrait/deaa-cutout.png", width: 1254, height: 1254 },
   /** Second photograph, used on the About page. */
-  editorial: { src: "/assets/portrait/deaa-editorial.jpg", width: 1122, height: 1402 },
   /** Metallic background (from the design brief's reference asset). */
   background: { src: "/assets/background/metallic.jpg", width: 2464, height: 1856 },
 } as const;

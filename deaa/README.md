@@ -49,7 +49,7 @@ Change it too if you change the title text in `src/i18n/en.ts`.
 | `public/assets/background/metallic.jpg` | The background image named in the brief, from framerusercontent.com, converted to JPEG. **It comes from the Framer template's author: confirm you may use it, or replace it with your own image under the same name.** |
 | `public/assets/portrait/deaa-original.png` | The portrait you supplied, unchanged. |
 | `public/assets/portrait/deaa-cutout.png` | The same photo with the background removed (BiRefNet portrait model). Only the transparency was added; no pixel of the face or clothes was edited. The page softens the cropped top of the hair and the bottom edge with a CSS gradient mask. |
-| `public/assets/portrait/deaa-editorial.jpg` | The earlier portrait (white sunglasses), used on the About page. |
+| `public/assets/portrait/deaa-editorial.jpg` | The earlier portrait (white sunglasses). Not shown any more (taken off the About section at your request); the original file is kept. |
 | `public/assets/projects/` | Put project images here, one folder per project. |
 
 ## Where to change things
@@ -122,7 +122,7 @@ If no project is listed, the Work page shows an honest "being curated" state.
 | `/` → `/en` or `/ar` | Home, one page: the first screen (one glass panel on wide screens, two stacked panels on phones and tablets), then the Work, About and Contact sections one after another. On the home page the Work section is a glimpse (the featured work, the app in progress and the films) ending in an "All the work" button; the scenes, prints and disciplines are on the Work page |
 | `/[lang]/work` | Work: the app in progress, Showreel (3 films as reels), Posters (4, sliding sideways), disciplines |
 | `/[lang]/work/[slug]` | A project: the film with controls and sound (or the poster), details, gallery with lightbox |
-| `/[lang]/about` | About: introduction, How I work, Creative interests, portrait |
+| `/[lang]/about` | About: introduction (two columns of text on wide screens, no photo), Creative interests, Now, the story |
 | `/[lang]/contact` | Contact: email, Copy email, the 3D business card, social links, contact form |
 
 Navigation: one floating glass bar at the top of the screen, on phones and
