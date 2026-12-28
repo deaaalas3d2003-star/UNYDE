@@ -53,6 +53,10 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
   let lastY = scrollY;
   // While a swipe into the films/steps lands (see entry), the page's own
   // snapping waits: it would take the flick's speed and go one past.
+  // A touch screen (phone, tablet): a swipe moves the page once, and it is
+  // never caught or pulled back by script (catchAt).
+  const touch = matchMedia("(pointer: coarse)").matches;
+  document.documentElement.toggleAttribute("data-touch", touch);
   let holdUntil = 0;
   let landTimer = 0;
   let fingers = 0;
@@ -62,6 +66,7 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     if (!fingers) lifted = performance.now();
   };
   function catchAt(a: number, b: number) {
+    if (touch) return;
     const y = scrollY;
     // (Not while it is already landing somewhere.)
     // (Nor while a link of the bar glides the page past the films to another section.)
@@ -381,7 +386,15 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
       entry = 0;
       if (decisive && Math.sign(dy) === entry0 && Math.sign(v || dy) === entry0) {
         const to = entry0 > 0 ? 0 : items.length - 1;
-        land(to, 4);
+        if (!touch) land(to, 4);
+        else {
+          // One smooth move, never repeated: repeating it fought the
+          // swipe's own momentum on an iPhone (stuck for up to 3 s).
+          scrollTo({ top: centreOf(to), behavior: reduce ? "instant" : "smooth" });
+          heading = to;
+          headingUntil = performance.now() + 900;
+          activate(to);
+        }
       }
       return;
     }

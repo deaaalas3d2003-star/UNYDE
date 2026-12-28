@@ -190,6 +190,21 @@ page scrolls (src/lib/path-lift.ts). With a mouse, the one under it lifts
 instead. It lifts from the dot's side, so the dot stays on the line and a wide
 row stays inside the panel. Off with reduced motion.
 
+
+Only a real mouse lifts the station under it (`@media (hover: hover) and
+(pointer: fine)`): on a phone a tap used to leave its station lifted beside
+the one in the middle of the screen, so two cards showed at once.
+
+### Films on a touch screen
+
+From the owner's second screen recording: on a phone a swipe among the films
+now moves the page once (one smooth move to the next film), and nothing
+else moves it. The script no longer lands a long flick again and again
+(that fought the iPhone's own momentum: the screen stuck between two films
+for up to 3 s), nor catches a flick coming back from the designs (that
+pulled the page from the designs back up to the last film). The page's
+own `scroll-snap-type: y mandatory` still holds it on a film, only between
+the first film and the last.
 ## Run locally
 
 ```bash
