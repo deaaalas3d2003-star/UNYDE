@@ -82,7 +82,7 @@ export const en = {
   work: {
     eyebrow: "Work",
     title: "Selected work",
-    intro: "A growing collection across brand identity, editorial, digital and AI-driven visual work.",
+    intro: "3D films and posters, made by me.",
     all: "All",
     allWork: "All the work",
     categories: {

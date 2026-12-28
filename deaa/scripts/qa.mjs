@@ -1476,6 +1476,8 @@ await test("home: the designs themselves slide past sideways as the page scrolls
     await p.waitForTimeout(2500);
     const g = await p.evaluate(() => { const h = document.querySelector("#work .hscroll"); return { top: scrollY + h.getBoundingClientRect().top, span: h.offsetHeight - innerHeight, n: h.querySelectorAll("img").length }; });
     assert(g.n >= 5 && g.span > 300, `${path}: ${JSON.stringify(g)}`);
+    // Kept simple on the home page: no "Posters" label, no row / grid switch.
+    assert((await p.locator("#work .pview, #work #posters-title").count()) === 0, `${path}: the switch or the label is back`);
     const seen = [];
     for (const f of [0.05, 0.5, 0.95]) {
       await p.evaluate((y) => scrollTo(0, y), g.top + g.span * f);
@@ -1485,6 +1487,15 @@ await test("home: the designs themselves slide past sideways as the page scrolls
     const xs = seen.map((v) => Math.abs(v.x));
     assert(xs[0] < xs[1] && xs[1] < xs[2], `${path}: the row did not slide ${JSON.stringify(seen)}`);
     assert(new Set(seen.map((v) => v.amb)).size > 1, `${path}: the colour stayed ${JSON.stringify(seen)}`);
+    // And what follows the row comes up under it as it ends (no half screen of nothing).
+    await p.evaluate((y) => scrollTo(0, y), g.top + g.span + 5);
+    await p.waitForTimeout(1200);
+    const gap = await p.evaluate(() => {
+      const lis = [...document.querySelectorAll("#work .hscroll__track > li")];
+      const note = document.querySelector("#work .hscroll").parentElement.querySelector(".block__note");
+      return note.getBoundingClientRect().top - Math.max(...lis.map((l) => l.getBoundingClientRect().bottom));
+    });
+    assert(gap > 20 && gap < 120, `${path}: ${Math.round(gap)}px of nothing after the row`);
     const sizes = await p.evaluate(() => [...document.querySelectorAll("#work .hscroll img")].map((i) => [i.clientWidth, i.clientHeight, getComputedStyle(i).objectFit]));
     assert(sizes.every(([w, h, f]) => w === sizes[0][0] && h === w && f === "cover"), `${path}: not all the same square ${JSON.stringify(sizes)}`);
     await ctx.close();

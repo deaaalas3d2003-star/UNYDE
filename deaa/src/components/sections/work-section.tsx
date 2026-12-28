@@ -76,14 +76,14 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
           past sideways as the page scrolls, and the page takes the colour of
           the one in the middle. */}
       {glimpse && stills.length > 0 && (
-        <section className="block" aria-labelledby="posters-title">
-          <div className="block__head">
-            <h2 id="posters-title" className="eyebrow">
-              <span className="eyebrow__dot" aria-hidden="true" />
-              {t.postersTitle}
-            </h2>
-          </div>
-          <PosterGrid projects={stills.filter((p) => p.slug !== featured)} locale={lang} t={t} close={dict.a11y.close} />
+        <section className="block" aria-label={t.postersTitle}>
+          <PosterGrid
+            projects={stills.filter((p) => p.slug !== featured)}
+            locale={lang}
+            t={t}
+            close={dict.a11y.close}
+            choose={false}
+          />
           <p className="block__note">{t.brandNote}</p>
         </section>
       )}

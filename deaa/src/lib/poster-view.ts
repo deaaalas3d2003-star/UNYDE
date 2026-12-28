@@ -39,7 +39,8 @@ export function posterView(section: HTMLElement, row: { start(): void; stop(): v
   try {
     saved = sessionStorage.getItem(KEY);
   } catch {}
-  setMode(saved === "grid", false);
+  // With no switch on the page (the home page), always the sliding row.
+  setMode(buttons.length > 0 && saved === "grid", false);
 
   const onClick = (e: MouseEvent) => {
     const t = e.target as Element;

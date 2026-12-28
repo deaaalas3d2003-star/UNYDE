@@ -164,6 +164,13 @@ they slide past sideways as the page scrolls down, all the same square (a wide
 one, like the two heads, is cut to its middle; the magnifier opens it whole), and the
 page takes the colour of the one in the middle. The row measures itself again
 once its prints have loaded, so it slides its full length in both languages.
+On a phone the glass covers nearly the whole page, so the glass itself takes
+the colour too, and a glow of the design in the middle stands behind the row.
+The colour is each design's own set colour (projects.ts): the average of the
+picture is mostly the white or grey of its studio and hardly shows. What
+follows the row comes up under it as it ends (no half screen of nothing). The
+home page has no "Posters" label and no row / grid switch. The Work intro says
+what is there: "3D films and posters, made by me." 
 
 ## Run locally
 

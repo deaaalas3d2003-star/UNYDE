@@ -9,21 +9,14 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { hscroll } from "@/lib/hscroll";
 import { posterView } from "@/lib/poster-view";
-import { liveOf, refreshLight, scrollLight } from "@/lib/scroll-light";
-import { imageColour } from "@/lib/ambient";
+import { refreshLight, scrollLight } from "@/lib/scroll-light";
 
 function tilt(e: React.PointerEvent<HTMLAnchorElement>) {
   if (e.pointerType !== "mouse") return;
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
-  el.style.setProperty(
-    "--kx",
-    (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3),
-  );
-  el.style.setProperty(
-    "--ky",
-    (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3),
-  );
+  el.style.setProperty("--kx", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+  el.style.setProperty("--ky", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
 }
 
 function untilt(e: React.PointerEvent<HTMLAnchorElement>) {
@@ -41,11 +34,14 @@ export function PosterGrid({
   locale,
   t,
   close,
+  choose = true,
 }: {
   projects: Project[];
   locale: Locale;
   t: Dictionary["work"];
   close: string;
+  /** Offer the row / grid switch (not on the home page, which keeps it simple). */
+  choose?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
 
@@ -56,7 +52,6 @@ export function PosterGrid({
       [...el.querySelectorAll<HTMLElement>(".poster__frame")].map((f, i) => ({
         el: f,
         tint: projects[i].tint,
-        live: liveOf(f),
       })),
       { reach: 0.6, across: true },
     );
@@ -66,25 +61,14 @@ export function PosterGrid({
     const warm = new IntersectionObserver(
       (es) => {
         if (!es.some((e) => e.isIntersecting)) return;
-        el.querySelectorAll<HTMLImageElement>(".poster__frame img").forEach(
-          (i) => (i.loading = "eager"),
-        );
+        el.querySelectorAll<HTMLImageElement>(".poster__frame img").forEach((i) => (i.loading = "eager"));
         warm.disconnect();
       },
       { rootMargin: "150% 0px" },
     );
     warm.observe(el);
-    // Each print lights the page in the colours of the print itself, once it has loaded.
-    let alive = true;
-    el.querySelectorAll<HTMLElement>(".poster__frame").forEach((f) => {
-      const img = f.querySelector("img");
-      if (img)
-        imageColour(img).then((c) => {
-          if (!alive || !c) return;
-          f.dataset.live = c.map((n) => Math.round(n)).join(" ");
-          refreshLight();
-        });
-    });
+    // Each print lights the page in its own set colour (src/content/projects.ts):
+    // the average of the picture is mostly the white or grey of its studio.
     // The sliding row, or (switched in poster-view.ts) a big grid that just scrolls.
     let row: ReturnType<typeof hscroll> = null;
     const view = posterView(el.closest("section") ?? el, {
@@ -99,7 +83,6 @@ export function PosterGrid({
       },
     });
     return () => {
-      alive = false;
       warm.disconnect();
       view.stop();
       row?.stop();
@@ -110,48 +93,40 @@ export function PosterGrid({
   const v = t.postersView;
   return (
     <>
-      <div className="pview" role="group" aria-label={v.label}>
-        <button
-          type="button"
-          className="pview__btn"
-          data-view="row"
-          aria-pressed="true"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            aria-hidden="true"
-          >
-            <rect x="1.5" y="3.5" width="5" height="9" rx="1" />
-            <rect x="9.5" y="3.5" width="5" height="9" rx="1" />
-          </svg>
-          {v.row}
-        </button>
-        <button
-          type="button"
-          className="pview__btn"
-          data-view="grid"
-          aria-pressed="false"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            aria-hidden="true"
-          >
-            <rect x="2.5" y="1.5" width="11" height="5.5" rx="1" />
-            <rect x="2.5" y="9" width="11" height="5.5" rx="1" />
-          </svg>
-          {v.grid}
-        </button>
-      </div>
+      {choose && (
+        <div className="pview" role="group" aria-label={v.label}>
+          <button type="button" className="pview__btn" data-view="row" aria-pressed="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              aria-hidden="true"
+            >
+              <rect x="1.5" y="3.5" width="5" height="9" rx="1" />
+              <rect x="9.5" y="3.5" width="5" height="9" rx="1" />
+            </svg>
+            {v.row}
+          </button>
+          <button type="button" className="pview__btn" data-view="grid" aria-pressed="false">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              aria-hidden="true"
+            >
+              <rect x="2.5" y="1.5" width="11" height="5.5" rx="1" />
+              <rect x="2.5" y="9" width="11" height="5.5" rx="1" />
+            </svg>
+            {v.grid}
+          </button>
+        </div>
+      )}
       <div className="hscroll" ref={root}>
         <div className="hscroll__pin">
           <ul className="posters hscroll__track">
@@ -166,11 +141,7 @@ export function PosterGrid({
                   onPointerLeave={untilt}
                 >
                   <span className="poster__frame">
-                    <ViewTransition
-                      name={`work-${p.slug}`}
-                      share="morph"
-                      default="none"
-                    >
+                    <ViewTransition name={`work-${p.slug}`} share="morph" default="none">
                       <Image
                         src={p.cover.src}
                         alt={p.cover.alt[locale]}
@@ -185,9 +156,7 @@ export function PosterGrid({
                   </span>
                   <span className="poster__meta">
                     <span className="poster__title">{p.title[locale]}</span>
-                    {p.year && (
-                      <span className="poster__year latin">{p.year}</span>
-                    )}
+                    {p.year && <span className="poster__year latin">{p.year}</span>}
                   </span>
                 </Link>
                 {/* Full screen, at the original resolution, with pinch zoom (src/lib/poster-view.ts). */}

@@ -26,11 +26,17 @@ export function hscroll(root: HTMLElement, onMove?: () => void) {
     dist = Math.max(0, track.scrollWidth - pin.clientWidth);
     if (dist < 8) {
       root.removeAttribute("data-h");
+      root.style.removeProperty("margin-block-end");
       track.style.removeProperty("transform");
       track.style.removeProperty("padding-inline-end");
       return;
     }
     root.style.blockSize = `${pin.offsetHeight + dist}px`;
+    // The prints stand in the middle of a screen-tall pin: what follows the
+    // row comes up into the empty part under them as the row ends, instead
+    // of after half a screen of nothing.
+    const end = track.offsetTop + track.offsetHeight - parseFloat(getComputedStyle(track).paddingBlockEnd);
+    root.style.marginBlockEnd = `${-Math.max(0, pin.clientHeight - end - 40)}px`;
     move();
   }
 
@@ -83,6 +89,7 @@ export function hscroll(root: HTMLElement, onMove?: () => void) {
       cancelAnimationFrame(raf);
       root.removeAttribute("data-h");
       root.style.removeProperty("block-size");
+      root.style.removeProperty("margin-block-end");
       track.style.removeProperty("transform");
       track.style.removeProperty("padding-inline-end");
     },

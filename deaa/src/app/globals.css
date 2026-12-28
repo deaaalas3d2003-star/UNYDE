@@ -1277,7 +1277,9 @@ html[lang="ar"] .about__greeting {
   line-height: 1.2;
   overflow-wrap: anywhere;
   border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 4px;
+  /* At least 44 px to tap, without moving the line under it. */
+  padding-block: 12px 4px;
+  margin-block-start: -12px;
   transition: border-color var(--dur-fast);
 }
 
@@ -3943,6 +3945,28 @@ html[data-theme="light"][data-amb] {
 
 html[data-amb] .panel.glass {
   box-shadow: 0 0 140px -50px var(--amb-c);
+}
+
+/* On a phone the glass covers nearly the whole page, and the backdrop's
+   light behind it hardly shows: the glass itself takes the colour too. */
+.panel.glass {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--amb-c) 45%, transparent),
+      color-mix(in srgb, var(--amb-c) 45%, transparent)
+    ),
+    var(--glass-bg);
+}
+
+/* While the designs' row holds the screen, a glow of the one in the middle
+   stands behind them. */
+.hscroll[data-h] .hscroll__pin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(60% 45% at 50% 48%, var(--amb-c), transparent 75%);
+  pointer-events: none;
 }
 
 /* ---------- scenes ---------- */
