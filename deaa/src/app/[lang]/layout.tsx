@@ -9,6 +9,7 @@ import { Feel } from "@/components/feel";
 import { PageFx } from "@/components/page-fx";
 import { Instant } from "@/components/instant";
 import { Lines } from "@/components/lines";
+import { PathLift } from "@/components/path-lift";
 import { PerfBudget } from "@/components/perf-budget";
 import { PointerFx } from "@/components/pointer-fx";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -87,6 +88,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <PointerFx />
         <SmoothScroll />
         <Lines />
+        <PathLift />
         <PerfBudget />
         <TouchFx />
         <Feel />

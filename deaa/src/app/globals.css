@@ -2731,6 +2731,73 @@ html[lang="ar"] .bcard__hint {
   border: 1px solid var(--white);
 }
 
+/* The station in the middle (path-lift.ts), or under the mouse, stands
+   forward: a glass card lifts out of the list, its dot lit. */
+.path__item {
+  isolation: isolate;
+  transition:
+    transform var(--dur-mid) cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity var(--dur-mid);
+}
+
+.path__item::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px -14px;
+  border: 1px solid rgb(var(--fg) / 0.16);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgb(var(--fg) / 0.12), rgb(var(--fg) / 0.03));
+  box-shadow: 0 24px 50px -22px rgb(0 0 0 / 0.75);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--dur-mid),
+    transform var(--dur-mid) cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+
+/* Lifted from its start (the dot's side), so the dot stays on the line
+   and a wide row does not grow past the panel. */
+.path__item:is([data-lift], :hover) {
+  transform-origin: 0 50%;
+  transform: translateY(-3px) scale(1.02);
+}
+
+html[dir="rtl"] .path__item:is([data-lift], :hover) {
+  transform-origin: 100% 50%;
+}
+
+.path__item:is([data-lift], :hover)::after {
+  opacity: 1;
+  transform: none;
+}
+
+.path__item:is([data-lift], :hover)::before {
+  background: var(--white);
+}
+
+/* With the mouse on another station, that one stands forward alone. */
+.path__list:hover .path__item[data-lift]:not(:hover) {
+  transform: none;
+}
+
+.path__list:hover .path__item[data-lift]:not(:hover)::after {
+  opacity: 0;
+}
+
+html[data-theme="light"] .path__item::after {
+  box-shadow: 0 20px 40px -22px rgb(0 0 0 / 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path__item,
+  .path__item::after {
+    transition: none;
+    transform: none !important;
+  }
+}
+
 .path__item:last-child::before {
   background: var(--white);
   box-shadow: 0 0 0 4px rgb(var(--fg) / 0.12);

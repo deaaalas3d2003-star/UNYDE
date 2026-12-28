@@ -172,6 +172,14 @@ follows the row comes up under it as it ends (no half screen of nothing). The
 home page has no "Posters" label and no row / grid switch. The Work intro says
 what is there: "3D films and posters, made by me." 
 
+## The Path: the station in the middle stands forward
+
+On About, the station of the Path nearest the middle of the screen lifts out
+of the list as a glass card (its dot lit), and the next takes its place as the
+page scrolls (src/lib/path-lift.ts). With a mouse, the one under it lifts
+instead. It lifts from the dot's side, so the dot stays on the line and a wide
+row stays inside the panel. Off with reduced motion.
+
 ## Run locally
 
 ```bash
@@ -516,7 +524,7 @@ choice is remembered.
 `npm run typecheck`, `npm run lint` and `npm run build` complete with no
 errors.
 
-`npm run test:e2e`: **81 of 81 passed**. Headless Chromium here draws in software (about 17 frames a second), so the tests pin the full site with `deaa-perf=full`. Covered:
+`npm run test:e2e`: **82 of 82 passed**. Headless Chromium here draws in software (about 17 frames a second), so the tests pin the full site with `deaa-perf=full`. Covered:
 
 - cinema mode (opens playing, scenes jump, Escape returns the film), motion tokens, press and touch feedback, interface sounds off by default and remembered, pages fetched ahead on a phone, the metal logo or its flat fallback, and lite mode;
 - routing in both languages, remembered language, localized 404s, a title and

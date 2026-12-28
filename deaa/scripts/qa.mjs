@@ -1502,6 +1502,35 @@ await test("home: the designs themselves slide past sideways as the page scrolls
   }
 });
 
+await test("about: the station of the Path in the middle of the screen stands forward as the page scrolls, and the one under the mouse instead", async () => {
+  for (const [opt, path] of [[{ ...devices["iPhone 13"] }, "/ar/about"], [{ viewport: { width: 1440, height: 900 } }, "/en"]]) {
+    const { ctx, p } = await page(opt);
+    await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+    await p.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    const seen = [];
+    for (const k of [1, 3, 5]) {
+      await p.evaluate((k) => document.querySelector(`.path__item:nth-child(${k})`).scrollIntoView({ block: "center" }), k);
+      await p.waitForTimeout(700);
+      seen.push(await p.evaluate(() => [...document.querySelectorAll(".path__item")].findIndex((e) => e.hasAttribute("data-lift")) + 1));
+    }
+    assert(seen.join() === "1,3,5", `${path}: lifted ${seen}`);
+    const card = await p.evaluate(() => {
+      const it = document.querySelector(".path__item[data-lift]");
+      const panel = it.closest(".panel").getBoundingClientRect();
+      const r = it.getBoundingClientRect();
+      return { op: getComputedStyle(it, "::after").opacity, inside: r.left >= panel.left - 1 && r.right <= panel.right + 1 };
+    });
+    assert(Math.round(+card.op) === 1 && card.inside, `${path}: ${JSON.stringify(card)}`);
+    if (!opt.isMobile) {
+      await p.hover(".path__item:nth-child(4) h3");
+      await p.waitForTimeout(500);
+      const ops = await p.evaluate(() => [...document.querySelectorAll(".path__item")].map((e) => Math.round(+getComputedStyle(e, "::after").opacity)).join());
+      assert(ops === "0,0,0,1,0", `${path}: under the mouse ${ops}`);
+    }
+    await ctx.close();
+  }
+});
+
 await test("a work's own colour runs through its page", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 800 } });
   await p.goto(`${BASE}/en/work/horns`, { waitUntil: "networkidle" });
