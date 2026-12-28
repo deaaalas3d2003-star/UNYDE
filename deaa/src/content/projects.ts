@@ -232,6 +232,7 @@ export const projects: Project[] = [
     slug: "horns",
     tint: [220, 30, 28],
     title: { en: "魔鬼妓女", ar: "魔鬼妓女" },
+    quote: "Beauty is the oldest trap",
     category: "posters",
     summary: {
       en: "A 3D portrait on red: curved horns, glowing red eyes, and the title set in large characters.",
@@ -250,6 +251,7 @@ export const projects: Project[] = [
     slug: "masked",
     tint: [110, 150, 160],
     title: { en: "蒙面的", ar: "蒙面的" },
+    quote: "The face you\u2019ll never see",
     category: "posters",
     summary: {
       en: "A 3D portrait: a masked figure under a woven hat covered in spikes.",
@@ -268,6 +270,7 @@ export const projects: Project[] = [
     slug: "overthinking",
     tint: [190, 190, 192],
     title: { en: "過度思考", ar: "過度思考" },
+    quote: "Too loud inside my head",
     category: "posters",
     summary: {
       en: "A 3D figure hiding its face behind many hands, wrapped in tangled cords, in black and grey.",

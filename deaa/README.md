@@ -175,7 +175,7 @@ what is there: "3D films and posters, made by me."
 ## The owner's words under the prints
 
 A print can carry `quote` in `src/content/projects.ts`: the owner's own line
-for the piece, as he posted it (ZOO, Red Eyes, The Cage, Two Heads). It is
+for the piece, as he posted it (every print; the three with Chinese titles carry lines he chose from suggestions). It is
 shown under the print, in the display face and in quotes, in place of the
 print's name, in both languages (the words are his, in English). The name
 stays the work's page title and the label of its magnifier. In the row the
