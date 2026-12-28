@@ -45,6 +45,9 @@ export interface Project {
   category: Category;
   /** Only when known. */
   year?: string;
+  /** The owner's own words for the piece, as he posted it: shown under the
+      print in place of its name (the name stays the page title). */
+  quote?: string;
   /** One or two sentences for the grid and the page intro. */
   summary: Bilingual;
   /** One short line for the Work page; the summary is on the work's own page. */
@@ -209,6 +212,7 @@ export const projects: Project[] = [
     slug: "zoo",
     tint: [120, 176, 184],
     title: { en: "ZOO", ar: "ZOO" },
+    quote: "Humans are the most dangerous animal on earth",
     category: "posters",
     year: "2023",
     summary: {
@@ -309,6 +313,7 @@ export const projects: Project[] = [
     tint: [232, 44, 20],
     // Working title (the piece has none of its own): rename it here.
     title: { en: "Red Eyes", ar: "عينان حمراوان" },
+    quote: "Dont try this at home",
     category: "posters",
     summary: {
       en: "A 3D portrait: a black head with glowing red eyes, its top lifted open by many black fingers, splashed with red.",
@@ -333,6 +338,7 @@ export const projects: Project[] = [
     tint: [200, 186, 186],
     // Working title (the piece has none of its own): rename it here.
     title: { en: "The Cage", ar: "القفص" },
+    quote: "free your happiness",
     category: "posters",
     summary: {
       en: "A 3D figure of cracked marble and dark stone, hugging its knees, with a cage on its head and a small dancer inside it. Three views.",
@@ -370,6 +376,7 @@ export const projects: Project[] = [
     tint: [212, 170, 70],
     // Working title (the piece has none of its own): rename it here.
     title: { en: "Two Heads", ar: "رأسان" },
+    quote: "Love Obstacles",
     category: "posters",
     summary: {
       en: "Two black heads face to face in 3D: one open, with a golden brain and small figures climbing on it; the other held by golden hands, one over its mouth.",

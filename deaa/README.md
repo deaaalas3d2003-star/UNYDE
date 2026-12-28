@@ -172,6 +172,16 @@ follows the row comes up under it as it ends (no half screen of nothing). The
 home page has no "Posters" label and no row / grid switch. The Work intro says
 what is there: "3D films and posters, made by me." 
 
+## The owner's words under the prints
+
+A print can carry `quote` in `src/content/projects.ts`: the owner's own line
+for the piece, as he posted it (ZOO, Red Eyes, The Cage, Two Heads). It is
+shown under the print, in the display face and in quotes, in place of the
+print's name, in both languages (the words are his, in English). The name
+stays the work's page title and the label of its magnifier. In the row the
+words wrap within the print's width (`contain: inline-size`) instead of
+widening it.
+
 ## The Path: the station in the middle stands forward
 
 On About, the station of the Path nearest the middle of the screen lifts out

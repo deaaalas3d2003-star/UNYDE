@@ -3818,6 +3818,19 @@ html[lang="ar"] .reel__title {
   font-size: 16px;
 }
 
+/* The owner's own words for a piece, in the display face (Latin in both languages). */
+.poster__quote {
+  font-family: var(--display);
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+/* In the row, a print's words wrap under it instead of widening it. */
+.hscroll[data-h] .poster__meta {
+  contain: inline-size;
+}
+
 .poster__year {
   font-size: 13px;
   color: var(--silver);

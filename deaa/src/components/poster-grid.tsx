@@ -155,7 +155,11 @@ export function PosterGrid({
                     </ViewTransition>
                   </span>
                   <span className="poster__meta">
-                    <span className="poster__title">{p.title[locale]}</span>
+                    {p.quote ? (
+                      <span className="poster__title poster__quote latin">“{p.quote}”</span>
+                    ) : (
+                      <span className="poster__title">{p.title[locale]}</span>
+                    )}
                     {p.year && <span className="poster__year latin">{p.year}</span>}
                   </span>
                 </Link>
