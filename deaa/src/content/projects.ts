@@ -316,7 +316,7 @@ export const projects: Project[] = [
     tint: [232, 44, 20],
     // Working title (the piece has none of its own): rename it here.
     title: { en: "Red Eyes", ar: "عينان حمراوان" },
-    quote: "Dont try this at home",
+    quote: "Don\u2019t try this at home",
     category: "posters",
     summary: {
       en: "A 3D portrait: a black head with glowing red eyes, its top lifted open by many black fingers, splashed with red.",
