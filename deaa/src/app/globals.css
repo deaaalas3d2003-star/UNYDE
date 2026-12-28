@@ -179,11 +179,19 @@ html[lang="en"] [lang="ar"] .sr-only {
   color: var(--ink);
   font-weight: 500;
   transform: translateY(-160%);
-  transition: transform var(--dur-fast) var(--ease);
+  /* Hidden until reached with the keyboard: the page's bounce at the top
+     (iPhone) would otherwise show it above the first screen. */
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    opacity var(--dur-fast);
 }
 
 .skip-link:focus {
   transform: none;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* Latin brand text keeps its own direction inside Arabic sentences. */
@@ -3084,16 +3092,14 @@ html[data-egg] .home__title .split__part {
 }
 
 /* Touch screens (and anywhere the smooth scroll is off): among the films,
-   one swipe moves exactly one film, as in a reels app. reels.ts sets
+   the page always comes to rest on one film. A short swipe moves one; a
+   strong one may pass several (no scroll-snap-stop: always, which made the
+   films feel stuck on a phone: one film per swipe however hard). reels.ts sets
    data-reelzone only while the page is between the first film and the last,
    so above and below them the page scrolls freely and is never pulled back
    in (iPhone: scrolling back up to the heading). */
 html[data-reelzone]:not([data-smooth]) {
   scroll-snap-type: y mandatory;
-}
-
-html[data-reelsnap] .reel {
-  scroll-snap-stop: always;
 }
 
 /* A link of the bar gliding the page past the films or the About steps is

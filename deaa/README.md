@@ -388,10 +388,15 @@ choice is remembered.
     visit). Browsers let a page play sound only after the visitor has
     touched, clicked or typed on it, so on a first visit the film plays
     muted with "Tap for sound" until that first touch. Like a reels app,
-    one swipe moves exactly one film (CSS `scroll-snap-type: y mandatory`
-    with `scroll-snap-stop: always`, only while the page is between the
-    first film and the last, so scrolling back up to the heading, or on
-    down past the last film, is never pulled back in):
+    the page always comes to rest on one film (CSS `scroll-snap-type: y
+    mandatory`, only while the page is between the first film and the
+    last, so scrolling back up to the heading, or on down past the last
+    film, is never pulled back in). There is no `scroll-snap-stop: always`
+    any more: on the owner's iPhone it made the films feel stuck (one film
+    per swipe however hard), so a strong swipe may now pass several. A film
+    left and come back to carries on where it was, instead of starting
+    again from the top, which looked like loading again (the Supra opens in
+    the dark):
     a quick flick or a drag past 14 % of the screen goes on to the next
     film (or back), a slow short drag stays. A swipe towards the films from
     just above or below lands on the first (or last) one, never one past it,

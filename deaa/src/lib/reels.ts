@@ -142,11 +142,8 @@ export function reels(root: HTMLElement, labels: ReelsLabels) {
     if (old) {
       old.pause();
       items[active].removeAttribute("data-active");
-      // Coming back to a film starts it again from the top, as in a feed.
-      const o = old;
-      setTimeout(() => {
-        if (o.paused) o.currentTime = 0;
-      }, 400);
+      // Coming back to a film carries on where it was left: starting again
+      // from the top looked like loading again (the Supra opens in the dark).
     }
     active = i;
     userPaused = false;
