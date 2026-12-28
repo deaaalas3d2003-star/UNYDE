@@ -3822,12 +3822,15 @@ html[lang="ar"] .reel__title {
 /* In the row every design stands the same height, at its own width (a tall
    one narrower, a wide one wider), whole. */
 .hscroll[data-h] .poster__frame img {
-  /* Its own shape (--ar, width over height, from poster-grid.tsx), known
-     before the picture loads, so the row has its full length from the start. */
+  /* Every design the same square in the row (a wide one, like the two heads,
+     is cut to its middle; the magnifier still opens it whole). A fixed shape
+     is known before the picture loads, so the row has its full length from
+     the start. */
   --ph: min(calc(100svh - 2 * (var(--nav-h) + var(--nav-gap)) - 150px), 600px);
-  inline-size: min(80vw, calc(var(--ph) * var(--ar, 1)));
+  inline-size: min(80vw, var(--ph));
   block-size: auto;
-  aspect-ratio: var(--ar, 1);
+  aspect-ratio: 1;
+  object-fit: cover;
 }
 
 .hscroll[data-h] .poster__frame::before {

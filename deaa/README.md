@@ -160,8 +160,8 @@ there once:
 ## The designs on the home page
 
 The designs are back on the home page, under the films (no need to open Work):
-they slide past sideways as the page scrolls down, each one whole, at its own
-shape (never cropped, in the row, the grid and the Work page alike), and the
+they slide past sideways as the page scrolls down, all the same square (a wide
+one, like the two heads, is cut to its middle; the magnifier opens it whole), and the
 page takes the colour of the one in the middle. The row measures itself again
 once its prints have loaded, so it slides its full length in both languages.
 

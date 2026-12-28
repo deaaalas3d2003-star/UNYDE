@@ -1466,7 +1466,7 @@ await test("phone: titles fill the line, the bar marks the page, steps aside whi
   await ctx.close();
 });
 
-await test("home: the designs themselves slide past sideways as the page scrolls, whole (never cropped), and the page takes the colour of the one in the middle", async () => {
+await test("home: the designs themselves slide past sideways as the page scrolls, all the same square, and the page takes the colour of the one in the middle", async () => {
   for (const [opt, path] of [[{ ...devices["iPhone 13"] }, "/en"], [{ viewport: { width: 1440, height: 900 } }, "/ar"]]) {
     const { ctx, p } = await page(opt);
     await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
@@ -1485,8 +1485,8 @@ await test("home: the designs themselves slide past sideways as the page scrolls
     const xs = seen.map((v) => Math.abs(v.x));
     assert(xs[0] < xs[1] && xs[1] < xs[2], `${path}: the row did not slide ${JSON.stringify(seen)}`);
     assert(new Set(seen.map((v) => v.amb)).size > 1, `${path}: the colour stayed ${JSON.stringify(seen)}`);
-    const shapes = await p.evaluate(() => [...document.querySelectorAll("#work .hscroll img")].map((i) => [i.clientWidth / i.clientHeight, i.naturalWidth / i.naturalHeight]));
-    assert(shapes.every(([a, b]) => Math.abs(a - b) < 0.02), `${path}: a design is cropped ${JSON.stringify(shapes)}`);
+    const sizes = await p.evaluate(() => [...document.querySelectorAll("#work .hscroll img")].map((i) => [i.clientWidth, i.clientHeight, getComputedStyle(i).objectFit]));
+    assert(sizes.every(([w, h, f]) => w === sizes[0][0] && h === w && f === "cover"), `${path}: not all the same square ${JSON.stringify(sizes)}`);
     await ctx.close();
   }
 });
