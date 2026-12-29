@@ -13,7 +13,7 @@ import { locales } from "@/i18n/config";
  */
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "DEAA®";
+export const alt = "DEAA";
 
 export function generateStaticParams() {
   return locales.flatMap((lang) => projects.map((p) => ({ lang, slug: p.slug })));

@@ -50,7 +50,7 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
   return (
     <nav className="sitenav" aria-label={dict.a11y.mainNav}>
       <div className="dock glass glass--nav">
-        <Link href={`/${locale}`} className="dock__brand" aria-label={`DEAA® — ${dict.nav.home}`}>
+        <Link href={`/${locale}`} className="dock__brand" aria-label={`DEAA — ${dict.nav.home}`}>
           <DeaaMark />
         </Link>
         <span className="dock__rule" aria-hidden="true" />

@@ -22,7 +22,7 @@ function Qr({ qr }: { qr: QrMatrix }) {
 }
 
 /**
- * DEAA®'s business card, after the reference: a matte black card with
+ * DEAA's business card, after the reference: a matte black card with
  * the white "deaa" logo, and under it "Better Call DEAA" and the number in
  * small type; only the QR code on the back. It floats at an angle over its
  * shadow; a press turns it over smoothly, and it can be turned by hand in

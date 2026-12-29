@@ -21,7 +21,7 @@ export function PageShell({
           // Signs off every inner page: fills in as it scrolls into view.
           <div className="bigmark" aria-hidden="true">
             <span className="bigmark__text latin" translate="no">
-              DEAA<sup>®</sup>
+              DEAA
             </span>
           </div>
         )}

@@ -1,5 +1,5 @@
 /**
- * Single source of truth for DEAA®'s personal information and links.
+ * Single source of truth for DEAA's personal information and links.
  * Update a value here and every component (navigation, hero quick links,
  * connect cards, contact section, footer, vCard, SEO) picks it up.
  *
@@ -19,10 +19,10 @@ export interface SocialLink {
 }
 
 export const site = {
-  brand: "DEAA®",
+  brand: "DEAA",
   /** Plain name, used where the ® symbol would be read aloud awkwardly. */
   name: "DEAA",
-  statement: "Creative Mind. Digital Vision. Endless Possibilities.",
+  statement: "3D Artist. Graphic Designer. Always Learning.",
   email: "deaa.alasad.nft@gmail.com",
   whatsappNumber: "+962781205234",
   whatsappDisplay: "+962 78 120 5234",

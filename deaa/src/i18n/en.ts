@@ -1,16 +1,16 @@
 export const en = {
   meta: {
-    title: "DEAA® | Personal Portfolio & Digital Identity",
+    title: "DEAA | Personal Portfolio & Digital Identity",
     description:
-      "Discover DEAA — a creative mind passionate about digital design, artificial intelligence, technology, and visual creativity.",
-    ogAlt: "DEAA® — Creative Mind. Digital Vision. Endless Possibilities.",
-    work: "Work — DEAA®",
-    about: "About — DEAA®",
-    contact: "Contact — DEAA®",
+      "DEAA, 23, from Jordan: 3D artist and graphic designer, and a third-year Hotel Management student at The Hashemite University. Open to learning and training.",
+    ogAlt: "DEAA — 3D Artist. Graphic Designer. Always Learning.",
+    work: "Work — DEAA",
+    about: "About — DEAA",
+    contact: "Contact — DEAA",
     workDescription:
       "Personal 3D work by DEAA: films of the Toyota Supra, Ford Mustang and Mercedes-AMG, a Porsche RWB still, and 3D posters and portraits.",
     aboutDescription:
-      "DEAA, 23, from Jordan: a third-year Hotel Management student at The Hashemite University with 1.5 years in food and beverage at a four-star hotel, working in 3D and graphic design, building an app and learning AI automation.",
+      "DEAA, 23, from Jordan: a third-year Hotel Management student at The Hashemite University with 1.5 years in Food & Beverage at Geneva Hotel, a four-star hotel. 3D artist and graphic designer, building an app for university students. Open to learning and training.",
     contactDescription: "Write to DEAA by email, WhatsApp, Instagram or Snapchat.",
   },
   foot: { theme: "Theme", sounds: "Sounds", lang: "العربية" },
@@ -39,7 +39,7 @@ export const en = {
   nav: { home: "Home", work: "Work", about: "About", contact: "Contact" },
   home: {
     title: "I’m DEAA",
-    statement: "Creative Mind. Digital Vision. Endless Possibilities.",
+    statement: "3D Artist. Graphic Designer. Always Learning.",
     intro: "I work in 3D design and graphic design, I’m building my own app, and I’m learning AI automation.",
     descriptor: "Third-year Hotel Management student at The Hashemite University",
     micro: "Independent Creative Portfolio",
@@ -60,22 +60,22 @@ export const en = {
     title: "Beyond the ordinary.",
     greeting: "Hi, I’m DEAA.",
     paragraphs: [
-      "I’m a third-year Hotel Management student (Bachelor’s) at The Hashemite University, and I spent a year and a half working in Food & Beverage at a four-star hotel. I work in 3D design and graphic design, I’m building my own app, and I’m learning AI automation.",
+      "I’m a third-year Hotel Management student (Bachelor’s) at The Hashemite University, and I spent a year and a half in Food & Beverage at Geneva Hotel, a four-star hotel. Alongside my studies I make 3D films and posters, and I’m building an app for university students. I’m open to learning and training opportunities.",
     ],
     path: {
       title: "Path",
       items: [
-        { title: "Food & Beverage", place: "A four-star hotel", meta: "1.5 years" },
+        { title: "Food & Beverage", place: "Geneva Hotel · four-star", meta: "1.5 years" },
         { title: "Hotel Management", place: "The Hashemite University · Bachelor’s", meta: "Year 3" },
-        { title: "3D & Graphic Design", place: "My own work", meta: "Now" },
+        { title: "3D & Graphic Design", place: "Personal projects", meta: "Now" },
         { title: "AI Automation", place: "Self-taught", meta: "Learning" },
-        { title: "My first app", place: "An original idea", meta: "In progress" },
+        { title: "My first app", place: "For university students", meta: "In progress" },
       ],
     },
     interests: [
-      { title: "Creative Design", items: ["Visual Communication", "Graphic Design", "Brand Identity", "Composition", "Typography", "Color Theory"] },
-      { title: "Digital & AI", items: ["AI Automation", "AI-Assisted Design", "Prompt Engineering", "Creative AI Tools", "Visual Content Creation"] },
-      { title: "3D & Multimedia", items: ["Blender", "3D Visualization", "Video Editing", "Motion Design"] },
+      // Only what the work on this site shows.
+      { title: "Graphic Design", items: ["Graphic Design", "Typography", "Composition"] },
+      { title: "3D & Multimedia", items: ["Blender", "3D Visualization", "Motion Design", "Video Editing"] },
     ],
     cta: "Get in touch",
   },
@@ -132,7 +132,7 @@ export const en = {
     progress: {
       tag: "In progress",
       title: "My app",
-      body: "Still in progress.",
+      body: "Every source, in one place. Every course, its own AI.",
     },
     emptyTitle: "The portfolio is being curated.",
     emptyBody: "Selected projects will be published here as they are completed. Work in progress is shared on Instagram.",
@@ -155,11 +155,11 @@ export const en = {
   contact: {
     eyebrow: "Contact",
     title: "Let’s create something meaningful.",
-    message: "Have an idea, an opportunity, or simply want to connect? I’d love to hear from you.",
+    message: "Open to learning and training opportunities. Write to me directly.",
     direct: "Direct",
     writeTitle: "Write a message",
     card: {
-      label: "DEAA® business card. Press to turn it over.",
+      label: "DEAA business card. Press to turn it over.",
       tagline: "Better Call DEAA",
       hint: "Tap to turn",
       qrNote: "The QR code is a placeholder until the site is live.",

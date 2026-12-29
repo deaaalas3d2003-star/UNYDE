@@ -70,11 +70,11 @@ body{width:1200px;height:630px;color:#fff;font-family:Inter;overflow:hidden;posi
 .mark sup{font-size:.36em;vertical-align:1.45em;line-height:0}
 .desc{position:absolute;right:28px;bottom:28px;font-size:18px;line-height:1.3;color:#d6d6d6;text-align:right}
 </style></head><body><div class="scrim"></div>
-<div class="panel"><div class="micro">DEAA® — Independent Creative Portfolio</div>
+<div class="panel"><div class="micro">DEAA — Independent Creative Portfolio</div>
 <div class="title">I’m DEAA</div>
 <div class="portrait"><img src="${portrait}"></div>
-<p class="st">Creative Mind. Digital Vision. Endless Possibilities.</p>
-<p class="mark">DEAA<sup>®</sup></p><p class="desc">Hotel Management student<br>at The Hashemite University</p></div>
+<p class="st">3D Artist. Graphic Designer. Always Learning.</p>
+<p class="mark">DEAA</p><p class="desc">Hotel Management student<br>at The Hashemite University</p></div>
 </body></html>`;
 await shot(og, 1200, 630, "public/og-image.jpg", "jpeg");
 

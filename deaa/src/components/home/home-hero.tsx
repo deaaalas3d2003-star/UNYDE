@@ -15,7 +15,7 @@ import { FadeIn, SplitText } from "../split-text";
 
 /**
  * The home composition: "I’m DEAA" set large behind the portrait, the
- * statement and links at the lower start corner, DEAA® at the lower end.
+ * statement and links at the lower start corner, DEAA at the lower end.
  * On wide screens it is one glass panel; on phones and tablets it becomes
  * two stacked panels (visual, then text).
  */
@@ -37,7 +37,7 @@ export function HomeHero({
       <section className="home__visual" aria-labelledby="home-title">
         <p className="home__micro">
           <span className="latin" translate="no">
-            DEAA®
+            DEAA
           </span>{" "}
           — {t.micro}
         </p>
@@ -121,7 +121,6 @@ export function HomeHero({
                 letters out of place under the metal light. */}
             <p className="home__mark home__mark--sheen latin" translate="no">
               <span className="home__mark-word">DEAA</span>
-              <sup>®</sup>
             </p>
           </div>
           <p className="home__descriptor">

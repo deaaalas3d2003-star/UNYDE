@@ -47,13 +47,13 @@ async function deliver(input: ContactInput) {
   const endpoint = process.env.RESEND_API_URL || "https://api.resend.com/emails";
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.6;color:#111">
-      <p style="margin:0 0 16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#666">New message from the DEAA® website</p>
+      <p style="margin:0 0 16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#666">New message from the DEAA website</p>
       <p><strong>Name:</strong> ${escapeHtml(input.name)}<br/>
       <strong>Email:</strong> ${escapeHtml(input.email)}<br/>
       <strong>Subject:</strong> ${escapeHtml(input.subject)}</p>
       <div style="white-space:pre-wrap;border-top:1px solid #eee;padding-top:16px">${escapeHtml(input.message)}</div>
     </div>`;
-  const text = `New message from the DEAA® website\n\nName: ${input.name}\nEmail: ${input.email}\nSubject: ${input.subject}\n\n${input.message}`;
+  const text = `New message from the DEAA website\n\nName: ${input.name}\nEmail: ${input.email}\nSubject: ${input.subject}\n\n${input.message}`;
 
   const res = await fetch(endpoint, {
     method: "POST",
@@ -65,7 +65,7 @@ async function deliver(input: ContactInput) {
       from,
       to: [to],
       reply_to: input.email,
-      subject: `[DEAA®] ${input.subject}`,
+      subject: `[DEAA] ${input.subject}`,
       html,
       text,
     }),

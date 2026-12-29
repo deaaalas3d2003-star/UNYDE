@@ -69,7 +69,7 @@ async function scrollThrough(p) {
   await p.waitForTimeout(500);
 }
 
-console.log(`\nDEAA® QA against ${BASE}\n`);
+console.log(`\nDEAA QA against ${BASE}\n`);
 
 // ---------------------------------------------------------------- routing
 console.log("Routing & SEO");
@@ -78,7 +78,7 @@ await test("QR landing / answers 200 with the home composition, English by defau
   const html = await res.text();
   assert(res.status === 200, `status ${res.status}`);
   assert(html.includes('lang="en"') && html.includes('dir="ltr"'), "not English/LTR");
-  assert(html.includes("I’m DEAA") && html.includes("Creative Mind. Digital Vision. Endless Possibilities."), "home text missing from server HTML");
+  assert(html.includes("I’m DEAA") && html.includes("3D Artist. Graphic Designer. Always Learning."), "home text missing from server HTML");
 });
 await test("/ follows Arabic browsers (rewrite, no redirect hop)", async () => {
   const res = await fetch(`${BASE}/`, { headers: { "accept-language": "ar-JO,ar;q=0.9" }, redirect: "manual" });
@@ -91,7 +91,7 @@ await test("saved language cookie wins over the browser language", async () => {
   assert((await res.text()).includes('lang="ar"'), "cookie ignored");
 });
 await test("every page answers 200 in both languages, with its own title", async () => {
-  const titles = { "": "DEAA® | Personal Portfolio", "/work": "Work — DEAA®", "/about": "About — DEAA®", "/contact": "Contact — DEAA®" };
+  const titles = { "": "DEAA | Personal Portfolio", "/work": "Work — DEAA", "/about": "About — DEAA", "/contact": "Contact — DEAA" };
   for (const lang of ["en", "ar"]) {
     for (const path of PAGES) {
       const res = await fetch(`${BASE}/${lang}${path}`);
@@ -114,7 +114,7 @@ await test("unknown pages return a localized 404", async () => {
 });
 await test("metadata: description, hreflang, Open Graph, JSON-LD", async () => {
   const html = await (await fetch(`${BASE}/en`)).text();
-  assert(html.includes("Discover DEAA — a creative mind"), "description");
+  assert(html.includes("DEAA, 23, from Jordan: 3D artist and graphic designer"), "description");
   assert(html.includes('hrefLang="ar"') || html.includes('hreflang="ar"'), "hreflang");
   assert(html.includes('property="og:image"') && html.includes("og-image.jpg"), "og:image");
   assert(html.includes('"@type":"Person"'), "JSON-LD");
@@ -553,7 +553,7 @@ await test("links decode on hover (scramble) and settle on the exact text", asyn
 await test("business card: name, tagline and number in front, a real soft QR on the back that opens the site; spins on click and key", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
-  const card = p.getByRole("button", { name: "DEAA® business card. Press to turn it over." });
+  const card = p.getByRole("button", { name: "DEAA business card. Press to turn it over." });
   await p.locator(".bcard-stage").scrollIntoViewIfNeeded();
   const front = await p.locator(".bcard--main .bcard__front").textContent();
   assert(front.includes("DEAA") && front.includes("Better Call DEAA") && front.includes("00962781205234"), `front: ${front}`);
@@ -602,8 +602,8 @@ await test("business card: name, tagline and number in front, a real soft QR on 
 await test("about and work show the real details: Now, the path, and the app in progress", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   for (const [lang, must] of [
-    ["en", ["Now", "Path", "Food & Beverage", "four-star hotel", "1.5 years", "The Hashemite University", "Year 3", "My first app", "In progress", "AI Automation", "3D"]],
-    ["ar", ["الآن", "المسيرة", "الطعام والشراب", "فندق أربع نجوم", "سنة ونصف", "الجامعة الهاشمية", "تطبيقي الأول", "قيد العمل"]],
+    ["en", ["Now", "Path", "Food & Beverage", "Geneva Hotel", "four-star", "1.5 years", "The Hashemite University", "Year 3", "My first app", "In progress", "AI Automation", "3D"]],
+    ["ar", ["الآن", "المسيرة", "الطعام والشراب", "فندق جنيفا", "أربع نجوم", "سنة ونصف", "الجامعة الهاشمية", "تطبيقي الأول", "قيد العمل"]],
   ]) {
     await p.goto(`${BASE}/${lang}/about`, { waitUntil: "networkidle" });
     const text = await p.locator("main").textContent();
@@ -614,7 +614,7 @@ await test("about and work show the real details: Now, the path, and the app in 
   }
   await ctx.close();
 });
-await test("Arabic headings use Reem Kufi; inner pages end with the DEAA® sign-off", async () => {
+await test("Arabic headings use Reem Kufi; inner pages end with the DEAA sign-off", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/ar/about`, { waitUntil: "networkidle" });
   const r = await p.evaluate(async () => {
@@ -624,7 +624,7 @@ await test("Arabic headings use Reem Kufi; inner pages end with the DEAA® sign-
     return { h1, loaded, sign: document.querySelector(".bigmark")?.textContent, anim: getComputedStyle(document.querySelector(".bigmark__text")).animationName };
   });
   assert(/arabicDisplay/i.test(r.h1) && r.loaded.some((f) => /arabicDisplay/i.test(f)), JSON.stringify(r));
-  assert(r.sign === "DEAA®" && r.anim === "bigmark-fill", `sign-off ${r.sign} ${r.anim}`);
+  assert(r.sign === "DEAA" && r.anim === "bigmark-fill", `sign-off ${r.sign} ${r.anim}`);
   await ctx.close();
 });
 await test("typing “deaa” reveals the secret (also on an Arabic keyboard layout)", async () => {
@@ -1106,7 +1106,7 @@ await test("brand: the deaa logo is in the bar and on the browser icon", async (
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
   assert((await p.locator(".dock__brand .deaa-mark__ink").count()) === 4, "no logo in the bar");
-  assert((await p.locator(".dock__brand").getAttribute("aria-label")) === "DEAA® — Home", "logo link label");
+  assert((await p.locator(".dock__brand").getAttribute("aria-label")) === "DEAA — Home", "logo link label");
   const icon = await (await p.request.get(`${BASE}/en/icon.svg`)).text();
   assert(icon.includes("M11 72a27 27") && icon.includes("M249 45V99"), "icon is not the deaa logo");
   await ctx.close();
@@ -1231,7 +1231,7 @@ await test("about: one paragraph of real facts, the path as a plain list of five
       return { ps: a.querySelectorAll(".about__p").length, steps: a.querySelectorAll(".path__item").length, gone: a.querySelectorAll(".now, .now__item, .principles, .interests, .path__story, .path__stop, .about__media").length, story: a.querySelector(".path").hasAttribute("data-story"), text: a.querySelector(".about__p").textContent };
     });
     assert(r.ps === 1 && r.steps === 5 && r.gone === 0 && !r.story, `${path}: ${JSON.stringify(r)}`);
-    const facts = path.startsWith("/ar") ? ["الجامعة الهاشمية", "إدارة الفنادق", "سنة ونصف", "أربع نجوم", "ثلاثي الأبعاد", "تطبيقي", "الذكاء الاصطناعي"] : ["The Hashemite University", "Hotel Management", "a year and a half", "four-star", "3D design", "my own app", "AI automation"];
+    const facts = path.startsWith("/ar") ? ["الجامعة الهاشمية", "إدارة الفنادق", "سنة ونصف", "أربع نجوم", "ثلاثية الأبعاد", "تطبيقاً لطلاب الجامعات", "التعلّم والتدريب"] : ["The Hashemite University", "Hotel Management", "a year and a half", "four-star", "Geneva Hotel", "3D films and posters", "an app for university students", "learning and training"];
     for (const f of facts) assert(r.text.includes(f), `${path}: the paragraph lost "${f}"`);
     await ctx.close();
   }
@@ -1695,7 +1695,7 @@ await test("laptop: a trackpad swipe that comes into the films lands on the firs
   await ph.ctx.close();
 });
 
-await test("phone: DEAA® is one still word inside its panel (no letters that can drift, as they did in Safari)", async () => {
+await test("phone: DEAA is one still word inside its panel (no letters that can drift, as they did in Safari)", async () => {
   for (const l of ["en", "ar"]) {
     const { ctx, p } = await page({ ...devices["iPhone 13"] });
     await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
@@ -1706,7 +1706,7 @@ await test("phone: DEAA® is one still word inside its panel (no letters that ca
       const panel = mark.closest(".home__info").getBoundingClientRect();
       return { parts: mark.querySelectorAll(".split__part").length, text: mark.textContent, inside: r.left >= panel.left && r.right <= panel.right };
     });
-    assert(m.parts === 0 && m.text === "DEAA®" && m.inside, `${l} ${JSON.stringify(m)}`);
+    assert(m.parts === 0 && m.text === "DEAA" && m.inside, `${l} ${JSON.stringify(m)}`);
     await ctx.close();
   }
 });

@@ -1,6 +1,6 @@
 # DEAA® — Independent Creative Portfolio
 
-Creative Mind. Digital Vision. Endless Possibilities.
+3D Artist. Graphic Designer. Always Learning.
 
 The personal portfolio of DEAA, in English and Arabic: a full-screen editorial
 home page (“I’m DEAA” set large behind the portrait, glass panels on a metallic
