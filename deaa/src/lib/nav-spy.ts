@@ -31,6 +31,10 @@ export function navSpy(onChange?: (k: SpyKey) => void) {
       if (a.dataset.key === k) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
     });
+    // The capsule the bar shrinks to while the page scrolls names it too.
+    const now = document.querySelector<HTMLElement>(".dock__now");
+    const name = document.querySelector<HTMLElement>(`.dock__link[data-key="${k}"]`)?.textContent;
+    if (now && name) now.textContent = name;
   }
 
   function check() {
