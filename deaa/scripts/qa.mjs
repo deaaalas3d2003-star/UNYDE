@@ -227,7 +227,7 @@ await test("dock keyboard focus is visible", async () => {
   await ctx.close();
 });
 
-await test("phone: no menu to open; the bar at the bottom holds the four sections (Home lit at the top), the language closes it, the theme and sounds are at the foot of the page", async () => {
+await test("phone: no menu to open; the bar at the bottom holds the four sections (Home lit at the top), the theme, the sounds and the language are at the foot of the page", async () => {
   for (const opt of [devices["iPhone 14"], { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }])
     for (const l of ["en", "ar"]) {
       const { ctx, p } = await page(opt);
@@ -237,13 +237,13 @@ await test("phone: no menu to open; the bar at the bottom holds the four section
         const vis = (s) => [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0);
         const inside = vis(".dock__brand, .dock__link, .dock .navlang").every((e) => { const r = e.getBoundingClientRect(); return r.left >= d.left - 0.5 && r.right <= d.right + 0.5; });
         const clipped = vis(".dock__link").filter((a) => a.scrollWidth > a.clientWidth + 1).length;
-        return { gap: innerHeight - d.bottom, w: d.width, vw: innerWidth, toggles: document.querySelectorAll(".mnav, .mnav__toggle, button[aria-expanded]").length, links: vis(".dock__link").map((a) => a.dataset.key), lang: vis(".dock .navlang").length, foot: [...document.querySelectorAll(".sitefoot button")].map((b) => b.className.includes("navtheme") ? "theme" : b.className.includes("navsound") ? "sound" : "?").join(), inside, clipped, sw: document.documentElement.scrollWidth };
+        return { gap: innerHeight - d.bottom, w: d.width, vw: innerWidth, toggles: document.querySelectorAll(".mnav, .mnav__toggle, button[aria-expanded]").length, links: vis(".dock__link").map((a) => a.dataset.key), lang: vis(".dock .navlang").length, foot: [...document.querySelectorAll(".sitefoot .sitefoot__btn")].map((b) => b.className.includes("navtheme") ? "theme" : b.className.includes("navsound") ? "sound" : b.className.includes("navlangfoot") ? "lang" : "?").join(), inside, clipped, sw: document.documentElement.scrollWidth };
       });
       assert(r.toggles === 0, `a menu button is still there (${r.toggles})`);
       assert((await p.locator(".dock__link[aria-current]").getAttribute("data-key")) === "home", "Home is not lit at the top");
       assert(Math.round(r.gap) === 8 && Math.round(r.w) === r.vw - 16, `bar ${r.gap}px from the bottom, ${r.w} wide`);
       assert(r.links.join() === "home,work,about,contact", `bar holds ${r.links}`);
-      assert(r.lang === 1 && r.foot === "theme,sound", `language in the bar ${r.lang}, at the foot ${r.foot}`);
+      assert(r.lang === 0 && r.foot === "theme,sound,lang", `language in the bar ${r.lang}, at the foot ${r.foot}`);
       assert(r.inside && r.clipped === 0 && r.sw === r.vw, `bar content overflows ${JSON.stringify(r)}`);
       await p.locator(".dock__link[data-key=about]").tap();
       await p.waitForTimeout(1800);
@@ -265,7 +265,7 @@ await test("phone: no menu to open; the bar at the bottom holds the four section
 await test("language switch keeps the page, switches to Arabic RTL and is remembered", async () => {
   const { ctx, p } = await page({ viewport: { width: 1440, height: 900 } });
   await p.goto(`${BASE}/en/about`, { waitUntil: "networkidle" });
-  await p.locator(".dock a.navlang").click();
+  await p.locator(".sitefoot a.navlangfoot").click();
   await p.waitForURL((u) => u.pathname === "/ar/about");
   assert((await p.getAttribute("html", "dir")) === "rtl", "not rtl");
   assert((await p.getByRole("heading", { level: 1, name: "أبعد من المألوف." }).count()) === 1, "Arabic about heading");
@@ -1373,6 +1373,32 @@ await test("phone: the home page is never pulled back to a film, from the headin
   for (let k = 0; k < 3; k++) back.push(Math.round(await swipe(-120)));
   assert(back.every((d) => d < -70 && d >= -120), `among the designs, swipes back moved ${back}`);
   await ctx.close();
+});
+
+await test("phone: while the page scrolls the bar shrinks to a clear capsule (logo and the section's name), and opens again when it stops", async () => {
+  for (const l of ["en", "ar"]) {
+    const { ctx, p } = await page({ ...devices["iPhone 13"] });
+    await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+    await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
+    await p.evaluate(() => document.getElementById("about").scrollIntoView());
+    await p.waitForTimeout(1500);
+    const m = () => p.evaluate(() => {
+      const d = document.querySelector(".dock");
+      return { w: Math.round(d.getBoundingClientRect().width), gap: Math.round(innerHeight - d.getBoundingClientRect().bottom), links: getComputedStyle(document.querySelector(".dock__links")).opacity, now: getComputedStyle(document.querySelector(".dock__now")).display, name: document.querySelector(".dock__now").textContent, bg: getComputedStyle(d).backgroundColor };
+    });
+    const rest = await m();
+    const go = p.evaluate(async () => { for (let i = 0; i < 50; i++) { scrollBy(0, 4); await new Promise((r) => requestAnimationFrame(r)); } });
+    await p.waitForTimeout(500);
+    const moving = await m();
+    await go;
+    await p.waitForTimeout(1400);
+    const back = await m();
+    assert(rest.w === 374 && rest.now === "none", `at rest ${JSON.stringify(rest)}`);
+    assert(moving.w < 200 && moving.gap === 8 && moving.links === "0" && moving.now === "block" && moving.name === (l === "en" ? "About" : "نبذة"), `/${l} while scrolling ${JSON.stringify(moving)}`);
+    assert(moving.bg !== rest.bg, "the glass did not clear");
+    assert(back.w === 374 && back.links === "1" && back.now === "none", `/${l} after it stopped ${JSON.stringify(back)}`);
+    await ctx.close();
+  }
 });
 
 await test("SEO: every page has its own description in both languages; each project has its own share picture and JSON-LD", async () => {

@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { isLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { navSpy, type SpyKey } from "@/lib/nav-spy";
-import { LangSwitch } from "./lang-switch";
 import { DeaaMark } from "./deaa-mark";
 
 type Key = SpyKey;
@@ -30,8 +29,9 @@ function activeKey(path: string): Key | null {
  * Floating glass bar at the top of the screen, the same on phones and wide
  * screens: the logo and the four sections of the one-page home. It steps
  * aside while you scroll down (bar-hide) and, on the home page, lights the
- * section on screen (nav-spy). The language switch closes the bar; the theme
- * and sound buttons are at the foot of every page (site-foot).
+ * section on screen (nav-spy). While the page scrolls it shrinks to a clear
+ * capsule (bar-hide, globals.css). The language, the theme and the sounds
+ * are at the foot of every page (site-foot).
  */
 export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const pathname = usePathname() ?? "/";
@@ -39,8 +39,6 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
   const home = path === "/";
   const [spied, setSpied] = useState<Key>("home");
   const active = home ? spied : activeKey(path);
-  const other: Locale = locale === "en" ? "ar" : "en";
-  const alternate = `/${other}${home ? "" : path}`;
   const href = (k: Key) => (k === "home" ? `/${locale}` : `/${locale}#${k}`);
 
   useEffect(() => {
@@ -56,6 +54,11 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
           <DeaaMark />
         </Link>
         <span className="dock__rule" aria-hidden="true" />
+        {/* While the page scrolls the bar shrinks to a capsule: the logo and
+            the name of the section on screen. */}
+        <span className="dock__now" aria-hidden="true">
+          {active ? dict.nav[active] : ""}
+        </span>
         <ul
           className="dock__links"
           data-active={active ?? undefined}
@@ -76,14 +79,6 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
             </li>
           ))}
         </ul>
-        <span className="dock__rule" aria-hidden="true" />
-        <LangSwitch
-          locale={locale}
-          href={alternate}
-          label={other === "ar" ? "ع" : "EN"}
-          title={dict.a11y.switchTo}
-          className="navlang"
-        />
       </div>
     </nav>
   );

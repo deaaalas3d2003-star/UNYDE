@@ -78,7 +78,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Backdrop />
         <MotionProvider>
           {children}
-          <SiteFoot dict={dict} />
+          <SiteFoot dict={dict} locale={lang} />
           <SiteNav locale={lang} dict={dict} />
           <Toaster />
         </MotionProvider>

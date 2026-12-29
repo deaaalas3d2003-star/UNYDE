@@ -172,6 +172,17 @@ follows the row comes up under it as it ends (no half screen of nothing). The
 home page has no "Posters" label and no row / grid switch. The Work intro says
 what is there: "3D films and posters, made by me." 
 
+## The bar while the page scrolls, and the language at the foot
+
+The bar no longer leaves the screen while the page scrolls: it shrinks to a
+clear glass capsule, the logo and the name of the section on screen
+(`.dock__now`), and when the page stops it opens again with a small spring
+(`html[data-barhide]`, set by `src/lib/bar-hide.ts`, styled in
+`globals.css`). The language switch has left the bar: it is the third pill
+at the foot of every page, after the theme and the sounds, and reads in the
+language it leads to ("العربية" on the English pages, "English" on the
+Arabic ones; `src/components/foot-lang.tsx`).
+
 ## The owner's words under the prints
 
 A print can carry `quote` in `src/content/projects.ts`: the owner's own line

@@ -5509,10 +5509,89 @@ html[data-amb] .home__portrait {
   transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* While the page scrolls the bar no longer leaves: it shrinks to a clear
+   glass capsule, the logo and the name of the section on screen, and when
+   the page stops it opens again with a spring (src/lib/bar-hide.ts). */
 html[data-barhide] .sitenav {
-  transform: translateY(calc(100% + var(--nav-gap) + env(safe-area-inset-bottom) + 12px));
-  /* Going: quickly, out of the way of the scroll. */
-  transition: transform 240ms cubic-bezier(0.4, 0, 1, 1);
+  transform: none;
+}
+
+.dock {
+  overflow: hidden;
+  transition:
+    inline-size 620ms cubic-bezier(0.34, 1.32, 0.64, 1),
+    background-color 300ms,
+    border-color 300ms,
+    -webkit-backdrop-filter 300ms,
+    backdrop-filter 300ms;
+}
+
+.dock__now {
+  display: none;
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+html[lang="ar"] .dock__now {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.dock__links {
+  transition: opacity 260ms;
+}
+
+html[data-barhide] .dock {
+  inline-size: 196px;
+  transition:
+    inline-size 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 300ms,
+    border-color 300ms,
+    -webkit-backdrop-filter 300ms,
+    backdrop-filter 300ms;
+}
+
+html[lang="ar"][data-barhide] .dock {
+  inline-size: 176px;
+}
+
+html[data-barhide] .dock__links {
+  flex: 0 0 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-barhide] .dock__now {
+  display: block;
+  animation: dock-now 260ms 80ms both;
+}
+
+@keyframes dock-now {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Clear glass while it moves: the page shows through it. */
+html[data-barhide] .dock.glass--nav {
+  background: rgb(var(--bg-2) / 0.06);
+  border-color: rgb(var(--fg) / 0.1);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+html[data-barhide] .sitenav::before {
+  opacity: 0;
+}
+
+.sitenav::before {
+  transition: opacity 300ms;
 }
 
 .dock {
@@ -5589,13 +5668,11 @@ html[data-barhide] .sitenav {
   }
 }
 
-/* The language switch closes the bar. */
-@media (max-width: 809px) {
-  .dock .navlang {
-    inline-size: 36px;
-    block-size: 44px;
-    font-size: 13px;
-  }
+/* The language pill at the foot reads in its own language. */
+.sitefoot .sitefoot__btn.navlangfoot {
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: 14px;
 }
 
 /* The foot of every page: the light / dark switch and the sounds, as two
