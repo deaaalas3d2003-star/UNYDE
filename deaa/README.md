@@ -183,9 +183,13 @@ and the CVs point at the live site.
 
 ## Languages and the CV
 
-The CV is headed "Deaa Alasad" (two lines, no dash under it); its photo
-is the home portrait, black and white, in a square of the column's own grey
-whose foot runs under the dark panel. `photos/` holds formal photos DEAA
+The CV is headed by the name on one line, centred, in the site's
+heading faces: "Deaa Alasad" in Bodoni Moda on the English CV, "ضياء الأسعد"
+in Reem Kufi on the Arabic one, with a soft halo so it reads over the hair.
+The portrait's top edge (the source photo is cut through the hair) sits
+under the letters and fades in, so the cut never shows; no dash; the photo (the home portrait, black and white) fills the top of the
+side column as a rectangle, and the dark panel under it starts on a
+straight edge. `photos/` holds formal photos DEAA
 sent, cropped to hand over (35 × 45 mm at 600 dpi, and head and shoulders);
 the CV does not use them.
 

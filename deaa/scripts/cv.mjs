@@ -133,14 +133,18 @@ function html(l) {
   return `<!doctype html><html lang="${l}" dir="${t.dir}"><head><meta charset="utf-8"><title>Deaa Alasad — CV</title><style>
 @font-face{font-family:Inter;src:${font("src/fonts/inter-var.woff2")};font-weight:100 900}
 @font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-400.woff2")};font-weight:400}
+@font-face{font-family:Mont;src:${font("scripts/fonts/montserrat-var.woff2")};font-weight:100 900}
+@font-face{font-family:Kufi;src:${font("src/fonts/reem-kufi-arabic.woff2")};font-weight:400 700}
 @font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-700.woff2")};font-weight:700}
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:210mm;height:297mm;overflow:hidden;font-family:${sans};font-size:8.6pt;line-height:1.45;color:#111;background:#f2f2f2;display:grid;grid-template-columns:84mm 1fr}
 aside{position:relative;background:#e6e6e6;overflow:hidden}
-.name{position:absolute;inset-inline-start:12mm;top:12mm;z-index:2;font-family:Inter;font-weight:800;font-size:26pt;line-height:1.02;letter-spacing:-.005em}
-.photo{position:absolute;inset-inline-start:12mm;top:38mm;width:60mm;height:60mm;background:url(${photo}) center 8%/112% auto no-repeat,radial-gradient(120% 90% at 50% 30%,#d9d9d9,#cdcdcd);box-shadow:0 0 0 1.5mm #e6e6e6}
-.dark{position:absolute;inset:auto 0 0 0;top:90mm;background:#0e0e0e;color:#eee;padding:24mm 12mm 12mm;clip-path:polygon(${ar ? "0 0,100% 16mm" : "0 16mm,100% 0"},100% 100%,0 100%)}
+.name{position:absolute;inset-inline:0;text-align:center;top:${ar ? "11.5mm" : "13.5mm"};z-index:2;font-family:${ar ? "Kufi" : "Mont"};font-weight:${ar ? 600 : 700};font-size:${ar ? "34pt" : "27pt"};line-height:${ar ? 1.25 : 1};letter-spacing:${ar ? "0" : "-.015em"};white-space:nowrap;text-shadow:0 0 .5mm #d8d8d8,0 0 1mm #d8d8d8,0 0 2mm #d8d8d8,0 0 3mm rgba(216,216,216,.8)}
+.photo{position:absolute;inset-inline:0;top:0;height:104mm;background:radial-gradient(90% 80% at 50% 45%,#dcdcdc,#cfcfcf);overflow:hidden}
+/* The portrait's top edge (a straight cut through the hair) fades into the grey, under the name. */
+.photo img{position:absolute;left:50%;bottom:0;height:84mm;transform:translateX(-50%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 0,#000 7mm);mask-image:linear-gradient(to bottom,transparent 0,transparent 0,#000 7mm)}
+.dark{position:absolute;inset:auto 0 0 0;top:104mm;background:#0e0e0e;color:#eee;padding:12mm 12mm 12mm}
 .dark h2{color:#fff;margin:0 0 2.6mm}
 .dark section{margin-bottom:6.5mm}
 .dark p{color:#cfcfcf;text-align:justify}
@@ -174,8 +178,8 @@ main section{margin-bottom:10mm}
 .note b{display:block;font-weight:700;margin-bottom:1mm}
 </style></head><body>
 <aside>
-<div class="name" dir="ltr">Deaa<br>Alasad</div>
-<div class="photo" role="img" aria-label="Deaa Alasad"></div>
+<div class="name" dir="${ar ? "rtl" : "ltr"}">${ar ? "ضياء الأسعد" : "Deaa Alasad"}</div>
+<div class="photo"><img src="${photo}" alt="Deaa Alasad"></div>
 <div class="dark">
 <section><h2>${t.profileT}</h2><p>${esc(t.profile)}</p></section>
 <section><h2>${t.contactT}</h2>${pairs(t.contact)}</section>
