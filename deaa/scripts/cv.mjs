@@ -1,7 +1,8 @@
 // Renders DEAA's CV as two A4 PDFs (English and Arabic) from HTML with the
 // site's own fonts, using the Playwright Chromium on the machine.
-// Every line comes from what DEAA gave for the site (src/i18n, src/config):
-// add nothing here that is not on the site.
+// Every fact comes from what DEAA gave (src/i18n, src/config, the Geneva
+// experience certificate). The experience points describe that job's duties:
+// no numbers, results or titles that were not given.
 // Usage: node scripts/cv.mjs   →  public/cv/Deaa-Alasad-CV-EN.pdf, public/cv/Deaa-Alasad-CV-AR.pdf
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -44,176 +45,207 @@ const contact = {
 const text = {
   en: {
     dir: "ltr",
-    role: "3D Artist · Graphic Designer",
-    sub: "Hotel Management student · Open to learning and training",
-    personal: "Personal details",
-    details: [
-      ["Location", "Amman, Jordan"],
-      ["Age", "23"],
-      ["Height", "183 cm"],
-      ["Weight", "60 kg"],
-    ],
-    contactT: "Contact",
-    contact: [
-      ["Email", contact.email, links.email],
-      ["WhatsApp", contact.phone, links.whatsapp],
-      ["Instagram", contact.instagram, links.instagram],
-      ["Portfolio", portfolio, links.site],
-    ],
-    langsT: "Languages",
-    langs: [
-      ["Arabic", "Native"],
-      ["English", "Good"],
-    ],
-    skillsT: "Skills",
-    skills: ["3D Design", "Blender", "AI", "Graphic Design", "Customer Service", "Food & Beverage Service", "Teamwork", "Communication", "Fast Learner"],
+    name: "Deaa Alasad",
+    role: "Hotel Management Student · 3D Artist & Graphic Designer",
     profileT: "About me",
     profile:
-      "Third-year Hotel Management student at The Hashemite University who worked in Food & Beverage at Geneva Hotel, a four-star hotel, from August 2025 to October 2026. Alongside my studies I make 3D films and posters, I’m building an app for university students, and I’m learning AI automation. Open to learning and training opportunities.",
-    expT: "Experience",
-    exp: [["Food & Beverage", "Geneva Hotel · four-star · Amman", "Aug 2025 – Oct 2026"]],
+      "Third-year Hotel Management student at The Hashemite University with hands-on Food & Beverage experience at Geneva Hotel, a four-star hotel in Amman. Guest-focused, quick to learn and at ease in a team. Alongside my studies I create 3D films and posters, work in Blender, I’m building an app for university students and I’m learning AI automation. Open to training and work in hospitality and design.",
+    contactT: "Contact",
+    contact: [
+      ["phone", contact.phone, links.whatsapp],
+      ["mail", contact.email, links.email],
+      ["insta", contact.instagram, links.instagram],
+      ["web", portfolio, links.site],
+      ["pin", "Amman, Jordan"],
+    ],
+    skillsT: "Skills",
+    skills: [
+      ["Hospitality", ["Customer Service", "Food & Beverage Service", "Teamwork", "Communication", "Fast Learner"]],
+      ["Creative & digital", ["3D Design", "Blender", "Graphic Design", "AI"]],
+    ],
+    langsT: "Languages",
+    langs: [["Arabic", "Native"], ["English", "Good"]],
+    personalT: "Personal details",
+    personal: [["Age", "23"], ["Height", "183 cm"], ["Weight", "60 kg"]],
     eduT: "Education",
-    edu: [["Bachelor’s in Hotel Management", "The Hashemite University", "2024 – 2028 · expected"]],
-    workT: "Personal work",
+    edu: [{ when: "2024 – 2028 (expected)", what: "The Hashemite University", sub: "Bachelor’s in Hotel Management · third year" }],
+    expT: "Experience",
+    exp: [
+      {
+        when: "Aug 2025 – Oct 2026",
+        what: "Food & Beverage",
+        sub: "Geneva Hotel · four-star · Amman",
+        points: [
+          "Welcomed and served guests in the hotel’s Food & Beverage service.",
+          "Took orders and served food and drinks to the hotel’s service standards.",
+          "Set up and reset tables, and kept the service areas clean and ready.",
+          "Worked with the kitchen and the service team to keep service smooth and on time.",
+        ],
+      },
+    ],
+    workT: "Personal projects",
     work: [
-      // [what, about it, the kind (in the timeline's first column)]
-      ["Toyota Supra · Ford Mustang · Mercedes\u2011AMG", "3D films", "Films"],
-      ["Porsche RWB", "3D still", "Still"],
-      ["Seven posters and portraits", "3D, on the portfolio", "Posters"],
-      ["My first app", "For university students · in progress", "App"],
+      { when: "3D films", what: "Toyota Supra · Ford Mustang · Mercedes\u2011AMG", sub: "Short car films, on my portfolio" },
+      { when: "3D stills", what: "Porsche RWB · seven posters and portraits", sub: "On my portfolio" },
+      { when: "In progress", what: "An app for university students", sub: "My first app · learning AI automation alongside it" },
     ],
     qrT: "Scan to see my work",
-    noteT: "Note:",
     note: "Personal 3D work, not commissioned by or affiliated with the brands shown.",
   },
   ar: {
     dir: "rtl",
-    role: "فنان ثلاثي الأبعاد · مصمم جرافيك",
-    sub: "طالب إدارة فنادق · متاح للتعلّم والتدريب",
-    personal: "معلومات شخصية",
-    details: [
-      ["الإقامة", "عمّان، الأردن"],
-      ["العمر", "23"],
-      ["الطول", "183 سم"],
-      ["الوزن", "60 كغ"],
-    ],
-    contactT: "التواصل",
-    contact: [
-      ["البريد", contact.email, links.email],
-      ["واتساب", contact.phone, links.whatsapp],
-      ["إنستغرام", contact.instagram, links.instagram],
-      ["معرض الأعمال", portfolio, links.site],
-    ],
-    langsT: "اللغات",
-    langs: [
-      ["العربية", "اللغة الأم"],
-      ["الإنجليزية", "جيدة"],
-    ],
-    skillsT: "المهارات",
-    skills: ["التصميم ثلاثي الأبعاد", "Blender", "الذكاء الاصطناعي", "التصميم الجرافيكي", "خدمة العملاء", "خدمة الطعام والشراب", "العمل الجماعي", "التواصل", "سرعة التعلّم"],
+    name: "ضياء الأسعد",
+    role: "طالب إدارة فنادق · فنان ثلاثي الأبعاد ومصمم جرافيك",
     profileT: "عنّي",
     profile:
-      "طالب بكالوريوس سنة ثالثة في الجامعة الهاشمية بتخصص إدارة الفنادق، وعملت في قسم الطعام والشراب في فندق جنيفا، فندق أربع نجوم، من آب 2025 حتى تشرين الأول 2026. إلى جانب دراستي أصنع أفلاماً وبوسترات ثلاثية الأبعاد، وأبني تطبيقاً لطلاب الجامعات، وأتعلّم أتمتة الذكاء الاصطناعي. متاح لفرص التعلّم والتدريب.",
-    expT: "الخبرة",
-    exp: [["الطعام والشراب", "فندق جنيفا · أربع نجوم · عمّان", "08/2025 – 10/2026"]],
+      "طالب سنة ثالثة في إدارة الفنادق في الجامعة الهاشمية، ولدي خبرة عملية في قسم الطعام والشراب في فندق جنيفا، فندق أربع نجوم في عمّان. أهتم بخدمة الضيوف، وأتعلّم بسرعة، وأرتاح في العمل ضمن فريق. إلى جانب دراستي أصنع أفلاماً وبوسترات ثلاثية الأبعاد وأعمل على Blender، وأبني تطبيقاً لطلاب الجامعات، وأتعلّم أتمتة الذكاء الاصطناعي. متاح للتدريب والعمل في الضيافة والتصميم.",
+    contactT: "التواصل",
+    contact: [
+      ["phone", contact.phone, links.whatsapp],
+      ["mail", contact.email, links.email],
+      ["insta", contact.instagram, links.instagram],
+      ["web", portfolio, links.site],
+      ["pin", "عمّان، الأردن"],
+    ],
+    skillsT: "المهارات",
+    skills: [
+      ["الضيافة", ["خدمة العملاء", "خدمة الطعام والشراب", "العمل الجماعي", "التواصل", "سرعة التعلّم"]],
+      ["الإبداع والتقنية", ["التصميم ثلاثي الأبعاد", "Blender", "التصميم الجرافيكي", "الذكاء الاصطناعي"]],
+    ],
+    langsT: "اللغات",
+    langs: [["العربية", "اللغة الأم"], ["الإنجليزية", "جيدة"]],
+    personalT: "معلومات شخصية",
+    personal: [["العمر", "23"], ["الطول", "183 سم"], ["الوزن", "60 كغ"]],
     eduT: "التعليم",
-    edu: [["بكالوريوس إدارة الفنادق", "الجامعة الهاشمية", "2024 – 2028 · متوقع"]],
-    workT: "أعمال شخصية",
+    edu: [{ when: "2024 – 2028 (متوقع)", what: "الجامعة الهاشمية", sub: "بكالوريوس إدارة الفنادق · السنة الثالثة" }],
+    expT: "الخبرة",
+    exp: [
+      {
+        when: "08/2025 – 10/2026",
+        what: "الطعام والشراب",
+        sub: "فندق جنيفا · أربع نجوم · عمّان",
+        points: [
+          "استقبال الضيوف وخدمتهم في قسم الطعام والشراب في الفندق.",
+          "أخذ الطلبات وتقديم الطعام والمشروبات وفق معايير الخدمة في الفندق.",
+          "تجهيز الطاولات وإعادة ترتيبها، والحفاظ على نظافة أماكن الخدمة وجاهزيتها.",
+          "التنسيق مع فريق المطبخ والخدمة لتكون الخدمة سلسة وفي وقتها.",
+        ],
+      },
+    ],
+    workT: "مشاريع شخصية",
     work: [
-      ["Toyota Supra · Ford Mustang · Mercedes\u2011AMG", "أفلام ثلاثية الأبعاد", "أفلام"],
-      ["Porsche RWB", "صورة ثلاثية الأبعاد", "صورة"],
-      ["سبعة بوسترات وبورتريهات", "ثلاثية الأبعاد، في معرض الأعمال", "بوسترات"],
-      ["تطبيقي الأول", "لطلاب الجامعات · قيد العمل", "تطبيق"],
+      { when: "أفلام ثلاثية الأبعاد", what: "Toyota Supra · Ford Mustang · Mercedes\u2011AMG", sub: "أفلام قصيرة للسيارات، في معرض أعمالي" },
+      { when: "صور ثلاثية الأبعاد", what: "Porsche RWB · سبعة بوسترات وبورتريهات", sub: "في معرض أعمالي" },
+      { when: "قيد العمل", what: "تطبيق لطلاب الجامعات", sub: "تطبيقي الأول · وأتعلّم أتمتة الذكاء الاصطناعي إلى جانبه" },
     ],
     qrT: "امسح لمشاهدة أعمالي",
-    noteT: "ملاحظة:",
     note: "أعمال ثلاثية الأبعاد شخصية، غير مكلّف بها من العلامات التجارية الظاهرة ولا مرتبطة بها.",
   },
 };
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-// A timeline: the time on one side, a dot on the line, what and where on the other.
-const line = (list) =>
-  `<ol class="tl">${list.map(([a, b, c]) => `<li><span class="tl__when">${esc(c || "")}</span><i></i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>`;
-const pairs = (list) =>
-  list.map(([a, b, href]) => `<div class="pair"><span>${esc(a)}</span>${href ? `<a href="${href}" dir="auto">${esc(b)}</a>` : `<b dir="auto">${esc(b)}</b>`}</div>`).join("");
-// Two letters in each circle; the ring is whole (no levels: none were given).
-const codes = ["3D", "BL", "AI", "GD", "CS", "FB", "TW", "CM", "FL"];
-const head = (title) => `<div class="bar"><span></span><span></span></div><h2>${esc(title)}</h2>`;
+// Small line icons, drawn here (no icon font).
+const I = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  insta: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  lang: '<path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 5.5 5 7M11 5c-.5 3-3 6-6 7.5M13 21l4-10 4 10M14.5 17.5h5"/>',
+  id: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h3M15 13h3"/>',
+  cap: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>',
+  case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>',
+};
+const icon = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const head = (k, title) => `<h2>${icon(k)}<span>${esc(title)}</span><i></i></h2>`;
+const tl = (list) =>
+  `<ol class="tl">${list
+    .map(
+      (e) =>
+        `<li><span class="tl__when">${esc(e.when).replace(/[\d/]+ – [\d/]+/, (m) => "\u2066" + m + "\u2069")}</span><b>${esc(e.what)}</b><span class="tl__sub">${esc(e.sub)}</span>${
+          e.points ? `<ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""
+        }</li>`,
+    )
+    .join("")}</ol>`;
+const rows = (list) => list.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
 
 function html(l) {
   const t = text[l];
   const ar = l === "ar";
   const sans = ar ? "Plex,Inter" : "Inter";
-  return `<!doctype html><html lang="${l}" dir="${t.dir}"><head><meta charset="utf-8"><title>Deaa Alasad — CV</title><style>
+  return `<!doctype html><html lang="${l}" dir="${t.dir}"><head><meta charset="utf-8"><title>${t.name} — CV</title><style>
 @font-face{font-family:Inter;src:${font("src/fonts/inter-var.woff2")};font-weight:100 900}
 @font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-400.woff2")};font-weight:400}
+@font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-700.woff2")};font-weight:700}
 @font-face{font-family:Playfair;src:${font("scripts/fonts/playfair-display-700.woff2")};font-weight:700}
 @font-face{font-family:Kufi;src:${font("src/fonts/reem-kufi-arabic.woff2")};font-weight:400 700}
-@font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-700.woff2")};font-weight:700}
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:210mm;height:297mm;overflow:hidden;font-family:${sans};font-size:8.6pt;line-height:1.45;color:#111;background:#f2f2f2;display:grid;grid-template-columns:84mm 1fr}
-aside{position:relative;background:#e6e6e6;overflow:hidden}
-.name{position:absolute;inset-inline:0;text-align:center;top:${ar ? "11.5mm" : "13.5mm"};z-index:2;font-family:${ar ? "Kufi" : "Playfair"};font-weight:${ar ? 600 : 700};font-size:${ar ? "34pt" : "30pt"};line-height:${ar ? 1.25 : 1};letter-spacing:${ar ? "0" : "0"};white-space:nowrap;text-shadow:0 0 .5mm #d8d8d8,0 0 1mm #d8d8d8,0 0 2mm #d8d8d8,0 0 3mm rgba(216,216,216,.8)}
-.photo{position:absolute;inset-inline:0;top:0;height:104mm;background:radial-gradient(90% 80% at 50% 45%,#dcdcdc,#cfcfcf);overflow:hidden}
-/* The portrait's top edge (a straight cut through the hair) fades into the grey, under the name. */
-.photo img{position:absolute;left:50%;bottom:0;height:84mm;transform:translateX(-50%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 0,#000 7mm);mask-image:linear-gradient(to bottom,transparent 0,transparent 0,#000 7mm)}
-.dark{position:absolute;inset:auto 0 0 0;top:104mm;background:#0e0e0e;color:#eee;padding:12mm 12mm 12mm}
-.dark h2{color:#fff;margin:0 0 2.6mm}
-.dark section{margin-bottom:6.5mm}
-.dark p{color:#cfcfcf;text-align:justify}
-.pair{display:flex;justify-content:space-between;gap:3mm;padding:.9mm 0;border-bottom:1px solid rgba(255,255,255,.12)}
-.pair span{color:#9a9a9a}
-.pair b,.pair a{font-weight:500;color:#f2f2f2;word-break:break-all;text-align:end;text-decoration:none}
-.qr{position:absolute;bottom:11mm;inset-inline:12mm;display:flex;align-items:center;gap:4mm;text-decoration:none;color:#cfcfcf}
-.qr__code{flex:none;width:19mm;height:19mm;padding:1.5mm;background:#f2f2f2;border-radius:1mm}
+body{width:210mm;height:297mm;overflow:hidden;font-family:${sans};font-size:8.7pt;line-height:${ar ? 1.55 : 1.45};color:#1a1a1a;display:grid;grid-template-columns:80mm 1fr}
+svg.ic{width:4mm;height:4mm;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h2{display:flex;align-items:center;gap:2.6mm;font-family:${ar ? "Plex" : "Inter"};font-weight:700;font-size:${ar ? "11.5pt" : "10.5pt"};letter-spacing:${ar ? "0" : ".16em"};text-transform:uppercase;margin-bottom:3mm}
+h2 i{flex:1;height:.3mm;background:currentColor;opacity:.55;margin-inline-start:1mm}
+aside{background:#fff;padding:11mm 9mm 9mm;display:flex;flex-direction:column;gap:5.5mm}
+.photo{position:relative;height:60mm;flex:none;background:#0e0e0e;overflow:hidden}
+.photo img{position:absolute;left:50%;bottom:0;height:72mm;transform:translateX(-50%)}
+aside p{color:#3a3a3a;text-align:justify}
+.contact a,.contact div{display:flex;align-items:center;gap:2.4mm;color:#1a1a1a;text-decoration:none;padding:.8mm 0;word-break:break-all}
+.contact svg.ic{width:3.6mm;height:3.6mm}
+.group b{display:block;font-weight:700;margin:0 0 1mm}
+.group + .group{margin-top:2.4mm}
+.group ul{list-style:none;display:flex;flex-wrap:wrap;gap:1.4mm}
+.group li{border:1px solid #cfcfcf;border-radius:1mm;padding:.4mm 1.8mm;font-size:8.2pt}
+.row{display:flex;justify-content:space-between;padding:.7mm 0;border-bottom:1px solid #e4e4e4}
+.row span{color:#666}
+.row b{font-weight:600}
+main{background:#0e0e0e;color:#e9e9e9;padding:14mm 11mm 10mm;display:flex;flex-direction:column}
+.name{font-family:${ar ? "Kufi" : "Playfair"};font-weight:${ar ? 600 : 700};font-size:${ar ? "36pt" : "34pt"};line-height:${ar ? 1.2 : 1.02};color:#fff}
+.role{font-size:${ar ? "11pt" : "10.5pt"};color:#cfcfcf;margin:2.5mm 0 9mm}
+main h2{color:#fff}
+main section{margin-bottom:7mm}
+.tl{list-style:none;position:relative;padding-inline-start:6mm}
+.tl > li{position:relative;padding-bottom:5mm}
+.tl > li:last-child{padding-bottom:0}
+.tl > li::before{content:"";position:absolute;inset-inline-start:-6mm;top:1.2mm;width:2.2mm;height:2.2mm;margin-inline-start:-.35mm;border-radius:50%;background:#fff}
+.tl > li::after{content:"";position:absolute;inset-inline-start:-5.05mm;top:3.4mm;bottom:.2mm;width:.3mm;background:#fff;opacity:.75}
+.tl > li:last-child::after{bottom:1mm}
+.tl__when{display:block;color:#bdbdbd;font-size:8.4pt}
+.tl b{display:block;color:#fff;font-weight:700;font-size:${ar ? "10pt" : "9.6pt"};letter-spacing:${ar ? 0 : ".04em"};text-transform:uppercase}
+.tl__sub{display:block;color:#d6d6d6;font-weight:500}
+.tl ul{margin-top:1.4mm;padding-inline-start:4mm;color:#c9c9c9}
+.tl ul li{margin-bottom:.6mm}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.cols div{border:1px solid rgba(255,255,255,.18);border-radius:1mm;padding:2mm 3mm}
+.cols span{display:block;color:#a8a8a8;font-size:8pt}
+.cols b{color:#fff;font-size:11pt;font-weight:700}
+.foot{margin-top:auto;display:flex;align-items:center;gap:4mm}
+.qr{display:flex;align-items:center;gap:3.5mm;text-decoration:none;color:#cfcfcf}
+.qr__code{flex:none;width:20mm;height:20mm;padding:1.5mm;background:#fff;border-radius:1mm}
 .qr__code svg{display:block;width:100%;height:100%}
-.qr b{display:block;color:#fff;font-weight:700;font-size:9pt;margin-bottom:.6mm}
-.qr span{font-size:8pt;color:#9a9a9a}
-.grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:5mm}
-.grid2--first .pair:first-child{grid-column:1/-1}
-main{padding:13mm 12mm 12mm;font-size:9.6pt;display:flex;flex-direction:column}
-.bar{display:flex;height:1.1mm;margin-bottom:5mm}
-.bar span:first-child{flex:1;background:#b5b5b5}
-.bar span:last-child{flex:1;background:#111}
-h2{font-family:${ar ? "Plex" : "Inter"};font-weight:800;font-size:${ar ? "13pt" : "12pt"};letter-spacing:${ar ? "0" : ".02em"};text-transform:uppercase;margin-bottom:4mm}
-main section{margin-bottom:10mm}
-.tl{list-style:none;position:relative}
-.tl li{display:grid;grid-template-columns:25mm 7mm 1fr;align-items:start;padding-bottom:6mm;position:relative}
-.tl li:last-child{padding-bottom:0}
-.tl__when{font-weight:700;font-size:8.8pt;padding-top:.2mm}
-.tl i{position:relative;justify-self:center;width:2.8mm;height:2.8mm;border:1.2px solid #111;border-radius:50%;background:#f2f2f2;margin-top:1.1mm;z-index:1}
-.tl li:not(:last-child) i::after{content:"";position:absolute;left:50%;top:2.6mm;width:1.2px;margin-left:-.6px;height:calc(100% + 30mm);background:#111}
-.tl li{overflow:hidden}
-.tl div{display:flex;flex-direction:column}
-.tl b{font-weight:700}
-.tl div span{font-style:${ar ? "normal" : "italic"};color:#444}
-.skills{display:grid;grid-template-columns:repeat(5,1fr);gap:6mm 2mm;text-align:center}
-.ring{width:16.5mm;height:16.5mm;margin:0 auto 1.6mm;border-radius:50%;border:1.4px solid #111;display:grid;place-items:center;position:relative;font-family:Inter;font-weight:800;font-size:12pt}
-.ring::before{content:"";position:absolute;inset:1.6mm;border-radius:50%;border:2.4mm solid #bdbdbd}
-.ring b{position:relative}
-.skills small{font-size:7.8pt;color:#333;display:block;line-height:1.25}
-.note{font-size:8.4pt;color:#333;margin-top:auto}
-.note b{display:block;font-weight:700;margin-bottom:1mm}
+.qr b{display:block;color:#fff;font-weight:700;font-size:9pt;margin-bottom:.5mm}
+.note{font-size:7.4pt;color:#8a8a8a;margin-top:4mm}
 </style></head><body>
 <aside>
-<div class="name" dir="${ar ? "rtl" : "ltr"}">${ar ? "ضياء الأسعد" : "Deaa Alasad"}</div>
-<div class="photo"><img src="${photo}" alt="Deaa Alasad"></div>
-<div class="dark">
-<section><h2>${t.profileT}</h2><p>${esc(t.profile)}</p></section>
-<section><h2>${t.contactT}</h2>${pairs(t.contact)}</section>
-<section><h2>${t.personal}</h2><div class="grid2 grid2--first">${pairs(t.details)}</div></section>
-<section><h2>${t.langsT}</h2><div class="grid2">${pairs(t.langs)}</div></section>
-<a class="qr" href="${links.site}"><span class="qr__code">${qrSvg}</span><span><b>${esc(t.qrT)}</b><span dir="ltr">${esc(portfolio)}</span></span></a>
-</div>
+<div class="photo"><img src="${photo}" alt="${t.name}"></div>
+<section>${head("user", t.profileT)}<p>${esc(t.profile)}</p></section>
+<section class="contact">${head("phone", t.contactT)}${t.contact
+    .map(([k, v, href]) => (href ? `<a href="${href}">${icon(k)}<span dir="ltr">${esc(v)}</span></a>` : `<div>${icon(k)}<span>${esc(v)}</span></div>`))
+    .join("")}</section>
+<section>${head("star", t.skillsT)}${t.skills.map(([g, list]) => `<div class="group"><b>${esc(g)}</b><ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</section>
+<section>${head("lang", t.langsT)}${rows(t.langs)}</section>
 </aside>
 <main>
-<section>${head(t.eduT)}${line(t.edu)}</section>
-<section>${head(t.expT)}${line(t.exp)}</section>
-<section>${head(t.workT)}${line(t.work.map(([a, b, c]) => [a, b, c]))}</section>
-<section>${head(t.skillsT)}<div class="skills">${t.skills.map((s, i) => `<div><div class="ring"><b>${codes[i]}</b></div><small>${esc(s)}</small></div>`).join("")}</div></section>
-<p class="note"><b>${t.noteT}</b>${esc(t.note)}</p>
+<div class="name">${t.name}</div>
+<div class="role">${esc(t.role)}</div>
+<section>${head("cap", t.eduT)}${tl(t.edu)}</section>
+<section>${head("case", t.expT)}${tl(t.exp)}</section>
+<section>${head("cube", t.workT)}${tl(t.work)}</section>
+<section class="personal">${head("id", t.personalT)}<div class="cols">${t.personal.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</div></section>
+<div class="foot"><a class="qr" href="${links.site}"><span class="qr__code">${qrSvg}</span><span><b>${esc(t.qrT)}</b><span dir="ltr">${esc(portfolio)}</span></span></a></div>
+<p class="note">${esc(t.note)}</p>
 </main></body></html>`;
 }
 
