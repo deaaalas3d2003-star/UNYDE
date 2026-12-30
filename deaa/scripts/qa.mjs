@@ -142,6 +142,12 @@ for (const lang of ["en", "ar"]) {
         as.map((a) => ({ href: a.getAttribute("href"), target: a.target, rel: a.rel, text: (a.getAttribute("aria-label") || a.textContent || "").trim() })),
       );
       for (const l of links) {
+        // WhatsApp opens with a first line in the page's language: check it, then compare the bare link.
+        if (l.href?.startsWith(EXPECTED.whatsapp + "?")) {
+          const hello = new URL(l.href).searchParams.get("text") || "";
+          assert(lang === "ar" ? /مرحباً DEAA/.test(hello) : /^Hi DEAA/.test(hello), `WhatsApp first line on /${lang}${path}: ${hello}`);
+          l.href = EXPECTED.whatsapp;
+        }
         assert(l.href && l.href !== "#", `placeholder link on /${lang}${path}`);
         assert(l.text.length > 0, `link without accessible name ${l.href}`);
         assert(!/linkedin|t\.me|telegram|twitter|x\.com/i.test(l.href), `hidden/forbidden network linked: ${l.href}`);
@@ -382,13 +388,34 @@ await test("live Amman clock shows the current time in Jordan", async () => {
   assert(Math.abs(toMin(shown) - toMin(expected)) <= 1, `clock ${shown}, Amman is ${expected}`);
   await ctx.close();
 });
-await test("home: WhatsApp is there; Save contact and Share are gone", async () => {
+await test("Share this site: the phone share sheet gets the site's address; without one the link is copied and the button says so", async () => {
+  const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
+  await p.evaluate(() => { delete Navigator.prototype.share; });
+  await p.locator(".cvdl button.share").click();
+  await p.waitForTimeout(300);
+  assert((await p.locator(".cvdl button.share").innerText()).includes("Link copied"), "no Link copied");
+  const copied = await p.evaluate(() => navigator.clipboard.readText());
+  assert(copied === `${new URL(BASE).origin}/en`, `copied ${copied}`);
+  await p.goto(`${BASE}/ar/contact`, { waitUntil: "networkidle" });
+  await p.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
+  await p.locator(".cvdl button.share").click();
+  await p.waitForTimeout(300);
+  const shared = await p.evaluate(() => window.__shared);
+  assert(shared && shared.url === `${new URL(BASE).origin}/ar` && /DEAA/.test(shared.title), `shared ${JSON.stringify(shared)}`);
+  assert(p.errors.length === 0, `console errors: ${p.errors.join(" | ")}`);
+  await ctx.close();
+});
+
+await test("home: WhatsApp is there (with its first line); Save contact is gone; Share is only beside the CV, at the end of contact", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   for (const path of PAGES) {
     await p.goto(`${BASE}/en${path}`, { waitUntil: "networkidle" });
-    if (path === "") assert((await p.locator(`.home a[href="${EXPECTED.whatsapp}"]`).count()) === 1, "no WhatsApp on home");
+    if (path === "") assert((await p.locator(`.home a[href^="${EXPECTED.whatsapp}?text="]`).count()) === 1, "no WhatsApp on home");
     assert((await p.getByRole("link", { name: /save (my )?contact/i }).count()) === 0, `Save contact on ${path || "/"}`);
-    assert((await p.getByRole("button", { name: /^share/i }).count()) === 0, `Share on ${path || "/"}`);
+    const shares = await p.getByRole("button", { name: /^share/i }).count();
+    const inCv = await p.locator(".cvdl button.share").count();
+    assert(shares === inCv && (path === "/contact" || path === "" ? inCv === 1 : inCv === 0), `Share on ${path || "/"}: ${shares} (beside the CV: ${inCv})`);
     assert((await p.locator('a[href$=".vcf"]').count()) === 0, `vCard link on ${path || "/"}`);
   }
   await ctx.close();

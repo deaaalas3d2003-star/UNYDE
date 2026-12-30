@@ -165,6 +165,7 @@ export const en = {
     message: "Open to learning and training opportunities. Write to me directly.",
     direct: "Direct",
     cv: { label: "Download my CV", note: "PDF · English", file: "/cv/DEAA-CV-en.pdf" },
+    share: { label: "Share this site", copied: "Link copied", title: "DEAA — Portfolio" },
     writeTitle: "Write a message",
     card: {
       label: "DEAA business card. Press to turn it over.",

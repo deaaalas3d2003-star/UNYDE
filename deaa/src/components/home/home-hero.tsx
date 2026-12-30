@@ -2,7 +2,7 @@
 
 import { m, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { site, socialById } from "@/config/site";
+import { site, socialById, hrefFor } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { fill } from "@/i18n";
@@ -76,7 +76,7 @@ export function HomeHero({
               <li key={s.id}>
                 <FadeIn delay={1.4 + i * 0.12}>
                   <a
-                    href={s.url}
+                    href={hrefFor(s, locale)}
                     className="chip"
                     data-magnet
                     data-cursor={dict.fx.open}

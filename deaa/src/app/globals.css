@@ -5809,3 +5809,10 @@ html[lang="ar"] .langs__item dd {
   font-size: clamp(18px, 2vw, 22px);
   font-weight: 500;
 }
+
+/* Share sits on its own line after the CV and its note. */
+.cvdl .share {
+  flex-basis: 100%;
+  justify-content: center;
+  max-inline-size: max-content;
+}

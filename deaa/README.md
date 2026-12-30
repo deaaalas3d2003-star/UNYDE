@@ -183,6 +183,17 @@ and the CVs point at the live site.
 
 ## Languages and the CV
 
+The CV photo is the formal one DEAA sent (`scripts/assets/deaa-formal.jpg`,
+only cropped to head and shoulders, then black and white in the CV); a
+second formal photo is kept as a spare (`scripts/assets/deaa-formal-alt.jpg`).
+`photos/` holds the cropped colour files to hand over: a 35 × 45 mm photo at
+600 dpi and the head-and-shoulders one.
+
+WhatsApp links open the chat with a first line already written in the
+page's language (`hrefFor` in `src/config/site.ts`). The button beside the
+CV shares the site: the phone's share sheet where there is one, otherwise
+it copies the link and says "Link copied".
+
 About lists the two languages under the path (Arabic, the mother tongue;
 English, good), from `about.languages` in `src/i18n`. The last thing on the
 contact section, and so on the one-page home, is a button that downloads the

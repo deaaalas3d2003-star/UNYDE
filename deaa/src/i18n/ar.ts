@@ -165,6 +165,7 @@ export const ar: Dictionary = {
     message: "متاح لفرص التعلّم والتدريب. راسلني مباشرة.",
     direct: "مباشرة",
     cv: { label: "حمّل سيرتي الذاتية", note: "PDF · عربي", file: "/cv/DEAA-CV-ar.pdf" },
+    share: { label: "شارك الموقع", copied: "تم نسخ الرابط", title: "DEAA — معرض الأعمال" },
     writeTitle: "اكتب رسالة",
     card: {
       label: "كرت DEAA الشخصي. اضغط لقلبه.",

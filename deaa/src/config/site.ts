@@ -84,6 +84,21 @@ export const activeSocials = socials.filter(
   (s): s is SocialLink & { url: string } => typeof s.url === "string" && s.url.length > 0,
 );
 
+/**
+ * The link to open for a social entry in a given language. WhatsApp opens
+ * the chat with a first line already written (the visitor can change it
+ * before sending).
+ */
+const whatsappHello = {
+  en: "Hi DEAA, I saw your portfolio and I'd like to talk.",
+  ar: "مرحباً DEAA، شاهدت موقعك وأودّ التواصل معك.",
+} as const;
+
+export function hrefFor(s: { id: SocialId; url: string | null }, locale: "en" | "ar") {
+  if (s.id === "whatsapp" && s.url) return `${s.url}?text=${encodeURIComponent(whatsappHello[locale])}`;
+  return s.url ?? undefined;
+}
+
 export function socialById(id: SocialId) {
   return activeSocials.find((s) => s.id === id);
 }

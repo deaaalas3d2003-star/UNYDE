@@ -13,15 +13,15 @@ const { chromium } = require("playwright");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const b64 = (p) => readFileSync(resolve(root, p)).toString("base64");
 const font = (p) => `url(data:font/woff2;base64,${b64(p)}) format("woff2")`;
-// The same portrait as the home page (background removed, face untouched), in black and white.
-// Scaled down for print (about 600 px across the 60 mm box), good enough for print.
+// The formal photo DEAA sent for the CV (suit, plain background), only
+// cropped to head and shoulders; face untouched. Black and white, as asked.
 const sharp = require("sharp");
-const small = await sharp(resolve(root, "public/assets/portrait/deaa-cutout.png")).resize(900).grayscale().linear(1.12, -10).webp({ quality: 88 }).toBuffer();
+const small = await sharp(resolve(root, "scripts/assets/deaa-formal.jpg")).resize(900).grayscale().linear(1.06, -6).webp({ quality: 88 }).toBuffer();
 const photo = `data:image/webp;base64,${small.toString("base64")}`;
 
 // The portfolio address printed on the CV: the same one the card's QR uses.
 const siteSrc = readFileSync(resolve(root, "src/config/site.ts"), "utf8");
-const portfolio = siteSrc.match(/qrUrl:\s*"([^"]+)"/)[1];
+const portfolio = siteSrc.match(/qrUrl:\s*"([^"]+)"/)[1].replace(/^https?:\/\//, "");
 
 const contact = {
   email: "deaa.alasad.nft@gmail.com",
