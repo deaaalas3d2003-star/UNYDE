@@ -184,7 +184,7 @@ and the CVs point at the live site.
 ## Languages and the CV
 
 The CV is headed by the name on one line, centred, in the site's
-heading faces: "Deaa Alasad" in Bodoni Moda on the English CV, "ضياء الأسعد"
+heading faces: "Deaa Alasad" in Playfair Display (scripts/fonts, SIL OFL) on the English CV, "ضياء الأسعد"
 in Reem Kufi on the Arabic one, with a soft halo so it reads over the hair.
 The portrait's top edge (the source photo is cut through the hair) sits
 under the letters and fades in, so the cut never shows; no dash; the photo (the home portrait, black and white) fills the top of the
