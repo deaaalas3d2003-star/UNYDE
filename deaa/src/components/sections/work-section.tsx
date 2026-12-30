@@ -38,7 +38,8 @@ export function WorkSection({ lang, id }: { lang: Locale; id?: string }) {
     <div className="panel glass" data-fx id={id} data-section={id ? "" : undefined}>
       <PageHead level={level} title={t.title} intro={t.intro} />
 
-      {top && <Featured project={top} locale={lang} t={t} />}
+      {/* On the home page it sits below the portrait: no early fetch there, so the portrait comes first. */}
+      {top && <Featured project={top} locale={lang} t={t} early={!glimpse} />}
 
       <Reveal className="progress">
         <div className="progress__head">

@@ -5798,3 +5798,14 @@ html[lang="ar"] .langs__item dd {
   letter-spacing: 0.06em;
   color: var(--silver);
 }
+
+/* The message form, under the links, once it is connected. */
+.cform {
+  margin-block-start: clamp(28px, 4vw, 48px);
+}
+
+.cform__title {
+  margin: 0 0 16px;
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 500;
+}

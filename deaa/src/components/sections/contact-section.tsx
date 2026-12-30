@@ -7,6 +7,8 @@ import { activeSocials, site } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { qrMatrix } from "@/lib/qr";
+import { ContactForm } from "@/components/contact-form";
+import { contactConfigured } from "@/lib/contact-server";
 
 /**
  * The contact section: its own page at /contact, and one stretch of the
@@ -45,11 +47,18 @@ export function ContactSection({ lang, id }: { lang: Locale; id?: string }) {
             ))}
           </ul>
         </div>
-        {/* The message form (contact-form.tsx, /api/contact) comes back here once it is connected to an email service. */}
         <div className="contact__card">
           <BusinessCard t={t.card} qr={qrMatrix(site.qrUrl)} cursor={dict.fx.flip} />
         </div>
       </div>
+      {/* The message form shows only once it can really send (RESEND_API_KEY
+          set in Vercel, then a redeploy); without the key it is not on the page. */}
+      {contactConfigured() && (
+        <div className="block cform">
+          <h3 className="cform__title">{t.form.title}</h3>
+          <ContactForm t={t.form} configured />
+        </div>
+      )}
       {/* The last thing on the page: the CV, in the page's language (made by scripts/cv.mjs). */}
       <div className="block block--cta cvdl">
         <a href={t.cv.file} download className="btn btn--solid" data-cursor={dict.fx.open}>

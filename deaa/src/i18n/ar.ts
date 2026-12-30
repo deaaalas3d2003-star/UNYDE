@@ -181,6 +181,7 @@ export const ar: Dictionary = {
       telegram: "راسل على تيليغرام",
     },
     form: {
+      title: "أو اترك رسالة هنا",
       name: "الاسم الكامل",
       email: "البريد الإلكتروني",
       subject: "الموضوع",

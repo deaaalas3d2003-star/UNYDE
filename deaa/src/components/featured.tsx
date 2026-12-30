@@ -16,10 +16,12 @@ export function Featured({
   project: p,
   locale,
   t,
+  early = true,
 }: {
   project: Project;
   locale: Locale;
   t: Dictionary["work"];
+  early?: boolean;
 }) {
   return (
     <section
@@ -38,8 +40,8 @@ export function Featured({
             height={p.cover.height}
             quality={80}
             sizes="(min-width: 810px) 560px, 84vh"
-            preload
-            fetchPriority="high"
+            preload={early}
+            fetchPriority={early ? "high" : "auto"}
             placeholder={blurOf(p.cover.src) ? "blur" : "empty"}
             blurDataURL={blurOf(p.cover.src)}
           />

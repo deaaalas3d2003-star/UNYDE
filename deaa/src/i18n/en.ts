@@ -181,6 +181,7 @@ export const en = {
       telegram: "Message on Telegram",
     },
     form: {
+      title: "Or leave a message here",
       name: "Full Name",
       email: "Email Address",
       subject: "Subject",

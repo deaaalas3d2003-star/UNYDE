@@ -283,6 +283,13 @@ fill time, a same-origin check, a 20 KB body cap and a per-IP limit of 5
 messages per 10 minutes. On serverless hosting that limit is kept per
 instance; for a hard limit, add a shared store such as Upstash Redis.
 
+The form is on the contact page (under the links, before the CV) only
+when `RESEND_API_KEY` is set; without it the page has no form at all. To
+switch it on: sign up at resend.com with deaa.alasad.nft@gmail.com (with
+the default sender, Resend delivers only to its account's own email), make
+an API key, add it in Vercel (Settings, Environment Variables) as
+`RESEND_API_KEY`, and redeploy.
+
 **Rebuild after setting `RESEND_API_KEY`**: the pages are static, so whether
 the form is enabled is decided at build time.
 
