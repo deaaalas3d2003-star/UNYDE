@@ -1248,7 +1248,9 @@ await test("cinema: a reel opens to the whole screen with its sound still on, th
   const t = await p.evaluate(() => document.querySelector(".cinema__stage video").currentTime);
   assert(Math.abs(t - at) < 1.5, `scene button went to ${t}, expected ${at}`);
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(900);
+  // The way back is a 520 ms flight; on a busy page the whole close takes 0.8–0.9 s.
+  await p.waitForFunction(() => !document.querySelector("dialog.cinema").open, null, { timeout: 2500 }).catch(() => {});
+  await p.waitForTimeout(100);
   const back = await p.evaluate(() => ({ open: document.querySelector("dialog.cinema").open, inReel: !!document.querySelector(".reel .reel__screen video"), lock: document.documentElement.hasAttribute("data-cinema"), focus: document.activeElement?.classList.contains("reel__expand") }));
   assert(!back.open && back.inReel && !back.lock && back.focus, `cinema did not close cleanly: ${JSON.stringify(back)}`);
   assert(p.errors.length === 0, p.errors.join(" | "));
