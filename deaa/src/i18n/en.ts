@@ -73,9 +73,9 @@ export const en = {
       ],
     },
     interests: [
-      // Only what the work on this site shows.
-      { title: "Graphic Design", items: ["Graphic Design", "Typography", "Composition"] },
-      { title: "3D & Multimedia", items: ["Blender", "3D Visualization", "Motion Design", "Video Editing"] },
+      // The same skills as the CV (scripts/cv.mjs).
+      { title: "Design", items: ["3D Design", "Blender", "AI", "Graphic Design"] },
+      { title: "Hospitality", items: ["Customer Service", "Food & Beverage Service", "Teamwork", "Communication", "Fast Learner"] },
     ],
     languages: {
       title: "Languages",

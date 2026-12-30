@@ -54,7 +54,7 @@ const text = {
       ["English", "Good"],
     ],
     skillsT: "Skills",
-    skills: ["3D Design", "AI", "Graphic Design", "Customer Service", "Food & Beverage Service", "Teamwork", "Communication", "Fast Learner"],
+    skills: ["3D Design", "Blender", "AI", "Graphic Design", "Customer Service", "Food & Beverage Service", "Teamwork", "Communication", "Fast Learner"],
     profileT: "About me",
     profile:
       "Third-year Hotel Management student at The Hashemite University with a year and a half in Food & Beverage at Geneva Hotel, a four-star hotel. Alongside my studies I make 3D films and posters, I’m building an app for university students, and I’m learning AI automation. Open to learning and training opportunities.",
@@ -97,7 +97,7 @@ const text = {
       ["الإنجليزية", "جيدة"],
     ],
     skillsT: "المهارات",
-    skills: ["التصميم ثلاثي الأبعاد", "الذكاء الاصطناعي", "التصميم الجرافيكي", "خدمة العملاء", "خدمة الطعام والشراب", "العمل الجماعي", "التواصل", "سرعة التعلّم"],
+    skills: ["التصميم ثلاثي الأبعاد", "Blender", "الذكاء الاصطناعي", "التصميم الجرافيكي", "خدمة العملاء", "خدمة الطعام والشراب", "العمل الجماعي", "التواصل", "سرعة التعلّم"],
     profileT: "عنّي",
     profile:
       "طالب بكالوريوس سنة ثالثة في الجامعة الهاشمية بتخصص إدارة الفنادق، وعملت سنة ونصف في قسم الطعام والشراب في فندق جنيفا، فندق أربع نجوم. إلى جانب دراستي أصنع أفلاماً وبوسترات ثلاثية الأبعاد، وأبني تطبيقاً لطلاب الجامعات، وأتعلّم أتمتة الذكاء الاصطناعي. متاح لفرص التعلّم والتدريب.",
@@ -123,7 +123,7 @@ const line = (list) =>
   `<ol class="tl">${list.map(([a, b, c]) => `<li><span class="tl__when">${esc(c || "")}</span><i></i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>`;
 const pairs = (list) => list.map(([a, b]) => `<div class="pair"><span>${esc(a)}</span><b dir="auto">${esc(b)}</b></div>`).join("");
 // Two letters in each circle; the ring is whole (no levels: none were given).
-const codes = ["3D", "AI", "GD", "CS", "FB", "TW", "CM", "FL"];
+const codes = ["3D", "BL", "AI", "GD", "CS", "FB", "TW", "CM", "FL"];
 const head = (title) => `<div class="bar"><span></span><span></span></div><h2>${esc(title)}</h2>`;
 
 function html(l) {
@@ -166,11 +166,11 @@ main section{margin-bottom:10mm}
 .tl div{display:flex;flex-direction:column}
 .tl b{font-weight:700}
 .tl div span{font-style:${ar ? "normal" : "italic"};color:#444}
-.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm 2mm;text-align:center}
-.ring{width:19mm;height:19mm;margin:0 auto 1.6mm;border-radius:50%;border:1.4px solid #111;display:grid;place-items:center;position:relative;font-family:Inter;font-weight:800;font-size:13pt}
+.skills{display:grid;grid-template-columns:repeat(5,1fr);gap:6mm 2mm;text-align:center}
+.ring{width:16.5mm;height:16.5mm;margin:0 auto 1.6mm;border-radius:50%;border:1.4px solid #111;display:grid;place-items:center;position:relative;font-family:Inter;font-weight:800;font-size:12pt}
 .ring::before{content:"";position:absolute;inset:1.6mm;border-radius:50%;border:2.4mm solid #bdbdbd}
 .ring b{position:relative}
-.skills small{font-size:8.4pt;color:#333;display:block;line-height:1.25}
+.skills small{font-size:7.8pt;color:#333;display:block;line-height:1.25}
 .note{font-size:8.4pt;color:#333;margin-top:auto}
 .note b{display:block;font-weight:700;margin-bottom:1mm}
 </style></head><body>
