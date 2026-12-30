@@ -579,6 +579,9 @@ choice is remembered.
   (the counts are in its Analytics tab); setting `ANALYTICS=off` there and
   redeploying takes the script out. Nothing is counted locally or in the
   preview.
+- **Google Search Console.** The site is verified with Google's meta tag
+  (`verification.google` in `src/lib/metadata.ts`), on every page. Keep it:
+  removing it makes Google drop the verification.
 - **SEO.** Its own title and description for every page in both languages
   (the descriptions are in `meta` in `src/i18n/*.ts` and keep to the facts
   on the site), canonical, `hreflang` (en, ar, x-default), schema.org

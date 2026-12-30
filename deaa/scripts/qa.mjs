@@ -124,6 +124,8 @@ await test("metadata: description, hreflang, Open Graph, JSON-LD; the full name 
   assert(html.includes('hrefLang="ar"') || html.includes('hreflang="ar"'), "hreflang");
   assert(html.includes('property="og:image"') && html.includes("og-image.jpg"), "og:image");
   assert(html.includes('"@type":"Person"'), "JSON-LD");
+  const root = await (await fetch(`${BASE}/`)).text();
+  assert(root.includes('name="google-site-verification" content="20uYgqOu-EQIeVr-uUt4IVb1qA7OYO8rmh4XvULoWTw"'), "Google verification tag missing on /");
 });
 await test("sitemap lists all pages and projects; robots, manifest, icons and OG image are served; no contact card file", async () => {
   const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();

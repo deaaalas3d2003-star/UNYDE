@@ -46,6 +46,8 @@ export function buildMetadata(
       ...(overrides.image === false ? {} : { images: ["/og-image.jpg"] }),
     },
     formatDetection: { telephone: false, email: false, address: false },
+    // Google Search Console: proves the site is DEAA's (keep it, or Google stops trusting it).
+    verification: { google: "20uYgqOu-EQIeVr-uUt4IVb1qA7OYO8rmh4XvULoWTw" },
   };
 }
 
