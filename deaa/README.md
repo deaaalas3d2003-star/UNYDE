@@ -577,6 +577,12 @@ choice is remembered.
     start in lite mode at once (the boot script reads the user agent): their
     web view has far less memory than Safari, and Instagram's closed the
     full page with "There was a problem loading this website".
+- **Second address (Netlify).** Some networks in Jordan cut off
+  `*.vercel.app` (Chrome: ERR_CONNECTION_RESET; Instagram on iPhone: "There
+  was a problem loading this website"). `netlify.toml` at the repository root
+  builds `deaa/` on Netlify too; there the site's own address comes from
+  Netlify's `URL`. Vercel stays the main site; the form needs `RESEND_API_KEY`
+  on Netlify as well, and visit counts stay on Vercel.
 - **Analytics.** `@vercel/analytics` counts visits without cookies and
   without storing who the visitor is. It is only added when the site runs on
   Vercel (`VERCEL=1`). Web Analytics is switched on in the Vercel project

@@ -1,0 +1,9 @@
+# Netlify: a second address for DEAA's portfolio (deaa/), for visitors whose
+# network cuts off *.vercel.app. Vercel stays the main site.
+[build]
+  base = "deaa"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
