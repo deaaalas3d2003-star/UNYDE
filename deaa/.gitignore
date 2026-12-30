@@ -7,3 +7,7 @@ next-env.d.ts
 !.env.example
 .vercel
 qr-output/
+
+# Cloudflare build output
+.open-next
+.wrangler

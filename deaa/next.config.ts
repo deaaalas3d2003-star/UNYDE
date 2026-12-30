@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     qualities: [70, 80],
     deviceSizes: [390, 640, 828, 1080, 1280, 1600, 1920],
+    // On Cloudflare (Workers Builds sets WORKERS_CI) there is no image
+    // optimizer without a paid binding: the images are served as they are.
+    unoptimized: process.env.WORKERS_CI === "1",
   },
   // The CVs' earlier file names keep working for anyone who saved them.
   async redirects() {

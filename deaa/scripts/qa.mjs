@@ -1669,9 +1669,9 @@ await test("work: one featured piece takes the phone's screen, edge to edge, sha
     const f = await p.evaluate(() => {
       const a = document.querySelector(".featured__link"), r = a.getBoundingClientRect(), panel = document.querySelector(".panel").getBoundingClientRect();
       const i = a.querySelector("img");
-      return { href: a.getAttribute("href"), h: r.height / innerHeight, edge: Math.abs(r.left - panel.left) + Math.abs(r.right - panel.right), w: Number(new URL(i.currentSrc, location.href).searchParams.get("w")), dpr: devicePixelRatio, title: a.querySelector(".featured__title").textContent, sw: document.documentElement.scrollWidth };
+      return { href: a.getAttribute("href"), h: r.height / innerHeight, edge: Math.abs(r.left - panel.left) + Math.abs(r.right - panel.right), w: Number(new URL(i.currentSrc, location.href).searchParams.get("w")), whole: !i.currentSrc.includes("/_next/image") && i.naturalWidth > 0 /* no optimizer (Cloudflare): the original file, as sharp as it comes */, dpr: devicePixelRatio, title: a.querySelector(".featured__title").textContent, sw: document.documentElement.scrollWidth };
     });
-    assert(f.href === `/${l}/work/rwb` && f.h > 0.75 && f.edge <= 2 && f.w >= Math.min(1440, f.h * 844 * f.dpr * 0.9) && f.title && f.sw === 390, `${l} ${JSON.stringify(f)}`);
+    assert(f.href === `/${l}/work/rwb` && f.h > 0.75 && f.edge <= 2 && (f.whole || f.w >= Math.min(1440, f.h * 844 * f.dpr * 0.9)) && f.title && f.sw === 390, `${l} ${JSON.stringify(f)}`);
   }
   await ctx.close();
 });

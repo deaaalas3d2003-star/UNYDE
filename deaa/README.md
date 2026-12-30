@@ -583,6 +583,18 @@ choice is remembered.
   builds `deaa/` on Netlify too; there the site's own address comes from
   Netlify's `URL`. Vercel stays the main site; the form needs `RESEND_API_KEY`
   on Netlify as well, and visit counts stay on Vercel.
+- **Second address (Cloudflare).** The same site also builds for Cloudflare
+  Workers with OpenNext (`npm run cf:build`, `wrangler.jsonc`,
+  `open-next.config.ts`, `cf-worker.mjs`), at `deaaalasad.<account>.workers.dev`,
+  for networks that cut off `*.vercel.app`. Workers Builds runs
+  `npx opennextjs-cloudflare build` then `npx opennextjs-cloudflare deploy`
+  in `deaa/`. There: pages and share pictures made at build time are served
+  as they are; images are the original files (no optimizer); share
+  pictures fetch their poster from the main site; films answer byte ranges
+  (`cf-worker.mjs`) so the scenes bar can jump; canonical links point at the
+  Vercel address; no visit counts. The form needs `RESEND_API_KEY` both as a
+  build variable (the contact page is made at build time and only shows the
+  form when the key is there) and as a secret (sending).
 - **Analytics.** `@vercel/analytics` counts visits without cookies and
   without storing who the visitor is. It is only added when the site runs on
   Vercel (`VERCEL=1`). Web Analytics is switched on in the Vercel project

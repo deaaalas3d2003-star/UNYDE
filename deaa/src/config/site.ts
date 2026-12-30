@@ -115,5 +115,7 @@ export function siteUrl(): string {
   if (vercel) return `https://${vercel}`;
   // Netlify (the second address) gives its main address as URL.
   if (process.env.NETLIFY === "true" && process.env.URL) return process.env.URL.replace(/\/+$/, "");
+  // Cloudflare (the second address): canonical links point at the main site.
+  if (process.env.WORKERS_CI === "1") return "https://deaaalasad.vercel.app";
   return "http://localhost:3000";
 }

@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { LETTERS } from "@/components/deaa-mark";
 import { getProject, projects } from "@/content/projects";
 import { locales } from "@/i18n/config";
+import { siteUrl } from "@/config/site";
 
 /**
  * The picture a shared link shows (WhatsApp, Instagram, X…): the work's
@@ -23,7 +24,10 @@ export default async function Image({ params }: { params: Promise<{ lang: string
   const { slug } = await params;
   const p = getProject(slug);
   const src = p?.cover.src ?? "/og-image.jpg";
-  const data = await readFile(join(process.cwd(), "public", src));
+  // No files on Cloudflare (the second address): fetch the same poster from the main site there.
+  const data = await readFile(join(process.cwd(), "public", src)).catch(async () =>
+    Buffer.from(await (await fetch(`${siteUrl()}${src}`)).arrayBuffer()),
+  );
   const pic = `data:image/jpeg;base64,${data.toString("base64")}`;
   const tint = (p?.tint ?? [200, 200, 200]).join(",");
   const w = p?.cover.width ?? 1200;

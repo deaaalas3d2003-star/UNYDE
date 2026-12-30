@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "qr": "node scripts/generate-qr.mjs",
     "blur": "node scripts/blur.mjs",
-    "test:e2e": "node scripts/qa.mjs"
+    "test:e2e": "node scripts/qa.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "^5.3.1",
@@ -25,6 +28,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/reem-kufi": "^5.3.1",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@types/node": "^22.20.8",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
@@ -35,6 +39,7 @@
     "jsqr": "^1.4.0",
     "pngjs": "^7.0.0",
     "qrcode": "^1.5.4",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
   }
 }
