@@ -54,7 +54,7 @@ const text = {
       ["English", "Good"],
     ],
     skillsT: "Skills",
-    skills: ["Graphic Design", "Typography", "Composition", "Blender", "3D Visualization", "Motion Design", "Video Editing"],
+    skills: ["3D Design", "AI", "Graphic Design", "Customer Service", "Food & Beverage Service", "Teamwork", "Communication", "Fast Learner"],
     profileT: "About me",
     profile:
       "Third-year Hotel Management student at The Hashemite University with a year and a half in Food & Beverage at Geneva Hotel, a four-star hotel. Alongside my studies I make 3D films and posters, I’m building an app for university students, and I’m learning AI automation. Open to learning and training opportunities.",
@@ -97,7 +97,7 @@ const text = {
       ["الإنجليزية", "جيدة"],
     ],
     skillsT: "المهارات",
-    skills: ["التصميم الجرافيكي", "الطباعة والخطوط", "التكوين", "Blender", "التصوّر ثلاثي الأبعاد", "التصميم الحركي", "مونتاج الفيديو"],
+    skills: ["التصميم ثلاثي الأبعاد", "الذكاء الاصطناعي", "التصميم الجرافيكي", "خدمة العملاء", "خدمة الطعام والشراب", "العمل الجماعي", "التواصل", "سرعة التعلّم"],
     profileT: "عنّي",
     profile:
       "طالب بكالوريوس سنة ثالثة في الجامعة الهاشمية بتخصص إدارة الفنادق، وعملت سنة ونصف في قسم الطعام والشراب في فندق جنيفا، فندق أربع نجوم. إلى جانب دراستي أصنع أفلاماً وبوسترات ثلاثية الأبعاد، وأبني تطبيقاً لطلاب الجامعات، وأتعلّم أتمتة الذكاء الاصطناعي. متاح لفرص التعلّم والتدريب.",
@@ -123,7 +123,7 @@ const line = (list) =>
   `<ol class="tl">${list.map(([a, b, c]) => `<li><span class="tl__when">${esc(c || "")}</span><i></i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>`;
 const pairs = (list) => list.map(([a, b]) => `<div class="pair"><span>${esc(a)}</span><b dir="auto">${esc(b)}</b></div>`).join("");
 // Two letters in each circle; the ring is whole (no levels: none were given).
-const codes = ["GD", "Ty", "Co", "Bl", "3D", "MD", "VE"];
+const codes = ["3D", "AI", "GD", "CS", "FB", "TW", "CM", "FL"];
 const head = (title) => `<div class="bar"><span></span><span></span></div><h2>${esc(title)}</h2>`;
 
 function html(l) {
