@@ -573,6 +573,10 @@ choice is remembered.
     load). Lite mode drops blur glass, grain, and the film glow, and keeps everything else. The choice holds for
     the session. `localStorage["deaa-perf"] = "full"` turns lite mode off for
     testing.
+    In-app browsers on iPhone (Instagram, Facebook, Snapchat, TikTok, Line)
+    start in lite mode at once (the boot script reads the user agent): their
+    web view has far less memory than Safari, and Instagram's closed the
+    full page with "There was a problem loading this website".
 - **Analytics.** `@vercel/analytics` counts visits without cookies and
   without storing who the visitor is. It is only added when the site runs on
   Vercel (`VERCEL=1`). Web Analytics is switched on in the Vercel project

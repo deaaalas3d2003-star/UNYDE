@@ -1366,6 +1366,27 @@ await test("performance budget: in lite mode the heavy effects (blur glass, grai
   await ctx.close();
 });
 
+await test("in-app browsers on iPhone (Instagram, Facebook, Snapchat, TikTok) start in lite mode; Safari and Android Instagram do not", async () => {
+  const ios = devices["iPhone 13"].userAgent;
+  const cases = [
+    [ios + " Instagram 340.0.0.0 (iPhone14,5; iOS 17_5; en_US; en; scale=3.00; 1170x2532; 615000000)", "in-app"],
+    [ios + " [FBAN/FBIOS;FBAV/450.0.0.0;FBBV/1]", "in-app"],
+    [ios + " Snapchat/13.0.0.0 (like Safari/604.1)", "in-app"],
+    [ios, undefined],
+    ["Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 Instagram 340.0.0.0 Android", undefined],
+  ];
+  for (const [userAgent, want] of cases) {
+    const { ctx, p } = await page({ ...devices["iPhone 13"], userAgent });
+    await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
+    await p.goto(`${BASE}/en`, { waitUntil: "networkidle" });
+    const s = await p.evaluate(() => ({ lite: document.documentElement.dataset.lite, blur: getComputedStyle(document.querySelector(".dock")).backdropFilter }));
+    if (want) assert(s.lite === want && (s.blur === "none" || s.blur === ""), `${userAgent.slice(-40)}: ${JSON.stringify(s)}`);
+    else assert(s.lite !== "in-app", `${userAgent.slice(-40)} should not be lite: ${JSON.stringify(s)}`);
+    assert(p.errors.length === 0, p.errors.join(" | "));
+    await ctx.close();
+  }
+});
+
 await test("phone: the films run edge to edge; the page's glass sits 8 px from the edge", async () => {
   const { ctx, p } = await page({ ...devices["iPhone 13"] });
   await ctx.addInitScript(() => sessionStorage.setItem("deaa-intro", "1"));
