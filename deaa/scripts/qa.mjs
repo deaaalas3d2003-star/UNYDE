@@ -1401,6 +1401,25 @@ await test("phone: while the page scrolls the bar shrinks to a clear capsule (lo
   }
 });
 
+await test("about lists the two languages (Arabic native, English good); the CV in the page's language is the last thing on the page and downloads as a one-page PDF", async () => {
+  for (const [l, langs, file] of [["en", "Arabic Native|English Good", "/cv/DEAA-CV-en.pdf"], ["ar", "العربية اللغة الأم|الإنجليزية جيدة", "/cv/DEAA-CV-ar.pdf"]]) {
+    const { ctx, p } = await page({ ...devices["iPhone 13"] });
+    await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
+    const got = await p.locator(".langs__item").evaluateAll((els) => els.map((e) => `${e.querySelector("dt").textContent} ${e.querySelector("dd").textContent}`).join("|"));
+    assert(got === langs, `/${l} languages: ${got}`);
+    const a = p.locator("#contact .cvdl a[download]");
+    assert((await a.getAttribute("href")) === file, `/${l} CV link`);
+    const last = await p.evaluate(() => { const all = [...document.querySelectorAll("#contact *")].filter((e) => e.getBoundingClientRect().height > 0); return all.reduce((m, e) => (e.getBoundingClientRect().bottom > m.getBoundingClientRect().bottom ? e : m)).closest(".cvdl") !== null; });
+    assert(last, `/${l}: the CV is not the last thing`);
+    const res = await fetch(`${BASE}${file}`);
+    const buf = Buffer.from(await res.arrayBuffer());
+    assert(res.status === 200 && buf.subarray(0, 5).toString() === "%PDF-", `${file} → ${res.status}`);
+    assert((buf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length === 1, `${file} is not one page`);
+    assert(buf.length < 900_000, `${file} is ${buf.length} bytes`);
+    await ctx.close();
+  }
+});
+
 await test("SEO: every page has its own description in both languages; each project has its own share picture and JSON-LD", async () => {
   const seen = new Set();
   for (const lang of ["en", "ar"]) {

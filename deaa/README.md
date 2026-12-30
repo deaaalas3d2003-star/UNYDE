@@ -172,6 +172,18 @@ follows the row comes up under it as it ends (no half screen of nothing). The
 home page has no "Posters" label and no row / grid switch. The Work intro says
 what is there: "3D films and posters, made by me." 
 
+## Languages and the CV
+
+About lists the two languages under the path (Arabic, the mother tongue;
+English, good), from `about.languages` in `src/i18n`. The last thing on the
+contact section, and so on the one-page home, is a button that downloads the
+CV as a one-page A4 PDF in the page's language (`public/cv/DEAA-CV-en.pdf`,
+`public/cv/DEAA-CV-ar.pdf`). Both are rendered by `node scripts/cv.mjs` with
+the site's own fonts and the same portrait as the home page; every line in
+them is already on the site, and the portfolio address printed on them is
+the card's QR address (`site.qrUrl`). Run the script again after changing
+any of those facts, or the address once the site has its own domain.
+
 ## The bar while the page scrolls, and the language at the foot
 
 The bar no longer leaves the screen while the page scrolls: it shrinks to a

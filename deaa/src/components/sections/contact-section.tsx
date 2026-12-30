@@ -50,6 +50,16 @@ export function ContactSection({ lang, id }: { lang: Locale; id?: string }) {
           <BusinessCard t={t.card} qr={qrMatrix(site.qrUrl)} cursor={dict.fx.flip} />
         </div>
       </div>
+      {/* The last thing on the page: the CV, in the page's language (made by scripts/cv.mjs). */}
+      <div className="block block--cta cvdl">
+        <a href={t.cv.file} download className="btn btn--solid" data-cursor={dict.fx.open}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+          </svg>
+          {t.cv.label}
+        </a>
+        <span className="cvdl__note">{t.cv.note}</span>
+      </div>
     </div>
   );
 }

@@ -77,6 +77,13 @@ export const en = {
       { title: "Graphic Design", items: ["Graphic Design", "Typography", "Composition"] },
       { title: "3D & Multimedia", items: ["Blender", "3D Visualization", "Motion Design", "Video Editing"] },
     ],
+    languages: {
+      title: "Languages",
+      items: [
+        { name: "Arabic", level: "Native" },
+        { name: "English", level: "Good" },
+      ],
+    },
     cta: "Get in touch",
   },
   work: {
@@ -157,6 +164,7 @@ export const en = {
     title: "Let’s create something meaningful.",
     message: "Open to learning and training opportunities. Write to me directly.",
     direct: "Direct",
+    cv: { label: "Download my CV", note: "PDF · English", file: "/cv/DEAA-CV-en.pdf" },
     writeTitle: "Write a message",
     card: {
       label: "DEAA business card. Press to turn it over.",

@@ -5710,3 +5710,61 @@ html[lang="ar"] .sitefoot .sitefoot__btn {
   block-size: 16px;
 }
 
+
+/* ===========================================================================
+   About: the languages, two quiet rows under the path, each with its level
+   in the same pill the path uses for its years.
+   ======================================================================== */
+.langs__list {
+  display: grid;
+  gap: 0;
+}
+.langs__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.langs__item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.langs__item dt {
+  font-family: var(--display);
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.1;
+}
+html[lang="ar"] .langs__item dt {
+  font-family: var(--display-ar);
+  font-weight: 600;
+}
+.langs__item dd {
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--silver);
+}
+html[lang="ar"] .langs__item dd {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+/* Contact: the CV is the last thing on the page, under the links and card. */
+.cvdl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 40px;
+}
+.cvdl__note {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--silver);
+}

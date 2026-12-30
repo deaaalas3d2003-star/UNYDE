@@ -54,6 +54,21 @@ export function AboutSection({ lang, id }: { lang: Locale; id?: string }) {
         </ol>
       </section>
 
+      <section className="block langs" aria-labelledby="langs-title">
+        <h2 id="langs-title" className="eyebrow">
+          <span className="eyebrow__dot" aria-hidden="true" />
+          {t.languages.title}
+        </h2>
+        <dl className="langs__list">
+          {t.languages.items.map((item) => (
+            <div key={item.name} className="langs__item">
+              <dt>{item.name}</dt>
+              <dd>{item.level}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <div className="block block--cta">
         <Link href={id ? `/${lang}#contact` : `/${lang}/contact`} className="btn btn--solid">
           {t.cta}
