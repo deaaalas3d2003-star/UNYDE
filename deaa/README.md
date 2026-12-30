@@ -172,6 +172,15 @@ follows the row comes up under it as it ends (no half screen of nothing). The
 home page has no "Posters" label and no row / grid switch. The Work intro says
 what is there: "3D films and posters, made by me." 
 
+## Publishing on Vercel
+
+The site is published by Vercel from this repository: project
+`deaa.alasad`, Root Directory `deaa`, production branch
+`claude/modest-franklin-jimjpk`. Every push to that branch deploys the site
+on its own. Once the address is confirmed, set `site.qrUrl` in
+`src/config/site.ts` to it and run `node scripts/cv.mjs`, so the card's QR
+and the CVs point at the live site.
+
 ## Languages and the CV
 
 About lists the two languages under the path (Arabic, the mother tongue;
