@@ -537,9 +537,11 @@ choice is remembered.
     testing.
 - **Analytics.** `@vercel/analytics` counts visits without cookies and
   without storing who the visitor is. It is only added when the site runs on
-  Vercel (`VERCEL=1`); turn on Web Analytics in the Vercel project to see
-  the numbers. Nothing is counted before that, and nothing is counted
-  locally or in the preview.
+  Vercel (`VERCEL=1`) and the project has the environment variable
+  `ANALYTICS=on`: first turn on Web Analytics in the Vercel project, then
+  add that variable and redeploy (before Web Analytics is on, its script
+  answers 404 and leaves an error on every page). Nothing is counted before
+  that, and nothing is counted locally or in the preview.
 - **SEO.** Its own title and description for every page in both languages
   (the descriptions are in `meta` in `src/i18n/*.ts` and keep to the facts
   on the site), canonical, `hreflang` (en, ar, x-default), schema.org

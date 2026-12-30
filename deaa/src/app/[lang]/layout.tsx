@@ -94,8 +94,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Instant />
         <PageFx />
         <EasterEgg message={dict.fx.egg} />
-        {/* Visit counts (no cookies). Only on Vercel, where the endpoint exists. */}
-        {process.env.VERCEL === "1" && <Analytics />}
+        {/* Visit counts (no cookies). Only on Vercel, and only once Web Analytics
+            is switched on in the project and ANALYTICS=on is set there: before
+            that the script's address answers 404 and leaves an error. */}
+        {process.env.VERCEL === "1" && process.env.ANALYTICS === "on" && <Analytics />}
         <script
           type="application/ld+json"
           // Static, trusted data from src/config/site.ts.
