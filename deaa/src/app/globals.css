@@ -1875,15 +1875,19 @@ html[lang="ar"] .stat__label {
 .marquee__track {
   display: flex;
   inline-size: max-content;
-  animation: marquee 48s linear infinite;
+  animation: marquee 34s linear infinite;
 }
 
 [dir="rtl"] .marquee__track {
   animation-name: marquee-rtl;
 }
 
-.marquee:hover .marquee__track {
-  animation-play-state: paused;
+/* A mouse resting on it pauses it. Not on a touch screen: there a tap
+   leaves it "hovered" and it would stand still until the next tap elsewhere. */
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
 }
 
 .marquee__row {
@@ -1924,8 +1928,14 @@ html[lang="ar"] .marquee__item {
   }
 }
 
+/* With reduced motion the skills still drift, slowly: DEAA wants them moving. */
 @media (prefers-reduced-motion: reduce) {
-  .marquee__track,
+  .marquee__track {
+    animation-duration: 90s !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .backdrop__img,
   .clock__dot {
     animation: none !important;

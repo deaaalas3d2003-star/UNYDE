@@ -1420,6 +1420,24 @@ await test("about lists the two languages (Arabic native, English good); the CV 
   }
 });
 
+await test("phone: the ticker shows the CV's skills and keeps moving, after a tap and with reduced motion too", async () => {
+  for (const [l, first, motion] of [["en", "3D Design", "no-preference"], ["ar", "التصميم ثلاثي الأبعاد", "reduce"]]) {
+    const { ctx, p } = await page({ ...devices["iPhone 13"], reducedMotion: motion });
+    await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
+    await p.evaluate(() => document.querySelector(".marquee").scrollIntoView({ block: "center" }));
+    await p.waitForTimeout(800);
+    const items = await p.locator(".marquee__row").first().locator(".marquee__item").allTextContents();
+    assert(items.length === 9 && items[0].replace("✦", "") === first, `/${l} ticker: ${items}`);
+    await p.locator(".marquee").tap();
+    const x = () => p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".marquee__track")).transform).m41);
+    const a = await x();
+    await p.waitForTimeout(1200);
+    const b = await x();
+    assert(Math.abs(b - a) > 8, `/${l} (${motion}) the ticker stood still after a tap: ${a} → ${b}`);
+    await ctx.close();
+  }
+});
+
 await test("SEO: every page has its own description in both languages; each project has its own share picture and JSON-LD", async () => {
   const seen = new Set();
   for (const lang of ["en", "ar"]) {
