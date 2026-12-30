@@ -94,10 +94,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Instant />
         <PageFx />
         <EasterEgg message={dict.fx.egg} />
-        {/* Visit counts (no cookies). Only on Vercel, and only once Web Analytics
-            is switched on in the project and ANALYTICS=on is set there: before
-            that the script's address answers 404 and leaves an error. */}
-        {process.env.VERCEL === "1" && process.env.ANALYTICS === "on" && <Analytics />}
+        {/* Visit counts (no cookies), on Vercel only. Web Analytics is switched
+            on in the project (30 Dec 2026); ANALYTICS=off in Vercel turns it off. */}
+        {process.env.VERCEL === "1" && process.env.ANALYTICS !== "off" && <Analytics />}
         <script
           type="application/ld+json"
           // Static, trusted data from src/config/site.ts.
