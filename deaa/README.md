@@ -195,6 +195,12 @@ any of those facts, or the address once the site has its own domain.
 
 ## The bar while the page scrolls, and the language at the foot
 
+The bar is glass all through, the same glass as the panels (a clear tint, a
+light edge, a thin shine along its top and a strong blur behind it), with no
+dark band under it on phones. Note for checking it: headless Chromium at a
+device scale of 3 draws no backdrop blur at all, even on a plain test page;
+take screenshots of the bar at a scale of 1 or 2.
+
 The bar no longer leaves the screen while the page scrolls: it shrinks to a
 clear glass capsule, the logo and the name of the section on screen
 (`.dock__now`), and when the page stops it opens again with a small spring

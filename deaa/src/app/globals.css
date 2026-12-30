@@ -5588,6 +5588,26 @@ html[data-barhide] .dock__now {
   }
 }
 
+/* The bar is glass all through, the same glass as the panels: clear, a
+   light edge and a thin shine along its top, the page seen through it. No
+   dark band under it on phones any more. */
+.dock.glass--nav {
+  background:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02)),
+    var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 10px 30px rgb(0 0 0 / 0.16);
+  /* Blurred enough that text behind it never reads against the links. */
+  -webkit-backdrop-filter: blur(30px) saturate(1.4);
+  backdrop-filter: blur(30px) saturate(1.4);
+}
+
+.sitenav::before {
+  display: none;
+}
+
 /* Clear glass while it moves: the page shows through it. */
 html[data-barhide] .dock.glass--nav {
   background: rgb(var(--bg-2) / 0.06);
