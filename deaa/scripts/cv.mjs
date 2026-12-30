@@ -13,10 +13,10 @@ const { chromium } = require("playwright");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const b64 = (p) => readFileSync(resolve(root, p)).toString("base64");
 const font = (p) => `url(data:font/woff2;base64,${b64(p)}) format("woff2")`;
-// The formal photo DEAA sent for the CV (suit, plain background), only
-// cropped to head and shoulders; face untouched. Black and white, as asked.
+// The same portrait as the home page (background removed, face untouched), in black and white.
+// Scaled down for print, good enough for print.
 const sharp = require("sharp");
-const small = await sharp(resolve(root, "scripts/assets/deaa-formal.jpg")).resize(900).grayscale().linear(1.06, -6).webp({ quality: 88 }).toBuffer();
+const small = await sharp(resolve(root, "public/assets/portrait/deaa-cutout.png")).resize(900).grayscale().linear(1.12, -10).webp({ quality: 88 }).toBuffer();
 const photo = `data:image/webp;base64,${small.toString("base64")}`;
 
 // The portfolio address printed on the CV: the same one the card's QR uses.
@@ -130,7 +130,7 @@ function html(l) {
   const t = text[l];
   const ar = l === "ar";
   const sans = ar ? "Plex,Inter" : "Inter";
-  return `<!doctype html><html lang="${l}" dir="${t.dir}"><head><meta charset="utf-8"><title>DEAA — CV</title><style>
+  return `<!doctype html><html lang="${l}" dir="${t.dir}"><head><meta charset="utf-8"><title>Deaa Alasad — CV</title><style>
 @font-face{font-family:Inter;src:${font("src/fonts/inter-var.woff2")};font-weight:100 900}
 @font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-400.woff2")};font-weight:400}
 @font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-700.woff2")};font-weight:700}
@@ -138,10 +138,9 @@ function html(l) {
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:210mm;height:297mm;overflow:hidden;font-family:${sans};font-size:8.6pt;line-height:1.45;color:#111;background:#f2f2f2;display:grid;grid-template-columns:84mm 1fr}
 aside{position:relative;background:#e6e6e6;overflow:hidden}
-.name{position:absolute;inset-inline-start:12mm;top:12mm;z-index:2;font-family:Inter;font-weight:800;font-size:30pt;line-height:1;letter-spacing:.01em}
-.name::after{content:"";display:block;width:7mm;height:1.2mm;background:#111;margin-top:4mm}
-.photo{position:absolute;inset-inline:0;top:22mm;height:128mm;background:url(${photo}) center top/cover no-repeat}
-.dark{position:absolute;inset:auto 0 0 0;top:126mm;background:#0e0e0e;color:#eee;padding:24mm 12mm 12mm;clip-path:polygon(${ar ? "0 0,100% 16mm" : "0 16mm,100% 0"},100% 100%,0 100%)}
+.name{position:absolute;inset-inline-start:12mm;top:12mm;z-index:2;font-family:Inter;font-weight:800;font-size:26pt;line-height:1.02;letter-spacing:-.005em}
+.photo{position:absolute;inset-inline-start:12mm;top:38mm;width:60mm;height:60mm;background:url(${photo}) center 8%/112% auto no-repeat,radial-gradient(120% 90% at 50% 30%,#d9d9d9,#cdcdcd);box-shadow:0 0 0 1.5mm #e6e6e6}
+.dark{position:absolute;inset:auto 0 0 0;top:90mm;background:#0e0e0e;color:#eee;padding:24mm 12mm 12mm;clip-path:polygon(${ar ? "0 0,100% 16mm" : "0 16mm,100% 0"},100% 100%,0 100%)}
 .dark h2{color:#fff;margin:0 0 2.6mm}
 .dark section{margin-bottom:6.5mm}
 .dark p{color:#cfcfcf;text-align:justify}
@@ -175,8 +174,8 @@ main section{margin-bottom:10mm}
 .note b{display:block;font-weight:700;margin-bottom:1mm}
 </style></head><body>
 <aside>
-<div class="name" dir="ltr">DEAA</div>
-<div class="photo" role="img" aria-label="DEAA"></div>
+<div class="name" dir="ltr">Deaa<br>Alasad</div>
+<div class="photo" role="img" aria-label="Deaa Alasad"></div>
 <div class="dark">
 <section><h2>${t.profileT}</h2><p>${esc(t.profile)}</p></section>
 <section><h2>${t.contactT}</h2>${pairs(t.contact)}</section>

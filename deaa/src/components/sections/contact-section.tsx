@@ -4,7 +4,6 @@ import { BusinessCard } from "@/components/business-card";
 import { ScrambleText } from "@/components/scramble-text";
 import { SocialIcon } from "@/components/social-icon";
 import { activeSocials, hrefFor, site } from "@/config/site";
-import { ShareSite } from "@/components/share-site";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { qrMatrix } from "@/lib/qr";
@@ -69,7 +68,6 @@ export function ContactSection({ lang, id }: { lang: Locale; id?: string }) {
           {t.cv.label}
         </a>
         <span className="cvdl__note">{t.cv.note}</span>
-        <ShareSite t={t.share} />
       </div>
     </div>
   );

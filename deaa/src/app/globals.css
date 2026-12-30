@@ -5810,9 +5810,42 @@ html[lang="ar"] .langs__item dd {
   font-weight: 500;
 }
 
-/* Share sits on its own line after the CV and its note. */
-.cvdl .share {
-  flex-basis: 100%;
-  justify-content: center;
-  max-inline-size: max-content;
+/* Share, at the end of the bar: an icon (a tick once the link is copied). */
+.dock__share {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  margin-inline-end: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--fg) / 0.78);
+  cursor: pointer;
+  transition: color 200ms, background-color 200ms, opacity 260ms;
+}
+
+.dock__share:hover,
+.dock__share:focus-visible {
+  color: var(--white);
+  background: rgb(var(--fg) / 0.08);
+}
+
+.dock__share[data-copied] {
+  color: var(--white);
+}
+
+/* While the bar is a capsule it holds only the logo and the section. */
+html[data-barhide] .dock__share,
+html[data-barhide] .dock__rule--end {
+  display: none;
+}
+
+@media (max-width: 809px) {
+  .dock__share {
+    inline-size: 36px;
+    block-size: 40px;
+    margin-inline-end: 0;
+  }
 }

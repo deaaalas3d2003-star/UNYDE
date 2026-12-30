@@ -7,6 +7,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { navSpy, type SpyKey } from "@/lib/nav-spy";
 import { DeaaMark } from "./deaa-mark";
+import { ShareSite } from "./share-site";
 
 type Key = SpyKey;
 const KEYS: Key[] = ["home", "work", "about", "contact"];
@@ -79,6 +80,8 @@ export function SiteNav({ locale, dict }: { locale: Locale; dict: Dictionary }) 
             </li>
           ))}
         </ul>
+        <span className="dock__rule dock__rule--end" aria-hidden="true" />
+        <ShareSite t={dict.contact.share} />
       </div>
     </nav>
   );

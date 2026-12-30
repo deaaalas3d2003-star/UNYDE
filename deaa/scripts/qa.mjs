@@ -388,18 +388,18 @@ await test("live Amman clock shows the current time in Jordan", async () => {
   assert(Math.abs(toMin(shown) - toMin(expected)) <= 1, `clock ${shown}, Amman is ${expected}`);
   await ctx.close();
 });
-await test("Share this site: the phone share sheet gets the site's address; without one the link is copied and the button says so", async () => {
+await test("Share this site (the icon in the bar): the phone share sheet gets the site's address; without one the link is copied and the button says so", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
   await p.goto(`${BASE}/en/contact`, { waitUntil: "networkidle" });
   await p.evaluate(() => { delete Navigator.prototype.share; });
-  await p.locator(".cvdl button.share").click();
+  await p.locator(".dock__share").click();
   await p.waitForTimeout(300);
-  assert((await p.locator(".cvdl button.share").innerText()).includes("Link copied"), "no Link copied");
+  assert((await p.locator(".dock__share").getAttribute("aria-label")) === "Link copied", "no Link copied");
   const copied = await p.evaluate(() => navigator.clipboard.readText());
   assert(copied === `${new URL(BASE).origin}/en`, `copied ${copied}`);
   await p.goto(`${BASE}/ar/contact`, { waitUntil: "networkidle" });
   await p.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
-  await p.locator(".cvdl button.share").click();
+  await p.locator(".dock__share").click();
   await p.waitForTimeout(300);
   const shared = await p.evaluate(() => window.__shared);
   assert(shared && shared.url === `${new URL(BASE).origin}/ar` && /DEAA/.test(shared.title), `shared ${JSON.stringify(shared)}`);
@@ -407,15 +407,15 @@ await test("Share this site: the phone share sheet gets the site's address; with
   await ctx.close();
 });
 
-await test("home: WhatsApp is there (with its first line); Save contact is gone; Share is only beside the CV, at the end of contact", async () => {
+await test("home: WhatsApp is there (with its first line); Save contact is gone; Share is in the bar, once, on every page", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   for (const path of PAGES) {
     await p.goto(`${BASE}/en${path}`, { waitUntil: "networkidle" });
     if (path === "") assert((await p.locator(`.home a[href^="${EXPECTED.whatsapp}?text="]`).count()) === 1, "no WhatsApp on home");
     assert((await p.getByRole("link", { name: /save (my )?contact/i }).count()) === 0, `Save contact on ${path || "/"}`);
     const shares = await p.getByRole("button", { name: /^share/i }).count();
-    const inCv = await p.locator(".cvdl button.share").count();
-    assert(shares === inCv && (path === "/contact" || path === "" ? inCv === 1 : inCv === 0), `Share on ${path || "/"}: ${shares} (beside the CV: ${inCv})`);
+    const inBar = await p.locator(".sitenav .dock__share").count();
+    assert(shares === 1 && inBar === 1, `Share on ${path || "/"}: ${shares} (in the bar: ${inBar})`);
     assert((await p.locator('a[href$=".vcf"]').count()) === 0, `vCard link on ${path || "/"}`);
   }
   await ctx.close();

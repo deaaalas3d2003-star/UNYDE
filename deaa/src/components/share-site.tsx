@@ -3,8 +3,9 @@
 import { useState } from "react";
 
 /**
- * Share the site: on phones the system share sheet (WhatsApp, Instagram,
- * mail...), elsewhere the link is copied and the button says so.
+ * Share the site, from the bar: on phones the system share sheet
+ * (WhatsApp, Instagram, mail...), elsewhere the link is copied and the
+ * button shows a tick and says so.
  */
 export function ShareSite({ t }: { t: { label: string; copied: string; title: string } }) {
   const [copied, setCopied] = useState(false);
@@ -29,11 +30,18 @@ export function ShareSite({ t }: { t: { label: string; copied: string; title: st
   };
 
   return (
-    <button type="button" className="btn share" onClick={onClick} aria-live="polite">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v6h14v-6" />
+    <button
+      type="button"
+      className="dock__share share"
+      onClick={onClick}
+      aria-label={copied ? t.copied : t.label}
+      title={copied ? t.copied : t.label}
+      data-copied={copied || undefined}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {copied ? <path d="m5 12.5 4.5 4.5L19 7.5" /> : <path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v6h14v-6" />}
       </svg>
-      {copied ? t.copied : t.label}
+      <span className="sr-only" aria-live="polite">{copied ? t.copied : ""}</span>
     </button>
   );
 }
