@@ -193,16 +193,13 @@ Search engines get the full name: page titles say "Deaa Alasad (DEAA)" or
 "ضياء الأسعد (DEAA)", and the Person data names him Deaa Alasad, also
 known as DEAA and ضياء الأسعد.
 
-The CV (layout after a template DEAA chose): a white column with the
-portrait (the home cutout, black and white, in a black square), About me,
-contact lines with drawn icons, skills in two groups (Hospitality;
-Creative & digital) and languages; a black column with the name
-("Deaa Alasad" in Playfair Display, scripts/fonts, SIL OFL; "ضياء الأسعد" in
-Reem Kufi), a one-line headline, then education, experience and personal
-projects on a timeline, the personal details and the QR. The Geneva entry
-is the department, the hotel and the dates only (DEAA asked for no title
-and no list of duties); no references or GPA (none were given). The Arabic CV mirrors it, with dates kept left to right.
-`photos/` holds formal photos DEAA
+The CV is headed by the name on one line, centred, in the site's
+heading faces: "Deaa Alasad" in Playfair Display (scripts/fonts, SIL OFL) on the English CV, "ضياء الأسعد"
+in Reem Kufi on the Arabic one, with a soft halo so it reads over the hair.
+The portrait's top edge (the source photo is cut through the hair) sits
+under the letters and fades in, so the cut never shows; no dash; the photo (the home portrait, black and white) fills the top of the
+side column as a rectangle, and the dark panel under it starts on a
+straight edge. `photos/` holds formal photos DEAA
 sent, cropped to hand over (35 × 45 mm at 600 dpi, and head and shoulders);
 the CV does not use them.
 
