@@ -1,8 +1,8 @@
 // Renders DEAA's CV as two A4 PDFs (English and Arabic) from HTML with the
 // site's own fonts, using the Playwright Chromium on the machine.
 // Every fact comes from what DEAA gave (src/i18n, src/config, the Geneva
-// experience certificate). The experience points describe that job's duties:
-// no numbers, results or titles that were not given.
+// experience certificate). No duties, numbers, results or titles that were
+// not given.
 // Usage: node scripts/cv.mjs   →  public/cv/Deaa-Alasad-CV-EN.pdf, public/cv/Deaa-Alasad-CV-AR.pdf
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -75,12 +75,6 @@ const text = {
         when: "Aug 2025 – Oct 2026",
         what: "Food & Beverage",
         sub: "Geneva Hotel · four-star · Amman",
-        points: [
-          "Welcomed and served guests in the hotel’s Food & Beverage service.",
-          "Took orders and served food and drinks to the hotel’s service standards.",
-          "Set up and reset tables, and kept the service areas clean and ready.",
-          "Worked with the kitchen and the service team to keep service smooth and on time.",
-        ],
       },
     ],
     workT: "Personal projects",
@@ -124,12 +118,6 @@ const text = {
         when: "08/2025 – 10/2026",
         what: "الطعام والشراب",
         sub: "فندق جنيفا · أربع نجوم · عمّان",
-        points: [
-          "استقبال الضيوف وخدمتهم في قسم الطعام والشراب في الفندق.",
-          "أخذ الطلبات وتقديم الطعام والمشروبات وفق معايير الخدمة في الفندق.",
-          "تجهيز الطاولات وإعادة ترتيبها، والحفاظ على نظافة أماكن الخدمة وجاهزيتها.",
-          "التنسيق مع فريق المطبخ والخدمة لتكون الخدمة سلسة وفي وقتها.",
-        ],
       },
     ],
     workT: "مشاريع شخصية",

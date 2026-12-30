@@ -200,9 +200,8 @@ Creative & digital) and languages; a black column with the name
 ("Deaa Alasad" in Playfair Display, scripts/fonts, SIL OFL; "ضياء الأسعد" in
 Reem Kufi), a one-line headline, then education, experience and personal
 projects on a timeline, the personal details and the QR. The Geneva entry
-lists four points that describe the Food & Beverage service duties, with
-no title, numbers or results (none were given); no references or GPA (none
-were given). The Arabic CV mirrors it, with dates kept left to right.
+is the department, the hotel and the dates only (DEAA asked for no title
+and no list of duties); no references or GPA (none were given). The Arabic CV mirrors it, with dates kept left to right.
 `photos/` holds formal photos DEAA
 sent, cropped to hand over (35 × 45 mm at 600 dpi, and head and shoulders);
 the CV does not use them.
