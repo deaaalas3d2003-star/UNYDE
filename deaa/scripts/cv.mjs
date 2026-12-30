@@ -13,10 +13,10 @@ const { chromium } = require("playwright");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const b64 = (p) => readFileSync(resolve(root, p)).toString("base64");
 const font = (p) => `url(data:font/woff2;base64,${b64(p)}) format("woff2")`;
-// The same portrait as the home page (background removed, face untouched).
+// The same portrait as the home page (background removed, face untouched), in black and white.
 // Scaled down for print (about 600 px across the 60 mm box), good enough for print.
 const sharp = require("sharp");
-const small = await sharp(resolve(root, "public/assets/portrait/deaa-cutout.png")).resize(640).webp({ quality: 88 }).toBuffer();
+const small = await sharp(resolve(root, "public/assets/portrait/deaa-cutout.png")).resize(900).grayscale().linear(1.12, -10).webp({ quality: 88 }).toBuffer();
 const photo = `data:image/webp;base64,${small.toString("base64")}`;
 
 // The portfolio address printed on the CV: the same one the card's QR uses.
@@ -55,7 +55,7 @@ const text = {
     ],
     skillsT: "Skills",
     skills: ["Graphic Design", "Typography", "Composition", "Blender", "3D Visualization", "Motion Design", "Video Editing"],
-    profileT: "Profile",
+    profileT: "About me",
     profile:
       "Third-year Hotel Management student at The Hashemite University with a year and a half in Food & Beverage at Geneva Hotel, a four-star hotel. Alongside my studies I make 3D films and posters, I’m building an app for university students, and I’m learning AI automation. Open to learning and training opportunities.",
     expT: "Experience",
@@ -64,11 +64,13 @@ const text = {
     edu: [["Bachelor’s in Hotel Management", "The Hashemite University", "Year 3 · in progress"]],
     workT: "Personal work",
     work: [
-      ["3D films", "Toyota Supra, Ford Mustang, Mercedes-AMG"],
-      ["3D still", "Porsche RWB"],
-      ["3D posters and portraits", "Seven pieces, on the portfolio"],
-      ["My first app", "For university students · in progress"],
+      // [what, about it, the kind (in the timeline's first column)]
+      ["Toyota Supra · Ford Mustang · Mercedes\u2011AMG", "3D films", "Films"],
+      ["Porsche RWB", "3D still", "Still"],
+      ["Seven posters and portraits", "3D, on the portfolio", "Posters"],
+      ["My first app", "For university students · in progress", "App"],
     ],
+    noteT: "Note:",
     note: "Personal 3D work, not commissioned by or affiliated with the brands shown.",
   },
   ar: {
@@ -96,7 +98,7 @@ const text = {
     ],
     skillsT: "المهارات",
     skills: ["التصميم الجرافيكي", "الطباعة والخطوط", "التكوين", "Blender", "التصوّر ثلاثي الأبعاد", "التصميم الحركي", "مونتاج الفيديو"],
-    profileT: "نبذة",
+    profileT: "عنّي",
     profile:
       "طالب بكالوريوس سنة ثالثة في الجامعة الهاشمية بتخصص إدارة الفنادق، وعملت سنة ونصف في قسم الطعام والشراب في فندق جنيفا، فندق أربع نجوم. إلى جانب دراستي أصنع أفلاماً وبوسترات ثلاثية الأبعاد، وأبني تطبيقاً لطلاب الجامعات، وأتعلّم أتمتة الذكاء الاصطناعي. متاح لفرص التعلّم والتدريب.",
     expT: "الخبرة",
@@ -105,67 +107,89 @@ const text = {
     edu: [["بكالوريوس إدارة الفنادق", "الجامعة الهاشمية", "سنة ثالثة · قيد الدراسة"]],
     workT: "أعمال شخصية",
     work: [
-      ["أفلام ثلاثية الأبعاد", "Toyota Supra، Ford Mustang، Mercedes-AMG"],
-      ["صورة ثلاثية الأبعاد", "Porsche RWB"],
-      ["بوسترات وبورتريهات ثلاثية الأبعاد", "سبعة أعمال في معرض الأعمال"],
-      ["تطبيقي الأول", "لطلاب الجامعات · قيد العمل"],
+      ["Toyota Supra · Ford Mustang · Mercedes\u2011AMG", "أفلام ثلاثية الأبعاد", "أفلام"],
+      ["Porsche RWB", "صورة ثلاثية الأبعاد", "صورة"],
+      ["سبعة بوسترات وبورتريهات", "ثلاثية الأبعاد، في معرض الأعمال", "بوسترات"],
+      ["تطبيقي الأول", "لطلاب الجامعات · قيد العمل", "تطبيق"],
     ],
+    noteT: "ملاحظة:",
     note: "أعمال ثلاثية الأبعاد شخصية، غير مكلّف بها من العلامات التجارية الظاهرة ولا مرتبطة بها.",
   },
 };
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const rows = (list) => list.map(([a, b, c]) => `<div class="row"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${c ? `<em>${esc(c)}</em>` : ""}</div>`).join("");
+// A timeline: the time on one side, a dot on the line, what and where on the other.
+const line = (list) =>
+  `<ol class="tl">${list.map(([a, b, c]) => `<li><span class="tl__when">${esc(c || "")}</span><i></i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>`;
 const pairs = (list) => list.map(([a, b]) => `<div class="pair"><span>${esc(a)}</span><b dir="auto">${esc(b)}</b></div>`).join("");
+// Two letters in each circle; the ring is whole (no levels: none were given).
+const codes = ["GD", "Ty", "Co", "Bl", "3D", "MD", "VE"];
+const head = (title) => `<div class="bar"><span></span><span></span></div><h2>${esc(title)}</h2>`;
 
 function html(l) {
   const t = text[l];
+  const ar = l === "ar";
+  const sans = ar ? "Plex,Inter" : "Inter";
   return `<!doctype html><html lang="${l}" dir="${t.dir}"><head><meta charset="utf-8"><title>DEAA — CV</title><style>
 @font-face{font-family:Inter;src:${font("src/fonts/inter-var.woff2")};font-weight:100 900}
-@font-face{font-family:Display;src:${font("src/fonts/bodoni-moda.woff2")};font-weight:400 900}
 @font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-400.woff2")};font-weight:400}
 @font-face{font-family:Plex;src:${font("src/fonts/plex-arabic-700.woff2")};font-weight:700}
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:210mm;height:297mm;font-family:${l === "ar" ? "Plex,Inter" : "Inter"};font-size:10pt;line-height:1.5;color:#161616;display:grid;grid-template-columns:68mm 1fr}
-aside{background:#141414;color:#eee;padding:14mm 9mm}
-main{padding:14mm 12mm}
-.photo{width:100%;aspect-ratio:1;border-radius:3mm;background:url(${photo}) center 18%/118% no-repeat,radial-gradient(circle at 50% 35%,#8a8a8a,#3a3a3a);margin-bottom:8mm}
-h1{font-family:Display;font-weight:400;font-size:44pt;line-height:.9;letter-spacing:.01em;margin-bottom:3mm}
-.role{font-size:12.5pt;font-weight:600;margin-bottom:1mm}
-.sub{color:#555;margin-bottom:9mm}
-h2{font-family:${l === "ar" ? "Plex" : "Inter"};font-size:${l === "ar" ? "10.5pt" : "8pt"};font-weight:${l === "ar" ? 700 : 600};line-height:1.6;letter-spacing:${l === "ar" ? "0" : ".16em"};text-transform:uppercase;margin:0 0 3mm;color:inherit;opacity:.75}
-aside h2{margin-top:7mm}
-aside h2:first-of-type{margin-top:0}
-section{margin-bottom:7mm}
-.pair{display:flex;flex-direction:column;margin-bottom:2.4mm}
-.pair span{font-size:8pt;opacity:.6}
-.pair b{font-weight:500;word-break:break-all;text-align:${l === "ar" ? "right" : "left"}}
-.tags{display:flex;flex-wrap:wrap;gap:1.6mm}
-.tags span{border:1px solid rgba(255,255,255,.3);border-radius:10mm;padding:.6mm 2.6mm;font-size:8.5pt}
-.row{display:flex;justify-content:space-between;gap:4mm;padding:2.4mm 0;border-top:1px solid #ddd}
-.row:last-child{border-bottom:1px solid #ddd}
-.row div{display:flex;flex-direction:column}
-.row b{font-weight:600}
-.row span{color:#555}
-.row em{font-style:normal;color:#555;white-space:nowrap}
-p.profile{color:#333}
-.note{font-size:8pt;color:#777;margin-top:2mm}
+body{width:210mm;height:297mm;overflow:hidden;font-family:${sans};font-size:8.6pt;line-height:1.45;color:#111;background:#f2f2f2;display:grid;grid-template-columns:84mm 1fr}
+aside{position:relative;background:#e6e6e6;overflow:hidden}
+.name{position:absolute;inset-inline-start:12mm;top:12mm;z-index:2;font-family:Inter;font-weight:800;font-size:30pt;line-height:1;letter-spacing:.01em}
+.name::after{content:"";display:block;width:7mm;height:1.2mm;background:#111;margin-top:4mm}
+.photo{position:absolute;inset-inline:0;top:22mm;height:128mm;background:url(${photo}) center top/cover no-repeat}
+.dark{position:absolute;inset:auto 0 0 0;top:126mm;background:#0e0e0e;color:#eee;padding:24mm 12mm 12mm;clip-path:polygon(${ar ? "0 0,100% 16mm" : "0 16mm,100% 0"},100% 100%,0 100%)}
+.dark h2{color:#fff;margin:0 0 2.6mm}
+.dark section{margin-bottom:6.5mm}
+.dark p{color:#cfcfcf;text-align:justify}
+.pair{display:flex;justify-content:space-between;gap:3mm;padding:.9mm 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.pair span{color:#9a9a9a}
+.pair b{font-weight:500;color:#f2f2f2;word-break:break-all;text-align:end}
+.grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:5mm}
+.grid2--first .pair:first-child{grid-column:1/-1}
+main{padding:13mm 12mm 12mm;font-size:9.6pt;display:flex;flex-direction:column}
+.bar{display:flex;height:1.1mm;margin-bottom:5mm}
+.bar span:first-child{flex:1;background:#b5b5b5}
+.bar span:last-child{flex:1;background:#111}
+h2{font-family:${ar ? "Plex" : "Inter"};font-weight:800;font-size:${ar ? "13pt" : "12pt"};letter-spacing:${ar ? "0" : ".02em"};text-transform:uppercase;margin-bottom:4mm}
+main section{margin-bottom:10mm}
+.tl{list-style:none;position:relative}
+.tl li{display:grid;grid-template-columns:25mm 7mm 1fr;align-items:start;padding-bottom:6mm;position:relative}
+.tl li:last-child{padding-bottom:0}
+.tl__when{font-weight:700;font-size:8.8pt;padding-top:.2mm}
+.tl i{position:relative;justify-self:center;width:2.8mm;height:2.8mm;border:1.2px solid #111;border-radius:50%;background:#f2f2f2;margin-top:1.1mm;z-index:1}
+.tl li:not(:last-child) i::after{content:"";position:absolute;left:50%;top:2.6mm;width:1.2px;margin-left:-.6px;height:calc(100% + 30mm);background:#111}
+.tl li{overflow:hidden}
+.tl div{display:flex;flex-direction:column}
+.tl b{font-weight:700}
+.tl div span{font-style:${ar ? "normal" : "italic"};color:#444}
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm 2mm;text-align:center}
+.ring{width:19mm;height:19mm;margin:0 auto 1.6mm;border-radius:50%;border:1.4px solid #111;display:grid;place-items:center;position:relative;font-family:Inter;font-weight:800;font-size:13pt}
+.ring::before{content:"";position:absolute;inset:1.6mm;border-radius:50%;border:2.4mm solid #bdbdbd}
+.ring b{position:relative}
+.skills small{font-size:8.4pt;color:#333;display:block;line-height:1.25}
+.note{font-size:8.4pt;color:#333;margin-top:auto}
+.note b{display:block;font-weight:700;margin-bottom:1mm}
 </style></head><body>
 <aside>
+<div class="name" dir="ltr">DEAA</div>
 <div class="photo" role="img" aria-label="DEAA"></div>
-<h2>${t.personal}</h2>${pairs(t.details)}
-<h2>${t.contactT}</h2>${pairs(t.contact)}
-<h2>${t.langsT}</h2>${pairs(t.langs)}
-<h2>${t.skillsT}</h2><div class="tags">${t.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
+<div class="dark">
+<section><h2>${t.profileT}</h2><p>${esc(t.profile)}</p></section>
+<section><h2>${t.contactT}</h2>${pairs(t.contact)}</section>
+<section><h2>${t.personal}</h2><div class="grid2 grid2--first">${pairs(t.details)}</div></section>
+<section><h2>${t.langsT}</h2><div class="grid2">${pairs(t.langs)}</div></section>
+</div>
 </aside>
 <main>
-<h1 dir="ltr" style="text-align:${l === "ar" ? "right" : "left"}">DEAA</h1>
-<p class="role">${t.role}</p><p class="sub">${t.sub}</p>
-<section><h2>${t.profileT}</h2><p class="profile">${esc(t.profile)}</p></section>
-<section><h2>${t.expT}</h2>${rows(t.exp)}</section>
-<section><h2>${t.eduT}</h2>${rows(t.edu)}</section>
-<section><h2>${t.workT}</h2>${rows(t.work)}<p class="note">${t.note}</p></section>
+<section>${head(t.eduT)}${line(t.edu)}</section>
+<section>${head(t.expT)}${line(t.exp)}</section>
+<section>${head(t.workT)}${line(t.work.map(([a, b, c]) => [a, b, c]))}</section>
+<section>${head(t.skillsT)}<div class="skills">${t.skills.map((s, i) => `<div><div class="ring"><b>${codes[i]}</b></div><small>${esc(s)}</small></div>`).join("")}</div></section>
+<p class="note"><b>${t.noteT}</b>${esc(t.note)}</p>
 </main></body></html>`;
 }
 
