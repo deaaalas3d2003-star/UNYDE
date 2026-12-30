@@ -18,7 +18,7 @@ const EXPECTED = {
   email: "mailto:deaa.alasad.nft@gmail.com",
 };
 /** Where the card's QR code points (site.qrUrl): for now the public preview. */
-const QR_URL = "https://claude.ai/artifact/HowypWKp6ahoxcFqZo5Aqy";
+const QR_URL = "https://deaaalasad.vercel.app";
 const PAGES = ["", "/work", "/about", "/contact"];
 const PROJECTS = ["supra", "mustang", "amg", "zoo", "horns", "masked", "overthinking", "rwb", "red-eyes", "cage", "two-heads"];
 // Text from the reference template that must never appear on this site.
@@ -80,11 +80,11 @@ await test("QR landing / answers 200 with the home composition, English by defau
   assert(html.includes('lang="en"') && html.includes('dir="ltr"'), "not English/LTR");
   assert(html.includes("I’m DEAA") && html.includes("3D Artist. Graphic Designer. Always Learning."), "home text missing from server HTML");
 });
-await test("/ follows Arabic browsers (rewrite, no redirect hop)", async () => {
+await test("/ opens in English even for an Arabic browser (rewrite, no redirect hop)", async () => {
   const res = await fetch(`${BASE}/`, { headers: { "accept-language": "ar-JO,ar;q=0.9" }, redirect: "manual" });
   const html = await res.text();
   assert(res.status === 200, `status ${res.status}`);
-  assert(html.includes('lang="ar"') && html.includes('dir="rtl"'), "not Arabic/RTL");
+  assert(html.includes('lang="en"') && !html.includes('dir="rtl"'), "not English");
 });
 await test("saved language cookie wins over the browser language", async () => {
   const res = await fetch(`${BASE}/`, { headers: { "accept-language": "en", cookie: "deaa-lang=ar" } });

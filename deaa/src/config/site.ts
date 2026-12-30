@@ -38,9 +38,8 @@ export const site = {
    * Set it to the real address (e.g. "https://deaa.com") once the site is
    * deployed, and the card shows a real, scannable code.
    */
-  // For now the public preview (chosen by DEAA, 25 Dec 2026); change it to the
-  // permanent domain once the site is deployed.
-  qrUrl: "https://claude.ai/artifact/HowypWKp6ahoxcFqZo5Aqy" as string | null,
+  // The live site on Vercel (confirmed by DEAA, 30 Dec 2026).
+  qrUrl: "https://deaaalasad.vercel.app" as string | null,
   /** Time zone of the live clock on the home page. */
   timeZone: "Asia/Amman",
   /** Transparent cutout of the owner's photograph (background removed, face untouched). */

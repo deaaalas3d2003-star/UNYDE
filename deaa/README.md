@@ -301,12 +301,11 @@ dots, and dots that touch joined into short soft lines (`softPath` in
 its own module, so a reader sees the same code. The tests decode the code as
 the page draws it, at 320 px and 140 px.
 
-It points to `qrUrl` in `src/config/site.ts`: for now the public preview,
-https://claude.ai/artifact/HowypWKp6ahoxcFqZo5Aqy (DEAA's choice, 25 Dec
-2026). When the site has its permanent domain, put that there and rebuild:
-the code changes with it, and the printed cards should use the new one. On a phone with the Claude app, a claude.ai link opens in the app, not in
-the browser: the QR only opens the site as a site once it has its own
-domain. With
+It points to `qrUrl` in `src/config/site.ts`: the live site,
+https://deaaalasad.vercel.app (confirmed by DEAA, 30 Dec 2026). If the site
+moves to another domain, put that there, rebuild and run
+`node scripts/cv.mjs`: the code and the CVs change with it, and printed
+cards should use the new one. With
 `qrUrl: null` the card goes back to a placeholder that scans to nothing.
 
 For print, only after the production URL is live:
@@ -336,7 +335,7 @@ choice is remembered.
 
 - **Routing.** `/en` and `/ar` pages are static. `src/proxy.ts` rewrites
   locale-less paths (the QR target `/`) to the visitor's language without a
-  redirect hop: saved choice first, then `Accept-Language`, then English.
+  redirect hop: the saved choice (the language switch), otherwise English, whatever the browser's language.
 - **Layout.** Margins are 8 px on phones (up to 640 px wide; 16 px up to
   810 px), 44 px from 810 px, and up to 160 px on wide screens (the home
   panel is 1120 px wide at 1440 px). On phones the glass has 18 px inside

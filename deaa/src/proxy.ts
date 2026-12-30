@@ -3,26 +3,14 @@ import { LOCALE_COOKIE, defaultLocale, isLocale, type Locale } from "./i18n/conf
 
 /**
  * Paths without a locale prefix (most importantly "/", where the QR code
- * points) are rewritten, not redirected, to the visitor's language: no extra
- * round trip before the first paint. Order: saved choice, then the browser's
- * Accept-Language, then English.
+ * points) are rewritten, not redirected: no extra round trip before the
+ * first paint. The site opens in English; Arabic only for a visitor who
+ * chose it with the language switch (the saved cookie). The browser's
+ * language is not used: DEAA wants English first for everyone.
  */
 function pickLocale(request: NextRequest): Locale {
   const saved = request.cookies.get(LOCALE_COOKIE)?.value;
   if (saved && isLocale(saved)) return saved;
-  const header = request.headers.get("accept-language") ?? "";
-  const ranked = header
-    .split(",")
-    .map((part) => {
-      const [tag, q] = part.trim().split(";q=");
-      return { tag: tag.toLowerCase(), q: q ? Number(q) : 1 };
-    })
-    .filter((x) => x.tag && !Number.isNaN(x.q))
-    .sort((a, b) => b.q - a.q);
-  for (const { tag } of ranked) {
-    const base = tag.split("-")[0];
-    if (isLocale(base)) return base;
-  }
   return defaultLocale;
 }
 
@@ -35,7 +23,7 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
   const res = NextResponse.rewrite(url);
-  res.headers.set("Vary", "Cookie, Accept-Language");
+  res.headers.set("Vary", "Cookie");
   return res;
 }
 
