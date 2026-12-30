@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug
   const project = getProject(slug);
   if (!isLocale(lang) || !project) return {};
   return buildMetadata(lang, `/work/${slug}`, {
-    title: `${project.title[lang]} — DEAA`,
+    title: `${project.title[lang]} — ${lang === "ar" ? site.nameAr : site.name}`,
     description: project.summary[lang],
     image: false,
     type: "article",

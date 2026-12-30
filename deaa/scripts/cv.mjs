@@ -2,7 +2,7 @@
 // site's own fonts, using the Playwright Chromium on the machine.
 // Every line comes from what DEAA gave for the site (src/i18n, src/config):
 // add nothing here that is not on the site.
-// Usage: node scripts/cv.mjs   →  public/cv/DEAA-CV-en.pdf, public/cv/DEAA-CV-ar.pdf
+// Usage: node scripts/cv.mjs   →  public/cv/Deaa-Alasad-CV-EN.pdf, public/cv/Deaa-Alasad-CV-AR.pdf
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +22,18 @@ const photo = `data:image/webp;base64,${small.toString("base64")}`;
 // The portfolio address printed on the CV: the same one the card's QR uses.
 const siteSrc = readFileSync(resolve(root, "src/config/site.ts"), "utf8");
 const portfolio = siteSrc.match(/qrUrl:\s*"([^"]+)"/)[1].replace(/^https?:\/\//, "");
+
+const siteUrl = siteSrc.match(/qrUrl:\s*"([^"]+)"/)[1];
+// Where each contact line opens when it is clicked in the PDF.
+const links = {
+  email: "mailto:deaa.alasad.nft@gmail.com",
+  whatsapp: "https://wa.me/962781205234",
+  instagram: "https://www.instagram.com/deaa.alasad/",
+  site: siteUrl,
+};
+// A QR to the site, for a CV that was printed (dark on light, as scanners expect).
+const QRCode = require("qrcode");
+const qrSvg = await QRCode.toString(siteUrl, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#00000000" } });
 
 const contact = {
   email: "deaa.alasad.nft@gmail.com",
@@ -43,10 +55,10 @@ const text = {
     ],
     contactT: "Contact",
     contact: [
-      ["Email", contact.email],
-      ["WhatsApp", contact.phone],
-      ["Instagram", contact.instagram],
-      ["Portfolio", portfolio],
+      ["Email", contact.email, links.email],
+      ["WhatsApp", contact.phone, links.whatsapp],
+      ["Instagram", contact.instagram, links.instagram],
+      ["Portfolio", portfolio, links.site],
     ],
     langsT: "Languages",
     langs: [
@@ -57,11 +69,11 @@ const text = {
     skills: ["3D Design", "Blender", "AI", "Graphic Design", "Customer Service", "Food & Beverage Service", "Teamwork", "Communication", "Fast Learner"],
     profileT: "About me",
     profile:
-      "Third-year Hotel Management student at The Hashemite University with a year and a half in Food & Beverage at Geneva Hotel, a four-star hotel. Alongside my studies I make 3D films and posters, I’m building an app for university students, and I’m learning AI automation. Open to learning and training opportunities.",
+      "Third-year Hotel Management student at The Hashemite University who worked in Food & Beverage at Geneva Hotel, a four-star hotel, from August 2025 to October 2026. Alongside my studies I make 3D films and posters, I’m building an app for university students, and I’m learning AI automation. Open to learning and training opportunities.",
     expT: "Experience",
-    exp: [["Food & Beverage", "Geneva Hotel · four-star", "1.5 years"]],
+    exp: [["Food & Beverage", "Geneva Hotel · four-star · Amman", "Aug 2025 – Oct 2026"]],
     eduT: "Education",
-    edu: [["Bachelor’s in Hotel Management", "The Hashemite University", "Year 3 · in progress"]],
+    edu: [["Bachelor’s in Hotel Management", "The Hashemite University", "2024 – 2028 · expected"]],
     workT: "Personal work",
     work: [
       // [what, about it, the kind (in the timeline's first column)]
@@ -70,6 +82,7 @@ const text = {
       ["Seven posters and portraits", "3D, on the portfolio", "Posters"],
       ["My first app", "For university students · in progress", "App"],
     ],
+    qrT: "Scan to see my work",
     noteT: "Note:",
     note: "Personal 3D work, not commissioned by or affiliated with the brands shown.",
   },
@@ -80,16 +93,16 @@ const text = {
     personal: "معلومات شخصية",
     details: [
       ["الإقامة", "عمّان، الأردن"],
-      ["العمر", "٢٣"],
-      ["الطول", "١٨٣ سم"],
-      ["الوزن", "٦٠ كغ"],
+      ["العمر", "23"],
+      ["الطول", "183 سم"],
+      ["الوزن", "60 كغ"],
     ],
     contactT: "التواصل",
     contact: [
-      ["البريد", contact.email],
-      ["واتساب", contact.phone],
-      ["إنستغرام", contact.instagram],
-      ["معرض الأعمال", portfolio],
+      ["البريد", contact.email, links.email],
+      ["واتساب", contact.phone, links.whatsapp],
+      ["إنستغرام", contact.instagram, links.instagram],
+      ["معرض الأعمال", portfolio, links.site],
     ],
     langsT: "اللغات",
     langs: [
@@ -100,11 +113,11 @@ const text = {
     skills: ["التصميم ثلاثي الأبعاد", "Blender", "الذكاء الاصطناعي", "التصميم الجرافيكي", "خدمة العملاء", "خدمة الطعام والشراب", "العمل الجماعي", "التواصل", "سرعة التعلّم"],
     profileT: "عنّي",
     profile:
-      "طالب بكالوريوس سنة ثالثة في الجامعة الهاشمية بتخصص إدارة الفنادق، وعملت سنة ونصف في قسم الطعام والشراب في فندق جنيفا، فندق أربع نجوم. إلى جانب دراستي أصنع أفلاماً وبوسترات ثلاثية الأبعاد، وأبني تطبيقاً لطلاب الجامعات، وأتعلّم أتمتة الذكاء الاصطناعي. متاح لفرص التعلّم والتدريب.",
+      "طالب بكالوريوس سنة ثالثة في الجامعة الهاشمية بتخصص إدارة الفنادق، وعملت في قسم الطعام والشراب في فندق جنيفا، فندق أربع نجوم، من آب 2025 حتى تشرين الأول 2026. إلى جانب دراستي أصنع أفلاماً وبوسترات ثلاثية الأبعاد، وأبني تطبيقاً لطلاب الجامعات، وأتعلّم أتمتة الذكاء الاصطناعي. متاح لفرص التعلّم والتدريب.",
     expT: "الخبرة",
-    exp: [["الطعام والشراب", "فندق جنيفا · أربع نجوم", "سنة ونصف"]],
+    exp: [["الطعام والشراب", "فندق جنيفا · أربع نجوم · عمّان", "08/2025 – 10/2026"]],
     eduT: "التعليم",
-    edu: [["بكالوريوس إدارة الفنادق", "الجامعة الهاشمية", "سنة ثالثة · قيد الدراسة"]],
+    edu: [["بكالوريوس إدارة الفنادق", "الجامعة الهاشمية", "2024 – 2028 · متوقع"]],
     workT: "أعمال شخصية",
     work: [
       ["Toyota Supra · Ford Mustang · Mercedes\u2011AMG", "أفلام ثلاثية الأبعاد", "أفلام"],
@@ -112,6 +125,7 @@ const text = {
       ["سبعة بوسترات وبورتريهات", "ثلاثية الأبعاد، في معرض الأعمال", "بوسترات"],
       ["تطبيقي الأول", "لطلاب الجامعات · قيد العمل", "تطبيق"],
     ],
+    qrT: "امسح لمشاهدة أعمالي",
     noteT: "ملاحظة:",
     note: "أعمال ثلاثية الأبعاد شخصية، غير مكلّف بها من العلامات التجارية الظاهرة ولا مرتبطة بها.",
   },
@@ -121,7 +135,8 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // A timeline: the time on one side, a dot on the line, what and where on the other.
 const line = (list) =>
   `<ol class="tl">${list.map(([a, b, c]) => `<li><span class="tl__when">${esc(c || "")}</span><i></i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>`;
-const pairs = (list) => list.map(([a, b]) => `<div class="pair"><span>${esc(a)}</span><b dir="auto">${esc(b)}</b></div>`).join("");
+const pairs = (list) =>
+  list.map(([a, b, href]) => `<div class="pair"><span>${esc(a)}</span>${href ? `<a href="${href}" dir="auto">${esc(b)}</a>` : `<b dir="auto">${esc(b)}</b>`}</div>`).join("");
 // Two letters in each circle; the ring is whole (no levels: none were given).
 const codes = ["3D", "BL", "AI", "GD", "CS", "FB", "TW", "CM", "FL"];
 const head = (title) => `<div class="bar"><span></span><span></span></div><h2>${esc(title)}</h2>`;
@@ -150,7 +165,12 @@ aside{position:relative;background:#e6e6e6;overflow:hidden}
 .dark p{color:#cfcfcf;text-align:justify}
 .pair{display:flex;justify-content:space-between;gap:3mm;padding:.9mm 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .pair span{color:#9a9a9a}
-.pair b{font-weight:500;color:#f2f2f2;word-break:break-all;text-align:end}
+.pair b,.pair a{font-weight:500;color:#f2f2f2;word-break:break-all;text-align:end;text-decoration:none}
+.qr{position:absolute;bottom:11mm;inset-inline:12mm;display:flex;align-items:center;gap:4mm;text-decoration:none;color:#cfcfcf}
+.qr__code{flex:none;width:19mm;height:19mm;padding:1.5mm;background:#f2f2f2;border-radius:1mm}
+.qr__code svg{display:block;width:100%;height:100%}
+.qr b{display:block;color:#fff;font-weight:700;font-size:9pt;margin-bottom:.6mm}
+.qr span{font-size:8pt;color:#9a9a9a}
 .grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:5mm}
 .grid2--first .pair:first-child{grid-column:1/-1}
 main{padding:13mm 12mm 12mm;font-size:9.6pt;display:flex;flex-direction:column}
@@ -185,6 +205,7 @@ main section{margin-bottom:10mm}
 <section><h2>${t.contactT}</h2>${pairs(t.contact)}</section>
 <section><h2>${t.personal}</h2><div class="grid2 grid2--first">${pairs(t.details)}</div></section>
 <section><h2>${t.langsT}</h2><div class="grid2">${pairs(t.langs)}</div></section>
+<a class="qr" href="${links.site}"><span class="qr__code">${qrSvg}</span><span><b>${esc(t.qrT)}</b><span dir="ltr">${esc(portfolio)}</span></span></a>
 </div>
 </aside>
 <main>
@@ -202,7 +223,7 @@ const page = await browser.newPage();
 for (const l of ["en", "ar"]) {
   await page.setContent(html(l), { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-  const out = `public/cv/DEAA-CV-${l}.pdf`;
+  const out = `public/cv/Deaa-Alasad-CV-${l.toUpperCase()}.pdf`;
   await page.pdf({ path: resolve(root, out), format: "A4", printBackground: true, preferCSSPageSize: true });
   if (process.env.CV_PNG) await page.setViewportSize({ width: 794, height: 1123 }), await page.screenshot({ path: `${process.env.CV_PNG}-${l}.png` });
   console.log("wrote", out);

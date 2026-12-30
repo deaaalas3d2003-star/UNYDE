@@ -20,8 +20,9 @@ export interface SocialLink {
 
 export const site = {
   brand: "DEAA",
-  /** Plain name, used where the ® symbol would be read aloud awkwardly. */
-  name: "DEAA",
+  /** Full name, for search engines and the CV (the brand stays DEAA). */
+  name: "Deaa Alasad",
+  nameAr: "ضياء الأسعد",
   statement: "3D Artist. Graphic Designer. Always Learning.",
   email: "deaa.alasad.nft@gmail.com",
   whatsappNumber: "+962781205234",

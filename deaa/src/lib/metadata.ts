@@ -55,7 +55,7 @@ export function personJsonLd() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: site.name,
-    alternateName: site.brand,
+    alternateName: [site.brand, site.nameAr],
     description: site.statement,
     url: siteUrl(),
     image: `${siteUrl()}${site.portrait.src}`,

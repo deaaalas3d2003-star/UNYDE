@@ -91,7 +91,7 @@ await test("saved language cookie wins over the browser language", async () => {
   assert((await res.text()).includes('lang="ar"'), "cookie ignored");
 });
 await test("every page answers 200 in both languages, with its own title", async () => {
-  const titles = { "": "DEAA | Personal Portfolio", "/work": "Work — DEAA", "/about": "About — DEAA", "/contact": "Contact — DEAA" };
+  const titles = { "": "Deaa Alasad (DEAA) | 3D Artist", "/work": "Work — Deaa Alasad", "/about": "About — Deaa Alasad", "/contact": "Contact — Deaa Alasad" };
   for (const lang of ["en", "ar"]) {
     for (const path of PAGES) {
       const res = await fetch(`${BASE}/${lang}${path}`);
@@ -112,9 +112,15 @@ await test("unknown pages return a localized 404", async () => {
     assert((await res.text()).includes(text), `${path} not localized`);
   }
 });
-await test("metadata: description, hreflang, Open Graph, JSON-LD", async () => {
+await test("metadata: description, hreflang, Open Graph, JSON-LD; the full name in titles and Person data", async () => {
   const html = await (await fetch(`${BASE}/en`)).text();
-  assert(html.includes("DEAA, 23, from Jordan: 3D artist and graphic designer"), "description");
+  assert(html.includes("Deaa Alasad (DEAA), 23, from Jordan: 3D artist and graphic designer"), "description");
+  // Search engines get the full name, in both scripts.
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert(ld.name === "Deaa Alasad" && ld.alternateName.includes("DEAA") && ld.alternateName.includes("ضياء الأسعد"), `Person: ${ld.name} / ${ld.alternateName}`);
+  assert(/<title>Deaa Alasad \(DEAA\)/.test(html), "title without the full name");
+  const ar = await (await fetch(`${BASE}/ar`)).text();
+  assert(/<title>ضياء الأسعد \(DEAA\)/.test(ar), "Arabic title without the full name");
   assert(html.includes('hrefLang="ar"') || html.includes('hreflang="ar"'), "hreflang");
   assert(html.includes('property="og:image"') && html.includes("og-image.jpg"), "og:image");
   assert(html.includes('"@type":"Person"'), "JSON-LD");
@@ -629,8 +635,8 @@ await test("business card: name, tagline and number in front, a real soft QR on 
 await test("about and work show the real details: Now, the path, and the app in progress", async () => {
   const { ctx, p } = await page({ viewport: { width: 1280, height: 900 } });
   for (const [lang, must] of [
-    ["en", ["Now", "Path", "Food & Beverage", "Geneva Hotel", "four-star", "1.5 years", "The Hashemite University", "Year 3", "My first app", "In progress", "AI Automation", "3D"]],
-    ["ar", ["الآن", "المسيرة", "الطعام والشراب", "فندق جنيفا", "أربع نجوم", "سنة ونصف", "الجامعة الهاشمية", "تطبيقي الأول", "قيد العمل"]],
+    ["en", ["Now", "Path", "Food & Beverage", "Geneva Hotel", "four-star", "2025 – 2026", "The Hashemite University", "Year 3", "My first app", "In progress", "AI Automation", "3D"]],
+    ["ar", ["الآن", "المسيرة", "الطعام والشراب", "فندق جنيفا", "أربع نجوم", "2025 – 2026", "الجامعة الهاشمية", "تطبيقي الأول", "قيد العمل"]],
   ]) {
     await p.goto(`${BASE}/${lang}/about`, { waitUntil: "networkidle" });
     const text = await p.locator("main").textContent();
@@ -1258,7 +1264,7 @@ await test("about: one paragraph of real facts, the path as a plain list of five
       return { ps: a.querySelectorAll(".about__p").length, steps: a.querySelectorAll(".path__item").length, gone: a.querySelectorAll(".now, .now__item, .principles, .interests, .path__story, .path__stop, .about__media").length, story: a.querySelector(".path").hasAttribute("data-story"), text: a.querySelector(".about__p").textContent };
     });
     assert(r.ps === 1 && r.steps === 5 && r.gone === 0 && !r.story, `${path}: ${JSON.stringify(r)}`);
-    const facts = path.startsWith("/ar") ? ["الجامعة الهاشمية", "إدارة الفنادق", "سنة ونصف", "أربع نجوم", "ثلاثية الأبعاد", "تطبيقاً لطلاب الجامعات", "التعلّم والتدريب"] : ["The Hashemite University", "Hotel Management", "a year and a half", "four-star", "Geneva Hotel", "3D films and posters", "an app for university students", "learning and training"];
+    const facts = path.startsWith("/ar") ? ["الجامعة الهاشمية", "إدارة الفنادق", "آب 2025", "أربع نجوم", "ثلاثية الأبعاد", "تطبيقاً لطلاب الجامعات", "التعلّم والتدريب"] : ["The Hashemite University", "Hotel Management", "August 2025 to October 2026", "four-star", "Geneva Hotel", "3D films and posters", "an app for university students", "learning and training"];
     for (const f of facts) assert(r.text.includes(f), `${path}: the paragraph lost "${f}"`);
     await ctx.close();
   }
@@ -1428,8 +1434,8 @@ await test("phone: while the page scrolls the bar shrinks to a clear capsule (lo
   }
 });
 
-await test("about lists the two languages (Arabic native, English good); the CV in the page's language is the last thing on the page and downloads as a one-page PDF", async () => {
-  for (const [l, langs, file] of [["en", "Arabic Native|English Good", "/cv/DEAA-CV-en.pdf"], ["ar", "العربية اللغة الأم|الإنجليزية جيدة", "/cv/DEAA-CV-ar.pdf"]]) {
+await test("about lists the two languages (Arabic native, English good); the CV in the page's language is the last thing on the page and downloads as a one-page PDF with clickable contact lines; its old name redirects", async () => {
+  for (const [l, langs, file] of [["en", "Arabic Native|English Good", "/cv/Deaa-Alasad-CV-EN.pdf"], ["ar", "العربية اللغة الأم|الإنجليزية جيدة", "/cv/Deaa-Alasad-CV-AR.pdf"]]) {
     const { ctx, p } = await page({ ...devices["iPhone 13"] });
     await p.goto(`${BASE}/${l}`, { waitUntil: "networkidle" });
     const got = await p.locator(".langs__item").evaluateAll((els) => els.map((e) => `${e.querySelector("dt").textContent} ${e.querySelector("dd").textContent}`).join("|"));
@@ -1443,6 +1449,11 @@ await test("about lists the two languages (Arabic native, English good); the CV 
     assert(res.status === 200 && buf.subarray(0, 5).toString() === "%PDF-", `${file} → ${res.status}`);
     assert((buf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length === 1, `${file} is not one page`);
     assert(buf.length < 900_000, `${file} is ${buf.length} bytes`);
+    // The contact lines open when clicked, and the earlier file name still leads here.
+    const uris = [...buf.toString("latin1").matchAll(/\/URI\s*\(([^)]*)\)/g)].map((m) => m[1]);
+    for (const u of ["mailto:deaa.alasad.nft@gmail.com", "https://wa.me/962781205234", "https://www.instagram.com/deaa.alasad/", `${QR_URL}/`]) assert(uris.includes(u), `${file}: no link to ${u} (${uris.join(", ")})`);
+    const old = await fetch(`${BASE}/cv/DEAA-CV-${l}.pdf`, { redirect: "manual" });
+    assert([301, 308].includes(old.status) && old.headers.get("location")?.endsWith(file), `old CV name → ${old.status} ${old.headers.get("location")}`);
     await ctx.close();
   }
 });

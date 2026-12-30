@@ -1,16 +1,16 @@
 export const en = {
   meta: {
-    title: "DEAA | Personal Portfolio & Digital Identity",
+    title: "Deaa Alasad (DEAA) | 3D Artist & Graphic Designer",
     description:
-      "DEAA, 23, from Jordan: 3D artist and graphic designer, and a third-year Hotel Management student at The Hashemite University. Open to learning and training.",
+      "Deaa Alasad (DEAA), 23, from Jordan: 3D artist and graphic designer, and a third-year Hotel Management student at The Hashemite University. Open to learning and training.",
     ogAlt: "DEAA — 3D Artist. Graphic Designer. Always Learning.",
-    work: "Work — DEAA",
-    about: "About — DEAA",
-    contact: "Contact — DEAA",
+    work: "Work — Deaa Alasad",
+    about: "About — Deaa Alasad",
+    contact: "Contact — Deaa Alasad",
     workDescription:
       "Personal 3D work by DEAA: films of the Toyota Supra, Ford Mustang and Mercedes-AMG, a Porsche RWB still, and 3D posters and portraits.",
     aboutDescription:
-      "DEAA, 23, from Jordan: a third-year Hotel Management student at The Hashemite University with 1.5 years in Food & Beverage at Geneva Hotel, a four-star hotel. 3D artist and graphic designer, building an app for university students. Open to learning and training.",
+      "Deaa Alasad (DEAA), 23, from Jordan: a third-year Hotel Management student at The Hashemite University who worked in Food & Beverage at Geneva Hotel, a four-star hotel, from August 2025 to October 2026. 3D artist and graphic designer, building an app for university students. Open to learning and training.",
     contactDescription: "Write to DEAA by email, WhatsApp, Instagram or Snapchat.",
   },
   foot: { theme: "Theme", sounds: "Sounds", lang: "العربية" },
@@ -60,12 +60,12 @@ export const en = {
     title: "Beyond the ordinary.",
     greeting: "Hi, I’m DEAA.",
     paragraphs: [
-      "I’m a third-year Hotel Management student (Bachelor’s) at The Hashemite University, and I spent a year and a half in Food & Beverage at Geneva Hotel, a four-star hotel. Alongside my studies I make 3D films and posters, and I’m building an app for university students. I’m open to learning and training opportunities.",
+      "I’m a third-year Hotel Management student (Bachelor’s) at The Hashemite University, and I worked in Food & Beverage at Geneva Hotel, a four-star hotel, from August 2025 to October 2026. Alongside my studies I make 3D films and posters, and I’m building an app for university students. I’m open to learning and training opportunities.",
     ],
     path: {
       title: "Path",
       items: [
-        { title: "Food & Beverage", place: "Geneva Hotel · four-star", meta: "1.5 years" },
+        { title: "Food & Beverage", place: "Geneva Hotel · four-star", meta: "2025 – 2026" },
         { title: "Hotel Management", place: "The Hashemite University · Bachelor’s", meta: "Year 3" },
         { title: "3D & Graphic Design", place: "Personal projects", meta: "Now" },
         { title: "AI Automation", place: "Self-taught", meta: "Learning" },
@@ -164,7 +164,7 @@ export const en = {
     title: "Let’s create something meaningful.",
     message: "Open to learning and training opportunities. Write to me directly.",
     direct: "Direct",
-    cv: { label: "Download my CV", note: "PDF · English", file: "/cv/DEAA-CV-en.pdf" },
+    cv: { label: "Download my CV", note: "PDF · English", file: "/cv/Deaa-Alasad-CV-EN.pdf" },
     share: { label: "Share this site", copied: "Link copied", title: "DEAA — Portfolio" },
     writeTitle: "Write a message",
     card: {

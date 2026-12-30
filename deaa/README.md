@@ -183,6 +183,16 @@ and the CVs point at the live site.
 
 ## Languages and the CV
 
+The CV's contact lines are links in the PDF (email, WhatsApp, Instagram,
+the site), and a QR at the foot of the dark panel opens the site for a
+printed copy. Study years: 2024 – 2028 (expected). The Arabic CV writes
+numbers in Western digits, like its phone number. The files are named
+`Deaa-Alasad-CV-EN.pdf` and `Deaa-Alasad-CV-AR.pdf`; the earlier
+`/cv/DEAA-CV-en.pdf` and `-ar.pdf` redirect to them (next.config.ts).
+Search engines get the full name: page titles say "Deaa Alasad (DEAA)" or
+"ضياء الأسعد (DEAA)", and the Person data names him Deaa Alasad, also
+known as DEAA and ضياء الأسعد.
+
 The CV is headed by the name on one line, centred, in the site's
 heading faces: "Deaa Alasad" in Playfair Display (scripts/fonts, SIL OFL) on the English CV, "ضياء الأسعد"
 in Reem Kufi on the Arabic one, with a soft halo so it reads over the hair.
@@ -201,8 +211,8 @@ it copies the link and says "Link copied".
 About lists the two languages under the path (Arabic, the mother tongue;
 English, good), from `about.languages` in `src/i18n`. The last thing on the
 contact section, and so on the one-page home, is a button that downloads the
-CV as a one-page A4 PDF in the page's language (`public/cv/DEAA-CV-en.pdf`,
-`public/cv/DEAA-CV-ar.pdf`). Both are rendered by `node scripts/cv.mjs` with
+CV as a one-page A4 PDF in the page's language (`public/cv/Deaa-Alasad-CV-EN.pdf`,
+`public/cv/Deaa-Alasad-CV-AR.pdf`). Both are rendered by `node scripts/cv.mjs` with
 the site's own fonts and the same portrait as the home page; every line in
 them is already on the site, and the portfolio address printed on them is
 the card's QR address (`site.qrUrl`). Run the script again after changing
@@ -456,8 +466,9 @@ choice is remembered.
     swipe it sideways with a finger (up and down still scrolls the page),
     and it follows in 3D, then lands on the nearer face, carried by the
     speed of the throw. No Share. (Save my contact is on the home page.)
-  - About has "Path": Food & Beverage at a four-star hotel
-    (1.5 years), Hotel Management at The Hashemite University (Bachelor's,
+  - About has "Path": Food & Beverage at Geneva Hotel, a
+    four-star hotel (August 2025 to October 2026, as the hotel's
+    experience certificate states), Hotel Management at The Hashemite University (Bachelor's,
     year 3), 3D and graphic design, AI automation, and the app in progress.
   - Work: the posters are framed prints that lean towards the mouse and
     catch the light; scrolling down, the section holds still and the prints
