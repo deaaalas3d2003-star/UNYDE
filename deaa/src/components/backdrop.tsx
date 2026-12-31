@@ -1,0 +1,20 @@
+import Image from "next/image";
+import { site } from "@/config/site";
+
+/** Fixed metallic background behind every page, with a scrim that keeps white text readable. */
+export function Backdrop() {
+  return (
+    <div className="backdrop" aria-hidden="true">
+      <Image
+        src={site.background.src}
+        alt=""
+        fill
+        priority
+        quality={70}
+        sizes="100vw"
+        className="backdrop__img"
+      />
+      <div className="backdrop__scrim" />
+    </div>
+  );
+}

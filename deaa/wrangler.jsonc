@@ -1,0 +1,13 @@
+// Cloudflare Worker for DEAA's portfolio: a second address beside Vercel.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "deaaalasad",
+  "main": "cf-worker.mjs",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS", "run_worker_first": ["/**/*.mp4"] },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "deaaalasad" }],
+  // Read at run time too: canonical links and the sitemap point at the main site.
+  "vars": { "NEXT_PUBLIC_SITE_URL": "https://deaaalasad.vercel.app" },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,12 @@
+export const locales = ["en", "ar"] as const;
+export type Locale = (typeof locales)[number];
+export const defaultLocale: Locale = "en";
+export const LOCALE_COOKIE = "deaa-lang";
+
+export function isLocale(value: string): value is Locale {
+  return (locales as readonly string[]).includes(value);
+}
+
+export function dirOf(locale: Locale) {
+  return locale === "ar" ? "rtl" : "ltr";
+}
